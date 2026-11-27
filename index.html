@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASG — أدوات ASG الذكية | THE INTELLIGENCE COMPANY</title>
+<meta name="description" content="منصة ASG الذكية: حوّل موقعك إلى تطبيق موبايل، مساعد ذكي، استوديو صور، وأدوات مجانية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D92D3F'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='900' font-style='italic' font-family='Arial' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0E9F63; --green-d:#06784A; --green-soft:#E4F5EC; --green-glow:rgba(14,159,99,.28);
+  --red:#D92D3F; --red-d:#AE1F30; --red-soft:#FDECEE;
+  --ink:#101A2C; --muted:#5B6B7F; --line:#DCEAE2;
+  --card:#ffffff; --bg1:#F7FCF9; --bg2:#EBF6F0;
+  --sh:0 18px 45px -18px rgba(16,26,44,.18);
+  --r:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',system-ui,sans-serif;color:var(--ink);background:linear-gradient(165deg,var(--bg1),var(--bg2) 60%,#E4F2EA);min-height:100vh;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:1rem;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* ===== Header ===== */
+header{position:sticky;top:0;z-index:50;background:rgba(247,252,249,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:26px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand .asg{font-size:1.9rem;font-weight:900;font-style:italic;color:var(--red);letter-spacing:.5px;line-height:1}
+.brand .sep{width:1px;height:30px;background:#c5d4cb}
+.brand .tag{font-size:.58rem;font-weight:800;letter-spacing:2.5px;color:var(--ink);line-height:1.5;text-transform:uppercase}
+.links{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.links a{padding:8px 14px;border-radius:999px;font-weight:700;font-size:.93rem;color:var(--muted);transition:.2s}
+.links a:hover{color:var(--ink);background:#fff}
+.links a.on{color:var(--green-d);background:var(--green-soft)}
+.cta-nav{background:var(--green);color:#fff!important;padding:9px 20px!important;border-radius:999px;font-weight:800;box-shadow:0 8px 20px -8px var(--green-glow)}
+.cta-nav:hover{background:var(--green-d)!important}
+/* ===== Pages ===== */
+.page{display:none;padding-bottom:70px}
+.page.show{display:block;animation:up .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* ===== Hero ===== */
+.hero{padding:58px 0 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:8px 18px;border-radius:999px;font-weight:800;font-size:.85rem;color:var(--green-d);box-shadow:0 6px 16px -10px rgba(16,26,44,.2)}
+.pill .spark{color:var(--green)}
+h1.big{font-size:2.9rem;font-weight:900;line-height:1.35;margin:22px 0 10px}
+h1.big .r{color:var(--red)} h1.big .g{color:var(--green)}
+.sub{font-size:1.15rem;color:var(--muted);font-weight:600}
+.sub .dash{color:var(--green);font-weight:900}
+.feats{margin:26px 0;display:grid;gap:14px}
+.feat{display:flex;align-items:center;gap:14px;font-weight:700;font-size:1.02rem}
+.feat .ic{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:linear-gradient(145deg,#12B76A,#0A8754);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -8px var(--green-glow)}
+.feat .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btnrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;font-weight:800;font-size:1.05rem;transition:.2s;border:2px solid transparent}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-g{background:var(--green);color:#fff;box-shadow:0 14px 30px -10px var(--green-glow)}
+.btn-g:hover{background:var(--green-d);transform:translateY(-2px)}
+.btn-r{background:var(--red);color:#fff;box-shadow:0 14px 30px -10px rgba(217,45,63,.35)}
+.btn-r:hover{background:var(--red-d);transform:translateY(-2px)}
+.btn-o{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-o:hover{border-color:var(--green);color:var(--green-d)}
+/* hero visual */
+.visual{position:relative;min-height:430px}
+.browser{position:absolute;top:8px;inset-inline-start:0;width:74%;background:#0F1B2E;border-radius:16px;box-shadow:var(--sh);overflow:hidden;border:1px solid #1d2c44}
+.browser .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#16233A}
+.browser .dot{width:10px;height:10px;border-radius:50%}
+.browser .url{flex:1;background:#0B1424;color:#8fa3bf;font-size:.68rem;padding:5px 12px;border-radius:8px;direction:ltr;text-align:left}
+.browser .body{background:linear-gradient(140deg,#1B2C4B,#0F1B2E);padding:18px;color:#fff}
+.browser .body .logo{font-weight:900;font-style:italic;color:var(--red);font-size:1.1rem}
+.browser .body h4{font-size:1.05rem;font-weight:800;margin:12px 0 4px;line-height:1.5}
+.browser .body p{font-size:.7rem;color:#9db0c9;margin-bottom:12px}
+.browser .body .mini-btn{background:var(--red);color:#fff;font-size:.72rem;font-weight:800;padding:7px 16px;border-radius:999px;display:inline-block}
+.browser .tiles{display:flex;gap:10px;margin-top:14px}
+.browser .tile{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 6px;text-align:center;font-size:.62rem;color:#c4d2e4}
+.phone{position:absolute;bottom:0;inset-inline-end:0;width:47%;background:#fff;border-radius:34px;box-shadow:0 30px 60px -20px rgba(16,26,44,.35);border:7px solid #101A2C;overflow:hidden}
+.phone .notch{height:22px;background:#101A2C;position:relative}
+.phone .notch::after{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:60px;height:8px;border-radius:6px;background:#2a3a55}
+.phone .scr{padding:12px}
+.phone .apphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.phone .apphead .alogo{width:30px;height:30px;border-radius:9px;background:var(--red);color:#fff;font-weight:900;font-style:italic;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.phone .apphead .bell{width:26px;height:26px;border-radius:50%;background:var(--green-soft);position:relative}
+.phone .apphead .bell::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.phone .herocard{border-radius:14px;padding:14px;color:#fff;background:linear-gradient(140deg,#12233F,#1E3A5F);position:relative;overflow:hidden;margin-bottom:10px}
+.phone .herocard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 110%,rgba(18,183,106,.45),transparent 55%)}
+.phone .herocard h5{font-size:.82rem;font-weight:800;position:relative;line-height:1.6}
+.phone .herocard p{font-size:.58rem;color:#a9bcd4;position:relative;margin:4px 0 8px}
+.phone .herocard .go{background:var(--red);font-size:.62rem;font-weight:800;padding:5px 14px;border-radius:999px;position:relative;display:inline-block}
+.phone .ptiles{display:flex;gap:8px}
+.phone .ptile{flex:1;background:#F4F8F6;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:.58rem;font-weight:700;color:var(--muted)}
+.phone .ptile b{display:block;font-size:1rem;margin-bottom:2px}
+.phone .pnav{display:flex;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.phone .pnav span{flex:1;text-align:center;font-size:.56rem;color:var(--muted);font-weight:700}
+.phone .pnav span.act{color:var(--red)}
+.podium{position:absolute;bottom:-14px;inset-inline-end:6%;width:52%;height:34px;border-radius:50%;background:radial-gradient(ellipse,rgba(14,159,99,.5),transparent 65%);filter:blur(6px)}
+.arrowc{position:absolute;top:46%;inset-inline-start:44%;width:70px;transform:rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(14,159,99,.5))}
+/* banner */
+.banner{margin:34px 0 8px;border-radius:26px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
+/* sections */
+.sec{padding:44px 0}
+.sec-head{text-align:center;margin-bottom:34px}
+.sec-head .kicker{color:var(--green);font-weight:800;font-size:.9rem}
+.sec-head h2{font-size:2.1rem;font-weight:900;margin:6px 0}
+.sec-head p{color:var(--muted);font-weight:600;max-width:560px;margin:0 auto}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:0 10px 30px -18px rgba(16,26,44,.14);transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+.tool-ic{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:16px}
+.tool-ic.g{background:var(--green-soft)} .tool-ic.r{background:var(--red-soft)}
+.tool-ic svg{width:26px;height:26px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tool-ic.g svg{stroke:var(--green-d)} .tool-ic.r svg{stroke:var(--red)}
+.card h3{font-size:1.2rem;font-weight:800;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.92rem;font-weight:600;line-height:1.8;margin-bottom:14px}
+.go-link{color:var(--green-d);font-weight:800;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
+.go-link:hover{gap:10px}
+.badge{display:inline-block;font-size:.68rem;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--green-soft);color:var(--green-d);margin-bottom:10px}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.badge.grey{background:#EEF2F0;color:var(--muted)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 10px}
+.stat b{display:block;font-size:1.9rem;font-weight:900;color:var(--green-d)}
+.stat.r b{color:var(--red)}
+.stat span{color:var(--muted);font-weight:700;font-size:.85rem}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative}
+.step .n{position:absolute;top:-16px;inset-inline-start:22px;width:36px;height:36px;border-radius:12px;background:var(--red);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -6px rgba(217,45,63,.5)}
+.step h4{font-weight:800;margin:8px 0 6px}
+.step p{color:var(--muted);font-size:.9rem;font-weight:600;line-height:1.8}
+/* cta banner */
+.ctab{border-radius:28px;background:linear-gradient(120deg,#0B3D26,#0E9F63 55%,#12B76A);color:#fff;padding:46px 40px;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap;box-shadow:var(--sh)}
+.ctab h2{font-size:1.9rem;font-weight:900}
+.ctab p{opacity:.85;font-weight:600;margin-top:6px}
+.ctab .btn{background:#fff;color:var(--green-d)}
+/* forms */
+.form{display:grid;gap:16px}
+label.f{font-weight:800;font-size:.92rem;display:block;margin-bottom:7px}
+label.f small{color:var(--muted);font-weight:600}
+.in,textarea.in,select.in{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;background:#FBFDFC;transition:.2s}
+.in:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+textarea.in{resize:vertical;min-height:90px}
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tpl{border:2px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;background:#fff;transition:.2s}
+.tpl.sel{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.tpl .sw{height:34px;border-radius:8px;margin-bottom:7px}
+.tpl span{font-size:.68rem;font-weight:800;color:var(--muted)}
+.pkg{direction:ltr;text-align:left;background:#0F1B2E;color:#7CE3B1;font-family:monospace;font-size:.85rem;padding:12px 16px;border-radius:12px}
+/* success */
+.ok{display:none;background:var(--green-soft);border:1.5px solid #bfe6d2;border-radius:16px;padding:20px;text-align:center}
+.ok.show{display:block}
+.ok b{color:var(--green-d);font-size:1.1rem}
+.ok p{color:var(--muted);font-weight:600;font-size:.9rem;margin:6px 0 12px}
+.err{display:none;background:var(--red-soft);border:1.5px solid #f3c2c9;color:var(--red-d);border-radius:14px;padding:12px 16px;font-weight:700;font-size:.9rem}
+.err.show{display:block}
+/* assistant dark */
+.dark{border-radius:28px;background:linear-gradient(150deg,#0B1424,#101A2C 60%,#132A22);color:#fff;padding:44px 38px;overflow:hidden;position:relative}
+.dark::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(217,45,63,.16),transparent 45%),radial-gradient(circle at 10% 95%,rgba(14,159,99,.22),transparent 50%)}
+.dark > *{position:relative}
+.chatdemo{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;display:grid;gap:10px;max-width:420px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:.85rem;font-weight:600;line-height:1.7}
+.msg.u{background:rgba(255,255,255,.1);justify-self:end;border-end-end-radius:4px}
+.msg.a{background:var(--green);border-end-start-radius:4px}
+/* outputs */
+.out{background:#0F1B2E;color:#C9E9D8;border-radius:14px;padding:16px;font-size:.88rem;line-height:1.9;min-height:70px;white-space:pre-wrap;word-break:break-word}
+.out.en{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:.8rem}
+.copyrow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sbtn{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:800;font-size:.82rem;color:var(--green-d)}
+.sbtn:hover{border-color:var(--green)}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:inline-block}
+.counts{display:flex;gap:14px;flex-wrap:wrap}
+.count{background:var(--green-soft);border-radius:12px;padding:10px 18px;font-weight:800;color:var(--green-d);font-size:.9rem}
+.count b{font-size:1.2rem;margin-inline-end:4px}
+/* footer */
+footer{border-top:1px solid var(--line);background:rgba(255,255,255,.6);padding:30px 0;margin-top:20px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.foot .flinks{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:.88rem;color:var(--muted)}
+.foot .flinks a:hover{color:var(--green-d)}
+.foot small{color:var(--muted);font-weight:600}
+/* responsive */
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:36px}
+  .visual{min-height:400px;max-width:520px;margin:0 auto;width:100%}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  h1.big{font-size:2.2rem}
+  .g2{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .links{display:none}
+  .g3{grid-template-columns:1fr}
+  .tpls{grid-template-columns:repeat(3,1fr)}
+  h1.big{font-size:1.85rem}
+  .ctab{padding:32px 24px}
+  .dark{padding:30px 20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="#/" class="brand" data-nav>
+      <span class="asg">ASG</span>
+      <span class="sep"></span>
+      <span class="tag">The Intelligence<br>Company</span>
+    </a>
+    <nav class="links">
+      <a href="#/" data-r="home">الرئيسية</a>
+      <a href="#/apk" data-r="apk">حوّل موقعك</a>
+      <a href="#/tools" data-r="tools">الأدوات</a>
+      <a href="#/studio" data-r="studio">استوديو الصور</a>
+      <a href="#/assistant" data-r="assistant">المساعد الذكي</a>
+      <a href="#/about" data-r="about">من نحن</a>
+      <a href="#/contact" data-r="contact" class="cta-nav">تواصل معنا</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<!-- ============ HOME ============ -->
+<section class="page" data-p="home">
+  <div class="hero">
+    <div>
+      <span class="pill"><span class="spark">✦</span> أدوات ASG الذكية</span>
+      <h1 class="big">حوّل <span class="r">موقعك</span><br>إلى <span class="g">تطبيق موبايل</span></h1>
+      <p class="sub"><span class="dash">—</span> بخطوات بسيطة.. وبدون تعقيد</p>
+      <div class="feats">
+        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg></span>تطبيق احترافي لنظامي Android &amp; iOS</div>
+        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>تصميم متجاوب وراقي</div>
+        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>أداء سريع وتجربة مميزة</div>
+        <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-.4 2.4l2 1.6-2 3.4-2.4-1a7 7 0 0 1-2 1.2L13.8 22h-3.6l-.4-2.4a7 7 0 0 1-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 0 1 5 12a7 7 0 0 1 .4-2.4l-2-1.6 2-3.4 2.4 1a7 7 0 0 1 2-1.2L10.2 2h3.6l.4 2.4a7 7 0 0 1 2 1.2l2.4-1 2 3.4-2 1.6a7 7 0 0 1 .4 2.4z"/></svg></span>إدارة سهلة ومتكاملة</div>
+      </div>
+      <div class="btnrow">
+        <a class="btn btn-g" href="#/apk">ابدأ الآن<svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></a>
+        <a class="btn btn-o" href="#/tools">تصفح الأدوات</a>
+      </div>
+    </div>
+    <div class="visual">
+      <div class="browser">
+        <div class="bar">
+          <span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span>
+          <span class="url">https://your-website.com</span>
+        </div>
+        <div class="body">
+          <span class="logo">ASG</span>
+          <h4>أفكارك..<br>الآن في تطبيق موبايل</h4>
+          <p>حوّل موقعك إلى تطبيق احترافي بسهولة</p>
+          <span class="mini-btn">ابدأ التحويل ←</span>
+          <div class="tiles"><span class="tile">⚡ أداء فائق</span><span class="tile">🛡 أمان عالي</span><span class="tile">🎧 دعم متميز</span></div>
+        </div>
+      </div>
+      <svg class="arrowc" viewBox="0 0 60 40"><path d="M5 8 C 25 2, 40 8, 50 20 M 42 14 L 50 20 L 40 26" fill="none" stroke="#12B76A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="apphead"><span class="alogo">A</span><span class="bell"></span></div>
+          <div class="herocard"><h5>أفكارك.. الآن في تطبيق موبايل</h5><p>حوّل موقعك إلى تطبيق احترافي بسهولة</p><span class="go">ابدأ التحويل ←</span></div>
+          <div class="ptiles"><span class="ptile"><b>⚡</b>أداء فائق</span><span class="ptile"><b>🛡</b>أمان عالي</span><span class="ptile"><b>🎧</b>دعم متميز</span></div>
+          <div class="pnav"><span class="act">الرئيسية</span><span>الخدمات</span><span>المزيد</span></div>
+        </div>
+      </div>
+      <div class="podium"></div>
+    </div>
+  </div>
+
+  <div class="banner"><img src="assets/hero-banner.jpg" alt="ASG — حوّل موقعك إلى تطبيق موبايل"></div>
+
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">منصة واحدة</div>
+      <h2>كل أدوات <span style="color:var(--red)">ASG</span> في مكان واحد</h2>
+      <p>مجموعة أدوات ذكية ومجانية، مصممة عشان تنجز شغلك بسرعة واحترافية.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <span class="badge">الأداة الرئيسية</span>
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg></div>
+        <h3>حوّل موقعك إلى تطبيق</h3>
+        <p>حط رابط موقعك، واستلم تطبيق Android جاهز بأيقونة الموقع وقالب من اختيارك ومعرّف فريد.</p>
+        <a class="go-link" href="#/apk">افتح الأداة ←</a>
+      </div>
+      <div class="card">
+        <span class="badge red">ذكاء اصطناعي</span>
+        <div class="tool-ic r"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.9 8.9 0 0 1-3.8-.8L3 20l1.2-5.2a8 8 0 0 1-.7-3.3A8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z"/></svg></div>
+        <h3>مساعد ASG الذكي</h3>
+        <p>مساعدك الشخصي: شات ذكي، يفهم الصور والصوت، يرد عليك صوتيًا، ويفتكر مواعيدك.</p>
+        <a class="go-link" href="#/assistant">اعرف أكتر ←</a>
+      </div>
+      <div class="card">
+        <span class="badge">إبداع</span>
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></div>
+        <h3>استوديو الصور والبرومبت</h3>
+        <p>ابني برومبت احترافي لتوليد الصور بالذكاء الاصطناعي في ثواني، بالعربي والإنجليزي.</p>
+        <a class="go-link" href="#/studio">افتح الاستوديو ←</a>
+      </div>
+      <div class="card">
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>مولّد كلمات المرور</h3>
+        <p>كلمات مرور قوية وعشوائية بالطول والرموز اللي تحددهم، بنقرة واحدة.</p>
+        <a class="go-link" href="#/tools">من الأدوات السريعة ←</a>
+      </div>
+      <div class="card">
+        <div class="tool-ic r"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></div>
+        <h3>مولّد أكواد QR</h3>
+        <p>حوّل أي رابط أو نص لكود QR جاهز للمشاركة فورًا.</p>
+        <a class="go-link" href="#/tools">من الأدوات السريعة ←</a>
+      </div>
+      <div class="card">
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 20h6M12 5v15"/></svg></div>
+        <h3>أدوات النصوص</h3>
+        <p>عداد كلمات، تنسيق JSON، تحويل حالة الأحرف، إزالة التشكيل، ومحوّل وحدات.</p>
+        <a class="go-link" href="#/tools">من الأدوات السريعة ←</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="stats">
+      <div class="stat"><b>+6</b><span>أدوات ذكية</span></div>
+      <div class="stat r"><b>100%</b><span>مجاني</span></div>
+      <div class="stat"><b>5</b><span>قوالب تطبيقات</span></div>
+      <div class="stat r"><b>24/7</b><span>متاح دائمًا</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">إزاي بنشتغل</div>
+      <h2>من الرابط للتطبيق في 3 خطوات</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h4>حط رابط موقعك</h4><p>اكتب رابط الموقع واسم التطبيق اللي عايزه، واختار قالب من 5 قوالب احترافية.</p></div>
+      <div class="step"><span class="n">2</span><h4>بنجهّز تطبيقك</h4><p>بنبني التطبيق بمعرّف فريد خاص بيه، وبناخد الأيقونة من لوجو موقعك تلقائيًا.</p></div>
+      <div class="step"><span class="n">3</span><h4>استلم الـ APK</h4><p>يصلك رابط تحميل التطبيق جاهز للتثبيت على أي موبايل Android.</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="ctab">
+      <div>
+        <h2>جاهز تحوّل موقعك لتطبيق؟</h2>
+        <p>مجاني تمامًا — ابدأ دلوقتي واستلم تطبيقك.</p>
+      </div>
+      <a class="btn" href="#/apk">ابدأ التحويل<svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+<!-- ============ APK CONVERTER ============ -->
+<section class="page" data-p="apk">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">الأداة الرئيسية</div>
+      <h2>حوّل <span style="color:var(--red)">موقعك</span> إلى <span style="color:var(--green)">تطبيق موبايل</span></h2>
+      <p>حط الرابط، اختار القالب، واطلب التحويل. الأيقونة بتتاخد من لوجو موقعك تلقائيًا لو ما رفعتش لوجو.</p>
+    </div>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <form class="form" id="apkForm" onsubmit="return false">
+          <div>
+            <label class="f">رابط الموقع</label>
+            <input class="in" id="fUrl" type="url" placeholder="https://example.com" dir="ltr" style="text-align:left" required>
+          </div>
+          <div>
+            <label class="f">اسم التطبيق</label>
+            <input class="in" id="fName" type="text" placeholder="مثال: متجر ASG" maxlength="40">
+          </div>
+          <div>
+            <label class="f">لوجو التطبيق <small>(اختياري — أي صورة بأي حجم، هتظهر في المعاينة)</small></label>
+            <input class="in" id="fLogo" type="file" accept="image/*" style="padding:10px">
+          </div>
+          <div>
+            <label class="f">اختار القالب</label>
+            <div class="tpls" id="tpls"></div>
+          </div>
+          <div>
+            <label class="f">معرّف التطبيق (Package ID) — بيتولّد تلقائيًا وفريد لكل تطبيق</label>
+            <div class="pkg" id="pkg">com.asg.app0000</div>
+          </div>
+          <button class="btn btn-r" id="submitBtn" style="justify-content:center">اطلب التحويل<svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button>
+          <div class="err" id="apkErr"></div>
+          <div class="ok" id="apkOk">
+            <b>تم استلام طلبك ✔</b>
+            <p id="okText"></p>
+            <a class="sbtn" href="https://wa.me/201208875054" target="_blank" rel="noopener">تابع طلبك واتساب</a>
+          </div>
+          <p style="color:var(--muted);font-size:.78rem;font-weight:600">الخدمة في وضع التشغيل التجريبي: طلبك بيتسجل فورًا وبيتنفذ بالترتيب، والأيقونة الافتراضية بتتسحب من لوجو الموقع.</p>
+        </form>
+      </div>
+      <div>
+        <div class="visual" style="min-height:520px;max-width:340px;margin:0 auto">
+          <div class="phone" style="position:relative;width:100%" id="previewPhone">
+            <div class="notch"></div>
+            <div class="scr">
+              <div class="apphead"><span class="alogo" id="pvLogo">A</span><span class="bell"></span></div>
+              <div class="herocard" id="pvHero"><h5 id="pvName">اسم تطبيقك هنا</h5><p id="pvUrl" dir="ltr" style="text-align:left">https://your-site.com</p><span class="go" id="pvBtn">افتح التطبيق ←</span></div>
+              <div class="ptiles"><span class="ptile"><b>⚡</b>أداء فائق</span><span class="ptile"><b>🛡</b>أمان عالي</span><span class="ptile"><b>🎧</b>دعم متميز</span></div>
+              <div class="pnav" id="pvNav"><span class="act">الرئيسية</span><span>الخدمات</span><span>المزيد</span></div>
+            </div>
+          </div>
+        </div>
+        <p style="text-align:center;color:var(--muted);font-weight:700;font-size:.85rem;margin-top:10px">معاينة حية لتطبيقك أثناء الكتابة</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ASSISTANT ============ -->
+<section class="page" data-p="assistant">
+  <div class="sec">
+    <div class="dark">
+      <div class="grid g2" style="align-items:center">
+        <div>
+          <span class="badge" style="background:rgba(18,183,106,.15);color:#5ee0a2">تطبيق ASG</span>
+          <h2 style="font-size:2rem;font-weight:900;margin:10px 0">مساعد ASG الذكي</h2>
+          <p style="color:#b9c6d8;font-weight:600;line-height:1.9;margin-bottom:20px">مساعدك الشخصي بالعربي: شات ذكي بتصميم أبيض وأسود أنيق، يستقبل الصور والملفات الصوتية ويحللها، يرد عليك برسايل صوتية، ويبعتلك تذكيرات في معادها.</p>
+          <div class="feats" style="margin-bottom:24px">
+            <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.9 8.9 0 0 1-3.8-.8L3 20l1.2-5.2a8 8 0 0 1-.7-3.3A8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z"/></svg></span>شات ذكي يرد بالإيموجي باعتدال</div>
+            <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>يفهم الصور والصوت والملفات</div>
+            <div class="feat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2M3 12h3m12 0h3M5.6 18.4l2.2-2.2m8.4-8.4 2.2-2.2"/></svg></span>يرد عليك بصوت، مش بس نص</div>
+          </div>
+          <div class="btnrow">
+            <a class="btn btn-g" href="https://gsfopnsiyqiwthfvpbli.supabase.co/storage/v1/object/public/apk/Assistant.apk" target="_blank" rel="noopener">حمّل التطبيق (Android)<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></a>
+          </div>
+          <p style="color:#8fa3bf;font-size:.78rem;font-weight:600;margin-top:12px">ملف APK — فعّل "التثبيت من مصادر غير معروفة" عشان يتثبت.</p>
+        </div>
+        <div>
+          <div class="chatdemo">
+            <div class="msg u">ذكّرني أذاكر كيمياء الساعة 9</div>
+            <div class="msg a">تم ✅ هفكرك الساعة 9 بالظبط. بالتوفيق في الكيمياء 💪</div>
+            <div class="msg u">[صورة] حللي التمرين ده</div>
+            <div class="msg a">شفت الصورة 📸 التمرين بيتكلم عن الاتزان الكيميائي، والحل كالتالي...</div>
+            <div class="msg a">🎙️ رسالة صوتية (0:12)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ PROMPT STUDIO ============ -->
+<section class="page" data-p="studio">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">إبداع</div>
+      <h2>استوديو <span style="color:var(--green)">الصور</span> والبرومبت</h2>
+      <p>اختار العناصر، والاستوديو يبني لك برومبت احترافي جاهز للصق في أي أداة توليد صور.</p>
+    </div>
+    <div class="grid g2" style="align-items:start">
+      <div class="card form">
+        <div>
+          <label class="f">الموضوع</label>
+          <input class="in" id="pSubject" type="text" placeholder="مثال: أسد يقف على جبل وقت الغروب">
+        </div>
+        <div class="grid g2" style="gap:12px">
+          <div>
+            <label class="f">النمط</label>
+            <select class="in" id="pStyle">
+              <option value="realistic photo|واقعي">واقعي</option>
+              <option value="cinematic shot|سينمائي">سينمائي</option>
+              <option value="3D render|ثلاثي الأبعاد">ثلاثي الأبعاد</option>
+              <option value="digital art|فن رقمي">فن رقمي</option>
+              <option value="anime style|أنمي">أنمي</option>
+              <option value="minimal flat design|مينيمال">مينيمال</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">الإضاءة</label>
+            <select class="in" id="pLight">
+              <option value="soft natural light|طبيعية ناعمة">طبيعية ناعمة</option>
+              <option value="golden hour lighting|الساعة الذهبية">الساعة الذهبية</option>
+              <option value="dramatic lighting|درامية">درامية</option>
+              <option value="neon lighting|نيون">نيون</option>
+              <option value="studio lighting|استوديو">استوديو</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">الألوان</label>
+            <select class="in" id="pColor">
+              <option value="vivid colors|زاهية">زاهية</option>
+              <option value="warm tones|دافئة">دافئة</option>
+              <option value="cool tones|باردة">باردة</option>
+              <option value="black and white|أبيض وأسود">أبيض وأسود</option>
+              <option value="red and green palette|أحمر وأخضر ASG">أحمر وأخضر ASG</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">زاوية التصوير</label>
+            <select class="in" id="pAngle">
+              <option value="front view|أمامية">أمامية</option>
+              <option value="wide angle|واسعة">واسعة</option>
+              <option value="close-up|قريبة">قريبة</option>
+              <option value="top-down view|من فوق">من فوق</option>
+              <option value="low angle|من تحت">من تحت</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="f">تفاصيل إضافية <small>(اختياري)</small></label>
+          <input class="in" id="pExtra" type="text" placeholder="مثال: ضباب خفيف، جودة عالية 8K">
+        </div>
+      </div>
+      <div class="card">
+        <label class="f">البرومبت بالعربي</label>
+        <div class="out" id="outAr">اكتب موضوع وهتلاقي البرومبت بيتبني هنا...</div>
+        <label class="f" style="margin-top:16px">البرومبت بالإنجليزي (للصق في أدوات التوليد)</label>
+        <div class="out en" id="outEn">Your prompt will appear here...</div>
+        <div class="copyrow">
+          <button class="sbtn" data-copy="outAr">نسخ العربي</button>
+          <button class="sbtn" data-copy="outEn">نسخ الإنجليزي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="page" data-p="tools">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">مجانية 100%</div>
+      <h2>الأدوات <span style="color:var(--red)">السريعة</span></h2>
+      <p>أدوات يومية بتشتغل فورًا في المتصفح، من غير تحميل ولا تسجيل.</p>
+    </div>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>مولّد كلمات المرور</h3>
+        <div class="form">
+          <div style="display:flex;gap:12px;align-items:center">
+            <label class="f" style="margin:0;flex-shrink:0">الطول: <b id="pwLenV">16</b></label>
+            <input type="range" id="pwLen" min="6" max="40" value="16" style="flex:1;accent-color:var(--green)">
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.85rem;color:var(--muted)">
+            <label><input type="checkbox" id="pwSym" checked style="accent-color:var(--green)"> رموز</label>
+            <label><input type="checkbox" id="pwNum" checked style="accent-color:var(--green)"> أرقام</label>
+            <label><input type="checkbox" id="pwUp" checked style="accent-color:var(--green)"> حروف كبيرة</label>
+          </div>
+          <div class="out en" id="pwOut" style="min-height:auto"></div>
+          <div class="copyrow">
+            <button class="btn btn-g" id="pwGen" style="padding:11px 24px;font-size:.95rem">ولّد كلمة مرور</button>
+            <button class="sbtn" data-copy="pwOut">نسخ</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tool-ic r"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></div>
+        <h3>مولّد أكواد QR</h3>
+        <div class="form">
+          <input class="in" id="qrText" type="text" placeholder="اكتب رابط أو نص..." dir="auto">
+          <button class="btn btn-r" id="qrGen" style="padding:11px 24px;font-size:.95rem;align-self:start">ولّد الكود</button>
+          <div id="qrOut" style="display:none"><span class="qrbox"><img id="qrImg" width="220" height="220" alt="QR code"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 20h6M12 5v15"/></svg></div>
+        <h3>عداد الكلمات والحروف</h3>
+        <div class="form">
+          <textarea class="in" id="wcText" placeholder="اكتب أو الصق النص هنا..."></textarea>
+          <div class="counts">
+            <span class="count"><b id="cWords">0</b>كلمة</span>
+            <span class="count"><b id="cChars">0</b>حرف</span>
+            <span class="count"><b id="cNoSpace">0</b>بدون مسافات</span>
+            <span class="count"><b id="cRead">0</b>دقيقة قراءة</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tool-ic r"><svg viewBox="0 0 24 24"><path d="m8 3-5 4 5 4M3 7h13M16 21l5-4-5-4M21 17H8"/></svg></div>
+        <h3>محوّل النصوص والوحدات</h3>
+        <div class="form">
+          <textarea class="in" id="txText" placeholder="اكتب نص..."></textarea>
+          <div class="copyrow">
+            <button class="sbtn" data-tx="upper">UPPER</button>
+            <button class="sbtn" data-tx="lower">lower</button>
+            <button class="sbtn" data-tx="diac">إزالة التشكيل</button>
+            <button class="sbtn" data-tx="trim">تنظيف المسافات</button>
+          </div>
+          <label class="f" style="margin-top:8px">تحويل سريع</label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input class="in" id="unitVal" type="number" placeholder="0" style="max-width:120px">
+            <select class="in" id="unitType" style="max-width:170px">
+              <option value="kmmi">كم ← ميل</option>
+              <option value="mikm">ميل ← كم</option>
+              <option value="kglb">كجم ← رطل</option>
+              <option value="lbkg">رطل ← كجم</option>
+              <option value="cf">°C ← °F</option>
+              <option value="fc">°F ← °C</option>
+            </select>
+            <b id="unitOut" style="color:var(--green-d);font-size:1.05rem">—</b>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <div class="tool-ic g"><svg viewBox="0 0 24 24"><path d="M8 4 3 12l5 8M16 4l5 8-5 8"/></svg></div>
+        <h3>منسّق JSON</h3>
+        <div class="form">
+          <textarea class="in" id="jsonIn" dir="ltr" style="text-align:left;font-family:monospace;font-size:.82rem" placeholder='{"name":"ASG","tools":6}'></textarea>
+          <div class="copyrow">
+            <button class="btn btn-g" id="jsonFmt" style="padding:11px 24px;font-size:.95rem">نسّق</button>
+            <button class="sbtn" id="jsonMin">ضغط</button>
+            <button class="sbtn" data-copy="jsonOut">نسخ النتيجة</button>
+          </div>
+          <div class="out en" id="jsonOut" style="min-height:60px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="page" data-p="about">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="kicker">THE INTELLIGENCE COMPANY</div>
+      <h2>من نحن — <span style="color:var(--red)">ASG</span></h2>
+      <p>مجموعة شابة بتبني أدوات ذكية من أرض الواقع: بنحوّل الأفكار لمنتجات يستخدمها الناس كل يوم.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card" style="text-align:center">
+        <div class="tool-ic g" style="margin:0 auto 14px"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+        <h3>رؤيتنا</h3>
+        <p>نخلي التكنولوجيا الذكية في متناول أي حد، بالعربي، وبأدوات بسيطة تنجز من غير تعقيد.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="tool-ic r" style="margin:0 auto 14px"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg></div>
+        <h3>مشاريعنا</h3>
+        <p>مصنع تطبيقات ASG، المساعد الذكي للأندرويد، وبوت ASG على تليجرام — ولسه البداية.</p>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="tool-ic g" style="margin:0 auto 14px"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.6 5.6 0 0 1 12 6.5 5.6 5.6 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg></div>
+        <h3>وعدنا</h3>
+        <p>أدوات مجانية، أداء سريع، وتجربة محترمة. كل أداة بنطلقها بنستخدمها بنفسنا الأول.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="page" data-p="contact">
+  <div class="sec" style="max-width:640px;margin:0 auto">
+    <div class="sec-head">
+      <div class="kicker">خليك على تواصل</div>
+      <h2>تواصل <span style="color:var(--green)">معنا</span></h2>
+      <p>عندك فكرة، طلب تحويل، أو ملاحظة على أي أداة؟ كلمنا على واتساب وبنرد بسرعة.</p>
+    </div>
+    <div class="card" style="text-align:center;padding:40px">
+      <div class="tool-ic g" style="margin:0 auto 16px"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.9 8.9 0 0 1-3.8-.8L3 20l1.2-5.2a8 8 0 0 1-.7-3.3A8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3z"/></svg></div>
+      <h3 style="margin-bottom:6px">واتساب ASG</h3>
+      <p>أسرع طريقة توصل بينا — استفسارات، طلبات التحويل، واقتراحات الأدوات الجديدة.</p>
+      <a class="btn btn-g" href="https://wa.me/201208875054" target="_blank" rel="noopener" style="margin-top:8px">ابدأ المحادثة<svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <a href="#/" class="brand"><span class="asg" style="font-size:1.4rem">ASG</span><span class="sep" style="height:22px"></span><span class="tag" style="font-size:.5rem">The Intelligence<br>Company</span></a>
+    <div class="flinks">
+      <a href="#/apk">حوّل موقعك</a>
+      <a href="#/tools">الأدوات</a>
+      <a href="#/studio">استوديو الصور</a>
+      <a href="#/about">من نحن</a>
+    </div>
+    <small>© 2026 ASG — كل الأدوات مجانية</small>
+  </div>
+</footer>
+<script>
+const SUPA_URL="https://gsfopnsiyqiwthfvpbli.supabase.co";
+const SUPA_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4";
+/* ---------- router ---------- */
+const routes=["home","apk","studio","tools","assistant","about","contact"];
+function route(){
+  let r=(location.hash||"#/").replace("#/","").split("?")[0];
+  if(!routes.includes(r)) r="home";
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",p.dataset.p===r));
+  document.querySelectorAll(".links a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));
+  window.scrollTo({top:0});
+}
+window.addEventListener("hashchange",route);route();
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function copyText(txt,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent="تم النسخ ✔";setTimeout(()=>btn.textContent=o,1500)};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());}
+  else fallback();
+  function fallback(){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove();}
+}
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText($(b.dataset.copy).textContent,b)));
+/* ---------- templates + live preview ---------- */
+const TPLS=[
+ {id:"classic",name:"غامق كلاسيكي",sw:"linear-gradient(135deg,#12233F 55%,#D92D3F)",hero:"linear-gradient(140deg,#12233F,#1E3A5F)",btn:"#D92D3F",logo:"#D92D3F",nav:"#D92D3F",scr:"#fff"},
+ {id:"light",name:"فاتح أنيق",sw:"linear-gradient(135deg,#F4FAF7 55%,#0E9F63)",hero:"linear-gradient(140deg,#EAF6F0,#D8EFE3)",btn:"#0E9F63",logo:"#0E9F63",nav:"#0E9F63",scr:"#fff",darkText:true},
+ {id:"red",name:"أحمر ASG",sw:"linear-gradient(135deg,#8E1626,#E6394B)",hero:"linear-gradient(140deg,#8E1626,#D92D3F)",btn:"#101A2C",logo:"#D92D3F",nav:"#D92D3F",scr:"#fff"},
+ {id:"green",name:"أخضر احترافي",sw:"linear-gradient(135deg,#04573A,#12B76A)",hero:"linear-gradient(140deg,#04573A,#0E9F63)",btn:"#D92D3F",logo:"#0E9F63",nav:"#0E9F63",scr:"#fff"},
+ {id:"minimal",name:"مينيمال",sw:"linear-gradient(135deg,#2B3442 55%,#9AA7B5)",hero:"linear-gradient(140deg,#2B3442,#465364)",btn:"#101A2C",logo:"#2B3442",nav:"#2B3442",scr:"#fff"}
+];
+let selTpl="classic";
+const tplBox=$("tpls");
+TPLS.forEach(t=>{
+  const d=document.createElement("div");d.className="tpl"+(t.id===selTpl?" sel":"");d.dataset.id=t.id;
+  d.innerHTML=`<div class="sw" style="background:${t.sw}"></div><span>${t.name}</span>`;
+  d.addEventListener("click",()=>{selTpl=t.id;document.querySelectorAll(".tpl").forEach(x=>x.classList.toggle("sel",x.dataset.id===t.id));paintPreview()});
+  tplBox.appendChild(d);
+});
+function slug(s){s=(s||"").trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();let latin=s.replace(/[^a-z0-9 ]/g,"").replace(/\s+/g,"");if(!latin)latin="app";return latin.slice(0,14)}
+let pkgSuffix=Math.floor(1000+Math.random()*9000);
+function paintPreview(){
+  const t=TPLS.find(x=>x.id===selTpl);
+  const name=$("fName").value.trim()||"اسم تطبيقك هنا";
+  const url=$("fUrl").value.trim()||"https://your-site.com";
+  $("pvName").textContent=name;
+  $("pvUrl").textContent=url;
+  $("pvHero").style.background=t.hero;
+  $("pvBtn").style.background=t.btn;
+  $("pvLogo").style.background=t.logo;
+  if(!logoImg)$("pvLogo").textContent=(name.trim()[0]||"A");
+  document.querySelector("#pvNav .act").style.color=t.nav;
+  const dark=t.darkText;
+  $("pvName").style.color=dark?"#101A2C":"#fff";
+  $("pvUrl").style.color=dark?"#5B6B7F":"#a9bcd4";
+  $("pkg").textContent="com.asg."+slug($("fName").value)+pkgSuffix;
+}
+["fUrl","fName"].forEach(i=>$(i).addEventListener("input",paintPreview));
+let logoImg=null;
+$("fLogo").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f){logoImg=null;paintPreview();return}
+  const r=new FileReader();
+  r.onload=ev=>{
+    logoImg=ev.target.result;
+    $("pvLogo").innerHTML=`<img src="${logoImg}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+  };
+  r.readAsDataURL(f);
+});
+paintPreview();
+/* ---------- order submit ---------- */
+$("submitBtn").addEventListener("click",async()=>{
+  const url=$("fUrl").value.trim(),name=$("fName").value.trim();
+  const err=$("apkErr");err.classList.remove("show");
+  if(!/^https?:\/\/.+\..+/.test(url)){err.textContent="اكتب رابط صحيح يبدأ بـ https://";err.classList.add("show");return}
+  const btn=$("submitBtn");btn.disabled=true;btn.style.opacity=.6;
+  try{
+    const res=await fetch(SUPA_URL+"/rest/v1/rpc/submit_apk_order",{
+      method:"POST",
+      headers:{"apikey":SUPA_ANON,"Authorization":"Bearer "+SUPA_ANON,"Content-Type":"application/json"},
+      body:JSON.stringify({p_site_url:url,p_app_name:name||null,p_template:selTpl,p_package_name:$("pkg").textContent,p_has_logo:!!logoImg})
+    });
+    if(!res.ok)throw new Error("bad");
+    const id=await res.json();
+    $("okText").textContent="رقم طلبك #"+id+" — القالب: "+TPLS.find(t=>t.id===selTpl).name+" — المعرف: "+$("pkg").textContent+". هيتم تنفيذه بالترتيب وهنوصلك برابط التحميل.";
+    $("apkOk").classList.add("show");
+  }catch(e){
+    err.textContent="حصلت مشكلة في الإرسال، جرب تاني بعد شوية.";err.classList.add("show");
+  }
+  btn.disabled=false;btn.style.opacity=1;
+});
+/* ---------- password ---------- */
+function genPw(){
+  let ch="abcdefghijklmnopqrstuvwxyz";
+  if($("pwUp").checked)ch+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if($("pwNum").checked)ch+="0123456789";
+  if($("pwSym").checked)ch+="!@#$%^&*()-_=+[]{}";
+  const n=+$("pwLen").value;let out="";const a=new Uint32Array(n);crypto.getRandomValues(a);
+  for(let i=0;i<n;i++)out+=ch[a[i]%ch.length];
+  $("pwOut").textContent=out;
+}
+$("pwLen").addEventListener("input",()=>{$("pwLenV").textContent=$("pwLen").value;genPw()});
+["pwSym","pwNum","pwUp"].forEach(i=>$(i).addEventListener("change",genPw));
+$("pwGen").addEventListener("click",genPw);genPw();
+/* ---------- qr ---------- */
+$("qrGen").addEventListener("click",()=>{
+  const t=$("qrText").value.trim();if(!t)return;
+  $("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data="+encodeURIComponent(t);
+  $("qrOut").style.display="block";
+});
+/* ---------- word counter ---------- */
+$("wcText").addEventListener("input",()=>{
+  const t=$("wcText").value;
+  const w=(t.trim().match(/\S+/g)||[]).length;
+  $("cWords").textContent=w;$("cChars").textContent=t.length;
+  $("cNoSpace").textContent=t.replace(/\s/g,"").length;
+  $("cRead").textContent=w?Math.max(1,Math.round(w/200)):0;
+});
+/* ---------- text + units ---------- */
+document.querySelectorAll("[data-tx]").forEach(b=>b.addEventListener("click",()=>{
+  const el=$("txText");let t=el.value;const m=b.dataset.tx;
+  if(m==="upper")t=t.toUpperCase();
+  if(m==="lower")t=t.toLowerCase();
+  if(m==="diac")t=t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,"");
+  if(m==="trim")t=t.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  el.value=t;
+}));
+function conv(){
+  const v=parseFloat($("unitVal").value);if(isNaN(v)){$("unitOut").textContent="—";return}
+  const t=$("unitType").value;let r;
+  if(t==="kmmi")r=(v*0.621371).toFixed(2)+" ميل";
+  if(t==="mikm")r=(v*1.60934).toFixed(2)+" كم";
+  if(t==="kglb")r=(v*2.20462).toFixed(2)+" رطل";
+  if(t==="lbkg")r=(v*0.453592).toFixed(2)+" كجم";
+  if(t==="cf")r=(v*9/5+32).toFixed(1)+" °F";
+  if(t==="fc")r=((v-32)*5/9).toFixed(1)+" °C";
+  $("unitOut").textContent=r;
+}
+$("unitVal").addEventListener("input",conv);$("unitType").addEventListener("change",conv);
+/* ---------- json ---------- */
+$("jsonFmt").addEventListener("click",()=>{
+  try{$("jsonOut").textContent=JSON.stringify(JSON.parse($("jsonIn").value),null,2)}
+  catch(e){$("jsonOut").textContent="JSON غير صالح: "+e.message}
+});
+$("jsonMin").addEventListener("click",()=>{
+  try{$("jsonOut").textContent=JSON.stringify(JSON.parse($("jsonIn").value))}
+  catch(e){$("jsonOut").textContent="JSON غير صالح: "+e.message}
+});
+/* ---------- prompt studio ---------- */
+function buildPrompt(){
+  const s=$("pSubject").value.trim();
+  const st=$("pStyle").value.split("|"),li=$("pLight").value.split("|"),co=$("pColor").value.split("|"),an=$("pAngle").value.split("|");
+  const ex=$("pExtra").value.trim();
+  if(!s){$("outAr").textContent="اكتب موضوع وهتلاقي البرومبت بيتبني هنا...";$("outEn").textContent="Your prompt will appear here...";return}
+  $("outAr").textContent=`صورة ${st[1]} لـ ${s}، بإضاءة ${li[1]}، ألوان ${co[1]}، وزاوية ${an[1]}${ex?"، مع "+ex:""}، بجودة عالية وتفاصيل دقيقة.`;
+  $("outEn").textContent=`${st[0]} of ${s}, ${li[0]}, ${co[0]}, ${an[0]}${ex?", "+ex:""}, high quality, highly detailed`;
+}
+["pSubject","pExtra"].forEach(i=>$(i).addEventListener("input",buildPrompt));
+["pStyle","pLight","pColor","pAngle"].forEach(i=>$(i).addEventListener("change",buildPrompt));
+</script>
+</body>
+</html>
