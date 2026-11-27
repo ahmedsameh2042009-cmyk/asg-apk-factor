@@ -1,0 +1,52 @@
+name: Build APK
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:    { description: 'Unique job id', required: true }
+      url:       { description: 'Website URL', required: true }
+      app_name:  { description: 'App name', required: true }
+      template:  { description: 'Template 1-5', required: false, default: '1' }
+      logo_url:  { description: 'Optional logo image URL (any size/format)', required: false, default: '' }
+concurrency: { group: build-${{ inputs.job_id }} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Validate inputs
+        env: { URL: '${{ inputs.url }}', NAME: '${{ inputs.app_name }}', JOB: '${{ inputs.job_id }}' }
+        run: |
+          case "$URL" in http://*|https://*) ;; *) echo "URL must start with http(s)://"; exit 1;; esac
+          echo "$JOB" | grep -Eq '^[A-Za-z0-9_-]{4,40}$' || { echo bad job id; exit 1; }
+      - name: Prepare icon + app id
+        env:
+          URL: '${{ inputs.url }}'
+          NAME: '${{ inputs.app_name }}'
+          JOB: '${{ inputs.job_id }}'
+          LOGO: '${{ inputs.logo_url }}'
+          TPL: '${{ inputs.template }}'
+        run: |
+          pip install pillow cairosvg >/dev/null
+          case "$TPL" in 1) C='#1A73E8';; 2) C='#0F9D58';; 3) C='#111111';; 4) C='#D93025';; 5) C='#7B1FA2';; *) TPL=1; C='#1A73E8';; esac
+          python3 scripts/make_icon.py --site "$URL" --logo "$LOGO" --name "$NAME" --color "$C" --out app/src/main/res
+          echo "APP_ID=$(python3 scripts/app_id.py "$URL" "$JOB")" >> $GITHUB_ENV
+          echo "TPL=$TPL" >> $GITHUB_ENV
+      - name: Keystore
+        env: { KS: '${{ secrets.KEYSTORE_B64 }}', KP: '${{ secrets.KEYSTORE_PASS }}' }
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > app/release.jks; echo "KSPASS=$KP" >> $GITHUB_ENV
+          else keytool -genkeypair -keystore app/release.jks -storepass android -keypass android -alias asg -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ASG"; echo "KSPASS=android" >> $GITHUB_ENV; fi
+      - name: Build
+        env: { URL: '${{ inputs.url }}', NAME: '${{ inputs.app_name }}' }
+        run: gradle --no-daemon :app:assembleRelease -PappId="$APP_ID" -PappUrl="$URL" -PappName="$NAME" -Ptemplate="$TPL" -PksPass="$KSPASS" -PksFile=release.jks
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}', JOB: '${{ inputs.job_id }}', NAME: '${{ inputs.app_name }}', URL: '${{ inputs.url }}' }
+        run: |
+          mv app/build/outputs/apk/release/app-release.apk "app-$JOB.apk"
+          gh release create "job-$JOB" "app-$JOB.apk" --title "$NAME" --notes "id=$APP_ID url=$URL template=$TPL"
