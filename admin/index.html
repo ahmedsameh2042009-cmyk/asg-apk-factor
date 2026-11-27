@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم بوت ASG</title>
+<style>
+:root{--g:#1f4e3d;--g2:#2e7d4f;--r:#c0392b;--bg:#f5f2eb;--card:#fff;--line:#e3ded3;--tx:#1c1c1c;--mu:#6b6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.5}
+header{background:var(--g);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}
+header h1 span{color:#f3b8b0}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+.login h2{margin:0 0 6px}
+.login p{color:var(--mu);margin:0 0 18px;font-size:14px}
+input[type=password]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;text-align:center;direction:ltr}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--g);color:#fff}
+button:hover{background:var(--g2)}
+button.ghost{background:transparent;color:#fff;border:1px solid #ffffff66;padding:8px 14px}
+button.red{background:var(--r)}button.red:hover{background:#a5301f}
+button.sm{padding:6px 12px;font-size:13px}
+.login button{width:100%;margin-top:12px}
+.err{color:var(--r);min-height:22px;margin-top:10px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card b{display:block;font-size:28px;color:var(--g)}
+.card span{color:var(--mu);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:18px}
+.panel h3{margin:0 0 12px;font-size:16px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;direction:ltr}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.bar i{display:block;width:100%;background:var(--g2);border-radius:6px 6px 0 0;min-height:2px}
+.bar small{font-size:10px;color:var(--mu);margin-top:4px;white-space:nowrap}
+.bar em{font-style:normal;font-size:11px;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mu);font-weight:600;font-size:12px}
+.tbl{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#e3f0e6;color:var(--g2)}
+.tag.b{background:#f7dcd8;color:var(--r)}
+.note{color:var(--mu);font-size:12px;margin-top:10px}
+.top{display:flex;gap:8px;align-items:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <h2>لوحة تحكم بوت <span style="color:var(--r)">ASG</span></h2>
+  <p>للمالك فقط. اكتب الباسورد.</p>
+  <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
+  <button id="go">دخول</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>لوحة تحكم بوت <span>ASG</span></h1>
+    <div class="top"><small id="upd"></small><button class="ghost" id="ref">تحديث</button><button class="ghost" id="out">خروج</button></div>
+  </header>
+  <div class="wrap">
+    <div class="cards" id="cards"></div>
+    <div class="panel"><h3>النشاط في آخر 14 يوم (رسايل المستخدمين)</h3><div class="bars" id="bars"></div></div>
+    <div class="panel"><h3>المستخدمين</h3><div class="tbl"><table><thead><tr>
+      <th>#</th><th>الاسم</th><th>أول استخدام</th><th>آخر نشاط</th><th>رسايل</th><th>💬 محادثة</th><th>🎨 صور</th><th>🖼️ صور مهام</th><th>📋 مهام</th><th>⏰ تذكيرات</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="note">أرقام وإحصائيات بس. محتوى رسايل المستخدمين مش بيظهر هنا نهائياً. التذكيرات = اللي لسه محفوظ منها. الحظر بيخلي البوت يتجاهل المستخدم.</div></div>
+  </div>
+</div>
+
+<script>
+const API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/admin";
+const $ = (id) => document.getElementById(id);
+const AR = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (d) => d ? new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(d)) : "-";
+let pw = sessionStorage.getItem("asg_admin_pw") || "", timer = null;
+
+async function call(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pw, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "حصلت مشكلة");
+  return j;
+}
+function render(d) {
+  const t = d.totals;
+  const cards = [["المستخدمين", t.users], ["نشطين آخر 24 ساعة", t.active_24h], ["إجمالي الرسايل", t.messages], ["محادثات", t.chats], ["صور اتعملت", t.images], ["صور مهام", t.task_images], ["مهام", t.tasks], ["تذكيرات", t.reminders], ["محظورين", t.blocked]];
+  $("cards").innerHTML = cards.map(([l, v]) => `<div class="card"><b>${AR(v)}</b><span>${l}</span></div>`).join("");
+  const max = Math.max(1, ...d.daily.map((x) => x.messages));
+  $("bars").innerHTML = d.daily.length ? d.daily.map((x) => `<div class="bar"><em>${AR(x.messages)}</em><i style="height:${Math.max(2, (x.messages / max) * 105)}px"></i><small>${AR(x.day.slice(8, 10))}/${AR(x.day.slice(5, 7))}</small></div>`).join("") : "<small>مفيش بيانات لسه</small>";
+  $("rows").innerHTML = d.users.map((u, i) => `<tr>
+    <td>${AR(i + 1)}</td><td><b>${esc(u.name) || "(من غير اسم)"}</b></td><td>${fmt(u.first_seen)}</td><td>${fmt(u.last_seen)}</td>
+    <td>${AR(u.user_msgs)}</td><td>${AR(u.chats)}</td><td>${AR(u.images)}</td><td>${AR(u.task_images)}</td><td>${AR(u.tasks)}</td><td>${AR(u.reminders)}</td>
+    <td>${u.blocked ? '<span class="tag b">محظور</span>' : '<span class="tag">شغال</span>'}</td>
+    <td><button class="sm ${u.blocked ? "" : "red"}" data-id="${u.chat_id}" data-a="${u.blocked ? "unblock" : "block"}">${u.blocked ? "فك الحظر" : "حظر"}</button></td></tr>`).join("");
+  $("upd").textContent = "آخر تحديث: " + fmt(d.now);
+}
+async function load(extra) {
+  try {
+    const d = await call(extra || { action: "stats" });
+    $("login").classList.add("hide"); $("app").classList.remove("hide");
+    sessionStorage.setItem("asg_admin_pw", pw);
+    render(d);
+    clearInterval(timer); timer = setInterval(() => load().catch(() => {}), 60000);
+  } catch (e) {
+    if (!$("app").classList.contains("hide") && e.message !== "الباسورد غلط") { alert(e.message); return; }
+    sessionStorage.removeItem("asg_admin_pw"); $("app").classList.add("hide"); $("login").classList.remove("hide"); $("err").textContent = e.message; clearInterval(timer);
+  }
+}
+$("go").onclick = () => { pw = $("pw").value; $("err").textContent = ""; load(); };
+$("pw").onkeydown = (e) => { if (e.key === "Enter") $("go").click(); };
+$("ref").onclick = () => load();
+$("out").onclick = () => { sessionStorage.removeItem("asg_admin_pw"); pw = ""; location.reload(); };
+$("rows").onclick = (e) => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  if (b.dataset.a === "block" && !confirm("تحظر المستخدم ده؟ البوت هيتجاهله.")) return;
+  load({ action: b.dataset.a, chat_id: Number(b.dataset.id) });
+};
+if (pw) load();
+</script>
+</body>
+</html>
