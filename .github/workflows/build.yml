@@ -7,7 +7,7 @@ on:
       app_name:  { description: 'App name', required: true }
       template:  { description: 'Template 1-5', required: false, default: '1' }
       logo_url:  { description: 'Optional logo image URL (any size/format)', required: false, default: '' }
-concurrency: { group: build-${{ inputs.job_id }} }
+concurrency: { group: 'build-${{ inputs.job_id }}' }
 permissions: { contents: write }
 jobs:
   build:
