@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>كويز</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--ac:#38bdf8;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:1.25rem;margin:8px 0 2px}.sub{color:var(--mut);font-size:.9rem;margin-bottom:14px}
+.q{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}.qt{font-weight:600;margin-bottom:10px}
+.o{display:block;width:100%;text-align:right;background:#0b1220;color:var(--tx);border:2px solid transparent;border-radius:10px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.o.sel{border-color:var(--ac)}.o.ok{border-color:var(--ok);background:#052e16}.o.bad{border-color:var(--bad);background:#450a0a}.o:disabled{cursor:default}
+.why{color:var(--mut);font-size:.9rem;margin-top:8px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#0f172ae6;padding:10px 14px;text-align:center;backdrop-filter:blur(6px)}
+button.go{background:var(--ac);color:#04121f;border:0;border-radius:12px;padding:12px 28px;font:inherit;font-weight:700;cursor:pointer}button.go:disabled{opacity:.5}
+.score{text-align:center;background:var(--card);border-radius:14px;padding:18px;margin:12px 0;font-size:1.3rem;font-weight:700}
+.msg{text-align:center;color:var(--mut);margin-top:40px}
+</style>
+</head>
+<body>
+<main id="app"><div class="msg">بحمّل الكويز…</div></main>
+<div class="bar" id="bar" hidden><button class="go" id="btn">أنهي وشوف النتيجة</button></div>
+<script>
+const API="https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/quiz";
+const id=new URLSearchParams(location.search).get("id")||"";
+const app=document.getElementById("app"),bar=document.getElementById("bar"),btn=document.getElementById("btn");
+let data=null,ans=[],done=false;
+const L=["أ","ب","ج","د"];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function render(res){
+  app.textContent="";
+  app.append(el("h1","",data.title),el("div","sub",res?"":"اختار إجابة لكل سؤال ثم اضغط إنهاء"));
+  if(res){const p=Math.round(res.score/res.total*100);app.append(el("div","score",`النتيجة: ${res.score} من ${res.total} (${p}%) ${p>=80?"🔥":p>=50?"👍":"💪"}`))}
+  data.questions.forEach((q,i)=>{
+    const box=el("div","q");box.append(el("div","qt",`${i+1}. ${q.q}`));
+    q.options.forEach((o,k)=>{
+      const b=el("button","o",`${L[k]}) ${o}`);b.type="button";
+      if(res){b.disabled=true;const r=res.results[i];if(k===r.right)b.classList.add("ok");else if(k===r.chosen)b.classList.add("bad")}
+      else{if(ans[i]===k)b.classList.add("sel");b.onclick=()=>{ans[i]=k;render()}}
+      box.append(b)});
+    if(res){const r=res.results[i];box.append(el("div","why",(r.correct?"✅ صح. ":r.chosen<0?"⚠️ ما جاوبتش. ":"❌ غلط. ")+(r.why||"")))}
+    app.append(box)});
+  bar.hidden=false;
+  if(res){btn.textContent="جرب تاني";btn.disabled=false;btn.onclick=()=>{ans=[];done=false;render()}}
+  else{const n=ans.filter(x=>x!==undefined).length;btn.disabled=n<1;btn.textContent=`أنهي وشوف النتيجة (${n}/${data.questions.length})`;btn.onclick=submit}
+  if(res)window.scrollTo(0,0);
+}
+async function submit(){
+  if(done)return;
+  const un=data.questions.length-ans.filter(x=>x!==undefined).length;
+  if(un>0&&!confirm(`لسه ${un} سؤال من غير إجابة. تنهي كده؟`))return;
+  done=true;btn.disabled=true;btn.textContent="بحسب…";
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,answers:data.questions.map((_,i)=>ans[i]===undefined?-1:ans[i])})});
+    const j=await r.json();if(!r.ok)throw 0;render(j)
+  }catch(e){done=false;btn.disabled=false;btn.textContent="حصلت مشكلة، جرب تاني"}
+}
+(async()=>{
+  try{
+    const r=await fetch(API+"?id="+encodeURIComponent(id));
+    if(!r.ok){app.innerHTML="";app.append(el("div","msg","الكويز ده مش موجود أو الرابط غلط."));return}
+    data=await r.json();render()
+  }catch(e){app.innerHTML="";app.append(el("div","msg","معرفتش أحمّل الكويز. جرب تاني."))}
+})();
+</script>
+</body>
+</html>
