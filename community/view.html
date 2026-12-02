@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>موقع من ASG Commons</title>
+<style>html,body{margin:0;height:100%;background:#0d1512;font-family:Tajawal,system-ui,sans-serif}
+#bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0d1512;color:#efe6d2;font-size:13px;border-bottom:2px solid #e9a23b}
+#bar a{color:#e9a23b;text-decoration:none;font-weight:700}iframe{border:0;width:100%;height:calc(100% - 36px);background:#fff;display:block}
+#m{color:#efe6d2;padding:40px;text-align:center}</style></head><body>
+<div id="bar"><span>صُنع بالذكاء الاصطناعي داخل <b>ASG Commons</b> · المحتوى مش مراجَع</span><a href="./">اعمل موقعك</a></div>
+<div id="m">جارٍ التحميل…</div>
+<script>
+const id=new URLSearchParams(location.search).get('s')||'';
+fetch('https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/community?action=site&id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+ if(!j.html){document.getElementById('m').textContent='الموقع ده مش موجود.';return}
+ document.title=j.title||document.title;document.getElementById('m').remove();
+ const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals');f.srcdoc=j.html;document.body.appendChild(f);
+}).catch(()=>{document.getElementById('m').textContent='تعذّر التحميل.'});
+</script></body></html>
