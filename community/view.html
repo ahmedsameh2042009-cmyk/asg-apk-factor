@@ -10,6 +10,6 @@ const id=new URLSearchParams(location.search).get('s')||'';
 fetch('https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/community?action=site&id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
  if(!j.html){document.getElementById('m').textContent='الموقع ده مش موجود.';return}
  document.title=j.title||document.title;document.getElementById('m').remove();
- const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals');f.srcdoc=j.html;document.body.appendChild(f);
+ const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups allow-modals');f.srcdoc=j.html;document.body.appendChild(f);
 }).catch(()=>{document.getElementById('m').textContent='تعذّر التحميل.'});
 </script></body></html>
