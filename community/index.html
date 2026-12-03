@@ -173,7 +173,7 @@ function cpy(b){navigator.clipboard.writeText(b.nextSibling.textContent);b.textC
 function add(m){const d=document.createElement('div');const u=m.role==='user';d.className='m '+(u?'u':'f');
  let h=(u?'':'<div class="who">'+esc(m.friend)+'</div>')+fmt(m.content);
  if(m.link&&m.kind==='image')h+='<a href="'+esc(m.link)+'" target="_blank"><img src="'+esc(m.link)+'" alt=""></a><a class="lk" href="'+esc(m.link)+'" target="_blank">رابط الصورة</a>';
- else if(m.link)h+='<a class="lk" href="'+esc(m.link)+'" target="_blank">افتح الموقع ↗<br><small dir="ltr">'+esc(m.link)+'</small></a>';
+ else if(m.link)h+=(m.logo?'<div style="display:flex;align-items:center;gap:12px;margin-top:10px"><img src="'+esc(m.logo)+'" alt="logo" style="width:64px;height:64px;margin:0;border-radius:12px;background:#fff"><a href="'+esc(m.logo)+'" target="_blank" download style="color:var(--saf);font-weight:700">حمّل اللوجو (SVG)</a></div>':'')+'<a class="lk" href="'+esc(m.link)+'" target="_blank">افتح الموقع ↗<br><small dir="ltr">'+esc(m.link)+'</small></a>';
  d.innerHTML=h;$('msgs').appendChild(d)}
 function scr(){const e=$('msgs');e.scrollTop=e.scrollHeight}
 async function send(){if(busy)return;const t=$('tx').value.trim();if(!t)return;
