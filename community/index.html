@@ -124,7 +124,7 @@ h2{font-size:clamp(30px,4.5vw,52px);margin-bottom:10px}.sub{color:var(--sand2);m
   <div class="tabs"><button id="t1" class="on" onclick="tab(1)">دخول</button><button id="t2" onclick="tab(2)">حساب جديد</button></div>
   <div id="nm" style="display:none"><label>اسمك</label><input id="name" maxlength="30" autocomplete="name"></div>
   <label>اسم المستخدم (إنجليزي)</label><input id="un" dir="ltr" autocomplete="username" maxlength="20">
-  <label>كلمة السر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">
+  <label>كلمة السر (8 حروف على الأقل)</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"><div style="font-size:13px;color:var(--sand2);margin:-6px 0 10px">مفيش استرجاع لكلمة السر: لو نسيتها هتعمل حساب جديد.</div>
   <div class="err" id="er"></div>
   <button class="btn" style="width:100%" onclick="doAuth()" id="go">دخول</button>
 </div></div>
