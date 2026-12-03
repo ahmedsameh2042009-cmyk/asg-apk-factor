@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Cyber Racing</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0b0b1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+        h1 {
+            margin: 5px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            font-size: 24px;
+        }
+        canvas {
+            border: 4px solid #ff00ff;
+            box-shadow: 0 0 20px #ff00ff, inset 0 0 20px #ff00ff;
+            background: #11112b;
+        }
+        #score {
+            font-size: 20px;
+            margin-top: 10px;
+            color: #00ff00;
+            text-shadow: 0 0 8px #00ff00;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>NEON RACER</h1>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('score');
+
+    let score = 0;
+    let gameOver = false;
+
+    // Player car
+    let player = {
+        x: 180,
+        y: 480,
+        width: 40,
+        height: 70,
+        speed: 6,
+        color: '#00ffff'
+    };
+
+    // Obstacles array
+    let obstacles = [];
+    let roadLinesOffset = 0;
+
+    // Controls
+    let keys = {
+        ArrowLeft: false,
+        ArrowRight: false
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (keys.hasOwnProperty(e.code)) keys[e.code] = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (keys.hasOwnProperty(e.code)) keys[e.code] = false;
+    });
+
+    function spawnObstacle() {
+        const lanes = [65, 145, 225, 305];
+        const laneX = lanes[Math.floor(Math.random() * lanes.length)];
+        const colors = ['#ff0055', '#ffff00', '#00ff66', '#ff6600'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        
+        obstacles.push({
+            x: laneX,
+            y: -100,
+            width: 40,
+            height: 70,
+            speed: 4 + Math.random() * 3,
+            color: color
+        });
+    }
+
+    let spawnTimer = 0;
+
+    function update() {
+        if (gameOver) return;
+
+        // Move player
+        if (keys.ArrowLeft && player.x > 50) {
+            player.x -= player.speed;
+        }
+        if (keys.ArrowRight && player.x < canvas.width - 90) {
+            player.x += player.speed;
+        }
+
+        // Road animation
+        roadLinesOffset += 5;
+        if (roadLinesOffset > 40) roadLinesOffset = 0;
+
+        // Spawn obstacles
+        spawnTimer++;
+        if (spawnTimer > 50) {
+            spawnObstacle();
+            spawnTimer = 0;
+        }
+
+        // Update obstacles
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            obstacles[i].y += obstacles[i].speed;
+
+            // Collision detection (AABB)
+            if (
+                player.x < obstacles[i].x + obstacles[i].width &&
+                player.x + player.width > obstacles[i].x &&
+                player.y < obstacles[i].y + obstacles[i].height &&
+                player.y + player.height > obstacles[i].y
+            ) {
+                gameOver = true;
+            }
+
+            // Remove off-screen obstacles
+            if (obstacles[i].y > canvas.height) {
+                obstacles.splice(i, 1);
+                score += 10;
+                scoreDisplay.innerText = `Score: ${score}`;
+            }
+        }
+    }
+
+    function draw() {
+        // Clear screen
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Road background borders
+        ctx.fillStyle = '#1a1a3a';
+        ctx.fillRect(40, 0, 320, canvas.height);
+
+        // Draw glowing road lanes
+        ctx.strokeStyle = '#ff00ff';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([20, 20]);
+        ctx.lineDashOffset = -roadLinesOffset;
+        
+        ctx.beginPath();
+        ctx.moveTo(140, 0);
+        ctx.lineTo(140, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(260, 0);
+        ctx.lineTo(260, canvas.height);
+        ctx.stroke();
+
+        ctx.setLineDash([]); // Reset line dash
+
+        // Draw Player Car with Neon Glow
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = player.color;
+        ctx.fillStyle = player.color;
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+
+        // Draw Obstacle Cars
+        for (let obs of obstacles) {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = obs.color;
+            ctx.fillStyle = obs.color;
+            ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        }
+
+        ctx.shadowBlur = 0; // Reset shadow
+
+        // Game Over Screen
+        if (gameOver) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ff0055';
+            ctx.font = '30px Arial';
+            ctx.textAlign = 'center';
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#ff0055';
+            ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 20);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '16px Arial';
+            ctx.shadowBlur = 0;
+            ctx.fillText('Refresh page to restart', canvas.width / 2, canvas.height / 2 + 20);
+        }
+    }
+
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    loop();
+</script>
+
+</body>
+</html>
