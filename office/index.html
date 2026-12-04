@@ -60,6 +60,18 @@
     padding:0 15px;font-weight:800;font-size:13px;font-family:inherit;box-shadow:0 3px 0 #8c6f14}
   button#send:active{transform:translateY(1px);box-shadow:0 2px 0 #8c6f14}
   button#send[disabled]{opacity:.45;box-shadow:none}
+  .modes{display:flex;gap:6px;margin:0 0 7px}
+  .modebtn{flex:1;font:700 12px/1 inherit;padding:9px 8px;border-radius:11px;border:1px solid var(--line);
+    background:#101720;color:#c7d2de;font-family:inherit}
+  .modebtn.on{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1a1408;border-color:transparent;box-shadow:0 2px 0 #8c6f14}
+  .picker{display:none;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 7px}
+  .picker.on{display:flex}
+  .picker::-webkit-scrollbar{display:none}
+  .pk{flex:0 0 auto;font:700 11px/1 inherit;padding:7px 10px;border-radius:999px;border:1px solid var(--line);
+    background:#0f151d;color:#b9c5d2;font-family:inherit;display:flex;align-items:center;gap:5px}
+  .pk.on{border-color:var(--gold);background:var(--gold2);color:#1a1408}
+  .pk i{width:7px;height:7px;border-radius:50%;display:block}
+  .chain{font-size:10.5px;color:#8fa0b2;margin:2px 0 0}
   .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;font-size:11px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);
@@ -110,6 +122,11 @@
       <h2>شغل المكتب</h2>
       <button id="closeSheet" class="x" type="button" aria-label="إغلاق">✕</button>
     </div>
+    <div class="modes">
+      <button class="modebtn on" id="mSingle" type="button">طلب فردي · موظف واحد</button>
+      <button class="modebtn" id="mGroup" type="button">عمل جماعي · سلسلة</button>
+    </div>
+    <div class="picker on" id="picker"></div>
     <div class="composer">
       <input id="order" type="text" placeholder="اكتب أمرك للمكتب… مثال: اعمل صفحة هبوط لورشة خشب" autocomplete="off">
       <button id="send">أرسل</button>
@@ -6119,6 +6136,29 @@ else
     d.className = "emp " + (cls||"");
     d.querySelector(".st").textContent = label||"";
   }
+  var pickerEl = document.getElementById("picker");
+  var mSingle = document.getElementById("mSingle"), mGroup = document.getElementById("mGroup");
+  EMP.forEach(function(e){
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "pk-" + e.id;
+    b.className = "pk" + (e.id === pickId ? " on" : "");
+    b.innerHTML = '<i style="background:#' + e.color.toString(16).padStart(6,"0") + '"></i>' + e.short;
+    b.onclick = function(){
+      pickId = e.id;
+      [].forEach.call(pickerEl.children, function(x){ x.className = "pk"; });
+      b.className = "pk on";
+      toast("الطلب الفردي هيروح لـ " + e.name);
+    };
+    pickerEl.appendChild(b);
+  });
+  function setMode(m){
+    pickMode = m;
+    mSingle.className = "modebtn" + (m === "single" ? " on" : "");
+    mGroup.className = "modebtn" + (m === "group" ? " on" : "");
+    pickerEl.className = "picker" + (m === "single" ? " on" : "");
+  }
+  mSingle.onclick = function(){ setMode("single"); };
+  mGroup.onclick = function(){ setMode("group"); };
   function logLine(who, txt){
     var div = document.createElement("div");
     var time = new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
@@ -6139,6 +6179,7 @@ else
 
   // ---------------- work flow ----------------
   var busy = false, round = null;
+  var pickMode = "single", pickId = "dev";
   var ROUTES = [
     { id:"dev",        re:/موقع|صفحة|صفحه|تطبيق|كود|برمج|باج|عطل|اصلاح|إصلاح|html|css|api|ويب|لاندنج|هبوط/i },
     { id:"writer",     re:/سكريبت|سيناريو|قصة|قصه|نصوص|مقال|محتوى|احكي|كلام الفيديو/i },
@@ -6171,22 +6212,32 @@ else
       })
       .catch(function(){ return { output:"", error:"offline" }; });
   }
-  function buildSite(order){
-    return apiPost(BUILD_API, { action:"build", order:order, prevId: lastSiteId || "" })
+  function buildSite(order, content){
+    return apiPost(BUILD_API, { action:"build", order:order, content: content || "",
+                                prevId: (content ? "" : (lastSiteId || "")) })
       .then(function(res){
         if (res && res.id) lastSiteId = res.id;
         return res;
       })
       .catch(function(){ return { mode:"sim", output:"", error:"offline" }; });
   }
+  function wantedCount(order){
+    var m = String(order || "").match(/[0-9٠-٩]{2,3}/g) || [];
+    var nums = m.map(function(x){
+      var latin = x.replace(/[٠-٩]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
+      return parseInt(latin, 10);
+    }).filter(function(n){ return n >= 10 && n <= 200; });
+    return nums.length ? Math.max.apply(null, nums) : 0;
+  }
   function askWork(role, order){
-    return apiPost(API, { action:"work", role:role, order:order });
+    return apiPost(API, { action:"work", role:role, order:order, count: wantedCount(order) });
   }
 
   function assign(id, order){
     focusOn(id, 26000);
     setStatus(id, "busy", "رايح للمكتب");
     chars[id].status = "toDesk"; chars[id].carry = false;
+    chars[id].task = order;
     walkTo(id, seatTile(id));
     logLine(chars[id].def.short, "خد الأمر ورايح مكتبه");
   }
@@ -6207,13 +6258,30 @@ else
         if (p >= 1) clearInterval(tick);
       }, 140);
       // finish only when BOTH the animation timer and the model answer are back
-      var apiPromise = (id === "dev" ? buildSite(round.order) : askWork(id, round.order)).then(function(res){
+      var myTask = c.task || round.order;
+      var myContent = (round.mode === "group" && round.prevText) ? round.prevText : "";
+      var apiPromise = (id === "dev" ? buildSite(myTask, myContent) : askWork(id, myTask)).then(function(res){
         round.results[id] = res;
+        if (res && res.output) round.prevText = res.output;
         if (res.mode) modeLabel(res.mode === "gemini" ? "gemini" : "sim");
         return res;
       });
       var timerPromise = new Promise(function(res){ setTimeout(res, c.workDur); });
       Promise.all([apiPromise, timerPromise]).then(function(){ clearInterval(tick); finishWork(id); });
+    } else if (c.status === "toNext"){
+      var nx = chars[c.nextId];
+      c.status = "handover"; c.carry = false;
+      if (nx){ nx.carry = true; }
+      setStatus(id, "", "سلّم");
+      logLine(c.def.short, "سلّم الورق لـ " + (nx ? nx.def.short : "زميله"));
+      if (nx){
+        setStatus(c.nextId, "busy", "استلم الورق");
+        var nextIdx = round ? round.chain.indexOf(c.nextId) : -1;
+        setTimeout(function(){ if (nextIdx >= 0 && round) startStep(nextIdx); }, 650);
+      }
+      setTimeout(function(){
+        if (c.status === "handover"){ c.status = "idle"; setStatus(id, "", "فاضي"); }
+      }, 2800);
     } else if (c.status === "toManager"){
       c.status = "deliver"; c.carry = false;
       if (c.rig){ c.rig.typing = false; c.rig.forcePose = "handover"; }
@@ -6227,13 +6295,33 @@ else
         setStatus(id, "", "فاضي");
         setTimeout(function(){ if (chars[id].status === "back") chars[id].status = "idle"; }, 5000);
       }, 700);
-      maybeAssemble();
+      if (round && round.mode === "single"){
+        setTimeout(function(){
+          if (!round) return;
+          showResult();
+          setStatus("pm", "busy", "النتيجة جاهزة");
+          logLine("المدير", "عرض النتيجة");
+          busy = false; sendEl.disabled = false;
+          round = null;
+        }, 1100);
+      } else {
+        maybeAssemble();
+      }
     }
   }
   function finishWork(id){
     var c = chars[id];
-    c.status = "toManager"; c.carry = true;
     c.bar.visible = false; c.barBg.visible = false;
+    var i = round ? round.chain.indexOf(id) : -1;
+    var nextId = (round && round.mode === "group" && i >= 0 && i < round.chain.length - 1) ? round.chain[i+1] : null;
+    if (nextId){
+      c.status = "toNext"; c.carry = true; c.nextId = nextId;
+      setStatus(id, "busy", "رايح يسلّم لـ " + chars[nextId].def.short);
+      logLine(c.def.short, "خلّص، وماشي يسلّم الورق لـ " + chars[nextId].def.short);
+      walkTo(id, seatTile(nextId));
+      return;
+    }
+    c.status = "toManager"; c.carry = true;
     setStatus(id, "busy", "رايح للمدير");
     walkTo(id, managerApproach());
     logLine(c.def.short, "خلّص وماشي للمدير");
@@ -6284,10 +6372,15 @@ else
   function showResult(){
     if (peekEl) peekEl.classList.add("hasnew");
     var parts = ['<h3>النتيجة النهائية · شركة ASG</h3>'];
-    var mode = (round.manager && round.manager.mode) || "sim";
+    var firstId = round.chain && round.chain[0];
+    var mode = (round.manager && round.manager.mode) || (round.results[firstId] && round.results[firstId].mode) || "sim";
     parts.push('<div class="note">'+(mode === "gemini" ? "اتعملت بموديل Gemini."
       : "وضع تجريبي: النصوص دي من موديل محاكاة جوّه السيرفر، مش من ذكاء اصطناعي حقيقي. أول ما مفتاحك يوصل بتتحول لوحدها.")+'</div>');
     parts.push('<div class="sec"><div class="who">الأمر</div><div class="body">'+escapeHtml(round.order)+'</div></div>');
+    if (round.mode === "group" && round.chain && round.chain.length > 1){
+      parts.push('<div class="chain">السلسلة: ' +
+        round.chain.map(function(id){ return chars[id].def.short; }).join(" ← ") + '</div>');
+    }
     round.need.forEach(function(id){
       var res = round.results[id] || {};
       parts.push('<div class="sec"><div class="who">'+chars[id].def.name+'</div><div class="body">'+
@@ -6308,37 +6401,105 @@ else
             '<div class="note" style="margin-top:6px">لينك حقيقي، بيفتح على أي متصفح.</div></div>'
           : '')+'</div>');
     });
-    parts.push('<div class="sec"><div class="who">تجميع المدير</div><div class="body">'+
-      mdLite((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
+    if (round.mode === "single"){
+      var who = chars[round.chain[0]].def.name;
+      parts.push('<div class="sec"><div class="who">المدير</div><div class="body">'+
+        'طلب فردي: الشغل ده عمله ' + escapeHtml(who) + ' لوحده، من غير سلسلة.'+'</div></div>');
+    } else {
+      parts.push('<div class="sec"><div class="who">تجميع المدير</div><div class="body">'+
+        mdLite((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
+    }
     resultEl.innerHTML = parts.join("");
     resultEl.classList.add("on");
     resultEl.scrollIntoView({behavior:"smooth", block:"start"});
   }
 
-  function startOrder(text){
+  // ---- chain planning: the manager decides who does what, in order ----
+  function fallbackChain(order){
+    var wantsContent = /سكريبت|سيناريو|قصة|قصه|نص|نصوص|مقال|محتوى|فكرة|فكره|افكار|أفكار|فيديو|حلقة|حلقه/.test(order);
+    var wantsResearch = /بحث|ابحث|دوّر|دور|مصادر|معلوم|معلومات|تحليل|سوق|منافس/.test(order);
+    var wantsSite = /موقع|صفحة|صفحه|تطبيق|كود|برمج|html|css|api|ويب|لاندنج|هبوط/.test(order);
+    var wantsImage = /صورة|صوره|ارسم|رسم|غلاف|ثامبنيل|لوجو|شعار/.test(order);
+    var wantsDesign = /تصميم|بوست|بانر|ألوان|الوان|هوية/.test(order);
+    var roles = [];
+    if (wantsResearch) roles.push("researcher");
+    if (wantsContent) roles.push("writer");
+    if (wantsDesign && !wantsImage) roles.push("designer");
+    if (wantsImage) roles.push("artist");
+    if (wantsSite) roles.push("dev");
+    roles = roles.filter(function(v,i,a){ return a.indexOf(v) === i; });
+    if (!roles.length) roles = ["writer"];
+    if (roles.length > 3){
+      var keep = roles.slice(0,2);
+      if (roles.indexOf("dev") >= 0 && keep.indexOf("dev") < 0) keep.push("dev");
+      roles = keep;
+    }
+    return roles.map(function(r){ return { role:r, task:order }; });
+  }
+  function planChain(order){
+    return apiPost(API, { action:"plan", order:order }).then(function(res){
+      var ch = (res && res.chain) || [];
+      ch = ch.filter(function(x){ return x && chars[x.role] && x.role !== "pm"; });
+      if (ch.length) return ch.slice(0,3);
+      return fallbackChain(order);
+    }).catch(function(){ return fallbackChain(order); });
+  }
+  function startStep(i){
+    if (!round) return;
+    round.step = i;
+    var id = round.chain[i];
+    var task = (round.tasks && round.tasks[id]) ? round.tasks[id] : round.order;
+    var text = task;
+    if (i > 0 && round.prevText){
+      text = task + "\n\nشغل اللي قبلك، استلمته منه ورقيًا:\n" + String(round.prevText).slice(0, 4000) +
+             "\n\nابني على ده. متكررش اللي عمله، كمّله.";
+    }
+    assign(id, text);
+  }
+
+  function startOrder(text, opts){
     var order = (text||"").trim();
     if (!order || busy) return;
+    opts = opts || {};
+    var mode = opts.mode || pickMode;
     busy = true; sendEl.disabled = true;
     resultEl.classList.remove("on"); resultEl.innerHTML = "";
-    round = { order:order, need:route(order), results:{}, assembling:false };
     logLine("انت", "أمر جديد: "+order);
-    toast("المدير بيوزّع الأمر على: " + round.need.map(function(id){return chars[id].def.short;}).join("، "));
-    setStatus("pm","busy","بيوزّع");
-    setTimeout(function(){
+    if (mode === "single"){
+      var one = opts.pick || pickId || "dev";
+      round = { order:order, mode:"single", chain:[one], step:0, tasks:{}, results:{}, need:[one], prevText:"", assembling:false };
+      toast("طلب فردي: " + chars[one].def.name + " هيعمله لوحده");
+      logLine("انت", "طلب فردي على " + chars[one].def.short);
+      setStatus(one, "busy", "استلم الأمر");
+      setTimeout(function(){ if (round) startStep(0); }, 700);
+      return;
+    }
+    round = { order:order, mode:"group", chain:[], step:-1, tasks:{}, results:{}, need:[], prevText:"", assembling:false };
+    setStatus("pm","busy","بيرتّب السلسلة");
+    toast("عمل جماعي: المدير بيرتّب سلسلة الشغل");
+    planChain(order).then(function(chain){
+      if (!round) return;
+      round.chain = chain.map(function(x){ return x.role; });
+      round.need = round.chain.slice();
+      chain.forEach(function(x){ if (x.task) round.tasks[x.role] = x.task; });
+      var names = round.chain.map(function(id){ return chars[id].def.short; });
       setStatus("pm","", "فاضي");
-      round.need.forEach(function(id,i){ setTimeout(function(){ assign(id, order); }, i*420); });
-    }, 800);
+      logLine("المدير", "السلسلة: " + names.join(" ← "));
+      toast("السلسلة: " + names.join(" ← "));
+      startStep(0);
+    });
   }
 
   sendEl.onclick = function(){
     var v = inputEl.value;
+    var opts = { mode: pickMode, pick: pickId };
     inputEl.value = "";
     closeSheet();
     userYaw = 0; userPitch = 0;
-    startOrder(v);
+    startOrder(v, opts);
   };
   inputEl.addEventListener("keydown", function(e){
-    if (e.key === "Enter"){ startOrder(inputEl.value); inputEl.value = ""; }
+    if (e.key === "Enter"){ startOrder(inputEl.value, { mode: pickMode, pick: pickId }); inputEl.value = ""; }
   });
 
   // ---------------- boot ----------------
@@ -6361,12 +6522,17 @@ else
 
   window.ASG = {
     order: startOrder,
+    setMode: setMode,
+    pick: function(id){ pickId = id; setMode("single"); },
+    getMode: function(){ return pickMode; },
+    getPick: function(){ return pickId; },
     state: function(){
       var o = {};
       Object.keys(chars).forEach(function(k){
         o[k] = { status:chars[k].status, x:+chars[k].x.toFixed(2), z:+chars[k].z.toFixed(2), carry:chars[k].carry };
       });
-      return { busy:busy, round: round ? { need: round.need, got: Object.keys(round.results) } : null,
+      return { busy:busy, round: round ? { need: round.need, got: Object.keys(round.results),
+                 chain: round.chain, step: round.step, rmode: round.mode } : null,
                chars:o, resultShown: resultEl.classList.contains("on"),
                papers: pmStack, mode: modeEl.textContent };
     }
