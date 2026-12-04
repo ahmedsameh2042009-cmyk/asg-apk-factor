@@ -464,7 +464,7 @@
         if (!c.path.length){ c.walking = false; onArrive(id); }
       } else if (c.status === "working"){
         c.phase += dt*7;
-        var p = Math.min(1, (Date.now()-c.workStart)/c.workDur);
+        var p = Math.min(0.95, (Date.now()-c.workStart)/c.workDur);
         c.workT = p;
         c.bar.scale.x = Math.max(0.001, p);
         c.bar.position.x = -0.25;
@@ -596,9 +596,9 @@
       c.bar.visible = true; c.barBg.visible = true;
       setStatus(id, "busy", "بيشتغل");
       c.workStart = Date.now();
-      c.workDur = 3600 + Math.random()*1500;
+      c.workDur = (id === "dev") ? 18000 + Math.random()*8000 : 3600 + Math.random()*1500;
       var tick = setInterval(function(){
-        var p = Math.min(1, (Date.now()-c.workStart)/c.workDur);
+        var p = Math.min(0.95, (Date.now()-c.workStart)/c.workDur);
         c.workT = p; c.bar.scale.x = Math.max(0.001, p);
         if (p >= 1) clearInterval(tick);
       }, 140);
