@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <title>شركة ASG · مكتب الوكلاء</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9a227'/%3E%3Ctext x='32' y='42' font-family='sans-serif' font-size='22' font-weight='700' text-anchor='middle' fill='%231a1408'%3EASG%3C/text%3E%3C/svg%3E">
 <style>
   :root{--ink:#0d1117;--line:#243040;--gold:#c9a227;--gold2:#e7c65a;--cream:#f4efe2;--muted:#8b97a6}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -182,7 +183,7 @@
   }
 
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  var VIEW_H = 10.9;   // vertical world units visible: smaller = closer
+  var VIEW_H = 12.5;   // vertical world units visible: smaller = closer
 
   function initScene(){
     renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:!isMobile, alpha:false, powerPreference:"high-performance" });
@@ -316,17 +317,19 @@
     return g;
   }
 
-  function labelTexture(text, color){
+  function labelTexture(text, color, big){
+    var W2 = big ? 384 : 256, H2 = big ? 96 : 64;
     var c = document.createElement("canvas");
-    c.width = 256; c.height = 64;
+    c.width = W2; c.height = H2;
     var g = c.getContext("2d");
-    g.clearRect(0,0,256,64);
-    g.font = "700 40px 'Noto Kufi Arabic', system-ui, sans-serif";
+    g.clearRect(0,0,W2,H2);
+    g.font = (big ? "700 54px " : "700 40px ") + "'Noto Kufi Arabic', system-ui, sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "rgba(8,12,17,0.55)";
-    g.fillRect(0, 6, 256, 52);
+    g.fillStyle = "rgba(8,12,17,0.72)";
+    if (g.roundRect){ g.beginPath(); g.roundRect(4, 8, W2-8, H2-16, 16); g.fill(); }
+    else g.fillRect(4, 8, W2-8, H2-16);
     g.fillStyle = color || "#e6ecf3";
-    g.fillText(text, 128, 33);
+    g.fillText(text, W2/2, H2/2 + 2);
     var t = new THREE.CanvasTexture(c);
     t.anisotropy = 2;
     return t;
@@ -397,9 +400,9 @@
     var sh = new THREE.Mesh(new THREE.CircleGeometry(0.24, 12), new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.28}));
     sh.rotation.x = -Math.PI/2; sh.position.y = 0.014; g.add(sh);
     // name sprite
-    var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(def.short, "#e6ecf3"), transparent:true, depthWrite:false }));
-    spr.scale.set(1.15, 0.29, 1);
-    spr.position.set(0, 1.36, 0);
+    var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(def.short, "#e6ecf3", true), transparent:true, depthWrite:false }));
+    spr.scale.set(1.6, 0.4, 1);
+    spr.position.set(0, 1.42, 0);
     g.add(spr);
     // progress bar
     var barBg = box(0.5, 0.05, 0.02, 0x1b2430, 0, 1.13, 0, g);
