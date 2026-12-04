@@ -809,10 +809,24 @@
     return hits.slice(0,3);
   }
   var lastSiteId = null;
+  function apiPost(url, payload){
+    var headers = {"content-type":"application/json"};
+    try { var g = localStorage.getItem("asg_gate"); if (g) headers["x-asg-gate"] = g; } catch(e){}
+    return fetch(url, { method:"POST", headers:headers, body: JSON.stringify(payload) })
+      .then(function(r){
+        if (r.status === 401) return r.json().then(function(j){
+          if (!j || !j.gate) return j;
+          var code = "";
+          try { code = window.prompt("اكتب كود الدخول بتاع المكتب") || ""; } catch(e){}
+          if (!code) return { output:"محتاج كود الدخول عشان المكتب يشتغل.", error:"gate" };
+          try { localStorage.setItem("asg_gate", code); } catch(e){}
+          return apiPost(url, payload);
+        });
+      })
+      .catch(function(){ return { output:"", error:"offline" }; });
+  }
   function buildSite(order){
-    return fetch(BUILD_API, { method:"POST", headers:{"content-type":"application/json"},
-      body: JSON.stringify({ action:"build", order:order, prevId: lastSiteId || "" }) })
-      .then(function(r){ return r.json(); })
+    return apiPost(BUILD_API, { action:"build", order:order, prevId: lastSiteId || "" })
       .then(function(res){
         if (res && res.id) lastSiteId = res.id;
         return res;
@@ -820,10 +834,7 @@
       .catch(function(){ return { mode:"sim", output:"", error:"offline" }; });
   }
   function askWork(role, order){
-    return fetch(API, { method:"POST", headers:{"content-type":"application/json"},
-      body: JSON.stringify({ action:"work", role:role, order:order }) })
-      .then(function(r){ return r.json(); })
-      .catch(function(){ return { mode:"sim", output:"", error:"offline" }; });
+    return apiPost(API, { action:"work", role:role, order:order });
   }
 
   function assign(id, order){
