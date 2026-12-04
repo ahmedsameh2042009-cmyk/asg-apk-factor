@@ -5106,8 +5106,8 @@ else
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var VIEW_H = 11.8;   // vertical world units visible: smaller = closer
 
-  var CAM_POS = new THREE.Vector3(13.0, 2.05, 1.4);
-  var CAM_LOOK = new THREE.Vector3(6.6, 0.9, 7.6);
+  var CAM_POS = new THREE.Vector3(14.3, 2.7, 0.35);
+  var CAM_LOOK = new THREE.Vector3(6.2, 0.5, 6.8);
   var camState = { yaw: Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z), pitch: -0.18 };
   var userYaw = 0, userPitch = 0, focusId = null, focusUntil = 0;
 
@@ -5500,18 +5500,13 @@ else
     // keyboard
     box(0.44, 0.02, 0.16, 0xe9e2d4, cx-0.2, topY+0.05, cz+0.16, g);
     // chair under the seated employee, so nobody looks like they float
-    var chZ = cz + 1.0;
-    box(0.56, 0.06, 0.5, 0x8e9aab, cx, 0.30, chZ, g);
-    box(0.52, 0.44, 0.07, 0x7f8b9c, cx, 0.53, chZ + 0.23, g);
-    box(0.05, 0.14, 0.44, 0x76818f, cx - 0.3, 0.39, chZ + 0.02, g);
-    box(0.05, 0.14, 0.44, 0x76818f, cx + 0.3, 0.39, chZ + 0.02, g);
-    box(0.08, 0.28, 0.08, 0x76818f, cx, 0.15, chZ, g);
-    box(0.36, 0.04, 0.36, 0x76818f, cx, 0.02, chZ, g);
-    // name plate on desk
-    var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.18), new THREE.MeshBasicMaterial({ map: labelTexture(def ? def.short : "", "#c7d2de"), transparent:true }));
-    plate.rotation.x = -Math.PI/2;
-    plate.position.set(cx, topY+0.041, cz+0.3);
-    g.add(plate);
+    var chZ = cz + 1.0, sx = d.seat[0];
+    box(0.56, 0.06, 0.5, 0x8e9aab, sx, 0.30, chZ, g);
+    box(0.52, 0.44, 0.07, 0x7f8b9c, sx, 0.53, chZ + 0.23, g);
+    box(0.05, 0.14, 0.44, 0x76818f, sx - 0.3, 0.39, chZ + 0.02, g);
+    box(0.05, 0.14, 0.44, 0x76818f, sx + 0.3, 0.39, chZ + 0.02, g);
+    box(0.08, 0.28, 0.08, 0x76818f, sx, 0.15, chZ, g);
+    box(0.36, 0.04, 0.36, 0x76818f, sx, 0.02, chZ, g);
     scene.add(g);
     return g;
   }
@@ -5924,7 +5919,7 @@ else
     makeNpc({ color:0x6f8fb0, skin:0xe9c3a0, hair:0x2a2119, mode:"walk", speed:0.95,
       wp:[[1.6,3.0],[9.6,3.0],[9.6,8.9],[1.6,8.9]], x:1.6, z:3.0 });
     makeNpc({ color:0xa9b8c9, skin:0xe0b892, hair:0x211a13, mode:"walk", speed:0.85,
-      wp:[[13.5,2.4],[13.5,6.2],[11.0,6.2],[11.0,2.4]], x:13.5, z:2.4 });
+      wp:[[13.6,5.0],[13.6,8.0],[13.0,8.0],[13.0,5.0]], x:13.6, z:5.0 });
     makeNpc({ color:0x8fa9c4, skin:0xd7a97f, hair:0x1d1a17, mode:"walk", speed:0.8,
       wp:[[10.2,5.5],[2.0,5.5],[2.0,8.9],[10.2,8.9]], x:10.2, z:5.5 });
     makeNpc({ color:0xc4b6a0, skin:0xf0c9a4, hair:0x241d16, mode:"walk", speed:1.0,
