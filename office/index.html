@@ -5024,14 +5024,16 @@ else
   // ---------------- layout (tiles; 1 tile = 1 world unit) ----------------
   var RW = 15, RD = 11;                       // interior width/depth in tiles
   var DESKS = {
-    pm:         { tiles:[[11,3],[12,3],[13,3]], seat:[12,4], big:true },
-    dev:        { tiles:[[2,4],[3,4]],       seat:[2,5] },
-    writer:     { tiles:[[6,4],[7,4]],       seat:[6,5] },
-    designer:   { tiles:[[10,4],[11,4]],     seat:[10,5] },
-    researcher: { tiles:[[2,7],[3,7]],       seat:[2,8] },
-    artist:     { tiles:[[5,7],[6,7]],       seat:[5,8] }
+    dev:        { tiles:[[2,3],[3,3]],    seat:[2,4] },
+    writer:     { tiles:[[6,3],[7,3]],    seat:[6,4] },
+    pm:         { tiles:[[10,3],[11,3]],  seat:[10,4] },
+    researcher: { tiles:[[2,6],[3,6]],    seat:[2,7] },
+    artist:     { tiles:[[6,6],[7,6]],    seat:[6,7] },
+    designer:   { tiles:[[10,6],[11,6]],  seat:[10,7] }
   };
-  var TABLE = [[10,7],[11,7],[12,7],[10,8],[11,8],[12,8]];
+  var NPC_DESKS = [[2.5,9],[6.5,9],[10.5,9]];
+
+  var TABLE = [];
   var PLANTS = [[0,0],[14,0],[0,10],[14,10]];
   var PROPS  = [{t:[13,3],kind:"cooler"},{t:[13,9],kind:"shelf"}];
 
@@ -5048,8 +5050,7 @@ else
   function block(x,z){ blocked[x+","+z] = true; }
   Object.keys(DESKS).forEach(function(k){ DESKS[k].tiles.forEach(function(t){ block(t[0],t[1]); }); });
   TABLE.forEach(function(t){ block(t[0],t[1]); });
-  [[3,9],[7,9],[11,9],[3,10],[7,10],[11,10]].forEach(function(t){ block(t[0],t[1]); });
-  [[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[4,7],[7,7],[9,7],[11,2],[12,2],[12,5],[13,3],[10,2]].forEach(function(t){ block(t[0],t[1]); });
+  [[2,9],[3,9],[6,9],[7,9],[10,9],[11,9],[13,4]].forEach(function(t){ block(t[0],t[1]); });
   PLANTS.forEach(function(t){ block(t[0],t[1]); });
   PROPS.forEach(function(p){ block(p.t[0],p.t[1]); });
   function freeTile(x,z){ return x>=0 && z>=0 && x<RW && z<RD && !blocked[x+","+z]; }
@@ -5106,8 +5107,8 @@ else
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var VIEW_H = 11.8;   // vertical world units visible: smaller = closer
 
-  var CAM_POS = new THREE.Vector3(14.3, 3.3, 1.3);
-  var CAM_LOOK = new THREE.Vector3(6.4, 0.1, 6.6);
+  var CAM_POS = new THREE.Vector3(12.6, 3.3, -0.4);
+  var CAM_LOOK = new THREE.Vector3(6.2, 0.2, 6.6);
   var camState = { yaw: Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z), pitch: -0.18 };
   var userYaw = 0, userPitch = 0, focusId = null, focusUntil = 0;
 
@@ -5122,8 +5123,8 @@ else
       targetPitch = -0.30;
     } else {
       focusId = null;
-      targetYaw = Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z) + Math.sin(t*0.12)*0.26 + userYaw;
-      targetPitch = -0.40 + userPitch;
+      targetYaw = Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z) + Math.sin(t*0.12)*0.10 + userYaw;
+      targetPitch = -0.52 + userPitch;
     }
     var k = Math.min(1, dt*2.6);
     camState.yaw += normAngle(targetYaw - camState.yaw) * k;
@@ -5428,85 +5429,48 @@ else
     sign.position.set(12.65, 1.72, -0.53);
     scene.add(sign);
 
-    // ---- near row: desks and props so the foreground is not empty floor ----
-    // low bench by the entrance keeps the foreground from being empty floor
-    box(1.5, 0.07, 0.4, 0xd9c8a8, 13.2, 0.32, 2.2);
-    [[-0.6,0],[0.6,0]].forEach(function(o){ box(0.08, 0.32, 0.34, 0xc9b795, 13.2+o[0], 0.16, 2.2); });
+    // ---- cooler by the right wall (kept plain) ----
     box(0.9, 1.05, 0.42, 0xe8dfcf, 13.3, 0.52, 3.6);
     box(0.94, 0.05, 0.44, 0xf3efe6, 13.3, 1.06, 3.6);
-    box(0.36, 0.62, 0.36, 0xd8d0c2, 10.3, 0.31, 2.2);
-    var jar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.34,10),
-      new THREE.MeshLambertMaterial({ color: 0x9ecbe8, transparent:true, opacity:0.9 }));
-    jar2.position.set(10.3, 0.8, 2.2); scene.add(jar2);
 
-    // ---- middle row: three more desks with monitors, people working at them ----
-    [[4.5,6.4],[7.0,6.4],[9.5,6.4]].forEach(function(t){
-      var cx = t[0], cz = t[1];
-      box(2.0, 0.07, 0.74, 0xece3d3, cx, 0.42, cz);
-      box(1.9, 0.28, 0.05, 0xf6f1e7, cx, 0.24, cz+0.35);
-      [[-0.9,-0.3],[0.9,-0.3],[-0.9,0.3],[0.9,0.3]].forEach(function(o){
-        box(0.06, 0.42, 0.06, 0xf3efe6, cx+o[0], 0.21, cz+o[1]);
-      });
-      box(0.52, 0.3, 0.05, 0x5b6779, cx, 0.62, cz-0.14);
-      var scr = box(0.44, 0.22, 0.02, 0xd8efff, cx, 0.62, cz-0.11);
-      scr.material = new THREE.MeshBasicMaterial({ color: 0xd8efff });
-      box(0.07, 0.09, 0.07, 0x7b8798, cx, 0.44, cz-0.14);
-      box(0.44, 0.02, 0.16, 0xe9e2d4, cx, 0.46, cz+0.12);
-      box(0.36, 0.05, 0.36, 0x9fb0c4, cx, 0.24, cz+0.72);
-      box(0.36, 0.32, 0.05, 0x9fb0c4, cx, 0.4, cz+0.9);
-    });
-
-    // ---- back row of desks with monitors (depth, like a real floor) ----
-    [[3.0,9.5],[7.0,9.5],[11.0,9.5]].forEach(function(t){
-      var cx = t[0], cz = t[1];
-      box(2.0, 0.07, 0.74, 0xece3d3, cx, 0.42, cz);
-      box(1.9, 0.28, 0.05, 0xf6f1e7, cx, 0.24, cz+0.35);
-      [[-0.9,-0.3],[0.9,-0.3],[-0.9,0.3],[0.9,0.3]].forEach(function(o){
-        box(0.06, 0.42, 0.06, 0xf3efe6, cx+o[0], 0.21, cz+o[1]);
-      });
-      box(0.52, 0.3, 0.05, 0x5b6779, cx, 0.62, cz-0.14);
-      var scr = box(0.44, 0.22, 0.02, 0xbfe3ff, cx, 0.62, cz-0.11);
-      scr.material = new THREE.MeshBasicMaterial({ color: 0xd8efff });
-      box(0.07, 0.09, 0.07, 0x7b8798, cx, 0.44, cz-0.14);
-      box(0.44, 0.02, 0.16, 0xe9e2d4, cx, 0.46, cz+0.12);
-      box(0.36, 0.05, 0.36, 0x9fb0c4, cx, 0.24, cz+0.66);
-      box(0.36, 0.32, 0.05, 0x9fb0c4, cx, 0.4, cz+0.84);
+    // ---- back row: three plain desks, same grid as the team desks ----
+    NPC_DESKS.forEach(function(t){
+      var g = new THREE.Group();
+      drawDesk(g, t[0], t[1], 2, t[0]-0.5, 0xd8efff);
+      scene.add(g);
     });
   }
 
-  function makeDesk(id){
-    var d = DESKS[id], def = chars[id] ? chars[id].def : null;
-    var n = d.tiles.length;
-    var cx = d.tiles[0][0] + (n-1)/2;
-    var cz = d.tiles[0][1];
-    var w = n * 0.92, depth = 0.72;
-    var topY = 0.42;
-    var g = new THREE.Group();
-    // desktop
+  function drawDesk(g, cx, cz, n, sx, empColor){
+    var w = n * 0.92, depth = 0.72, topY = 0.42;
     box(w, 0.07, depth, 0xece3d3, cx, topY, cz, g);
-    // front panel
     box(w, 0.3, 0.05, 0xf6f1e7, cx, topY-0.2, cz+depth/2-0.03, g);
-    // legs
     [[-w/2+0.08, -depth/2+0.08],[w/2-0.08, -depth/2+0.08],[-w/2+0.08, depth/2-0.08],[w/2-0.08, depth/2-0.08]]
       .forEach(function(p){ box(0.06, topY, 0.06, 0xf3efe6, cx+p[0], topY/2, cz+p[1], g); });
-    // monitor
-    var empColor = 0x6b7f96;
-    EMP.forEach(function(e){ if (e.id===id) empColor = e.color; });
     box(0.5, 0.28, 0.05, 0x5b6779, cx+0.5, topY+0.17, cz-0.1, g);
     var scr = box(0.42, 0.2, 0.02, empColor, cx+0.5, topY+0.17, cz-0.07, g);
     scr.material = new THREE.MeshBasicMaterial({ color: empColor });
     scr.material.opacity = 0.75; scr.material.transparent = true;
     box(0.07, 0.09, 0.07, 0x7b8798, cx+0.5, topY+0.02, cz-0.1, g);
-    // keyboard
     box(0.44, 0.02, 0.16, 0xe9e2d4, cx-0.2, topY+0.05, cz+0.16, g);
-    // chair under the seated employee, so nobody looks like they float
-    var chZ = cz + 1.0, sx = d.seat[0];
+    var chZ = cz + 1.0;
     box(0.56, 0.06, 0.5, 0x8e9aab, sx, 0.24, chZ, g);
     box(0.52, 0.44, 0.07, 0x7f8b9c, sx, 0.47, chZ + 0.23, g);
     box(0.05, 0.14, 0.44, 0x76818f, sx - 0.3, 0.33, chZ + 0.02, g);
     box(0.05, 0.14, 0.44, 0x76818f, sx + 0.3, 0.33, chZ + 0.02, g);
     box(0.08, 0.22, 0.08, 0x76818f, sx, 0.12, chZ, g);
     box(0.36, 0.04, 0.36, 0x76818f, sx, 0.02, chZ, g);
+  }
+
+  function makeDesk(id){
+    var d = DESKS[id];
+    var n = d.tiles.length;
+    var cx = d.tiles[0][0] + (n-1)/2;
+    var cz = d.tiles[0][1];
+    var empColor = 0x6b7f96;
+    EMP.forEach(function(e){ if (e.id===id) empColor = e.color; });
+    var g = new THREE.Group();
+    drawDesk(g, cx, cz, n, d.seat[0], empColor);
     scene.add(g);
     return g;
   }
@@ -5530,26 +5494,6 @@ else
   }
 
   function buildFurniture(){
-    // meeting table
-    var tx = 11, tz = 7.5;
-    shade(3.2, 2.1, tx, tz, 0.2);
-    box(2.6, 0.09, 1.5, 0xece3d3, tx, 0.44, tz);
-    box(2.3, 0.06, 1.2, 0xf3efe6, tx, 0.48, tz);
-    [[-1.1,-0.6],[1.1,-0.6],[-1.1,0.6],[1.1,0.6]].forEach(function(o){
-      box(0.1, 0.44, 0.1, 0xf3efe6, tx+o[0], 0.22, tz+o[1]);
-    });
-    [[-1.45,0],[1.45,0],[0,-1.0],[0,1.0]].forEach(function(o){
-      box(0.36,0.06,0.36,0x9fb0c4, tx+o[0], 0.26, tz+o[1]);
-      box(0.36,0.32,0.06,0x9fb0c4, tx+o[0], 0.44, tz+o[1] + (o[1]>0?0.17:-0.17));
-    });
-    // papers + mugs on the table
-    box(0.4,0.02,0.3,0xf4efe2, tx-0.5, 0.5, tz-0.2);
-    box(0.4,0.02,0.3,0xf4efe2, tx+0.4, 0.52, tz+0.15);
-    [[tx+0.8, tz-0.3],[tx-0.9, tz+0.3]].forEach(function(m){
-      var mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.11,10), mat(0xd9534f));
-      mug.position.set(m[0], 0.53, m[1]); scene.add(mug);
-    });
-
     // one low cabinet against the wall (kept plain)
     box(1.4, 0.9, 0.42, 0xe8dfcf, 2.0, 0.45, 1.0);
     box(1.44, 0.05, 0.44, 0xf3efe6, 2.0, 0.92, 1.0);
@@ -5917,21 +5861,16 @@ else
 
   function buildPeople(){
     makeNpc({ color:0x6f8fb0, skin:0xe9c3a0, hair:0x2a2119, mode:"walk", speed:0.95,
-      wp:[[1.6,3.0],[9.6,3.0],[9.6,8.9],[1.6,8.9]], x:1.6, z:3.0 });
+      wp:[[4.5,1.8],[8.5,1.8],[8.5,7.95],[4.5,7.95]], x:4.5, z:1.8 });
     makeNpc({ color:0xa9b8c9, skin:0xe0b892, hair:0x211a13, mode:"walk", speed:0.85,
-      wp:[[13.6,5.0],[13.6,8.0],[13.0,8.0],[13.0,5.0]], x:13.6, z:5.0 });
+      wp:[[12.8,4.6],[13.8,4.6],[13.8,8.0],[12.8,8.0]], x:12.8, z:4.6 });
     makeNpc({ color:0x8fa9c4, skin:0xd7a97f, hair:0x1d1a17, mode:"walk", speed:0.8,
-      wp:[[10.2,5.5],[2.0,5.5],[2.0,8.9],[10.2,8.9]], x:10.2, z:5.5 });
+      wp:[[0.8,1.8],[4.5,1.8],[4.5,4.95],[0.8,4.95]], x:0.8, z:1.8 });
     makeNpc({ color:0xc4b6a0, skin:0xf0c9a4, hair:0x241d16, mode:"walk", speed:1.0,
-      wp:[[3.2,2.4],[10.6,2.4],[10.6,5.8],[3.2,5.8]], x:3.2, z:2.4 });
-    makeNpc({ color:0x7fa6a0, skin:0xe3b48c, hair:0x2a1f18, mode:"sit", seated:true,
-      x:3.0, z:10.25, yaw:Math.PI });
-    makeNpc({ color:0xa89bc4, skin:0xe8bd93, hair:0x20180f, mode:"sit", seated:true,
-      x:7.0, z:10.25, yaw:Math.PI });
-    makeNpc({ color:0x9ab7a4, skin:0xe6c19c, hair:0x241d16, mode:"sit", seated:true,
-      x:4.5, z:7.25, yaw:Math.PI });
-    makeNpc({ color:0xb8a2b0, skin:0xdba983, hair:0x1f1a14, mode:"sit", seated:true,
-      x:9.5, z:7.25, yaw:Math.PI });
+      wp:[[8.5,4.95],[12.8,4.95],[12.8,7.95],[8.5,7.95]], x:8.5, z:4.95 });
+    [[2.0,0x7fa6a0],[6.0,0xa89bc4],[10.0,0x9ab7a4]].forEach(function(p){
+      makeNpc({ color:p[1], skin:0xe3b48c, hair:0x2a1f18, mode:"sit", seated:true, x:p[0], z:10.0, yaw:Math.PI });
+    });
   }
 
   var TAGS = [];
@@ -5970,7 +5909,7 @@ else
   function addPaperToPmDesk(){
     pmStack++;
     var g = window.__pmStackGroup;
-    var m = box(0.42, 0.03, 0.3, 0xf4efe2, 7 + (pmStack%3-1)*0.12, 0.46 + pmStack*0.032, 1.15, g);
+    var m = box(0.42, 0.03, 0.3, 0xf4efe2, 10.2 + (pmStack%3-1)*0.12, 0.46 + pmStack*0.032, 2.85, g);
     m.rotation.y = (Math.random()-0.5)*0.2;
   }
 
@@ -5987,7 +5926,7 @@ else
     if (!c.walking) setTimeout(function(){ onArrive(id); }, 60);
   }
   function seatTile(id){ var s = DESKS[id].seat; return nearestFree(Math.round(s[0]), Math.round(s[1])); }
-  function managerApproach(){ return nearestFree(12, 5); }
+  function managerApproach(){ return nearestFree(11, 5); }
 
   var lastT = 0;
   // auto-degrade once if the device cannot hold a smooth frame rate
