@@ -182,6 +182,7 @@
   }
 
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  var VIEW_H = 10.9;   // vertical world units visible: smaller = closer
 
   function initScene(){
     renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:!isMobile, alpha:false, powerPreference:"high-performance" });
@@ -191,10 +192,9 @@
     scene.fog = new THREE.Fog(0x0a0e13, 34, 60);
 
     var aspect = 16/11;
-    var viewH = 13.2;
-    camera = new THREE.OrthographicCamera(-viewH*aspect/2, viewH*aspect/2, viewH/2, -viewH/2, 0.1, 200);
+    camera = new THREE.OrthographicCamera(-VIEW_H*aspect/2, VIEW_H*aspect/2, VIEW_H/2, -VIEW_H/2, 0.1, 200);
     camera.position.set(RW/2 + 13, 15.5, RD/2 + 13);
-    camera.lookAt(RW/2 - 0.5, 0, RD/2 - 1.4);
+    camera.lookAt(RW/2 - 0.6, 0.2, RD/2 - 1.0);
 
     scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1b2430, 1.05));
     var dir = new THREE.DirectionalLight(0xffffff, 0.75);
@@ -321,10 +321,12 @@
     c.width = 256; c.height = 64;
     var g = c.getContext("2d");
     g.clearRect(0,0,256,64);
-    g.font = "600 34px 'Noto Kufi Arabic', system-ui, sans-serif";
+    g.font = "700 40px 'Noto Kufi Arabic', system-ui, sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = color || "#c7d2de";
-    g.fillText(text, 128, 34);
+    g.fillStyle = "rgba(8,12,17,0.55)";
+    g.fillRect(0, 6, 256, 52);
+    g.fillStyle = color || "#e6ecf3";
+    g.fillText(text, 128, 33);
     var t = new THREE.CanvasTexture(c);
     t.anisotropy = 2;
     return t;
@@ -396,8 +398,8 @@
     sh.rotation.x = -Math.PI/2; sh.position.y = 0.014; g.add(sh);
     // name sprite
     var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(def.short, "#e6ecf3"), transparent:true, depthWrite:false }));
-    spr.scale.set(0.9, 0.225, 1);
-    spr.position.set(0, 1.32, 0);
+    spr.scale.set(1.15, 0.29, 1);
+    spr.position.set(0, 1.36, 0);
     g.add(spr);
     // progress bar
     var barBg = box(0.5, 0.05, 0.02, 0x1b2430, 0, 1.13, 0, g);
@@ -408,6 +410,7 @@
     var paper = box(0.2, 0.02, 0.26, 0xf4efe2, 0.2, 0.62, 0.14, g);
     paper.visible = false;
 
+    g.scale.set(1.14, 1.14, 1.14);
     var seat = DESKS[def.id].seat;
     g.position.set(seat[0], 0, seat[1]);
     scene.add(g);
@@ -433,6 +436,7 @@
     var p = astar(from, to).slice(1);
     c.path = p;
     c.walking = c.path.length > 0;
+    if (!c.walking) setTimeout(function(){ onArrive(id); }, 60);
   }
   function seatTile(id){ var s = DESKS[id].seat; return nearestFree(Math.round(s[0]), Math.round(s[1])); }
   function managerApproach(){ return nearestFree(7, 3); }
@@ -490,9 +494,8 @@
     var w = Math.max(200, rect.width), h = Math.max(150, rect.height);
     renderer.setSize(w, h, false);
     var aspect = w/h;
-    var viewH = 13.2;
-    camera.left = -viewH*aspect/2; camera.right = viewH*aspect/2;
-    camera.top = viewH/2; camera.bottom = -viewH/2;
+    camera.left = -VIEW_H*aspect/2; camera.right = VIEW_H*aspect/2;
+    camera.top = VIEW_H/2; camera.bottom = -VIEW_H/2;
     camera.updateProjectionMatrix();
   }
 
