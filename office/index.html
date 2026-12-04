@@ -9,7 +9,7 @@
 <style>
   :root{--ink:#15110e;--line:#243040;--gold:#c9a227;--gold2:#e7c65a;--cream:#f4efe2;--muted:#8b97a6}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:#15110e;color:var(--cream);
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#dfe6ec;color:var(--cream);
     font-family:"Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,sans-serif;overscroll-behavior-y:contain}
   body{min-height:100dvh;display:flex;flex-direction:column}
   .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;
@@ -213,9 +213,9 @@
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var VIEW_H = 11.8;   // vertical world units visible: smaller = closer
 
-  var CAM_POS = new THREE.Vector3(14.0, 1.5, 7.4);
-  var CAM_LOOK = new THREE.Vector3(3.2, 0.45, 2.2);
-  var camState = { yaw: Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z), pitch: -0.19 };
+  var CAM_POS = new THREE.Vector3(13.9, 1.62, 7.0);
+  var CAM_LOOK = new THREE.Vector3(3.2, 0.55, 2.4);
+  var camState = { yaw: Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z), pitch: -0.12 };
   var userYaw = 0, userPitch = 0, focusId = null, focusUntil = 0;
 
   function normAngle(a){ while (a > Math.PI) a -= Math.PI*2; while (a < -Math.PI) a += Math.PI*2; return a; }
@@ -225,11 +225,11 @@
     if (focusId && chars[focusId] && Date.now() < focusUntil){
       var c = chars[focusId];
       targetYaw = Math.atan2(c.x - CAM_POS.x, c.z - CAM_POS.z) + userYaw;
-      targetPitch = -0.19;
+      targetPitch = -0.12;
     } else {
       focusId = null;
       targetYaw = Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z) + Math.sin(t*0.12)*0.26 + userYaw;
-      targetPitch = -0.19 + userPitch;
+      targetPitch = -0.12 + userPitch;
     }
     var k = Math.min(1, dt*2.6);
     camState.yaw += normAngle(targetYaw - camState.yaw) * k;
@@ -673,7 +673,7 @@
     sh.rotation.x = -Math.PI/2; sh.position.y = 0.014; g.add(sh);
     // name sprite
     var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(def.short, "#e6ecf3", true), transparent:true, depthWrite:false }));
-    spr.scale.set(0.74, 0.185, 1);
+    spr.scale.set(0.62, 0.155, 1);
     spr.position.set(0, 1.5, 0);
     g.add(spr);
     // progress bar
