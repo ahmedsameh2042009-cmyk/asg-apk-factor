@@ -5480,7 +5480,7 @@ else
     // keyboard
     box(0.44, 0.02, 0.16, 0xe9e2d4, cx-0.2, topY+0.05, cz+0.16, g);
     // chair under the seated employee, so nobody looks like they float
-    var chZ = cz + 0.8;
+    var chZ = cz + 1.0;
     box(0.42, 0.05, 0.42, 0x8e9aab, cx, 0.27, chZ, g);
     box(0.42, 0.38, 0.06, 0x8e9aab, cx, 0.47, chZ + 0.2, g);
     box(0.06, 0.27, 0.06, 0x76818f, cx, 0.135, chZ, g);
@@ -5835,7 +5835,7 @@ else
     Object.keys(HUMAN.clips).forEach(function(k){ c.rig.actions[k] = c.rig.mixer.clipAction(HUMAN.clips[k]); });
     if (c.bar) c.bar.position.y = 0.98;
     if (c.barBg) c.barBg.position.y = 0.98;
-    if (c.paper) c.paper.position.set(0.17, 0.66, 0.14);
+    if (c.paper) c.paper.position.set(0.12, 0.72, 0.26);
     if (c.spr) c.spr.position.y = 1.06;
   }
 
@@ -5868,7 +5868,7 @@ else
     var bar = box(0.44, 0.045, 0.02, 0xc9a227, 0, 1.14, 0.01, g);
     bar.geometry.translate(0.22,0,0); bar.position.x = -0.22;
     barBg.visible = false; bar.visible = false;
-    var paper = box(0.17, 0.02, 0.22, 0xf4efe2, 0.2, 0.62, 0.15, g);
+    var paper = box(0.26, 0.02, 0.32, 0xfdfaf0, 0.12, 0.72, 0.26, g);
     paper.visible = false;
     var ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.38, 18),
       new THREE.MeshBasicMaterial({ color: 0x2ecc71, transparent:true, opacity:0.85, side: THREE.DoubleSide }));
@@ -5877,7 +5877,7 @@ else
     spr.visible = false; spr.position.set(0, 1.2, 0); g.add(spr);
 
     var seat = DESKS[def.id].seat;
-    g.position.set(seat[0], 0, seat[1] - 0.22);
+    g.position.set(seat[0], 0, seat[1]);
     scene.add(g);
 
     return { def:def, obj:g, rig:rig, bar:bar, barBg:barBg, paper:paper, spr:spr, ring:ring,
