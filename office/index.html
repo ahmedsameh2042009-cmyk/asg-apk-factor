@@ -67,7 +67,7 @@
 <header class="hdr">
   <div class="brand">
     <div class="logo">ASG</div>
-    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · ٥ موظفين</div></div>
+    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · خمسة موظفين</div></div>
   </div>
   <div id="mode" class="badge sim">وضع تجريبي</div>
 </header>
@@ -103,6 +103,7 @@
 (function(){
   "use strict";
   var API = window.ASG_API || "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/office";
+  var BUILD_API = window.ASG_BUILD_API || "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/build";
 
   // ---------------- layout (tiles; 1 tile = 1 world unit) ----------------
   var RW = 15, RD = 11;                       // interior width/depth in tiles
@@ -563,6 +564,17 @@
     if (!hits.length) hits = ["pm"];
     return hits.slice(0,3);
   }
+  var lastSiteId = null;
+  function buildSite(order){
+    return fetch(BUILD_API, { method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({ action:"build", order:order, prevId: lastSiteId || "" }) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (res && res.id) lastSiteId = res.id;
+        return res;
+      })
+      .catch(function(){ return { mode:"sim", output:"", error:"offline" }; });
+  }
   function askWork(role, order){
     return fetch(API, { method:"POST", headers:{"content-type":"application/json"},
       body: JSON.stringify({ action:"work", role:role, order:order }) })
@@ -591,7 +603,7 @@
         if (p >= 1) clearInterval(tick);
       }, 140);
       // finish only when BOTH the animation timer and the model answer are back
-      var apiPromise = askWork(id, round.order).then(function(res){
+      var apiPromise = (id === "dev" ? buildSite(round.order) : askWork(id, round.order)).then(function(res){
         round.results[id] = res;
         if (res.mode) modeLabel(res.mode === "gemini" ? "gemini" : "sim");
         return res;
@@ -671,7 +683,13 @@
     round.need.forEach(function(id){
       var res = round.results[id] || {};
       parts.push('<div class="sec"><div class="who">'+chars[id].def.name+'</div><div class="body">'+
-        mdLite(res.output || "(مفيش ناتج)")+'</div></div>');
+        mdLite(res.output || "(مفيش ناتج)")+'</div>'+
+        (res.preview
+          ? '<div style="margin-top:8px"><a href="'+res.preview+'" target="_blank" rel="noopener" '+
+            'style="display:inline-block;background:linear-gradient(145deg,#e7c65a,#c9a227);color:#1a1408;'+
+            'font-weight:800;font-size:12px;padding:9px 14px;border-radius:10px;text-decoration:none">افتح الموقع ↗</a>'+
+            '<div class="note" style="margin-top:6px">لينك حقيقي، بيفتح على أي متصفح.</div></div>'
+          : '')+'</div>');
     });
     parts.push('<div class="sec"><div class="who">تجميع المدير</div><div class="body">'+
       mdLite((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
