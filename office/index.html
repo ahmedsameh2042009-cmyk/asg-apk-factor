@@ -583,12 +583,18 @@
       c.workStart = Date.now();
       c.workDur = 3600 + Math.random()*1500;
       var tick = setInterval(function(){
-        if (Date.now()-c.workStart >= c.workDur){ clearInterval(tick); finishWork(id); }
-      }, 150);
-      askWork(id, round.order).then(function(res){
+        var p = Math.min(1, (Date.now()-c.workStart)/c.workDur);
+        c.workT = p; c.bar.scale.x = Math.max(0.001, p);
+        if (p >= 1) clearInterval(tick);
+      }, 140);
+      // finish only when BOTH the animation timer and the model answer are back
+      var apiPromise = askWork(id, round.order).then(function(res){
         round.results[id] = res;
         if (res.mode) modeLabel(res.mode === "gemini" ? "gemini" : "sim");
+        return res;
       });
+      var timerPromise = new Promise(function(res){ setTimeout(res, c.workDur); });
+      Promise.all([apiPromise, timerPromise]).then(function(){ clearInterval(tick); finishWork(id); });
     } else if (c.status === "toManager"){
       c.status = "deliver"; c.carry = false;
       setStatus(id, "busy", "سلّم للمدير");
@@ -621,7 +627,11 @@
     round.assembling = true;
     setStatus("pm", "busy", "بيلم الشغل");
     logLine("المدير", "بيلم الشغل ويطلع النتيجة");
-    askWork("pm", "لخّص واجمع الشغل في نتيجة نهائية.\n\nالأمر: " + round.order).then(function(res){
+    var pack = round.need.map(function(id){
+      var r = round.results[id] || {};
+      return "— " + chars[id].def.name + ":\n" + (r.output || "(مفيش ناتج)");
+    }).join("\n\n");
+    askWork("pm", "الأمر: " + round.order + "\n\nشغل الفريق:\n" + pack).then(function(res){
       round.manager = res;
       if (res.mode) modeLabel(res.mode === "gemini" ? "gemini" : "sim");
       setTimeout(function(){
@@ -638,6 +648,14 @@
       return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m];
     });
   }
+  function mdLite(s){
+    var t = escapeHtml(s);
+    t = t.replace(/^#{1,6}\s*(.+)$/gm, '<div style="color:#e7c65a;font-weight:700;margin:6px 0 2px">$1</div>');
+    t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    t = t.replace(/^\s*[-*]\s+/gm, '• ');
+    t = t.replace(/`([^`]{1,120})`/g, '<code style="background:#182333;padding:1px 4px;border-radius:4px">$1</code>');
+    return t;
+  }
   function showResult(){
     var parts = ['<h3>النتيجة النهائية · شركة ASG</h3>'];
     var mode = (round.manager && round.manager.mode) || "sim";
@@ -647,10 +665,10 @@
     round.need.forEach(function(id){
       var res = round.results[id] || {};
       parts.push('<div class="sec"><div class="who">'+chars[id].def.name+'</div><div class="body">'+
-        escapeHtml(res.output || "(مفيش ناتج)")+'</div></div>');
+        mdLite(res.output || "(مفيش ناتج)")+'</div></div>');
     });
     parts.push('<div class="sec"><div class="who">تجميع المدير</div><div class="body">'+
-      escapeHtml((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
+      mdLite((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
     resultEl.innerHTML = parts.join("");
     resultEl.classList.add("on");
     resultEl.scrollIntoView({behavior:"smooth", block:"start"});
