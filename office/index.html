@@ -123,10 +123,9 @@
       <button id="closeSheet" class="x" type="button" aria-label="إغلاق">✕</button>
     </div>
     <div class="modes">
-      <button class="modebtn on" id="mSingle" type="button">طلب فردي · موظف واحد</button>
-      <button class="modebtn" id="mGroup" type="button">عمل جماعي · سلسلة</button>
+      <button class="modebtn on" id="mSingle" type="button">طلب فردي</button>
+      <button class="modebtn" id="mGroup" type="button">عمل جماعي</button>
     </div>
-    <div class="picker on" id="picker"></div>
     <div class="composer">
       <input id="order" type="text" placeholder="اكتب أمرك للمكتب… مثال: اعمل صفحة هبوط لورشة خشب" autocomplete="off">
       <button id="send">أرسل</button>
@@ -5115,6 +5114,7 @@ else
   function normAngle(a){ while (a > Math.PI) a -= Math.PI*2; while (a < -Math.PI) a += Math.PI*2; return a; }
   function focusOn(id, ms){ focusId = id; focusUntil = Date.now() + (ms || 6000); }
   function updateCamera(dt, t){
+    if (window.__freeCam) return;
     var targetYaw, targetPitch;
     if (focusId && chars[focusId] && Date.now() < focusUntil){
       var c = chars[focusId];
@@ -5663,8 +5663,8 @@ else
         }
         rig.want = want;
       }
-      if (rig.model) rig.model.position.y = (pose === "sit" ? -0.60 : 0);
-      if (rig.mixer) rig.mixer.update(dt);
+      if (rig.model) rig.model.position.y = (pose === "sit" ? -0.16 : 0);
+      if (rig.mixer){ rig.mixer.timeScale = (want === "walk") ? Math.max(0.5, Math.min(2.6, rig.walkScale || 1)) : 1; rig.mixer.update(dt); }
       return;
     }
     var hips = rig.hips, sh = rig.shoulders;
@@ -5754,10 +5754,10 @@ else
     // walk: legs and arms in counter-swing, 1 second loop
     HUMAN.clips.walk = clipFrom("walk", 1.0, function(t){
       var p = t/1.0*S, sw = Math.sin(p), d = {};
-      d[BONE.lt] = [0, 0, 0.5*sw];  d[BONE.rt] = [0, 0, -0.5*sw];
-      d[BONE.lc] = [0, 0, Math.max(0, -sw)*0.85]; d[BONE.rc] = [0, 0, Math.max(0, sw)*0.85];
+      d[BONE.lt] = [0, 0, 0.8*sw];  d[BONE.rt] = [0, 0, -0.8*sw];
+      d[BONE.lc] = [0, 0, Math.max(0, -sw)*1.05]; d[BONE.rc] = [0, 0, Math.max(0, sw)*1.05];
       d[BONE.lf] = [0, 0, -0.12*sw]; d[BONE.rf] = [0, 0, 0.12*sw];
-      d[BONE.lua] = [0, 0.8, -0.06 - 0.34*sw]; d[BONE.rua] = [0, -0.8, 0.06 - 0.34*sw];
+      d[BONE.lua] = [0, 0.8, -0.06 - 0.5*sw]; d[BONE.rua] = [0, -0.8, 0.06 - 0.5*sw];
       d[BONE.lfa] = [-0.42, 0, 0]; d[BONE.rfa] = [0.42, 0, 0];
       d[BONE.spine] = [0.02, 0, 0.03*sw];
       return d;
@@ -5921,13 +5921,13 @@ else
   }
 
   function buildPeople(){
-    makeNpc({ color:0x6f8fb0, skin:0xe9c3a0, hair:0x2a2119, mode:"walk", speed:1.35,
+    makeNpc({ color:0x6f8fb0, skin:0xe9c3a0, hair:0x2a2119, mode:"walk", speed:0.95,
       wp:[[1.6,3.0],[9.6,3.0],[9.6,8.9],[1.6,8.9]], x:1.6, z:3.0 });
-    makeNpc({ color:0xa9b8c9, skin:0xe0b892, hair:0x211a13, mode:"walk", speed:1.2,
+    makeNpc({ color:0xa9b8c9, skin:0xe0b892, hair:0x211a13, mode:"walk", speed:0.85,
       wp:[[13.5,2.4],[13.5,6.2],[11.0,6.2],[11.0,2.4]], x:13.5, z:2.4 });
-    makeNpc({ color:0x8fa9c4, skin:0xd7a97f, hair:0x1d1a17, mode:"walk", speed:1.15,
+    makeNpc({ color:0x8fa9c4, skin:0xd7a97f, hair:0x1d1a17, mode:"walk", speed:0.8,
       wp:[[10.2,5.5],[2.0,5.5],[2.0,8.9],[10.2,8.9]], x:10.2, z:5.5 });
-    makeNpc({ color:0xc4b6a0, skin:0xf0c9a4, hair:0x241d16, mode:"walk", speed:1.5,
+    makeNpc({ color:0xc4b6a0, skin:0xf0c9a4, hair:0x241d16, mode:"walk", speed:1.0,
       wp:[[3.2,2.4],[10.6,2.4],[10.6,5.8],[3.2,5.8]], x:3.2, z:2.4 });
     makeNpc({ color:0x7fa6a0, skin:0xe3b48c, hair:0x2a1f18, mode:"sit", seated:true,
       x:3.0, z:10.25, yaw:Math.PI });
@@ -5980,7 +5980,8 @@ else
   }
 
   // ---------------- movement + animation ----------------
-  var SPEED = 3.4;   // tiles per second
+  var SPEED = 1.6;   // tiles per second
+  var STRIDE_SPEED = 0.66; // ground speed (tiles/s) at which the walk clip plants its feet without sliding
   function walkTo(id, tile){
     var c = chars[id];
     var from = nearestFree(Math.round(c.x), Math.round(c.z));
@@ -6042,6 +6043,7 @@ else
       if (c.rig) c.rig.typing = (c.status === "working");
       poseHumanoid(c.rig, c.pose, c.phase, t);
 
+      if (c.rig) c.rig.walkScale = SPEED / STRIDE_SPEED;
       c.paper.visible = c.carry;
       if (c.ring){
         c.ring.visible = (c.status === "working");
@@ -6052,7 +6054,7 @@ else
     NPCS.forEach(function(n){
       if (n.mode === "walk" && n.wp.length){
         var tgt = n.wp[n.wi];
-        var dx = tgt[0]-n.x, dz = tgt[1]-n.z, d = Math.hypot(dx,dz) || 1, st = n.speed*dt;
+        var dx = tgt[0]-n.x, dz = tgt[1]-n.z, d = Math.hypot(dx,dz), st = n.speed*dt;
         if (d <= st){ n.x = tgt[0]; n.z = tgt[1]; n.wi = (n.wi+1)%n.wp.length; }
         else { n.x += dx/d*st; n.z += dz/d*st; n.yaw = Math.atan2(dx, dz); }
         n.phase += dt*8;
@@ -6063,6 +6065,7 @@ else
       }
       n.obj.position.set(n.x, 0, n.z);
       n.obj.rotation.y = n.yaw;
+      n.rig.walkScale = n.speed / STRIDE_SPEED;
       poseHumanoid(n.rig, n.pose, n.phase, t);
     });
 
@@ -6136,21 +6139,8 @@ else
     d.className = "emp " + (cls||"");
     d.querySelector(".st").textContent = label||"";
   }
-  var pickerEl = document.getElementById("picker");
+  var pickerEl = { className:"", children:[] };
   var mSingle = document.getElementById("mSingle"), mGroup = document.getElementById("mGroup");
-  EMP.forEach(function(e){
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "pk-" + e.id;
-    b.className = "pk" + (e.id === pickId ? " on" : "");
-    b.innerHTML = '<i style="background:#' + e.color.toString(16).padStart(6,"0") + '"></i>' + e.short;
-    b.onclick = function(){
-      pickId = e.id;
-      [].forEach.call(pickerEl.children, function(x){ x.className = "pk"; });
-      b.className = "pk on";
-      toast("الطلب الفردي هيروح لـ " + e.name);
-    };
-    pickerEl.appendChild(b);
-  });
   function setMode(m){
     pickMode = m;
     mSingle.className = "modebtn" + (m === "single" ? " on" : "");
@@ -6404,7 +6394,7 @@ else
     if (round.mode === "single"){
       var who = chars[round.chain[0]].def.name;
       parts.push('<div class="sec"><div class="who">المدير</div><div class="body">'+
-        'طلب فردي: الشغل ده عمله ' + escapeHtml(who) + ' لوحده، من غير سلسلة.'+'</div></div>');
+        'طلب فردي: المدير اختار ' + escapeHtml(who) + ' والشغل ده عمله لوحده، من غير سلسلة.'+'</div></div>');
     } else {
       parts.push('<div class="sec"><div class="who">تجميع المدير</div><div class="body">'+
         mdLite((round.manager && round.manager.output) || "(مفيش تجميع)")+'</div></div>');
@@ -6436,13 +6426,14 @@ else
     }
     return roles.map(function(r){ return { role:r, task:order }; });
   }
-  function planChain(order){
-    return apiPost(API, { action:"plan", order:order }).then(function(res){
+  function planChain(order, single){
+    return apiPost(API, { action:"plan", order:order, single: !!single }).then(function(res){
       var ch = (res && res.chain) || [];
       ch = ch.filter(function(x){ return x && chars[x.role] && x.role !== "pm"; });
-      if (ch.length) return ch.slice(0,3);
-      return fallbackChain(order);
-    }).catch(function(){ return fallbackChain(order); });
+      if (ch.length) return ch.slice(0, single ? 1 : 3);
+      var fb = fallbackChain(order);
+      return single ? [fb[fb.length-1]] : fb;
+    }).catch(function(){ var fb = fallbackChain(order); return single ? [fb[fb.length-1]] : fb; });
   }
   function startStep(i){
     if (!round) return;
@@ -6466,12 +6457,21 @@ else
     resultEl.classList.remove("on"); resultEl.innerHTML = "";
     logLine("انت", "أمر جديد: "+order);
     if (mode === "single"){
-      var one = opts.pick || pickId || "dev";
-      round = { order:order, mode:"single", chain:[one], step:0, tasks:{}, results:{}, need:[one], prevText:"", assembling:false };
-      toast("طلب فردي: " + chars[one].def.name + " هيعمله لوحده");
-      logLine("انت", "طلب فردي على " + chars[one].def.short);
-      setStatus(one, "busy", "استلم الأمر");
-      setTimeout(function(){ if (round) startStep(0); }, 700);
+      round = { order:order, mode:"single", chain:[], step:-1, tasks:{}, results:{}, need:[], prevText:"", assembling:false };
+      setStatus("pm","busy","بيختار الموظف");
+      toast("طلب فردي: المدير بيختار الموظف المناسب");
+      logLine("المدير", "بيختار الموظف المناسب للطلب");
+      planChain(order, true).then(function(chain){
+        if (!round) return;
+        var x = chain[0];
+        round.chain = [x.role]; round.need = [x.role];
+        if (x.task) round.tasks[x.role] = x.task;
+        setStatus("pm","", "فاضي");
+        logLine("المدير", "اختار " + chars[x.role].def.name + " للطلب ده");
+        toast("المدير اختار: " + chars[x.role].def.name);
+        setStatus(x.role, "busy", "استلم الأمر");
+        setTimeout(function(){ if (round) startStep(0); }, 700);
+      });
       return;
     }
     round = { order:order, mode:"group", chain:[], step:-1, tasks:{}, results:{}, need:[], prevText:"", assembling:false };
@@ -6492,14 +6492,14 @@ else
 
   sendEl.onclick = function(){
     var v = inputEl.value;
-    var opts = { mode: pickMode, pick: pickId };
+    var opts = { mode: pickMode };
     inputEl.value = "";
     closeSheet();
     userYaw = 0; userPitch = 0;
     startOrder(v, opts);
   };
   inputEl.addEventListener("keydown", function(e){
-    if (e.key === "Enter"){ startOrder(inputEl.value, { mode: pickMode, pick: pickId }); inputEl.value = ""; }
+    if (e.key === "Enter"){ startOrder(inputEl.value, { mode: pickMode }); inputEl.value = ""; }
   });
 
   // ---------------- boot ----------------
@@ -6520,12 +6520,13 @@ else
     .then(function(j){ modeLabel(j && j.mode === "gemini" ? "gemini" : "sim"); })
     .catch(function(){ modeLabel("sim"); });
 
+  window.__dbg = { get camera(){ return camera; }, get scene(){ return scene; }, chars: chars, NPCS: NPCS, HUMAN: HUMAN };
   window.ASG = {
     order: startOrder,
     setMode: setMode,
-    pick: function(id){ pickId = id; setMode("single"); },
+    pick: function(id){ setMode("single"); },
     getMode: function(){ return pickMode; },
-    getPick: function(){ return pickId; },
+    getPick: function(){ return ""; },
     state: function(){
       var o = {};
       Object.keys(chars).forEach(function(k){
