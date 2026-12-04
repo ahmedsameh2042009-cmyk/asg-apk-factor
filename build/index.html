@@ -206,7 +206,7 @@ function genSection(ctx,page,sec,sibs,onWait){var tries=0;function go(){tries++;
   if(r.quota&&tries<7){if(onWait)onWait();return sleep(20000).then(go)}
   if(tries<3)return sleep(3000).then(go);return null})}return go()}
 function fallbackSection(sec){var t=String(sec.brief||sec.kind||"").replace(/[<>&]/g," ");return'<section class="sec" id="'+esc(sec.id)+'"><div class="wrap"><h2>'+esc(sec.kind||"")+'</h2><p class="muted">'+esc(t)+'</p></div></section>'}
-function ctxOf(plan,req){return{brand:plan.brand,tagline:plan.tagline,mood:plan.mood,request:req,wa:plan.wa||"",lang:plan.lang==="en"?"en":"ar",pageIds:(plan.pages||[]).map(function(p){return p.id}).join(",")}}
+function ctxOf(plan,req){return{photo_topic:plan.photo_topic||"",brand:plan.brand,tagline:plan.tagline,mood:plan.mood,request:req,wa:plan.wa||"",lang:plan.lang==="en"?"en":"ar",pageIds:(plan.pages||[]).map(function(p){return p.id}).join(",")}}
 
 function runPool(tasks,n){var i=0,res=[];function w(){if(i>=tasks.length)return Promise.resolve();var k=i++;return tasks[k]().then(function(v){res[k]=v}).then(w)}var ws=[];for(var j=0;j<n;j++)ws.push(w());return Promise.all(ws).then(function(){return res})}
 
@@ -216,7 +216,7 @@ function startBuild(prompt){
  api("gen_plan",{prompt:prompt}).then(function(r){
   if(!authed(r))return;
   if(!r.ok){busy=false;$("hGo").disabled=false;st.textContent=r.output||"الخطة مجتش، جرّب تاني.";return}
-  var plan=r.plan;model={brand:plan.brand,title:plan.title||plan.brand,tagline:plan.tagline||"",lang:plan.lang==="en"?"en":"ar",mood:plan.mood,palette:plan.palette,font:plan.font,style:plan.style,radius:plan.radius,hero:plan.hero,header:plan.header,footer:plan.footer,wa:plan.wa||"",request:prompt,pages:[]};
+  var plan=r.plan;model={photo_topic:plan.photo_topic||"",brand:plan.brand,title:plan.title||plan.brand,tagline:plan.tagline||"",lang:plan.lang==="en"?"en":"ar",mood:plan.mood,palette:plan.palette,font:plan.font,style:plan.style,radius:plan.radius,hero:plan.hero,header:plan.header,footer:plan.footer,wa:plan.wa||"",request:prompt,pages:[]};
   var tasks=[],total=0,done=0;
   (plan.pages||[]).slice(0,5).forEach(function(pg){var p={id:String(pg.id||"p").replace(/[^a-z0-9-]/gi,"").toLowerCase()||"p"+model.pages.length,title:pg.title,sections:[]};model.pages.push(p);
    (pg.sections||[]).slice(0,7).forEach(function(s){if(total>=16)return;total++;var sec={id:String(s.id||"s"+total).replace(/[^a-z0-9-]/gi,"").toLowerCase()||"s"+total,kind:s.kind,brief:s.brief,html:skeleton("بكتب القسم ده…")};p.sections.push(sec)})});
@@ -253,8 +253,8 @@ function sendEdit(){if(busy||!model||!proj)return;var t=$("eIn").value.trim();if
    else if(op.op==="add_section"){var pg=model.pages.find(function(p){return p.id===op.page});if(pg){var ns={id:String(op.id||"s"+Date.now()).replace(/[^a-z0-9-]/gi,"").toLowerCase(),kind:op.kind,brief:op.brief,html:skeleton("بكتب القسم ده…")};var ai=pg.sections.findIndex(function(s){return s.id===op.after});pg.sections.splice(ai>-1?ai+1:pg.sections.length,0,ns);changed=true;tasks.push(function(){return newSec(pg,ns)})}}
    else if(op.op==="add_page"&&op.page&&op.page.id&&model.pages.length<8){var np={id:String(op.page.id).replace(/[^a-z0-9-]/gi,"").toLowerCase(),title:op.page.title||op.page.id,sections:[]};(op.page.sections||[]).slice(0,5).forEach(function(s,k){var ns2={id:np.id+"-"+(String(s.id||k).replace(/[^a-z0-9-]/gi,"").toLowerCase()||k),kind:s.kind,brief:s.brief,html:skeleton("بكتب القسم ده…")};np.sections.push(ns2);tasks.push(function(){return newSec(np,ns2)})});if(np.sections.length){model.pages.push(np);changed=true}}
   });
-  function editSec(s,ins){return api("gen_edit_section",{html:s.html,instruction:ins,brand:model.brand,pageIds:pageIds(),wa:model.wa,lang:model.lang}).then(function(x){if(x.ok){s.html=x.html;changed=true}else if(x.quota||x.limit)say("s","حد Gemini المجاني مشغول، القسم ده متعدّلش. جرّب تاني بعد شوية.");else say("s","قسم معرفتش أعدّله.")})}
-  function newSec(p,s){var ctx={brand:model.brand,tagline:model.tagline,mood:model.mood,request:model.request||"",wa:model.wa,lang:model.lang,pageIds:pageIds()};return genSection(ctx,p,s,p.sections.map(function(x){return x.kind}).join(", ")).then(function(h){s.html=h||fallbackSection(s);changed=true}).catch(function(e){s.html=fallbackSection(s)})}
+  function editSec(s,ins){return api("gen_edit_section",{photo_topic:model.photo_topic||"",html:s.html,instruction:ins,brand:model.brand,pageIds:pageIds(),wa:model.wa,lang:model.lang}).then(function(x){if(x.ok){s.html=x.html;changed=true}else if(x.quota||x.limit)say("s","حد Gemini المجاني مشغول، القسم ده متعدّلش. جرّب تاني بعد شوية.");else say("s","قسم معرفتش أعدّله.")})}
+  function newSec(p,s){var ctx={photo_topic:model.photo_topic||"",brand:model.brand,tagline:model.tagline,mood:model.mood,request:model.request||"",wa:model.wa,lang:model.lang,pageIds:pageIds()};return genSection(ctx,p,s,p.sections.map(function(x){return x.kind}).join(", ")).then(function(h){s.html=h||fallbackSection(s);changed=true}).catch(function(e){s.html=fallbackSection(s)})}
   render();return runPool(tasks,3).then(function(){model.pages.forEach(function(p){p.sections.forEach(function(s){if(/بكتب القسم ده/.test(s.html))s.html=fallbackSection(s)})});
    if(!changed){end(null,"محصلش تغيير فعلي.");return}render();
    return api("save",{project:proj.id,model:model,note:t.slice(0,100)}).then(function(sv){if(!authed(sv))return;if(sv.ok){proj.ver=sv.ver;end(null,"اتعدّل واتحفظ (نسخة "+sv.ver+").")}else end(null,"اتعدّل في المعاينة بس الحفظ فشل: "+(sv.error||""))})})
