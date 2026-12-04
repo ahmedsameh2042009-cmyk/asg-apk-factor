@@ -552,7 +552,7 @@
   var busy = false, round = null;
   var ROUTES = [
     { id:"dev",        re:/موقع|صفحة|صفحه|تطبيق|كود|برمج|باج|عطل|اصلاح|إصلاح|html|css|api|ويب|لاندنج|هبوط/i },
-    { id:"writer",     re:/سكريبت|نص|نصوص|فيديو|قصة|قصه|سيناريو|كتاب|مقال|محتوى/i },
+    { id:"writer",     re:/سكريبت|سيناريو|قصة|قصه|نصوص|مقال|محتوى|احكي|كلام الفيديو/i },
     { id:"designer",   re:/صورة|صوره|تصميم|لوجو|شعار|غلاف|ثامبنيل|بوست|بانر|ألوان|الوان/i },
     { id:"researcher", re:/بحث|ابحث|دوّر|دور|مصادر|معلوم|معلومات|تحليل|سوق|منافس/i },
     { id:"pm",         re:/خطة|خطه|تنظيم|متابعة|تقرير|مهام|جدول|رتب|نظم/i }
@@ -653,6 +653,9 @@
   }
   function mdLite(s){
     var t = escapeHtml(s);
+    t = t.replace(/```[a-zA-Z]*\n([\s\S]*?)```/g, function(_, body){
+      return '<pre dir="ltr" style="text-align:left;background:#0d1520;border:1px solid #24303f;border-radius:8px;padding:8px;overflow-x:auto;font-size:11px;line-height:1.5;margin:6px 0">'+body.replace(/\n$/,"")+'</pre>';
+    });
     t = t.replace(/^#{1,6}\s*(.+)$/gm, '<div style="color:#e7c65a;font-weight:700;margin:6px 0 2px">$1</div>');
     t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     t = t.replace(/^\s*[-*]\s+/gm, '• ');
