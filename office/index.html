@@ -5106,8 +5106,8 @@ else
   var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var VIEW_H = 11.8;   // vertical world units visible: smaller = closer
 
-  var CAM_POS = new THREE.Vector3(14.3, 2.7, 0.35);
-  var CAM_LOOK = new THREE.Vector3(6.2, 0.5, 6.8);
+  var CAM_POS = new THREE.Vector3(14.3, 3.3, 1.3);
+  var CAM_LOOK = new THREE.Vector3(6.4, 0.1, 6.6);
   var camState = { yaw: Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z), pitch: -0.18 };
   var userYaw = 0, userPitch = 0, focusId = null, focusUntil = 0;
 
@@ -5123,7 +5123,7 @@ else
     } else {
       focusId = null;
       targetYaw = Math.atan2(CAM_LOOK.x - CAM_POS.x, CAM_LOOK.z - CAM_POS.z) + Math.sin(t*0.12)*0.26 + userYaw;
-      targetPitch = -0.30 + userPitch;
+      targetPitch = -0.40 + userPitch;
     }
     var k = Math.min(1, dt*2.6);
     camState.yaw += normAngle(targetYaw - camState.yaw) * k;
@@ -5501,11 +5501,11 @@ else
     box(0.44, 0.02, 0.16, 0xe9e2d4, cx-0.2, topY+0.05, cz+0.16, g);
     // chair under the seated employee, so nobody looks like they float
     var chZ = cz + 1.0, sx = d.seat[0];
-    box(0.56, 0.06, 0.5, 0x8e9aab, sx, 0.30, chZ, g);
-    box(0.52, 0.44, 0.07, 0x7f8b9c, sx, 0.53, chZ + 0.23, g);
-    box(0.05, 0.14, 0.44, 0x76818f, sx - 0.3, 0.39, chZ + 0.02, g);
-    box(0.05, 0.14, 0.44, 0x76818f, sx + 0.3, 0.39, chZ + 0.02, g);
-    box(0.08, 0.28, 0.08, 0x76818f, sx, 0.15, chZ, g);
+    box(0.56, 0.06, 0.5, 0x8e9aab, sx, 0.24, chZ, g);
+    box(0.52, 0.44, 0.07, 0x7f8b9c, sx, 0.47, chZ + 0.23, g);
+    box(0.05, 0.14, 0.44, 0x76818f, sx - 0.3, 0.33, chZ + 0.02, g);
+    box(0.05, 0.14, 0.44, 0x76818f, sx + 0.3, 0.33, chZ + 0.02, g);
+    box(0.08, 0.22, 0.08, 0x76818f, sx, 0.12, chZ, g);
     box(0.36, 0.04, 0.36, 0x76818f, sx, 0.02, chZ, g);
     scene.add(g);
     return g;
@@ -5658,7 +5658,7 @@ else
         }
         rig.want = want;
       }
-      if (rig.model) rig.model.position.y = (pose === "sit" ? -0.16 : 0);
+      if (rig.model) rig.model.position.y = (pose === "sit" ? -0.21 : 0);
       if (rig.mixer){ rig.mixer.timeScale = (want === "walk") ? Math.max(0.5, Math.min(2.6, rig.walkScale || 1)) : 1; rig.mixer.update(dt); }
       return;
     }
@@ -5953,10 +5953,10 @@ else
     TAGS.forEach(function(t){
       var c = chars[t.id];
       if (!c){ t.el.style.display = "none"; return; }
-      v.set(c.x, 0.99, c.z).project(camera);
+      v.set(c.x, (c.pose === "sit" ? 0.80 : 1.06), c.z).project(camera);
       if (v.z > 1 || v.x < -1.3 || v.x > 1.3 || v.y < -1.3 || v.y > 1.3){ t.el.style.display = "none"; return; }
       t.el.style.display = "block";
-      t.el.style.transform = "translate(-50%,-50%) translate(" + Math.round((v.x*0.5+0.5)*w) + "px," + Math.round((-v.y*0.5+0.5)*h) + "px)";
+      t.el.style.transform = "translate(-50%,-50%) translate(" + Math.round((v.x*0.5+0.5)*w) + "px," + Math.round((-v.y*0.5+0.5)*h - 8) + "px)";
       var working = c.status === "working";
       if (working !== t.wasWorking){
         t.wasWorking = working;
