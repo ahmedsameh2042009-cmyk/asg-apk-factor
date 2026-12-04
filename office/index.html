@@ -76,7 +76,7 @@
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;font-size:11px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);
     background:#101720;color:#c7d2de;font-family:inherit}
-  .team{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .team{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
   .emp{background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:5px 3px;text-align:center;min-width:0}
   .emp .dot{width:8px;height:8px;border-radius:50%;margin:0 auto 3px}
   .emp .nm{font-size:9px;color:#b9c5d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -101,7 +101,7 @@
 <header class="hdr">
   <div class="brand">
     <div class="logo">ASG</div>
-    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · ستة موظفين</div></div>
+    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · سبعة موظفين</div></div>
   </div>
   <div id="mode" class="badge sim">وضع تجريبي</div>
 </header>
@@ -5029,9 +5029,10 @@ else
     pm:         { tiles:[[10,3],[11,3]],  seat:[10,4] },
     researcher: { tiles:[[2,6],[3,6]],    seat:[2,7] },
     artist:     { tiles:[[6,6],[7,6]],    seat:[6,7] },
-    designer:   { tiles:[[10,6],[11,6]],  seat:[10,7] }
+    designer:   { tiles:[[10,6],[11,6]],  seat:[10,7] },
+    kdp:        { tiles:[[2,9],[3,9]],    seat:[2,10] }
   };
-  var NPC_DESKS = [[2.5,9],[6.5,9],[10.5,9]];
+  var NPC_DESKS = [[6.5,9],[10.5,9]];
 
   var TABLE = [];
   var PLANTS = [[0,0],[14,0],[0,10],[14,10]];
@@ -5043,7 +5044,8 @@ else
     { id:"writer",     name:"كاتب السكريبت", short:"كاتب",    color:0xe08b3c, skin:0xf0c9a4, hair:0x241d16 },
     { id:"designer",   name:"المصمم",        short:"مصمم",    color:0xd9534f, skin:0xe3b48c, hair:0x2a1f18 },
     { id:"researcher", name:"الباحث",        short:"باحث",    color:0x4f9bd9, skin:0xd7a97f, hair:0x20180f },
-    { id:"artist",     name:"الرسّام",       short:"رسّام",   color:0x2fa8a0, skin:0xe0b389, hair:0x1e1712 }
+    { id:"artist",     name:"الرسّام",       short:"رسّام",   color:0x2fa8a0, skin:0xe0b389, hair:0x1e1712 },
+    { id:"kdp",        name:"سلمى",         short:"كتب تلوين", color:0xd9739a, skin:0xe6b894, hair:0x3a2418 }
   ];
 
   var blocked = {};
@@ -6105,6 +6107,7 @@ else
   var busy = false, round = null;
   var pickMode = "single", pickId = "dev";
   var ROUTES = [
+    { id:"kdp",        re:/كتاب تلوين|كتب تلوين|كتاب للتلوين|صفحات تلوين|تلوين|kdp|coloring book/i },
     { id:"dev",        re:/موقع|صفحة|صفحه|تطبيق|كود|برمج|باج|عطل|اصلاح|إصلاح|html|css|api|ويب|لاندنج|هبوط/i },
     { id:"writer",     re:/سكريبت|سيناريو|قصة|قصه|نصوص|مقال|محتوى|احكي|كلام الفيديو/i },
     { id:"designer",   re:/صورة|صوره|تصميم|لوجو|شعار|غلاف|ثامبنيل|بوست|بانر|ألوان|الوان/i },
@@ -6145,6 +6148,48 @@ else
       })
       .catch(function(){ return { mode:"sim", output:"", error:"offline" }; });
   }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function buildKdp(order){
+    var out = { mode:"gemini", role:"kdp", output:"", kdp:{ cover:null, pages:[], pdf:null, want:0, failed:0 } };
+    logLine("سلمى", "بتحضّر خطة الكتاب");
+    return apiPost(API, { action:"kdp_plan", order:order }).then(function(pl){
+      if (!pl || !pl.ok){ out.mode="sim"; out.output = (pl && pl.output) || "الخطة مجتش، جرّب تاني."; return out; }
+      var plan = pl.plan, book = pl.book, n = plan.pages.length;
+      out.output = pl.output; out.kdp.want = n;
+      var queued = false;
+      function gen(idx, scene, style){
+        var tries = 0;
+        function go(){
+          tries++;
+          return apiPost(API, { action:"kdp_page", book:book, idx:idx, scene:scene, style:style, no_life: pl.no_life }).then(function(r){
+            if (r && r.ok) return r.url;
+            if (tries < 65 && r && r.limit){
+              if (!queued){ queued = true; logLine("سلمى", "حد الصور وصل، هكمّل بعد شوية (هيطوّل شوية بس مش هيفشل)"); out.output += "\n\n• حد الصور بالساعة/باليوم وصل، فبعض الصفحات اتأخرت واتعملت في الطابور."; }
+              return sleep(60000).then(go);
+            }
+            if (tries < 3) return sleep(4000).then(go);
+            return null;
+          }).catch(function(){ return tries < 3 ? sleep(4000).then(go) : null; });
+        }
+        return go();
+      }
+      var seq = Promise.resolve();
+      seq = seq.then(function(){ logLine("سلمى", "بترسم الغلاف"); return gen(0, plan.cover_scene_en || plan.pages[0].scene_en, "cover"); }).then(function(u){ out.kdp.cover = u; });
+      plan.pages.forEach(function(pg, i){
+        seq = seq.then(function(){ logLine("سلمى", "صفحة "+(i+1)+" من "+n); return gen(i+1, pg.scene_en, pg.style); })
+          .then(function(u){ if (u) out.kdp.pages[i] = u; else out.kdp.failed++; });
+      });
+      return seq.then(function(){
+        var ok = out.kdp.pages.filter(Boolean);
+        if (!ok.length) return out;
+        logLine("سلمى", "بتجمّع الـ PDF");
+        return apiPost(API, { action:"kdp_pdf", book:book, pages:ok }).then(function(r){ if (r && r.ok) out.kdp.pdf = r.url; return out; });
+      }).then(function(o){
+        if (out.kdp.failed) out.output += "\n\n• "+out.kdp.failed+" صفحة معرفتش أولّدها بعد محاولات. مش مضافة للـ PDF.";
+        return out;
+      });
+    }).catch(function(){ out.mode="sim"; out.output = out.output || "حصل خطأ في الاتصال."; return out; });
+  }
   function wantedCount(order){
     var m = String(order || "").match(/[0-9٠-٩]{2,3}/g) || [];
     var nums = m.map(function(x){
@@ -6175,6 +6220,7 @@ else
       c.workStart = Date.now();
       c.workDur = (id === "dev") ? 18000 + Math.random()*8000
         : (id === "artist") ? 12000 + Math.random()*6000
+        : (id === "kdp") ? 20000
         : 3600 + Math.random()*1500;
       var tick = setInterval(function(){
         var p = Math.min(0.95, (Date.now()-c.workStart)/c.workDur);
@@ -6184,7 +6230,7 @@ else
       // finish only when BOTH the animation timer and the model answer are back
       var myTask = c.task || round.order;
       var myContent = (round.mode === "group" && round.prevText) ? round.prevText : "";
-      var apiPromise = (id === "dev" ? buildSite(myTask, myContent) : askWork(id, myTask)).then(function(res){
+      var apiPromise = (id === "dev" ? buildSite(myTask, myContent) : id === "kdp" ? buildKdp(myTask) : askWork(id, myTask)).then(function(res){
         round.results[id] = res;
         if (res && res.output) round.prevText = res.output;
         if (res.mode) modeLabel(res.mode === "gemini" ? "gemini" : "sim");
@@ -6312,6 +6358,13 @@ else
         (res.audit && res.audit.length
           ? '<div class="note" style="margin-top:6px">مراجعة الكود: '+escapeHtml(res.audit.join(' · '))+'</div>'
           : '')+
+        (res.kdp
+          ? '<div style="margin-top:8px">'+
+            (res.kdp.cover ? '<img src="'+res.kdp.cover+'" alt="غلاف" style="width:48%;border-radius:10px;border:1px solid #2c3a4c;margin:2px">' : '')+
+            res.kdp.pages.filter(Boolean).map(function(u){ return '<img src="'+u+'" alt="صفحة تلوين" style="width:48%;border-radius:10px;border:1px solid #2c3a4c;margin:2px;background:#fff">'; }).join('')+
+            (res.kdp.pdf ? '<div style="margin-top:8px"><a href="'+res.kdp.pdf+'" target="_blank" rel="noopener" style="color:#7fd0ff">تحميل ملف PDF (صفحات التلوين)</a></div>' : '')+
+            '</div>'
+          : '')+
         (res.image
           ? '<div style="margin-top:8px"><img src="'+res.image+'" alt="صورة من الرسّام" '+
             'style="width:100%;max-width:420px;border-radius:12px;border:1px solid #2c3a4c;display:block">'+
@@ -6340,6 +6393,7 @@ else
 
   // ---- chain planning: the manager decides who does what, in order ----
   function fallbackChain(order){
+    if (/كتاب تلوين|كتب تلوين|كتاب للتلوين|صفحات تلوين|تلوين|kdp|coloring book/i.test(order)) return [{ role:"kdp", task:order }];
     var wantsContent = /سكريبت|سيناريو|قصة|قصه|نص|نصوص|مقال|محتوى|فكرة|فكره|افكار|أفكار|فيديو|حلقة|حلقه/.test(order);
     var wantsResearch = /بحث|ابحث|دوّر|دور|مصادر|معلوم|معلومات|تحليل|سوق|منافس/.test(order);
     var wantsSite = /موقع|صفحة|صفحه|تطبيق|كود|برمج|html|css|api|ويب|لاندنج|هبوط/.test(order);
