@@ -88,7 +88,7 @@
 <header class="hdr">
   <div class="brand">
     <div class="logo">ASG</div>
-    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · خمسة موظفين</div></div>
+    <div><div class="t1">شركة ASG</div><div class="t2">مكتب الوكلاء · ستة موظفين</div></div>
   </div>
   <div id="mode" class="badge sim">وضع تجريبي</div>
 </header>
@@ -5011,7 +5011,8 @@ else
     dev:        { tiles:[[2,4],[3,4]],       seat:[2,5] },
     writer:     { tiles:[[6,4],[7,4]],       seat:[6,5] },
     designer:   { tiles:[[10,4],[11,4]],     seat:[10,5] },
-    researcher: { tiles:[[2,7],[3,7]],       seat:[2,8] }
+    researcher: { tiles:[[2,7],[3,7]],       seat:[2,8] },
+    artist:     { tiles:[[5,7],[6,7]],       seat:[5,8] }
   };
   var TABLE = [[10,7],[11,7],[12,7],[10,8],[11,8],[12,8]];
   var PLANTS = [[0,0],[14,0],[0,10],[14,10]];
@@ -5022,7 +5023,8 @@ else
     { id:"dev",        name:"المطوّر",       short:"مطوّر",   color:0x3fae7a, skin:0xd9a877, hair:0x1d1a17 },
     { id:"writer",     name:"كاتب السكريبت", short:"كاتب",    color:0xe08b3c, skin:0xf0c9a4, hair:0x241d16 },
     { id:"designer",   name:"المصمم",        short:"مصمم",    color:0xd9534f, skin:0xe3b48c, hair:0x2a1f18 },
-    { id:"researcher", name:"الباحث",        short:"باحث",    color:0x4f9bd9, skin:0xd7a97f, hair:0x20180f }
+    { id:"researcher", name:"الباحث",        short:"باحث",    color:0x4f9bd9, skin:0xd7a97f, hair:0x20180f },
+    { id:"artist",     name:"الرسّام",       short:"رسّام",   color:0x2fa8a0, skin:0xe0b389, hair:0x1e1712 }
   ];
 
   var blocked = {};
@@ -6140,6 +6142,7 @@ else
     { id:"dev",        re:/موقع|صفحة|صفحه|تطبيق|كود|برمج|باج|عطل|اصلاح|إصلاح|html|css|api|ويب|لاندنج|هبوط/i },
     { id:"writer",     re:/سكريبت|سيناريو|قصة|قصه|نصوص|مقال|محتوى|احكي|كلام الفيديو/i },
     { id:"designer",   re:/صورة|صوره|تصميم|لوجو|شعار|غلاف|ثامبنيل|بوست|بانر|ألوان|الوان/i },
+    { id:"artist",     re:/صورة|صوره|ارسم|رسم|تصميم|لوجو|شعار|غلاف|ثامبنيل|بوست|بانر|ايلستريشن|رسّام|رسام/i },
     { id:"researcher", re:/بحث|ابحث|دوّر|دور|مصادر|معلوم|معلومات|تحليل|سوق|منافس/i },
     { id:"pm",         re:/خطة|خطه|تنظيم|متابعة|تقرير|مهام|جدول|رتب|نظم/i }
   ];
@@ -6194,7 +6197,9 @@ else
       c.bar.visible = true; c.barBg.visible = true;
       setStatus(id, "busy", "بيشتغل");
       c.workStart = Date.now();
-      c.workDur = (id === "dev") ? 18000 + Math.random()*8000 : 3600 + Math.random()*1500;
+      c.workDur = (id === "dev") ? 18000 + Math.random()*8000
+        : (id === "artist") ? 12000 + Math.random()*6000
+        : 3600 + Math.random()*1500;
       var tick = setInterval(function(){
         var p = Math.min(0.95, (Date.now()-c.workStart)/c.workDur);
         c.workT = p; c.bar.scale.x = Math.max(0.001, p);
@@ -6286,6 +6291,12 @@ else
       var res = round.results[id] || {};
       parts.push('<div class="sec"><div class="who">'+chars[id].def.name+'</div><div class="body">'+
         mdLite(res.output || "(مفيش ناتج)")+'</div>'+
+        (res.image
+          ? '<div style="margin-top:8px"><img src="'+res.image+'" alt="صورة من الرسّام" '+
+            'style="width:100%;max-width:420px;border-radius:12px;border:1px solid #2c3a4c;display:block">'+
+            '<div class="note" style="margin-top:6px">صورة حقيقية اتولدت من وصف الأمر'+
+            (res.image_route ? ' (المولّد: '+escapeHtml(res.image_route)+')' : '')+'.</div></div>'
+          : '')+
         (res.preview
           ? '<div style="margin-top:8px"><a href="'+res.preview+'" target="_blank" rel="noopener" '+
             'style="display:inline-block;background:linear-gradient(145deg,#e7c65a,#c9a227);color:#1a1408;'+
