@@ -822,6 +822,7 @@
           try { localStorage.setItem("asg_gate", code); } catch(e){}
           return apiPost(url, payload);
         });
+        return r.json();
       })
       .catch(function(){ return { output:"", error:"offline" }; });
   }
