@@ -341,7 +341,7 @@ function openAi(){if(!proj)return;api("ai_status",{project:proj.id}).then(functi
  modal(h);$("mc").onclick=closeM;
  $("aiGo").onclick=function(){var k=$("aiKey").value.trim();if(!k)return;$("aiGo").disabled=true;$("aiMsg").textContent="بتحقق…";
   api("ai_connect",{project:proj.id,api_key:k}).then(function(r){$("aiGo").disabled=false;if(!authed(r))return;
-   if(r.ok&&r.preview){$("aiMsg").innerHTML="";
+   if(r.ok&&r.preview){$("aiMsg").innerHTML="";$("aiGo").style.display="none";
     var x=document.createElement("div");x.innerHTML="<div>المفتاح بتاع <b>"+esc(r.provider)+"</b> (ينتهي بـ "+esc(r.tail)+"). اختار قبل التفعيل:</div><div class='note' style='margin:8px 0'><b>انت اللي بتدفع:</b> كل رسالة بتتحسب على مفتاحك انت وحصة مزوّدك انت، مش علينا.</div>";
     var bp=document.createElement("button");bp.className="sec2";bp.textContent="تجربة بس";bp.style.marginTop="4px";
     var bpN=document.createElement("div");bpN.className="note";bpN.textContent="المعاينة عندك بس. اللينك المنشور مش بيرد على أي زائر.";
