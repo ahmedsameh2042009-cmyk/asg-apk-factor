@@ -80,6 +80,7 @@ textarea:focus,input:focus{outline:2px solid #22c55e;outline-offset:1px}
     <button class="sec2" id="eVer">النسخ</button>
     <button class="sec2" id="eLeads">الرسائل</button>
     <button class="sec2" id="eTg">تيليجرام</button>
+    <button class="sec2" id="eAi">المساعد</button>
     <button class="sec2" id="eDl">تحميل</button>
     <button class="pri" id="ePub" style="padding:8px 14px">نشر ولينك</button>
   </div>
@@ -157,7 +158,17 @@ var RUNTIME="(function(){var D=window.__D;function $(i){return document.getEleme
 +"if(D.pid&&D.api){fetch(D.api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'lead',project:D.pid,form:f.getAttribute('data-title')||'',data:d})}).catch(function(){})}"
 +"if(WA){var t=Object.keys(d).map(function(k){return k+': '+d[k]}).join('\\n');window.open('https://wa.me/'+WA+'?text='+encodeURIComponent((f.getAttribute('data-title')||D.brand)+'\\n'+t),'_blank')}f.reset()})});"
 +"try{document.querySelectorAll('.sec').forEach(function(s){var ph='[\\u0631\\u0642\\u0645]';var els=[].filter.call(s.querySelectorAll('*'),function(e){return !e.children.length&&e.textContent.indexOf(ph)>-1&&e.textContent.length<14});if(els.length<2)return;if(els.length>=3){s.style.display='none';return}els.forEach(function(e){var c=e;while(c.parentElement&&c.parentElement!==s&&c.parentElement.children.length<2)c=c.parentElement;c.style.display='none'})})}catch(e){}"
-+"try{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});document.querySelectorAll('.card,.tile,.step,.qa,.sec h2,.art').forEach(function(e){e.classList.add('rv');io.observe(e)});setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight)e.classList.add('in')})},400)}catch(e){}var tt=$('tt');window.addEventListener('scroll',function(){tt.className='totop'+(scrollY>500?' show':'')});tt.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};})();";
++"try{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});document.querySelectorAll('.card,.tile,.step,.qa,.sec h2,.art').forEach(function(e){e.classList.add('rv');io.observe(e)});setTimeout(function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight)e.classList.add('in')})},400)}catch(e){}var tt=$('tt');window.addEventListener('scroll',function(){tt.className='totop'+(scrollY>500?' show':'')});tt.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};";
++"var AIW=document.querySelectorAll('[data-ai-chat]'),AION=false,AIH=[],AIB=false;"
++"function aiEach(f){[].forEach.call(AIW,function(w){try{f(w)}catch(e){}})}"
++"function aiNote(t){aiEach(function(w){var n=w.querySelector('.aist');if(n)n.textContent=t||''})}"
++"function aiLock(b){AIB=!!b;aiEach(function(w){var i=w.querySelector('.aiin'),s=w.querySelector('.aisnd');if(i)i.disabled=AIB||!AION;if(s)s.disabled=AIB||!AION})}"
++"function aiAdd(r,t){aiEach(function(w){var l=w.querySelector('.ailog');if(!l)return;var d=document.createElement('div');d.className='aim '+(r==='user'?'u':'a');d.textContent=t;l.appendChild(d);l.scrollTop=1e9})}"
++"function aiState(on){AION=!!on;aiNote(AION?'':'المساعد مش متفعّل على الموقع ده لسه. صاحب الموقع يفعّله من إعدادات ASG Build.');aiLock(false)}"
++"window.__AIS=aiState;"
++"if(AIW.length){var st=document.createElement('style');st.textContent='.aibox{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:14px;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}.ailog{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px;min-height:40px}.aim{padding:10px 14px;border-radius:12px;max-width:88%;line-height:1.75;white-space:pre-wrap;word-break:break-word}.aim.u{align-self:flex-start;background:var(--ac);color:var(--on)}.aim.a{align-self:flex-end;background:var(--bg);border:1px solid var(--line)}.aiform{display:flex;gap:8px;align-items:center}.aiin{flex:1;margin:0}.aisnd{padding:11px 18px;white-space:nowrap}.aist{font-size:13px;color:var(--mut);min-height:16px}.aiin:disabled{opacity:.6}';document.head.appendChild(st);"
++"aiEach(function(w){w.innerHTML='<div class=\'aibox\'><div class=\'ailog\' aria-live=\'polite\'></div><div class=\'aist\'></div><form class=\'aiform\'><input class=\'aiin\' maxlength=\'1000\' autocomplete=\'off\' placeholder=\'اكتب رسالتك…\'><button class=\'btn aisnd\' type=\'submit\'>ابعت</button></form></div>';var f=w.querySelector('form');if(f)f.addEventListener('submit',function(ev){ev.preventDefault();var i=w.querySelector('.aiin');var t=(i.value||'').trim();if(!t||AIB||!AION)return;i.value='';aiAdd('user',t);AIH.push({role:'user',text:t});aiNote('بيكتب…');aiLock(true);fetch(D.api,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'chat',project:D.pid,msgs:AIH.slice(-10)})}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.reply){aiAdd('assistant',j.reply);AIH.push({role:'assistant',text:j.reply});aiNote('')}else{aiNote((j&&j.err)||'مقدرتش أرد دلوقتي، جرّب تاني.')}}).catch(function(){aiNote('النت قطع. جرّب تاني.')}).then(function(){aiLock(false)})})});aiState(false);}"
++"})();";
 function pageIdsOf(m){return (m.pages||[]).map(function(p){return p.id})}
 function assemble(m,o){o=o||{};var pal=normPalette(m.palette),lang=m.lang==="en"?"en":"ar",dir=lang==="en"?"ltr":"rtl";
  var r=Math.max(0,Math.min(40,Number(m.radius)||14)),fl=fontLink(lang,m.font),font="'"+fl.body+"',"+(FONTS[m.font]||FONTS.sans),fh="'"+fl.head+"',"+(FONTS[m.font]||FONTS.sans),on=onColor(pal.ac),sty=STYLES[m.style]||"";
@@ -207,7 +218,8 @@ $("eDev").onclick=function(){mob=!mob;$("pwrap").className="pwrap"+(mob?" mob":"
 [].forEach.call($("tabs").children,function(b){b.onclick=function(){[].forEach.call($("tabs").children,function(x){x.className=""});b.className="on";$("split").className="split "+b.getAttribute("data-t")}});
 
 function skeleton(html){return'<section class="sec"><div class="wrap"><p class="muted">'+html+'</p></div></section>'}
-function genSection(ctx,page,sec,sibs,onWait){var tries=0;function go(){tries++;return api("gen_section",{section:{id:sec.id,kind:sec.kind,brief:sec.brief},pageTitle:page.title,context:ctx,siblings:sibs,lang:ctx.lang}).then(function(r){
+function chatSkeleton(){return '<section class="sec"><div class="wrap"><h2>اسأل المساعد</h2><p class="muted">اكتب سؤالك وهيرد عليك المساعد على طول.</p><div data-ai-chat></div></div></section>'}
+function genSection(ctx,page,sec,sibs,onWait){if(sec&&sec.kind==="chat")return Promise.resolve(chatSkeleton());var tries=0;function go(){tries++;return api("gen_section",{section:{id:sec.id,kind:sec.kind,brief:sec.brief},pageTitle:page.title,context:ctx,siblings:sibs,lang:ctx.lang}).then(function(r){
   if(r.ok)return r.html;if(r.limit){throw new Error(r.output||"limit")}
   if(r.quota&&tries<7){if(onWait)onWait();return sleep(20000).then(go)}
   if(tries<3)return sleep(3000).then(go);return null})}return go()}
@@ -226,6 +238,9 @@ function startBuild(prompt){
   var tasks=[],total=0,done=0;
   (plan.pages||[]).slice(0,5).forEach(function(pg){var p={id:String(pg.id||"p").replace(/[^a-z0-9-]/gi,"").toLowerCase()||"p"+model.pages.length,title:pg.title,sections:[]};model.pages.push(p);
    (pg.sections||[]).slice(0,7).forEach(function(s){if(total>=16)return;total++;var sec={id:String(s.id||"s"+total).replace(/[^a-z0-9-]/gi,"").toLowerCase()||"s"+total,kind:s.kind,brief:s.brief,html:skeleton("بكتب القسم ده…")};p.sections.push(sec)})});
+  var wantChat=/chatgpt|chat\s*bot|شات\s*بوت|شات\s*جي\s*بي\s*تي|شات\s*جى\s*بى\s*تى|مساعد\s*ذك|ذكاء\s*اصطناعي|ai\s*chat|claude|كلود/i.test(prompt);
+  var hasChat=false;model.pages.forEach(function(p){p.sections.forEach(function(x){if(x.kind==="chat")hasChat=true})});
+  if(wantChat&&!hasChat&&model.pages.length&&model.pages[0].sections.length<7){total++;model.pages[0].sections.push({id:"chat",kind:"chat",brief:"AI assistant chat",html:skeleton("بكتب القسم ده…")})}
   var ctx=ctxOf(plan,prompt);ctx.pageIds=model.pages.map(function(p){return p.id}).join(",");
   st.textContent="الخطة جاهزة: "+model.pages.length+" صفحات و"+total+" قسم. بكتب الأقسام…";var bar=document.createElement("div");bar.className="prog";bar.innerHTML="<i></i>";st.appendChild(bar);render();$("pStat").textContent="بيتبني…";
   var waited=false,limitMsg="";
@@ -247,10 +262,12 @@ function outline(){var o=["brand: "+model.brand+" | mood: "+(model.mood||"")+" |
  model.pages.forEach(function(p){o.push("PAGE "+p.id+" ("+p.title+")");p.sections.forEach(function(s){var t=(s.html||"").replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,160);o.push("  SECTION "+s.id+" ["+(s.kind||"")+"]: "+t)})});return o.join("\n")}
 function findSec(id){for(var i=0;i<model.pages.length;i++){var p=model.pages[i];for(var j=0;j<p.sections.length;j++)if(p.sections[j].id===id)return{p:p,i:j,s:p.sections[j]}}return null}
 function okWa(w,prompt){var d=String(w||"").replace(/\D/g,"");if(d.length<8)return "";var p=String(prompt||"").replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-1632)}).replace(/\D/g,"");return p.indexOf(d.slice(-9))>-1?String(w):""}
+function needsAi(){var h=false;if(!model)return false;model.pages.forEach(function(p){p.sections.forEach(function(s){if(/data-ai-chat/.test(s.html||"")||s.kind==="chat")h=true})});return h}
 function needsInfo(){var h=0;model.pages.forEach(function(p){p.sections.forEach(function(s){if(/data-lead|wa\.me/.test(s.html||""))h=1})});return h}
 function showNeed(kind){if(!proj)return;
- if((kind==="whatsapp"&&(cfgWa||String(model.wa||"").replace(/\D/g,"")))||(kind==="telegram"&&cfgTg))return;
+ if((kind==="whatsapp"&&(cfgWa||String(model.wa||"").replace(/\D/g,"")))||(kind==="telegram"&&cfgTg)||(kind==="ai"&&cfgAi))return;
  [].forEach.call($("msgs").querySelectorAll('[data-need="'+kind+'"]'),function(x){if(x.parentNode)x.parentNode.removeChild(x)});
+ if(kind==="ai"){var d1=say("a","الموقع ده فيه مساعد ذكي بيرد على الزوار. علشان يشتغل محتاج مفتاح API بتاعك انت: Gemini أو OpenAI أو Anthropic أو DeepSeek. المفتاح حاجة سرية، فمش هيتكتب في الشات: دوس الزرار وتلاقي خانة مخفية في الإعدادات. هيتخزن على السيرفر لمشروعك انت بس، ومش هيظهر في الموقع ولا في المعاينة.");var b1=document.createElement("button");b1.className="pri";b1.style.cssText="margin-top:8px;padding:8px 12px";b1.textContent="افتح إعدادات المساعد";b1.onclick=openAi;d1.setAttribute("data-need","ai");d1.appendChild(document.createElement("br"));d1.appendChild(b1);return}
  if(kind==="telegram"){var d0=say("a","علشان كل طلب يوصلك على تيليجرام محتاج توكن بوت. التوكن حاجة سرية، فمش هتكتبه في الشات: دوس الزرار وهتلاقي خانة مخفية في الإعدادات. هتشوف البوت والشات اللي هيستقبلوا الطلبات وتأكد قبل ما يشتغل، وتقدر تفصله أو تستبدله.");var bb=document.createElement("button");bb.className="pri";bb.style.cssText="margin-top:8px;padding:8px 12px";bb.textContent="افتح إعدادات تيليجرام";bb.onclick=openTg;d0.setAttribute("data-need","telegram");d0.appendChild(document.createElement("br"));d0.appendChild(bb);return}
  var cfg={whatsapp:{t:"محتاج رقم واتساب تستقبل عليه الطلبات والحجوزات. لحد ما تكتبه، الموقع هيقول للزائر إن الرقم لسه مش متربط (مش هحط رقم من عندي). هعرضلك الرقم قبل ما أفعّله.",ph:"01012345678",type:"tel",btn:"راجع الرقم"},analytics:{t:"محتاج معرّف Google Analytics 4 (بيبدأ بـ G-، مش سري) علشان أحسب الزيارات.",ph:"G-XXXXXXXXXX",type:"text",btn:"راجع"}}[kind];if(!cfg)return;
  var k=kind==="whatsapp"?"wa":"ga";
@@ -263,8 +280,8 @@ function showNeed(kind){if(!proj)return;
    y.onclick=function(){y.disabled=true;api("set_cfg",{project:proj.id,kind:k,value:r.value}).then(function(r2){if(!r2.ok){m.textContent=r2.err||r2.error||"فشل";return}i.value="";w.style.display="none";
     if(k==="wa"){model.wa=r2.value;render();api("save",{project:proj.id,model:model,note:"رقم واتساب"}).then(function(sv){if(sv&&sv.ok)proj.ver=sv.ver});m.textContent="اتفعّل: +"+r2.value+". أي طلب هيفتح واتساب على الرقم ده فورا من غير نشر تاني. ده لينك فتح محادثة، الزائر لازم يدوس إرسال؛ مش رسالة بتتبعت لوحدها.";if(!cfgTg)setTimeout(function(){showNeed("telegram")},400)}
     else{$("pf").srcdoc="";render();m.textContent="اتفعّل. العدّاد شغال في الموقع."}})}})}}
-var cfgTg=false,cfgWa="";
-function checkNeeds(offerTg){if(!model||!proj)return;api("cfg",{project:proj.id}).then(function(c){if(!c||!c.ok)return;cfgTg=!!c.tg;cfgWa=String(c.wa||"");if(needsInfo()&&!c.wa&&!String(model.wa||"").replace(/\D/g,"")){showNeed("whatsapp")}else if(offerTg&&needsInfo()&&!c.tg){showNeed("telegram")}})}
+var cfgTg=false,cfgWa="",cfgAi=false;
+function checkNeeds(offerTg){if(!model||!proj)return;api("cfg",{project:proj.id}).then(function(c){if(!c||!c.ok)return;cfgTg=!!c.tg;cfgWa=String(c.wa||"");cfgAi=!!c.ai;if(needsInfo()&&!c.wa&&!String(model.wa||"").replace(/\D/g,"")){showNeed("whatsapp")}else if(offerTg&&needsInfo()&&!c.tg){showNeed("telegram")}else if(needsAi()&&!c.ai){showNeed("ai")}})}
 function sendEdit(){if(busy||!model||!proj)return;var t=$("eIn").value.trim();if(!t)return;$("eIn").value="";if(/\d{6,12}:[\w-]{25,}|AIza[\w-]{20,}|sk_(live|test)_[\w]+|sk-[\w-]{20,}/.test(t)){$("eIn").value="";say("s","ده شكله توكن أو مفتاح سري. متكتبوش في الشات. استخدم خانة الإعدادات المخفية (زرار تيليجرام فوق)، ومسحته من الرسالة ومبعتوش.");return}
 say("u",t);busy=true;$("eSend").disabled=true;var st=say("a","بفكر في التعديل…");
  api("gen_edit_plan",{outline:outline(),instruction:t,lang:model.lang}).then(function(r){
@@ -298,7 +315,30 @@ $("eLeads").onclick=function(){if(!proj)return;api("leads",{project:proj.id}).th
  l.forEach(function(x){h+="<div class='lead'><small>"+esc(x.form||"فورم")+" · "+new Date(x.created).toLocaleString("ar-EG")+"</small><br>"+Object.keys(x.data||{}).map(function(k){return "<b>"+esc(k)+":</b> "+esc(x.data[k])}).join("<br>")+"</div>"});h+="<p><button class='sec2' id='mc'>قفل</button></p>";modal(h);$("mc").onclick=closeM})};
 function openTg(){if(!proj)return;api("tg_status",{project:proj.id}).then(function(j){if(!authed(j))return;var h="<h3>إشعارات تيليجرام</h3>";if(j.connected)h+="<p>الطلبات بتروح على البوت @"+esc(j.bot)+".</p>";h+="<p class='note'>1) افتح @BotFather واعمل بوت (/newbot) وانسخ التوكن.<br>2) ابعت أي رسالة للبوت (/start).<br>3) الصق التوكن هنا. بيتخزن على السيرفر بس لمشروعك ده، ومش بيتبعت للذكاء الاصطناعي ولا بيظهر في الموقع أو الشات.</p><input id='tgTok' type='password' autocomplete='off' placeholder='"+(j.connected?"توكن بوت جديد (استبدال)":"توكن البوت")+"' style='width:100%;margin:8px 0'><div class='note' id='tgMsg'></div><p><button class='pri' id='tgGo'>تحقق</button> "+(j.connected?"<button class='sec2' id='tgOff'>افصل</button> ":"")+"<button class='sec2' id='mc'>قفل</button></p>";modal(h);$("mc").onclick=closeM;if($("tgOff"))$("tgOff").onclick=function(){api("tg_off",{project:proj.id}).then(function(){cfgTg=false;closeM()})};
  $("tgGo").onclick=function(){var t=$("tgTok").value.trim();$("tgMsg").textContent="بتحقق...";$("tgGo").disabled=true;api("tg_connect",{project:proj.id,bot_token:t}).then(function(r){$("tgGo").disabled=false;if(r.ok&&r.preview){$("tgMsg").innerHTML="";var x=document.createElement("div");x.textContent="الطلبات هتروح للبوت @"+r.bot+(r.chat_label?" ← الشات: "+r.chat_label:"")+" (آخر أرقام الشات "+r.chat_id_tail+"). تأكيد؟ هبعت رسالة تجربة.";var y=document.createElement("button");y.className="pri";y.textContent="تأكيد وتفعيل";y.style.marginTop="6px";x.appendChild(document.createElement("br"));x.appendChild(y);$("tgMsg").appendChild(x);y.onclick=function(){y.disabled=true;api("tg_connect",{project:proj.id,bot_token:t,confirm:1}).then(function(r2){if(r2.ok){$("tgTok").value="";cfgTg=true;$("tgMsg").textContent="اتفعّل مع @"+r2.bot+" وبعت رسالة تجربة."}else{y.disabled=false;$("tgMsg").textContent=r2.err||r2.error||"فشل"}})}}else $("tgMsg").textContent=r.err||r.error||"فشل"})}})}
+function openAi(){if(!proj)return;api("ai_status",{project:proj.id}).then(function(j){if(!authed(j))return;
+ var h="<h3>المساعد الذكي</h3>";
+ if(j.connected){
+  h+="<p>متوصل بمفتاح "+esc(j.provider)+(j.tail?" ينتهي بـ "+esc(j.tail):"")+(j.model?" · موديل "+esc(j.model):"")+".</p>";
+  h+="<p class='note'>رسايل النهاردة: "+esc(String(j.used))+" من "+esc(String(j.cap))+" كحد أقصى.</p>";
+  h+="<label>تعليمات المساعد (اختياري)</label><textarea id='aiSys' rows='3' placeholder='مثال: أنت مساعد محل زهور، رد بالعربي وباختصار'>"+esc(j.sys)+"</textarea>";
+  h+="<p><button class='pri' id='aiSave'>حفظ التعليمات</button> <button class='sec2' id='aiTog'>"+(j.enabled?"إيقاف المساعد":"تشغيل المساعد")+"</button> <button class='sec2' id='aiOff'>افصل المفتاح</button> <button class='sec2' id='mc'>قفل</button></p><div class='note' id='aiMsg'></div>";
+  modal(h);$("mc").onclick=closeM;
+  $("aiSave").onclick=function(){api("ai_set",{project:proj.id,sys:$("aiSys").value}).then(function(r){$("aiMsg").textContent=r.ok?"اتحفظت التعليمات.":(r.error||"فشل")})};
+  $("aiTog").onclick=function(){api("ai_set",{project:proj.id,enabled:!j.enabled}).then(function(r){if(r.ok){cfgAi=!!r.enabled;closeM();openAi()}})};
+  $("aiOff").onclick=function(){api("ai_off",{project:proj.id}).then(function(r){if(r.ok){cfgAi=false;closeM();say("s","اتفصل مفتاح المساعد. الموقع رجع يقول للزائر إن المساعد مش متفعّل.")}})};
+  return;
+ }
+ h+="<p class='note'>1) هات مفتاح API من Gemini أو OpenAI أو Anthropic أو DeepSeek.<br>2) الصقه هنا. بيتخزن على السيرفر لمشروعك بس، ومش بيظهر في الموقع ولا في المعاينة ولا في الشات.<br>3) هيتحقق منه قبل ما يتخزن.</p>";
+ h+="<input id='aiKey' type='password' autocomplete='off' placeholder='مفتاح API' style='width:100%;margin:8px 0'><div class='note' id='aiMsg'></div><p><button class='pri' id='aiGo'>تحقق</button> <button class='sec2' id='mc'>قفل</button></p>";
+ modal(h);$("mc").onclick=closeM;
+ $("aiGo").onclick=function(){var k=$("aiKey").value.trim();if(!k)return;$("aiGo").disabled=true;$("aiMsg").textContent="بتحقق…";
+  api("ai_connect",{project:proj.id,api_key:k}).then(function(r){$("aiGo").disabled=false;if(!authed(r))return;
+   if(r.ok&&r.preview){$("aiMsg").innerHTML="";var x=document.createElement("div");x.textContent="المفتاح بتاع "+r.provider+" (ينتهي بـ "+r.tail+"). تأكيد؟";var y=document.createElement("button");y.className="pri";y.textContent="تأكيد وتفعيل";y.style.marginTop="6px";x.appendChild(document.createElement("br"));x.appendChild(y);$("aiMsg").appendChild(x);
+    y.onclick=function(){y.disabled=true;api("ai_connect",{project:proj.id,api_key:k,confirm:1}).then(function(r2){if(r2.ok){cfgAi=true;$("aiKey").value="";closeM();say("s","اتفعّل المساعد بمفتاح "+r2.provider+". أي زائر يكتب في الموقع هياخد رد حقيقي.")}else $("aiMsg").textContent=r2.err||r2.error||"فشل"})};
+   }else $("aiMsg").textContent=r.err||r.error||"المفتاح مرفوض.";})};
+})}
 $("eTg").onclick=openTg;
+$("eAi").onclick=openAi;
 $("eDl").onclick=function(){if(!model)return;var h=assemble(model,{projectId:proj&&proj.id,api:API});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));a.download=(model.brand||"site").replace(/[^\w\u0600-\u06FF-]+/g,"_")+".html";document.body.appendChild(a);a.click();a.remove()};
 $("ePub").onclick=function(){if(!proj||busy)return;$("ePub").disabled=true;var h=assemble(model,{projectId:proj.id,api:API});api("publish",{project:proj.id,html:h}).then(function(r){$("ePub").disabled=false;if(!authed(r))return;if(!r.ok){alert(r.error||"فشل النشر");return}
  var link=VIEW+encodeURIComponent(r.url);modal("<h3>الموقع اتنشر</h3><p>اللينك ده تبعته لأي حد:</p><input id='pl' readonly dir='ltr' value='"+esc(link)+"'><p class='note'>كل نشر بيعمل لينك جديد (النسخة القديمة بتفضل زي ما هي). الفورمات بتتحفظ في «الرسائل».</p><button class='pri' id='pc'>نسخ اللينك</button> <a class='sec2' style='text-decoration:none;display:inline-block' target='_blank' rel='noopener' href='"+esc(link)+"'>افتح</a> <button class='sec2' id='mc'>قفل</button>");
