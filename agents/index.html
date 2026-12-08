@@ -170,8 +170,10 @@
   }
 
   const parts = [];
-  parts.push(presence ? (inRoom.length ? `${inRoom.length} حاضرين من 5` : 'مفيش حد في الغرفة دلوقتي')
-                      : 'الحضور مش متاح دلوقتي');
+  if (!presence) parts.push('الحضور مش متاح دلوقتي');
+  else if (inRoom.length === 0) parts.push('مفيش حد في الغرفة دلوقتي');
+  else if (inRoom.length === 1) parts.push(`${inRoom[0].name} في الغرفة`);
+  else parts.push(`${inRoom.length} حاضرين من 5`);
   const up = upcomingLine(presence);
   parts.push(up ? `الميعاد الجاي: ${up}` : 'مفيش مواعيد جاية');
   meta.textContent = parts.join('  ·  ');
