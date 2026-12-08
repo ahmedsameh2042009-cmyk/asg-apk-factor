@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/agents/assets/css/style.css">
+<title>خطة المذاكرة</title>
+</head>
+<body>
+<div id="app">
+<div class="card">
+<input id="subject" placeholder="المادة">
+<input id="hours" placeholder="عدد الساعات">
+<button id="planBtn">حفظ الخطة</button>
+</div>
+<div id="result" class="hide">
+<div id="planText"></div>
+<div id="savedBadge"></div>
+</div>
+</div>
+<script>
+const API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc";
+async function call(path, body, auth) {
+  const h = { "content-type": "application/json" };
+  if (auth) h.authorization = "Bearer " + auth;
+  const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined });
+  return await r.json();
+}
+document.getElementById('planBtn').onclick = async () => {
+  const subject = document.getElementById('subject').value;
+  const hours = document.getElementById('hours').value;
+  const j = await call("/plan", { subject, hours }, localStorage.getItem("asg_svc_token"));
+  document.getElementById('planText').innerText = j.plan;
+  document.getElementById('savedBadge').innerText = "رقم " + j.id;
+  document.getElementById('result').classList.remove('hide');
+};
+</script>
+</body>
+</html>
