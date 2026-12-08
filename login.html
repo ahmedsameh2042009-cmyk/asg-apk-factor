@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/agents/assets/css/style.css">
+    <title>ASG Study Plan</title>
+    <style>body{background:#0A0A09;color:#F3EEE5;font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;}.card{background:#151513;padding:20px;border-radius:16px;width:90%;max-width:400px;}.hide{display:none;}input{width:100%;padding:10px;margin:10px 0;background:#0A0A09;border:1px solid #C86B3C;color:#F3EEE5;border-radius:8px;}button{width:100%;padding:10px;background:#C86B3C;border:none;color:#F3EEE5;border-radius:8px;cursor:pointer;}</style>
+</head>
+<body>
+    <div id="authCard" class="card">
+        <input id="email" type="email" placeholder="البريد الإلكتروني">
+        <input id="pass" type="password" placeholder="كلمة المرور">
+        <button id="authBtn">دخول / تسجيل</button>
+    </div>
+    <div id="app" class="card hide">
+        <input id="subject" placeholder="المادة">
+        <input id="hours" placeholder="عدد الساعات">
+        <button id="planBtn">حفظ الخطة</button>
+        <div id="result" class="hide">
+            <p id="planText"></p>
+            <span id="savedBadge"></span>
+        </div>
+    </div>
+    <script>
+        const API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc";
+        async function call(path, body, auth) {
+            const h = { "content-type": "application/json" };
+            if (auth) h.authorization = "Bearer " + auth;
+            const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined });
+            return await r.json();
+        }
+        document.getElementById('authBtn').onclick = async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+            try {
+                const j = await call("/login", { email, password });
+                if (j.token) {
+                    localStorage.setItem("asg_svc_token", j.token);
+                    document.getElementById('authCard').classList.add('hide');
+                    document.getElementById('app').classList.remove('hide');
+                }
+            } catch(e) { alert("خطأ في الدخول"); }
+        };
+        document.getElementById('planBtn').onclick = async () => {
+            const subject = document.getElementById('subject').value;
+            const hours = document.getElementById('hours').value;
+            const j = await call("/plan", { subject, hours }, localStorage.getItem("asg_svc_token"));
+            if (j.plan) {
+                document.getElementById('result').classList.remove('hide');
+                document.getElementById('planText').innerText = j.plan;
+                document.getElementById('savedBadge').innerText = "رقم " + j.id;
+            }
+        };
+    </script>
+</body>
+</html>
