@@ -427,6 +427,7 @@ function pickArabicVoice(){
   let vs = [];
   try { vs = speech.getVoices() || []; } catch(e){ vs = []; }
   arVoice = vs.find(v => /^ar[-_]?eg/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
+  if (typeof paintVoice === 'function') paintVoice();
 }
 if (speech){
   pickArabicVoice();
@@ -435,7 +436,9 @@ if (speech){
   speech.onvoiceschanged = onVoices;
 }
 
+const voiceWarnEl = document.getElementById('voiceWarn');
 function paintVoice(){
+  if (voiceWarnEl) voiceWarnEl.hidden = !(voiceOn && speech && !arVoice);
   if (!capVoiceBtn) return;
   capVoiceBtn.classList.toggle('is-off', !voiceOn);
   capVoiceBtn.setAttribute('aria-pressed', String(voiceOn));
