@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "sha": "a56e6e592bac49915b7a4a86526b1e24303a855f",
+  "steps": [],
+  "shots": [
+    "step-1-open",
+    "failed-signup"
+  ],
+  "started_at": "2026-12-08T23:14:29.730Z",
+  "page": "agents/study_service.html",
+  "step": "signup",
+  "error": "page.waitForSelector: Timeout 40000ms exceeded.\nCall log:\n  - waiting for locator('#app:not(.hide)') to be visible\n",
+  "finished_at": "2026-12-08T23:15:10.220Z"
+}
