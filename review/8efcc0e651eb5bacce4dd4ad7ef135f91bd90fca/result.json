@@ -1,0 +1,116 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "8efcc0e651eb5bacce4dd4ad7ef135f91bd90fca",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "design_dark",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "design_font",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "design_font_size",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "controls_respond",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "signup_works",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_subject",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_substance",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "failed-open"
+  ],
+  "started_at": "2026-12-08T23:56:31.072Z",
+  "page": "test.html",
+  "step": "open",
+  "error": "page.waitForSelector: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator('#authCard') to be visible\n",
+  "failed_check": null,
+  "finished_at": "2026-12-08T23:56:57.214Z"
+}
