@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "sha": "ea5fbbdd2fc551ac75c26c756d3c243c55aedb01",
+  "steps": [],
+  "shots": [
+    "failed-open"
+  ],
+  "started_at": "2026-12-08T23:10:04.937Z",
+  "page": "agents/study/index.html",
+  "step": "open",
+  "error": "page.waitForSelector: Timeout 25000ms exceeded.\nCall log:\n  - waiting for locator('#authCard') to be visible\n",
+  "finished_at": "2026-12-08T23:10:30.158Z"
+}
