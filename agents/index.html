@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>موظفين ASG</title>
+<meta name="description" content="فريق من خمسة موظفين، كل واحد على تخصصه، بتقابلهم في غرفة ميتينج واحدة.">
+<meta name="theme-color" content="#0A0A09">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="preload" href="assets/fonts/plex-ar-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plex-ar-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="موظفين ASG — الرئيسية">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#0E0E0C"/>
+        <circle cx="32" cy="32" r="5" fill="#C86B3C"/>
+        <circle cx="32" cy="15" r="3.1" fill="#F3EEE5"/>
+        <circle cx="47" cy="24" r="3.1" fill="#F3EEE5"/>
+        <circle cx="41.5" cy="45" r="3.1" fill="#F3EEE5"/>
+        <circle cx="22.5" cy="45" r="3.1" fill="#F3EEE5"/>
+        <circle cx="17" cy="24" r="3.1" fill="#F3EEE5"/>
+      </svg>
+      <span class="brand-name">موظفين <b>ASG</b></span>
+    </a>
+    <nav class="topnav" aria-label="التنقّل">
+      <a href="index.html" aria-current="page">الرئيسية</a>
+      <a href="schedule.html">المواعيد</a>
+      <a href="room.html">الغرفة</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="eyebrow"><span class="dot"></span>غرفة ميتينج لفريقك</span>
+    <h1>فريقك كله<br>في <em>غرفة واحدة</em>.</h1>
+    <p class="lede">خمسة موظفين على شغلك: إيميلات، تذكيرات، مذاكرة، مشاريع، وكتابة. تدخل الغرفة، تتكلم، وكل واحد ياخد شغله ويرجعلك بالنتيجة.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="room.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg>
+        الذهاب إلى غرفة الميتينج
+      </a>
+      <a class="btn btn-ghost btn-lg" href="schedule.html">اتفق على وقت</a>
+    </div>
+    <a class="now-card" href="room.html" id="nowCard">
+      <div class="info">
+        <span class="lbl"><span class="dot-live" id="nowDot"></span>الغرفة دلوقتي</span>
+        <p id="nowText">…</p>
+      </div>
+      <div class="now-faces" id="nowFaces"></div>
+      <span class="now-go">
+        ادخل
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg>
+      </span>
+    </a>
+    <p class="hero-meta" id="heroMeta">—</p>
+  </section>
+
+  <section class="team wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">الفريق</p>
+        <h2>خمسة موظفين، كل واحد على تخصصه</h2>
+      </div>
+      <p>الغرفة بتفتح على اللي معاهم ميعاد معاك بس. الباقي مش موجود في الغرفة.</p>
+    </div>
+    <ul class="team-grid" id="teamGrid"></ul>
+  </section>
+
+  <section class="how wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker">إزاي بيمشي</p>
+        <h2>من الميعاد للغرفة</h2>
+      </div>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <p class="n">01</p>
+        <h3>اتفق على وقت</h3>
+        <p>اختار الموظف والوقت، أو اتفق مع الفريق كله مرة واحدة. الميعاد بيتحفظ ويظهر في الغرفة.</p>
+      </article>
+      <article class="step">
+        <p class="n">02</p>
+        <h3>افتح الغرفة</h3>
+        <p>الكاميرا فوق، والفريق تحتها. اللي معاهم ميعاد بس هما اللي هيبقوا موجودين.</p>
+      </article>
+      <article class="step">
+        <p class="n">03</p>
+        <h3>اتكلم</h3>
+        <p>الكلام بيظهر تحت زي الترجمة، وكل موظف بيرد في دوره. الردود الحقيقية بتشتغل بعد ربط المفاتيح.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <p class="note"><b>نسخة أولى للتصميم.</b> الشكل والتنقّل والميعاد شغالين. الموظفين لسه مش متوصلين بموديل، فالردود اللي جوّه الغرفة نماذج ثابتة — مش كلام حقيقي.</p>
+  <p class="sign">موظفين ASG</p>
+</footer>
+
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const grid = document.getElementById('teamGrid');
+  const present = presentAt().map(a => a.id);
+
+  AGENTS.forEach(a => {
+    const li = el('li');
+    const card = el('article','agent-card');
+    card.style.setProperty('--accent', a.accent);
+
+    const img = document.createElement('img');
+    img.className = 'face';
+    img.src = faceOf(a.id, 256);
+    img.alt = a.name;
+    img.loading = 'lazy';
+    img.width = 64; img.height = 64;
+
+    const h3 = el('h3', null, a.name);
+    const role = el('p','role', a.role);
+    const desc = el('p','desc', a.desc);
+
+    const isIn = present.includes(a.id);
+    const state = el('p', 'state' + (isIn ? ' is-in' : ''));
+    const dot = el('span','dot-live' + (isIn ? '' : ' is-idle'));
+    state.append(dot, document.createTextNode(isIn ? 'في الغرفة الآن' : 'مش في الغرفة'));
+
+    card.append(img, h3, role, desc, state);
+
+    const link = document.createElement('a');
+    link.className = 'book';
+    link.href = 'schedule.html?agent=' + a.id;
+    link.setAttribute('aria-label', 'اتفق على وقت مع ' + a.name);
+    card.append(link);
+
+    li.append(card);
+    grid.append(li);
+  });
+
+  const p = presentAt();
+  const faces = document.getElementById('nowFaces');
+  const nowText = document.getElementById('nowText');
+  const nowDot = document.getElementById('nowDot');
+
+  if (p.length){
+    p.forEach(a => {
+      const im = document.createElement('img');
+      im.src = faceOf(a.id, 256); im.alt = a.name; im.title = a.name;
+      im.width = 34; im.height = 34;
+      faces.append(im);
+    });
+    nowText.innerHTML = '';
+    nowText.append(document.createTextNode('مستنيينك: '));
+    const b = document.createElement('b');
+    b.textContent = p.map(a => a.name).join('، ');
+    nowText.append(b);
+  } else {
+    nowDot.classList.add('is-idle');
+    nowText.textContent = 'فاضية دلوقتي — اتفق على وقت وهتلاقيهم هنا.';
+  }
+
+  const nm = nextMeeting();
+  const meta = document.getElementById('heroMeta');
+  const presentTxt = p.length ? `${p.length} حاضرين من 5` : 'مفيش حد في الغرفة دلوقتي';
+  const nextTxt = nm
+    ? `الاجتماع الجاي: ${nm.title} · ${dateLabel(nm.date)} ${timeLabel(nm.from)}`
+    : 'مفيش اجتماعات جاية';
+  meta.textContent = presentTxt + '  ·  ' + nextTxt;
+})();
+</script>
+</body>
+</html>
