@@ -67,7 +67,14 @@ async function apiPost(path, body){
 
 /* who the server says is in the room right now: {present:[{agent,name,...}], upcoming:[...]} */
 async function getPresence(){ return apiGet('/api/presence'); }
-async function getMeetings(){ return apiGet('/api/meetings'); }
+async function getMeetings(){
+  const d = await apiGet('/api/meetings');
+  /* only the employees who still exist: a leftover meeting for someone who
+     is no longer in the company must not put their name back on the site */
+  const ids = AGENTS.map(a => a.id);
+  const list = (d && d.meetings) || [];
+  return Object.assign({}, d, { meetings: list.filter(m => m && ids.indexOf(m.agent) > -1) });
+}
 
 function presentAgents(presence){
   const ids = new Set(((presence && presence.present) || []).map(p => p.agent));
