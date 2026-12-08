@@ -424,7 +424,7 @@ const capVoiceBtn = document.getElementById('capVoice');
 const speech = window.speechSynthesis || null;
 let voiceOn = true;
 try { voiceOn = localStorage.getItem('asg.voice') !== '0'; } catch(e){}
-let arVoice = null, speakToken = 0, idleTimer = 0;
+let arVoice = null, speakToken = 0, idleTimer = 0, voiceWarned = false;
 
 function pickArabicVoice(){
   if (!speech) return;
@@ -441,8 +441,6 @@ if (speech){
 }
 
 function paintVoice(){
-  const w = document.getElementById('voiceWarn');
-  if (w) w.hidden = !(voiceOn && speech && !arVoice);
   if (!capVoiceBtn) return;
   capVoiceBtn.classList.toggle('is-off', !voiceOn);
   capVoiceBtn.setAttribute('aria-pressed', String(voiceOn));
@@ -478,8 +476,18 @@ function speakReply(text){
   u.rate = 0.97;
   u.pitch = 1;
   const mine = ++speakToken;
+  let started = false;
+  u.onstart = () => { started = true; };
   u.onend = () => { if (mine === speakToken && !sending) idleCaption(); };
-  u.onerror = () => { if (mine === speakToken && !sending) idleCaption(); };
+  u.onerror = (ev) => {
+    /* only complain when the device could not speak at all, never about the language */
+    if (!started && !voiceWarned && ev && ev.error !== 'interrupted' && ev.error !== 'canceled'){
+      voiceWarned = true;
+      setCaption('الغرفة', 'الصوت مش شغال على الجهاز ده. الكلام مكتوب في السجل تحت.', { quiet:true });
+    } else if (mine === speakToken && !sending){
+      idleCaption();
+    }
+  };
   try { speech.speak(u); return true; } catch(e){ return false; }
 }
 
