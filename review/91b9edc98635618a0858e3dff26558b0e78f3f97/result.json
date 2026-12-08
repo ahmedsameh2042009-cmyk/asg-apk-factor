@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "sha": "91b9edc98635618a0858e3dff26558b0e78f3f97",
+  "steps": [
+    "open",
+    "signup",
+    "service",
+    "database"
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-database"
+  ],
+  "started_at": "2026-12-08T23:18:21.744Z",
+  "page": "agents/study_plan.html",
+  "email": "review.91b9edc9@asg.dev",
+  "run_id": 7,
+  "plan_chars": 1244,
+  "db_row": {
+    "id": 7,
+    "kind": "study_plan",
+    "chars": 1261
+  },
+  "console_errors": [],
+  "finished_at": "2026-12-08T23:18:29.437Z"
+}
