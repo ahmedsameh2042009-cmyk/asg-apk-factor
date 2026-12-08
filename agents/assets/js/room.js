@@ -415,6 +415,116 @@ taskInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeTaskModal();
 });
 
+/* ---------------- voice out: browser speech synthesis ---------------- */
+const capVoiceBtn = document.getElementById('capVoice');
+const speech = window.speechSynthesis || null;
+let voiceOn = true;
+try { voiceOn = localStorage.getItem('asg.voice') !== '0'; } catch(e){}
+let arVoice = null, speakToken = 0, idleTimer = 0;
+
+function pickArabicVoice(){
+  if (!speech) return;
+  let vs = [];
+  try { vs = speech.getVoices() || []; } catch(e){ vs = []; }
+  arVoice = vs.find(v => /^ar[-_]?eg/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
+}
+if (speech){
+  pickArabicVoice();
+  const onVoices = () => pickArabicVoice();
+  if (speech.addEventListener) speech.addEventListener('voiceschanged', onVoices);
+  speech.onvoiceschanged = onVoices;
+}
+
+function paintVoice(){
+  if (!capVoiceBtn) return;
+  capVoiceBtn.classList.toggle('is-off', !voiceOn);
+  capVoiceBtn.setAttribute('aria-pressed', String(voiceOn));
+  const t = voiceOn ? 'الصوت شغال — دوس تقفله' : 'الصوت مقفول — دوس تشغله';
+  capVoiceBtn.title = t;
+  capVoiceBtn.setAttribute('aria-label', t);
+}
+paintVoice();
+
+if (capVoiceBtn) capVoiceBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  try { localStorage.setItem('asg.voice', voiceOn ? '1' : '0'); } catch(e){}
+  paintVoice();
+  if (!voiceOn){ try { speech && speech.cancel(); } catch(e){} }
+  else if (speech && !arVoice){
+    setCaption('الغرفة', 'المتصفح ده مش لاقي صوت عربي. لو الصوت طلع غريب اقفله من زرار الصوت.', { quiet:true });
+  }
+});
+
+function idleCaption(){
+  const p = currentPresent();
+  setCaption('الغرفة', p.length
+    ? 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.'
+    : 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام.', { quiet:true });
+}
+
+function speakReply(text){
+  if (!speech || !voiceOn || !text) return false;
+  try { speech.cancel(); } catch(e){}
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ar-EG';
+  if (arVoice) u.voice = arVoice;
+  u.rate = 0.97;
+  u.pitch = 1;
+  const mine = ++speakToken;
+  u.onend = () => { if (mine === speakToken && !sending) idleCaption(); };
+  u.onerror = () => { if (mine === speakToken && !sending) idleCaption(); };
+  try { speech.speak(u); return true; } catch(e){ return false; }
+}
+
+function scheduleIdle(ms){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (!sending) idleCaption(); }, ms);
+}
+
+/* ---------------- voice in: browser speech recognition ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let recog = null, listening = false;
+
+function dictationNote(t){ setCaption('الغرفة', t, { quiet:true }); }
+
+function startDictation(){
+  if (!SR || listening) return;
+  try { recog = new SR(); } catch(e){ return; }
+  recog.lang = 'ar-EG';
+  recog.interimResults = true;
+  recog.continuous = false;
+  recog.maxAlternatives = 1;
+  recog.onstart = () => {
+    listening = true;
+    micBtn.classList.add('is-listening');
+    micPillTxt.textContent = 'بسمعك…';
+  };
+  recog.onresult = (e) => {
+    let txt = '';
+    for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+    msgInput.value = txt.trim();
+  };
+  recog.onerror = (e) => {
+    const c = e && e.error;
+    if (c === 'not-allowed' || c === 'service-not-allowed') dictationNote('المتصفح مش مسموح له يستخدم الميكروفون. اسمح له من إعدادات الموقع وجرّب تاني.');
+    else if (c === 'no-speech') dictationNote('مسمعتش حاجة. جرّب تاني واتكلم أقرب للميك.');
+    else if (c === 'network') dictationNote('تحويل الكلام لنص محتاج نت ومش راضي يشتغل دلوقتي. اكتب رسالتك.');
+    else dictationNote('تحويل الكلام لنص مش شغال على المتصفح ده. اكتب رسالتك.');
+  };
+  recog.onend = () => {
+    listening = false;
+    micBtn.classList.remove('is-listening');
+    micPillTxt.textContent = micOn ? 'الميك شغال' : 'الميك مقفول';
+  };
+  try { recog.start(); } catch(e){ listening = false; }
+}
+
+function stopDictation(){
+  try { recog && recog.stop(); } catch(e){}
+  listening = false;
+  micBtn.classList.remove('is-listening');
+}
+
 /* ---------------- message flow: POST /api/stream ---------------- */
 async function streamReply(agent, text, retried){
   const res = await fetch(ASG_API + '/api/stream', {
@@ -445,6 +555,7 @@ async function streamReply(agent, text, retried){
         reply = ev.reply || reply;
         setCaption(agent.name, reply, {});
         if (reply) addLog(agent.name, reply, 'agent');
+        if (reply && !speakReply(reply)) scheduleIdle(7000);
         if (ev.meeting) refresh();
       } else if (ev.type === 'error'){
         throw Object.assign(new Error('stream_error'), { status: 'stream' });
@@ -475,6 +586,7 @@ document.getElementById('composer').addEventListener('submit', async e => {
 
   sending = true;
   sendBtn.disabled = true;
+  clearTimeout(idleTimer);
   setCaption(target.name, 'بيكتب…', {});
 
   try{
@@ -492,7 +604,16 @@ document.getElementById('composer').addEventListener('submit', async e => {
 });
 
 /* ---------------- wiring ---------------- */
-micBtn.addEventListener('click', toggleMic);
+micBtn.addEventListener('click', async () => {
+  await toggleMic();
+  if (micOn){
+    if (SR) startDictation();
+    else dictationNote('المتصفح ده مش بيدعم تحويل الكلام لنص، فزرار الميك بيفتح الميكروفون للمكالمة بس. اكتب رسالتك.');
+  } else {
+    stopDictation();
+  }
+});
+if (!SR){ micBtn.classList.add('is-unsupported'); micBtn.title = 'المتصفح ده مش بيدعم تحويل الكلام لنص'; }
 camBtn.addEventListener('click', toggleCam);
 offBtn.addEventListener('click', () => startCamera());
 window.addEventListener('pagehide', stopStream);
