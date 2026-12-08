@@ -855,8 +855,13 @@ function workTime(iso){
 
 function renderWork(){
   if (!workPanel) return;
-  if (!workItems.length){ workPanel.hidden = true; return; }
+  if (!workItems.length){
+    workPanel.hidden = true;
+    if (roomEl) roomEl.classList.remove('has-work');
+    return;
+  }
   workPanel.hidden = false;
+  if (roomEl) roomEl.classList.add('has-work');
   const open = workItems.filter(i => i && i.state !== 'done').length;
   workCount.textContent = open
     ? (workItems.length + ' مهمة · ' + open + ' لسه مخلصتش')
@@ -906,12 +911,16 @@ async function refreshWork(){
 }
 
 if (workHead && workPanel){
-  try {
-    if (localStorage.getItem('asg.workCollapsed') === '1'){
-      workPanel.classList.add('is-collapsed');
-      workHead.setAttribute('aria-expanded', 'false');
-    }
-  } catch(e){}
+  let stored = null;
+  try { stored = localStorage.getItem('asg.workCollapsed'); } catch(e){}
+  /* on a phone the rows start folded so the agent tiles keep their room;
+     a tap opens them and the choice is remembered */
+  const tight = window.innerWidth < 600 || window.innerHeight < 720;
+  const startCollapsed = stored === null ? tight : stored === '1';
+  if (startCollapsed){
+    workPanel.classList.add('is-collapsed');
+    workHead.setAttribute('aria-expanded', 'false');
+  }
   workHead.addEventListener('click', () => {
     const collapsed = workPanel.classList.toggle('is-collapsed');
     workHead.setAttribute('aria-expanded', String(!collapsed));
