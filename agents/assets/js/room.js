@@ -487,14 +487,24 @@ let ttsAudio = null, ttsQueue = [], ttsPlaying = false, ttsWaiters = [], spokeAn
 let speakRate = 1.25;
 try { const r0 = parseFloat(localStorage.getItem('asg.rate') || '1.25'); if (r0) speakRate = r0; } catch(e){}
 
-function stopSpeech(){
+let speechGen = 0, streamAbort = null;
+
+/* barge-in: he talks, the agent stops mid-word and nothing queued survives */
+function interruptSpeech(){
+  speechGen++;
   ttsQueue.length = 0;
   try { speech && speech.cancel(); } catch(e){}
-  if (ttsAudio){ try { ttsAudio.pause(); } catch(e){} ttsAudio = null; }
+  if (ttsAudio){
+    try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch(e){}
+    ttsAudio = null;
+  }
   ttsPlaying = false;
+  if (streamAbort){ try { streamAbort.abort(); } catch(e){} streamAbort = null; }
   const w = ttsWaiters.splice(0);
   w.forEach(fn => fn());
 }
+
+function stopSpeech(){ interruptSpeech(); }
 
 function drainSpeech(){
   if (!ttsPlaying && !ttsQueue.length) return Promise.resolve();
@@ -541,8 +551,10 @@ function speakWithDevice(text, preferArabic){
 
 async function pumpSpeech(){
   if (ttsPlaying) return;
+  const g = speechGen;
   ttsPlaying = true;
   while (ttsQueue.length){
+    if (g !== speechGen) break;
     const t = ttsQueue.shift();
     setCaption(speakingName || 'الغرفة', 'بيتكلم…', {});
     let ok = false;
@@ -552,6 +564,7 @@ async function pumpSpeech(){
       try { await speakViaServer(t); ok = true; }
       catch(e){ ok = await speakWithDevice(t, false); }
     }
+    if (g !== speechGen) break;
     if (ok) spokeAnything = true;
   }
   ttsPlaying = false;
@@ -620,6 +633,8 @@ function startDictation(){
     const who = p.length ? (p.find(a => a.id === speakerId) || p[0]).name : null;
     setCaption('الغرفة', who ? ('بسمعك… اتكلم مع ' + who) : 'بسمعك…', { quiet:true });
   };
+  recog.onspeechstart = () => { interruptSpeech(); };
+  recog.onsoundstart = () => { interruptSpeech(); };
   recog.onresult = (e) => {
     let interim = '', final = '';
     for (let i = 0; i < e.results.length; i++){
@@ -658,10 +673,13 @@ function stopDictation(){
 
 /* ---------------- message flow: POST /api/stream ---------------- */
 async function streamReply(agent, text, retried){
+  const myGen = speechGen;
+  streamAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   const res = await fetch(ASG_API + '/api/stream', {
     method: 'POST',
     headers: Object.assign(authHeaders(), { 'content-type': 'application/json' }),
-    body: JSON.stringify({ agent: agent.id, text })
+    body: JSON.stringify({ agent: agent.id, text }),
+    signal: streamAbort ? streamAbort.signal : undefined
   });
   if (res.status === 502 && !retried) return streamReply(agent, text, true);
   if (!res.ok || !res.body) throw Object.assign(new Error('http_' + res.status), { status: res.status });
@@ -680,12 +698,13 @@ async function streamReply(agent, text, retried){
       let ev;
       try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
       if (ev.type === 'delta'){
+        if (myGen !== speechGen) return reply;   /* he cut in: drop the rest */
         reply += ev.t;
         sentenceBuf += ev.t;
         flushSentences(false);
       } else if (ev.type === 'done'){
         reply = ev.reply || reply;
-        flushSentences(true);
+        if (myGen === speechGen) flushSentences(true);
         if (ev.meeting) refresh();
       } else if (ev.type === 'error'){
         throw Object.assign(new Error('stream_error'), { status: 'stream' });
@@ -736,6 +755,7 @@ async function sendMessage(raw){
       }
     }
   }catch(err){
+    if (err && (err.name === 'AbortError' || err.status === 'aborted')) return;
     const st = err && err.status;
     if (st === 429) setCaption('الغرفة', 'في رسايل كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
     else if (st === 401) setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة.', { quiet:true });
@@ -767,6 +787,7 @@ if (claimBanner){
 
 /* ---------------- wiring ---------------- */
 micBtn.addEventListener('click', async () => {
+  interruptSpeech();                     /* barge-in: stop the agent at once */
   if (listening){ stopDictation(); idleCaption(); return; }
   if (!SR){
     dictationNote('المتصفح ده مش بيدعم تحويل الكلام لنص. اكتب رسالتك، وهتتقرا بصوت عالي.');
