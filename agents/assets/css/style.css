@@ -415,6 +415,28 @@ body.room-body{background:var(--bg);overflow:hidden}
 .caption .who b{color:var(--text-2);font-weight:600;font-size:12px}
 .caption .line{font-size:13.2px;line-height:1.6;color:var(--text)}
 .caption .line.is-you{color:var(--text-2)}
+
+/* transcript */
+.log{
+  display:flex;flex-direction:column;gap:5px;flex:0 0 auto;
+  max-height:min(30dvh,176px);overflow-y:auto;overscroll-behavior:contain;
+  padding:1px 1px 3px;scrollbar-width:thin;
+}
+.log::-webkit-scrollbar{width:5px}
+.log::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:999px}
+.log-item{
+  display:grid;gap:2px;padding:6px 10px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(21,21,19,.66);
+  font-size:12.6px;line-height:1.65;color:var(--text);
+}
+.log-item .who{
+  display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--text-3);
+}
+.log-item.me{align-self:flex-start;max-width:90%;background:rgba(200,107,60,.10);border-color:rgba(200,107,60,.26)}
+.log-item.me .who{color:#D9C7B6}
+.log-item.me .body{color:#F0E4D8}
+.log-item.agent{align-self:flex-end;max-width:96%}
+.room.has-log .stage{max-height:min(34dvh,268px)}
 .badge-sim{
   font-size:10px;line-height:1;padding:3px 7px;border-radius:999px;
   border:1px solid var(--line-2);color:var(--text-3);white-space:nowrap;

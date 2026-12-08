@@ -183,6 +183,25 @@ async function refresh(){
 }
 
 /* ---------------- caption ---------------- */
+const logEl = document.getElementById('log');
+const roomEl = document.querySelector('.room');
+
+function addLog(who, text, kind){
+  const item = document.createElement('div');
+  item.className = 'log-item ' + (kind === 'me' ? 'me' : 'agent');
+  const h = document.createElement('span');
+  h.className = 'who';
+  h.textContent = who;
+  const b = document.createElement('span');
+  b.className = 'body';
+  b.textContent = text;
+  item.append(h, b);
+  logEl.append(item);
+  logEl.hidden = false;
+  roomEl.classList.add('has-log');
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
 function setCaption(who, text, opts = {}){
   capWho.textContent = who;
   capLine.textContent = text;
@@ -425,6 +444,7 @@ async function streamReply(agent, text, retried){
       } else if (ev.type === 'done'){
         reply = ev.reply || reply;
         setCaption(agent.name, reply, {});
+        if (reply) addLog(agent.name, reply, 'agent');
         if (ev.meeting) refresh();
       } else if (ev.type === 'error'){
         throw Object.assign(new Error('stream_error'), { status: 'stream' });
@@ -450,6 +470,7 @@ document.getElementById('composer').addEventListener('submit', async e => {
   speakerId = target.id;
   markSpeaking();
   setCaption('أنت', text, { you:true });
+  addLog('أنت', text, 'me');
   msgInput.value = '';
 
   sending = true;
