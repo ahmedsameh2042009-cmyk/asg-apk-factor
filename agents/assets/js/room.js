@@ -479,7 +479,7 @@ if (capVoiceBtn) capVoiceBtn.addEventListener('click', () => {
 function idleCaption(){
   const p = currentPresent();
   setCaption('الغرفة', p.length
-    ? 'دوس الميك واتكلم، أو اكتب تحت. الموظف هيرد عليك بصوته.'
+    ? 'دوس الميك واتكلم، أو اكتب تحت، وهتسمعه بيرد عليك.'
     : 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام.', { quiet:true });
 }
 
