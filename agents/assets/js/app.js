@@ -17,17 +17,8 @@ const AGENTS = [
 /* ---- backend ---- */
 const ASG_API = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents';
 
-/* the server's 12h session token; there is no shared key in the page any more */
-const ASG_SESSION_HEADER = 'x-asg-session';
-
-function authHeaders(){
-  const h = {};
-  try{
-    const t = localStorage.getItem('asg.session');
-    if (t) h[ASG_SESSION_HEADER] = t;
-  }catch(e){}
-  return h;
-}
+/* the room is open: no key, no passcode, no auth header (contract v34) */
+function authHeaders(){ return {}; }
 
 async function apiGet(path){
   const r = await fetch(ASG_API + path, {

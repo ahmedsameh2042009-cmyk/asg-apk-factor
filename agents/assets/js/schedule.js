@@ -77,9 +77,11 @@ function renderError(status){
   const box = el('div','card');
   box.style.padding = '22px';
   box.style.textAlign = 'center';
-  const p = el('p', null, status === 401
-    ? 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.'
-    : 'مش قادر أجيب المواعيد من السيرفر دلوقتي. جرّب تحديث الصفحة.');
+  const p = el('p', null, status === 429
+    ? 'في طلبات كتير في الدقيقة. استنى شوية وجرّب تحديث الصفحة.'
+    : (status === 401
+      ? 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.'
+      : 'مش قادر أجيب المواعيد من السيرفر دلوقتي. جرّب تحديث الصفحة.'));
   p.style.cssText = 'font-size:13.5px;color:var(--text-3);line-height:1.9';
   box.append(p);
   meetList.append(box);
