@@ -419,7 +419,7 @@ body.room-body{background:var(--bg);overflow:hidden}
 /* transcript */
 .log{
   display:flex;flex-direction:column;gap:5px;flex:0 0 auto;
-  max-height:min(30dvh,176px);overflow-y:auto;overscroll-behavior:contain;
+  max-height:min(26dvh,150px);overflow-y:auto;overscroll-behavior:contain;
   padding:1px 1px 3px;scrollbar-width:thin;
 }
 .log::-webkit-scrollbar{width:5px}
@@ -437,6 +437,7 @@ body.room-body{background:var(--bg);overflow:hidden}
 .log-item.me .body{color:#F0E4D8}
 .log-item.agent{align-self:flex-end;max-width:96%}
 .room.has-log .stage{max-height:min(34dvh,268px)}
+.room.has-log .notice{display:none}
 .badge-sim{
   font-size:10px;line-height:1;padding:3px 7px;border-radius:999px;
   border:1px solid var(--line-2);color:var(--text-3);white-space:nowrap;
