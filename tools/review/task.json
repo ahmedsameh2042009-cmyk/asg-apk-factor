@@ -1,0 +1,6 @@
+{
+  "page": "agents/study/index.html",
+  "api": "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc",
+  "service": "study",
+  "subject": "الكيمياء - الكيمياء العضوية"
+}
