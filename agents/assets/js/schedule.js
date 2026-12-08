@@ -78,7 +78,7 @@ function renderError(status){
   box.style.padding = '22px';
   box.style.textAlign = 'center';
   const p = el('p', null, status === 401
-    ? 'مش قادر أدخل على المواعيد: المفتاح مرفوض.'
+    ? 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.'
     : 'مش قادر أجيب المواعيد من السيرفر دلوقتي. جرّب تحديث الصفحة.');
   p.style.cssText = 'font-size:13.5px;color:var(--text-3);line-height:1.9';
   box.append(p);
@@ -94,10 +94,6 @@ async function load(){
   }
 }
 
-ASG_LOCK.require(() => {
-  load();
-  setInterval(load, 60000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ASG_LOCK.isOpen()) load();
-  });
-});
+load();
+setInterval(load, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

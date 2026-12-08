@@ -36,6 +36,7 @@ let presence = null;           // last server payload
 let meetings = [];             // server meetings (all, filtered per use)
 let loading = true;
 let loadError = null;
+let authError = false;
 let audioCtx = null, analyser = null, meterRaf = 0;
 
 let sending = false;
@@ -78,6 +79,8 @@ function render(){
 
   if (previewAt){
     roomSub.textContent = `معاينة ${timeLabel(clockOf(previewAt))} · ${dateLabel(todayISO(previewAt))}`;
+  } else if (loadError === 401){
+    roomSub.textContent = 'السيرفر رفض الطلب';
   } else if (loadError){
     roomSub.textContent = 'مش قادر أوصل للسيرفر';
   } else if (running){
@@ -111,7 +114,7 @@ function render(){
   tilesEl.hidden = present.length === 0;
 
   if (present.length === 0){
-    emptyEl.querySelector('h3').textContent = loadError ? 'مش قادر أوصل للسيرفر' : 'مفيش حد في الغرفة دلوقتي';
+    emptyEl.querySelector('h3').textContent = loadError === 401 ? 'السيرفر رفض الطلب' : (loadError ? 'مش قادر أوصل للسيرفر' : 'مفيش حد في الغرفة دلوقتي');
     emptyEl.querySelector('p').textContent = loadError
       ? 'الغرفة بتاخد الحضور من السيرفر، والاتصال فشل. جرّب تحديث الصفحة بعد شوية.'
       : 'الغرفة بتفتح على الموظفين اللي اتفقت معاهم على ميعاد في بوتهم، والوقت ده جواه. اللي مش معاه ميعاد مش موجود — مش رمادي، مش موجود خالص.';
@@ -167,7 +170,6 @@ function renderPreview(){
 }
 
 async function refresh(){
-  if (!ASG_LOCK.isOpen()) return;
   try{
     const [p, m] = await Promise.all([
       getPresence(),
@@ -178,7 +180,7 @@ async function refresh(){
     loadError = null;
   }catch(e){
     loadError = e.status || 'offline';
-    if (e && e.status === 401 && ASG_LOCK.isOpen()){ ASG_LOCK.relock('الجلسة انتهت. اكتب الكود تاني.'); return; }
+    if (e && e.status === 401){ authError = true; }
   }
   loading = false;
   render();
@@ -640,6 +642,8 @@ function startRoom(){
       setCaption('الغرفة', 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.', { quiet:true });
     } else if (!loadError){
       setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
+    } else if (loadError === 401){
+      setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.', { quiet:true });
     } else {
       setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
     }
@@ -647,15 +651,4 @@ function startRoom(){
   setInterval(() => { if (!previewAt) refresh(); }, 60000);
 }
 
-/* fail closed: nothing runs and nothing is called until the code is accepted */
-document.addEventListener('asg:locked', () => {
-  presence = null;
-  meetings = [];
-  loadError = null;
-  render();
-  try { speech && speech.cancel(); } catch(e){}
-  stopDictation();
-  stopStream();
-});
-
-ASG_LOCK.require(startRoom);
+startRoom();
