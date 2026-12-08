@@ -43,12 +43,32 @@
     e.textContent = '';
   }
 
+  function txt(t){ return document.createTextNode(t); }
+  function cmdNode(cmd){
+    const s = document.createElement('span');
+    s.className = 'cmd';
+    s.dir = 'ltr';
+    s.textContent = cmd;
+    return s;
+  }
+  function failNodes(nodes){
+    const e = errEl();
+    if (!e) return;
+    e.textContent = '';
+    nodes.forEach(n => e.append(n));
+    e.hidden = false;
+  }
+
   function setNoPasscode(){
     const f = formEl(), c = codeEl(), b = btnEl();
     if (f) f.hidden = true;
     if (c) c.hidden = true;
     if (b) b.hidden = true;
-    fail('لسه مفيش باسكود. ابعت /passcode للبوت بتاعك من تليجرام، وبعدها ارجع هنا.');
+    failNodes([
+      txt('لسه مفيش باسكود.'),
+      cmdNode('/passcode'),
+      txt('ابعته للبوت بتاعك من تليجرام، وبعدها ارجع هنا.')
+    ]);
     const n = noteEl();
     if (n) n.hidden = true;
   }
@@ -86,7 +106,7 @@
   function statusFail(st){
     if (st === 400) return 'اكتب الكود الأول.';
     if (st === 401) return 'الكود غلط. جرّب تاني.';
-    if (st === 409) return 'لسه مفيش باسكود. ابعت /passcode للبوت بتاعك من تليجرام، وبعدها ارجع هنا.';
+    if (st === 409) return 'لسه مفيش باسكود. ابعته للبوت بتاعك من تليجرام، وبعدها ارجع هنا.';
     if (st === 429) return 'جرّبت كتير. استنى ربع ساعة وجرّب تاني.';
     return 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.';
   }

@@ -682,3 +682,9 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
   border:1px solid rgba(188,68,52,.3);border-radius:var(--r);padding:8px 11px;width:100%;
 }
 .lock-note{font-size:11px;line-height:1.7;color:var(--text-3)}
+.lock-err .cmd{
+  display:block;width:max-content;margin:7px auto;direction:ltr;unicode-bidi:isolate;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:0;
+  color:#F6E7DA;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:7px;padding:4px 10px;
+}
