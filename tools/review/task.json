@@ -1,0 +1,6 @@
+{
+  "page": "test.html",
+  "api": "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc",
+  "service": "study",
+  "subject": ""
+}
