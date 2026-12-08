@@ -737,7 +737,7 @@ function startRoom(){
   startCamera();
   refresh().then(() => {
     if (currentPresent().length){
-      setCaption('الغرفة', 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.', { quiet:true });
+      setCaption('الغرفة', 'دوس الميك واتكلم، أو اكتب تحت، وهتسمعه بيرد عليك.', { quiet:true });
     } else if (!loadError){
       setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
     } else if (loadError === 429){
