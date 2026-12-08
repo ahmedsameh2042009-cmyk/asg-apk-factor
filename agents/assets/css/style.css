@@ -768,3 +768,9 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
 }
 .room.has-work .stage{max-height:min(26dvh,210px)}
 .room.has-work.has-log .stage{max-height:min(20dvh,160px)}
+@media (min-width:900px){
+  .room.has-work .notice{display:none}
+  .room.has-work .stage{max-height:min(30dvh,230px)}
+  .room.has-work .tile{padding-top:8px;padding-bottom:8px}
+  .room.has-work .tile .face{width:44px;height:44px}
+}
