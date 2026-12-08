@@ -755,6 +755,11 @@ async function streamReply(agent, text, retried){
   if (res.status === 502 && !retried) return streamReply(agent, text, true);
   if (!res.ok || !res.body) throw Object.assign(new Error('http_' + res.status), { status: res.status });
 
+  return consumeReply(res, agent, myGen);
+}
+
+/* reads a streamed reply from any endpoint that answers like /api/stream */
+async function consumeReply(res, agent, myGen){
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = '', reply = '';
@@ -784,6 +789,89 @@ async function streamReply(agent, text, retried){
   }
   if (!reply) setCaption(agent.name, 'مردش بكلام. جرّب تاني.', { quiet:true });
   return reply;
+}
+
+/* ---- send a PDF from the room and let the agent read it back ---- */
+const fileBtn = document.getElementById('fileBtn');
+const fileIn  = document.getElementById('fileIn');
+if (fileBtn && fileIn){
+  fileBtn.addEventListener('click', () => fileIn.click());
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files && fileIn.files[0];
+    fileIn.value = '';
+    if (f) sendFile(f);
+  });
+}
+
+async function sendFile(file){
+  if (sending) return;
+  const present = currentPresent();
+  if (!present.length){
+    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي، فمفيش حد هيقرا الملف. اتفق على ميعاد من بوت الموظف وارجع.', { quiet:true });
+    return;
+  }
+  const isPdf = /pdf$/i.test(file.type || '') || /\.pdf$/i.test(file.name || '');
+  if (!isPdf){ setCaption('الغرفة', 'الملف لازم يكون PDF.', { quiet:true }); return; }
+  if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'الملف أكبر من 12 ميجا، صغّره وجرّب تاني.', { quiet:true }); return; }
+
+  const target = present.find(a => a.id === speakerId) || present[0];
+  speakerId = target.id;
+  markSpeaking();
+
+  sending = true;
+  sendBtn.disabled = true;
+  clearTimeout(idleTimer);
+  stopSpeech();
+  spokeAnything = false;
+  sentenceBuf = '';
+  speakingName = target.name;
+  markThinking(target.id);
+  if (capPdfBtn) capPdfBtn.hidden = true;
+
+  setCaption('أنت', '«بعثت ملف: ' + (file.name || 'ملف') + '»', { you:true });
+  await new Promise(r => setTimeout(r, 500));
+  setCaption(target.name, 'بيقرا الملف…', {});
+
+  const myGen = speechGen;
+  try{
+    const fd = new FormData();
+    fd.append('file', file, file.name || 'file.pdf');
+    fd.append('agent', target.id);
+    fd.append('text', 'لخّص الملف ده');
+    const res = await fetch(ASG_API + '/api/file', { method: 'POST', headers: authHeaders(), body: fd });
+    if (!res.ok) throw Object.assign(new Error('http_' + res.status), { status: res.status });
+
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    let reply = '';
+    if (ct.indexOf('text/event-stream') > -1){
+      reply = await consumeReply(res, target, myGen);
+    } else {
+      const data = await res.json().catch(() => null);
+      reply = (data && (data.reply || data.text || data.summary)) || '';
+      if (reply && myGen === speechGen){ sentenceBuf = reply; flushSentences(true); }
+    }
+    if (myGen !== speechGen) return;
+    if (!reply){ setCaption(target.name, 'مردش بحاجة على الملف. جرّب تاني.', { quiet:true }); return; }
+
+    offerPdf(target.name, reply);
+    await drainSpeech();
+    if (myGen !== speechGen) return;
+    if (!spokeAnything){ setCaption(target.name, reply, {}); scheduleIdle(9000); }
+    else idleCaption();
+  }catch(err){
+    if (err && (err.name === 'AbortError' || err.status === 'aborted')) return;
+    const st = err && err.status;
+    if (st === 404) setCaption('الغرفة', 'السيرفر لسه مش مستلم ملفات على المسار ده (404).', { quiet:true });
+    else if (st === 413) setCaption('الغرفة', 'الملف أكبر من اللي السيرفر بيقبله.', { quiet:true });
+    else if (st === 429) setCaption('الغرفة', 'في طلبات كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
+    else if (st === 401) setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة.', { quiet:true });
+    else setCaption('الغرفة', 'مش قادر أبعث الملف. جرّب تاني.', { quiet:true });
+  }finally{
+    sending = false;
+    sendBtn.disabled = false;
+    markThinking(null);
+    setTimeout(refreshWork, 900);
+  }
 }
 
 async function sendMessage(raw){
