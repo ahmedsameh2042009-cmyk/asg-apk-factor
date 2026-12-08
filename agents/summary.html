@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خلاصة — موظفين ASG</title>
+<meta name="theme-color" content="#0A0A09">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/plex-ar-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
+<style>
+  :root{ --paper:#FBFAF7; --ink:#14130F; --ink-2:#4A473F; --rule:#DED9CE; --clay:#B8552E; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#0A0A09;color:#F2EDE4;-webkit-font-smoothing:antialiased;
+  }
+  .bar{
+    display:flex;align-items:center;gap:10px;justify-content:space-between;
+    padding:12px 18px;border-bottom:1px solid rgba(242,237,228,.12);
+    background:rgba(12,12,11,.96);position:sticky;top:0;z-index:5;
+  }
+  .bar .mark{
+    font-size:11px;letter-spacing:.22em;font-weight:600;color:#D08A63;
+    border:1px solid rgba(200,107,60,.34);background:rgba(200,107,60,.10);
+    border-radius:999px;padding:5px 12px;
+  }
+  .bar h1{font-size:14px;font-weight:600;margin:0}
+  .bar-acts{display:flex;align-items:center;gap:12px}
+  .bar button{
+    font-family:inherit;font-size:13.5px;font-weight:600;color:#0B0B0A;background:#F2EDE4;
+    border:none;border-radius:999px;padding:9px 18px;cursor:pointer;
+  }
+  .bar button:disabled{opacity:.5;cursor:default}
+  .bar button.link{background:none;border:0;padding:0;color:#B9B2A6;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+  .hint{
+    padding:10px 18px;font-size:12px;line-height:1.7;color:#B9B2A6;
+    background:rgba(200,107,60,.07);border-bottom:1px solid rgba(200,107,60,.18);
+  }
+  .sheet-wrap{padding:18px;display:flex;justify-content:center}
+  .sheet{
+    width:100%;max-width:760px;background:var(--paper);color:var(--ink);
+    border-radius:14px;padding:34px 34px 40px;box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .sheet .head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+    border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:22px;
+  }
+  .sheet .brand{font-size:12px;letter-spacing:.24em;font-weight:600;color:var(--clay)}
+  .sheet .meta{font-size:12.5px;color:var(--ink-2)}
+  .sheet h2{font-size:21px;line-height:1.5;margin:0 0 6px;font-weight:600}
+  .sheet .sub{font-size:12.5px;color:var(--ink-2);margin:0 0 22px}
+  .sheet .body{font-size:15px;line-height:2.05;overflow-wrap:anywhere}
+  .sheet .body p{margin:0 0 14px}
+  .sheet .foot{
+    margin-top:30px;border-top:1px solid var(--rule);padding-top:12px;
+    font-size:11.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;
+  }
+  .empty{padding:40px 18px;text-align:center;color:#B9B2A6;font-size:14px;line-height:1.9}
+  @page{ size:A4; margin:14mm 12mm; }
+  @media print{
+    body{background:#fff;color:#000}
+    .bar,.hint{display:none !important}
+    .sheet-wrap{padding:0;display:block}
+    .sheet{box-shadow:none;border-radius:0;max-width:none;width:auto;background:#fff;color:#000;padding:0}
+    .sheet .brand{color:#8A3F1F}
+    .sheet .head{border-bottom-color:#000}
+    .sheet .body{font-size:12.5pt;line-height:1.95}
+    .sheet .foot{border-top-color:#BBB}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar no-print">
+  <span class="mark">ASG</span>
+  <h1>خلاصة</h1>
+  <span class="bar-acts">
+    <button id="pdfBtn" type="button">حمّل PDF</button>
+    <button id="printBtn" class="link" type="button">أو اطبع</button>
+  </span>
+</div>
+<p class="hint no-print" id="pdfNote">دوس «حمّل PDF» والملف هينزل على جهازك على طول، من غير أي نافذة طباعة.</p>
+
+<div class="sheet-wrap">
+  <article class="sheet" id="sheet">
+    <div class="head">
+      <span class="brand">موظفين ASG</span>
+      <span class="meta" id="metaLine"></span>
+    </div>
+    <h2 id="docTitle">خلاصة</h2>
+    <p class="sub" id="docSub"></p>
+    <div class="body" id="docBody"></div>
+    <div class="foot">
+      <span id="footAgent"></span>
+      <span>موظفين ASG</span>
+    </div>
+  </article>
+</div>
+
+<div class="empty" id="emptyState" hidden>مفيش نص للخلاصة. افتح الرابط تاني من البوت.</div>
+
+<script src="assets/vendor/html-to-image.js"></script>
+<script src="assets/vendor/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+
+  function readRecord(){
+    const id = params.get('id') || hash.get('id');
+    if (id){
+      try {
+        const raw = localStorage.getItem('asg.sum.' + id);
+        if (raw) return JSON.parse(raw);
+      } catch(e){}
+      return null;
+    }
+    const t = params.get('t') || hash.get('t');
+    if (t) return { text: decodeURIComponent(t), agent: params.get('a') || '', at: Date.now() };
+    return null;
+  }
+
+  const rec = readRecord();
+  const sheet = document.getElementById('sheet');
+  const empty = document.getElementById('emptyState');
+  const note = document.getElementById('pdfNote');
+
+  if (!rec || !rec.text){
+    sheet.hidden = true;
+    empty.hidden = false;
+    document.getElementById('pdfBtn').disabled = true;
+    return;
+  }
+
+  const when = new Date(rec.at || Date.now());
+  const dateStr = when.toLocaleDateString('ar-EG', { day:'numeric', month:'long', year:'numeric' });
+  const timeStr = when.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
+
+  document.getElementById('metaLine').textContent = dateStr + ' · ' + timeStr;
+  document.getElementById('docTitle').textContent = rec.title || 'خلاصة';
+  document.getElementById('docSub').textContent = rec.agent ? ('من ' + rec.agent) : '';
+  document.getElementById('footAgent').textContent = rec.agent ? ('الموظف: ' + rec.agent) : '';
+
+  const body = document.getElementById('docBody');
+  String(rec.text).split(/\n{2,}/).forEach(par => {
+    const p = document.createElement('p');
+    p.textContent = par;
+    body.append(p);
+  });
+
+  function fileName(){
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return 'ASG-summary-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.pdf';
+  }
+
+  /* The page is drawn as an image by the browser itself (SVG foreignObject),
+     so the Arabic keeps the browser's own shaping and right-to-left order. */
+  async function buildPdf(){
+    /* Lay the sheet out at document width (not phone width) before capturing,
+       so the PDF is crisp on A4, and let the browser itself draw the text.
+       A solid cover hides the reflow for the moment it takes. */
+    const DOC_W = 760;
+    const cover = document.createElement('div');
+    cover.style.cssText = 'position:fixed;inset:0;background:#0A0A09;z-index:9999';
+    document.body.append(cover);
+    const prevCss = sheet.style.cssText;
+    sheet.style.width = DOC_W + 'px';
+    sheet.style.maxWidth = DOC_W + 'px';
+    sheet.style.margin = '0';
+    sheet.style.boxShadow = 'none';
+    sheet.style.borderRadius = '0';
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    let canvas;
+    try {
+      canvas = await htmlToImage.toCanvas(sheet, {
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+        style: { boxShadow: 'none', borderRadius: '0', background: '#ffffff' }
+      });
+    } finally {
+      sheet.style.cssText = prevCss;
+      cover.remove();
+    }
+    const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    const pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const margin = 12;
+    const pageW = pdf.internal.pageSize.getWidth() - margin * 2;
+    const pageH = pdf.internal.pageSize.getHeight() - margin * 2;
+    const mmPerPx = pageW / canvas.width;
+    const totalH = canvas.height * mmPerPx;
+
+    if (totalH <= pageH){
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', margin, margin, pageW, totalH);
+      return pdf;
+    }
+    const slicePx = Math.floor(pageH / mmPerPx);
+    let y = 0, first = true;
+    while (y < canvas.height){
+      const h = Math.min(slicePx, canvas.height - y);
+      const c = document.createElement('canvas');
+      c.width = canvas.width;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      if (!first) pdf.addPage();
+      pdf.addImage(c.toDataURL('image/jpeg', 0.95), 'JPEG', margin, margin, pageW, h * mmPerPx);
+      y += h;
+      first = false;
+    }
+    return pdf;
+  }
+
+  const pdfBtn = document.getElementById('pdfBtn');
+  pdfBtn.addEventListener('click', async () => {
+    const was = pdfBtn.textContent;
+    pdfBtn.disabled = true;
+    pdfBtn.textContent = 'بيتجهّز…';
+    try {
+      if (typeof htmlToImage === 'undefined') throw new Error('lib_missing');
+      const pdf = await buildPdf();
+      pdf.save(fileName());
+      note.textContent = 'الملف نزل على جهازك: ' + fileName();
+    } catch (e) {
+      note.textContent = 'المتصفح مش قادر ينزّل الملف لوحده، فهيفتح نافذة الطباعة: اختار «Save as PDF».';
+      setTimeout(() => window.print(), 150);
+    } finally {
+      pdfBtn.disabled = false;
+      pdfBtn.textContent = was;
+    }
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>

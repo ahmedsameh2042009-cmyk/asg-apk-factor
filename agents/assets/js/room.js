@@ -607,6 +607,32 @@ if (capRateBtn) capRateBtn.addEventListener('click', () => {
   if (ttsAudio){ try { ttsAudio.playbackRate = speakRate; } catch(e){} }
 });
 
+/* ---------------- a reply as a PDF file ---------------- */
+const capPdfBtn = document.getElementById('capPdf');
+let lastReplyText = '', lastReplyAgent = '';
+
+function looksLikeSummary(t){
+  if (!t) return false;
+  if (t.length >= 320) return true;
+  return /(خلاصة|ملخص|تقرير|قايمة|قائمة)/.test(t);
+}
+
+function offerPdf(agentName, text){
+  if (!capPdfBtn) return;
+  lastReplyText = text || '';
+  lastReplyAgent = agentName || '';
+  capPdfBtn.hidden = !looksLikeSummary(lastReplyText);
+}
+
+if (capPdfBtn) capPdfBtn.addEventListener('click', () => {
+  if (!lastReplyText) return;
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  try {
+    localStorage.setItem('asg.sum.' + id, JSON.stringify({ agent: lastReplyAgent, text: lastReplyText, at: Date.now() }));
+  } catch(e){}
+  window.open('summary.html?id=' + encodeURIComponent(id), '_blank', 'noopener');
+});
+
 function scheduleIdle(ms){
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => { if (!sending) idleCaption(); }, ms);
@@ -737,6 +763,7 @@ async function sendMessage(raw){
   spokeAnything = false;
   sentenceBuf = '';
   speakingName = target.name;
+  if (capPdfBtn) capPdfBtn.hidden = true;
 
   setCaption('أنت', '«' + text + '»', { you:true });
   await new Promise(r => setTimeout(r, 650));
@@ -745,6 +772,7 @@ async function sendMessage(raw){
   try{
     const reply = await streamReply(target, text);
     if (reply){
+      offerPdf(target.name, reply);
       await drainSpeech();
       if (!spokeAnything){
         /* no voice at all on this device or from the server: show the words */
@@ -764,6 +792,7 @@ async function sendMessage(raw){
   }finally{
     sending = false;
     sendBtn.disabled = false;
+    setTimeout(refreshWork, 900);
   }
 }
 
@@ -807,7 +836,88 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden){ stopMeter(); return; }
   if (micOn && stream) startMeter();
   refresh();
+  refreshWork();
 });
+
+/* ---------------- board: what each agent has in hand (GET /api/work) ---------------- */
+const workPanel = document.getElementById('workPanel');
+const workList  = document.getElementById('workList');
+const workCount = document.getElementById('workCount');
+const workHead  = document.getElementById('workHead');
+const WORK_LABEL = { new: 'جديد', doing: 'شغال عليه', waiting: 'مستني', done: 'خلص' };
+let workItems = [];
+
+function workTime(iso){
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderWork(){
+  if (!workPanel) return;
+  if (!workItems.length){ workPanel.hidden = true; return; }
+  workPanel.hidden = false;
+  const open = workItems.filter(i => i && i.state !== 'done').length;
+  workCount.textContent = open
+    ? (workItems.length + ' مهمة · ' + open + ' لسه مخلصتش')
+    : (workItems.length + ' مهمة · كلها خلصت');
+  workList.textContent = '';
+  workItems.forEach(it => {
+    if (!it) return;
+    const li = document.createElement('li');
+    li.className = 'work-item';
+    li.dataset.state = it.state || 'new';
+    const ag = document.createElement('span');
+    ag.className = 'ag';
+    ag.textContent = it.agent || '';
+    const tm = document.createElement('span');
+    tm.className = 'tm';
+    tm.textContent = workTime(it.updated_at);
+    const ttl = document.createElement('span');
+    ttl.className = 'ttl';
+    ttl.textContent = it.title || '';
+    ttl.title = (it.from ? ('من ' + it.from + ' — ') : '') + (it.title || '');
+    const st = document.createElement('span');
+    st.className = 'st';
+    const dot = document.createElement('i');
+    dot.className = 'dot';
+    st.append(dot, document.createTextNode(WORK_LABEL[it.state] || 'جديد'));
+    li.append(ag, tm, ttl, st);
+    workList.append(li);
+  });
+}
+
+let workBusy = false;
+async function refreshWork(){
+  if (!workPanel || workBusy) return;
+  if (sending || ttsPlaying || listening) return;   /* keep out of the way of the call */
+  workBusy = true;
+  try{
+    const res = await fetch(ASG_API + '/api/work', { headers: authHeaders() });
+    if (!res.ok){ workItems = []; renderWork(); return; }
+    const data = await res.json();
+    workItems = (data && Array.isArray(data.items)) ? data.items : [];
+    renderWork();
+  }catch(e){
+    /* no board data: stay hidden rather than put an error inside the call */
+  }finally{
+    workBusy = false;
+  }
+}
+
+if (workHead && workPanel){
+  try {
+    if (localStorage.getItem('asg.workCollapsed') === '1'){
+      workPanel.classList.add('is-collapsed');
+      workHead.setAttribute('aria-expanded', 'false');
+    }
+  } catch(e){}
+  workHead.addEventListener('click', () => {
+    const collapsed = workPanel.classList.toggle('is-collapsed');
+    workHead.setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('asg.workCollapsed', collapsed ? '1' : '0'); } catch(e){}
+  });
+}
 
 let roomStarted = false;
 function startRoom(){
@@ -829,6 +939,8 @@ function startRoom(){
       setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
     }
   });
+  refreshWork();
+  setInterval(refreshWork, 30000);
   setInterval(() => { if (!previewAt) refresh(); }, 60000);
 }
 

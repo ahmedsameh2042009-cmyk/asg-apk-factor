@@ -62,6 +62,15 @@
 
     <div class="preview-row" id="previewRow"></div>
 
+    <section class="work" id="workPanel" hidden aria-label="شغل الموظفين">
+      <button class="work-head" id="workHead" type="button" aria-expanded="true">
+        <span class="work-title">شغل الموظفين</span>
+        <span class="work-count" id="workCount"></span>
+        <svg class="work-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <ul class="work-list" id="workList"></ul>
+    </section>
+
     <div class="tiles-wrap">
       <div class="tiles" id="tiles"></div>
       <div class="empty-room" id="emptyRoom" hidden>
@@ -76,6 +85,10 @@
     <div class="dock-in">
       <div class="caption" id="caption" aria-live="polite">
         <div class="who"><b id="capWho">الغرفة</b><span class="badge-sim" id="capBadge">نموذج</span>
+          <button class="cap-pdf" id="capPdf" type="button" hidden title="نزّل الرد كملف PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
+            <span>PDF</span>
+          </button>
           <button class="cap-rate" id="capRate" type="button" aria-label="سرعة الكلام">1.25×</button>
           <button class="cap-voice" id="capVoice" type="button" aria-pressed="true" aria-label="صوت الموظف">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
