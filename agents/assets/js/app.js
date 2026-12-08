@@ -16,11 +16,22 @@ const AGENTS = [
 
 /* ---- backend ---- */
 const ASG_API = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents';
-const ASG_KEY = 'asgroom2026';
+
+/* the server's 12h session token; there is no shared key in the page any more */
+const ASG_SESSION_HEADER = 'x-asg-session';
+
+function authHeaders(){
+  const h = {};
+  try{
+    const t = localStorage.getItem('asg.session');
+    if (t) h[ASG_SESSION_HEADER] = t;
+  }catch(e){}
+  return h;
+}
 
 async function apiGet(path){
   const r = await fetch(ASG_API + path, {
-    headers: { 'x-asg-key': ASG_KEY },
+    headers: authHeaders(),
     cache: 'no-store'
   });
   if (!r.ok){
@@ -33,7 +44,7 @@ async function apiGet(path){
 async function apiPost(path, body){
   const r = await fetch(ASG_API + path, {
     method: 'POST',
-    headers: { 'x-asg-key': ASG_KEY, 'content-type': 'application/json' },
+    headers: Object.assign(authHeaders(), { 'content-type': 'application/json' }),
     body: JSON.stringify(body || {})
   });
   if (!r.ok){

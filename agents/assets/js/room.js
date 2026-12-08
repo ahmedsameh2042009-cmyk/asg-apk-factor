@@ -167,6 +167,7 @@ function renderPreview(){
 }
 
 async function refresh(){
+  if (!ASG_LOCK.isOpen()) return;
   try{
     const [p, m] = await Promise.all([
       getPresence(),
@@ -177,6 +178,7 @@ async function refresh(){
     loadError = null;
   }catch(e){
     loadError = e.status || 'offline';
+    if (e && e.status === 401 && ASG_LOCK.isOpen()){ ASG_LOCK.relock('الجلسة انتهت. اكتب الكود تاني.'); return; }
   }
   loading = false;
   render();
@@ -532,7 +534,7 @@ function stopDictation(){
 async function streamReply(agent, text, retried){
   const res = await fetch(ASG_API + '/api/stream', {
     method: 'POST',
-    headers: { 'x-asg-key': ASG_KEY, 'content-type': 'application/json' },
+    headers: Object.assign(authHeaders(), { 'content-type': 'application/json' }),
     body: JSON.stringify({ agent: agent.id, text })
   });
   if (res.status === 502 && !retried) return streamReply(agent, text, true);
@@ -626,17 +628,34 @@ document.addEventListener('visibilitychange', () => {
   refresh();
 });
 
-render();
-renderTasks();
-startCamera();
-refresh().then(() => {
-  if (currentPresent().length){
-    setCaption('الغرفة', 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.', { quiet:true });
-  } else if (!loadError){
-    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
-  } else {
-    setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
-  }
+let roomStarted = false;
+function startRoom(){
+  if (roomStarted) return;
+  roomStarted = true;
+  render();
+  renderTasks();
+  startCamera();
+  refresh().then(() => {
+    if (currentPresent().length){
+      setCaption('الغرفة', 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.', { quiet:true });
+    } else if (!loadError){
+      setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
+    } else {
+      setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
+    }
+  });
+  setInterval(() => { if (!previewAt) refresh(); }, 60000);
+}
+
+/* fail closed: nothing runs and nothing is called until the code is accepted */
+document.addEventListener('asg:locked', () => {
+  presence = null;
+  meetings = [];
+  loadError = null;
+  render();
+  try { speech && speech.cancel(); } catch(e){}
+  stopDictation();
+  stopStream();
 });
 
-setInterval(() => { if (!previewAt) refresh(); }, 60000);
+ASG_LOCK.require(startRoom);

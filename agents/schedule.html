@@ -12,6 +12,21 @@
 </head>
 <body>
 
+<div class="lock" id="lock">
+  <div class="lock-in">
+    <div class="lock-mark" aria-hidden="true">ASG</div>
+    <h2>الغرفة خاصة</h2>
+    <p class="lock-sub">اكتب الكود اللي معاك. بيتحقق على السيرفر، ومش موجود في الصفحة.</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="lockCode" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="الكود" aria-label="كود الغرفة">
+      <button class="btn btn-primary" type="submit" id="lockBtn">افتح الغرفة</button>
+    </form>
+    <p class="lock-err" id="lockErr" hidden></p>
+    <p class="lock-note">الكود بيتفضل محفوظ على الجهاز ده، فمش هتكتبه كل مرة.</p>
+  </div>
+</div>
+
+
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="index.html" aria-label="موظفين ASG — الرئيسية">
@@ -72,6 +87,7 @@
 
 <div class="toast"></div>
 
+<script src="assets/js/lock.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/schedule.js"></script>
 </body>

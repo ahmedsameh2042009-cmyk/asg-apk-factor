@@ -94,6 +94,10 @@ async function load(){
   }
 }
 
-load();
-setInterval(load, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+ASG_LOCK.require(() => {
+  load();
+  setInterval(load, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ASG_LOCK.isOpen()) load();
+  });
+});

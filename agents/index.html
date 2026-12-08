@@ -14,6 +14,21 @@
 </head>
 <body>
 
+<div class="lock" id="lock">
+  <div class="lock-in">
+    <div class="lock-mark" aria-hidden="true">ASG</div>
+    <h2>الغرفة خاصة</h2>
+    <p class="lock-sub">اكتب الكود اللي معاك. بيتحقق على السيرفر، ومش موجود في الصفحة.</p>
+    <form id="lockForm" autocomplete="off">
+      <input id="lockCode" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="الكود" aria-label="كود الغرفة">
+      <button class="btn btn-primary" type="submit" id="lockBtn">افتح الغرفة</button>
+    </form>
+    <p class="lock-err" id="lockErr" hidden></p>
+    <p class="lock-note">الكود بيتفضل محفوظ على الجهاز ده، فمش هتكتبه كل مرة.</p>
+  </div>
+</div>
+
+
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="index.html" aria-label="موظفين ASG — الرئيسية">
@@ -101,13 +116,14 @@
 </main>
 
 <footer class="wrap site-foot">
-  <p class="note"><b>نسخة أولى للتصميم.</b> الشكل والتنقّل والميعاد شغالين. الموظفين لسه مش متوصلين بموديل، فالردود اللي جوّه الغرفة نماذج ثابتة — مش كلام حقيقي.</p>
+  <p class="note"><b>الحضور والردود من السيرفر.</b> الغرفة بتفتح على الموظفين اللي معاهم ميعاد اتفقت عليه من بوتّه على تليجرام، والردود جاية منهم على السيرفر.</p>
   <p class="sign">موظفين ASG</p>
 </footer>
 
+<script src="assets/js/lock.js"></script>
 <script src="assets/js/app.js"></script>
 <script>
-(async function(){
+ASG_LOCK.require(async function(){
   const grid = document.getElementById('teamGrid');
   const faces = document.getElementById('nowFaces');
   const nowText = document.getElementById('nowText');
@@ -177,7 +193,7 @@
   const up = upcomingLine(presence);
   parts.push(up ? `الميعاد الجاي: ${up}` : 'مفيش مواعيد جاية');
   meta.textContent = parts.join('  ·  ');
-})();
+});
 </script>
 </body>
 </html>
