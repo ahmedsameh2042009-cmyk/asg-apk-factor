@@ -1,17 +1,12 @@
 /* موظفين ASG — shared data, server API and small helpers.
    Presence comes from the backend, never from this browser. */
 
+/* One employee only, by his instruction at 12:47 AM on Dec 9: أمين is the
+   whole company now. The other four are gone from every view on the site.
+   Their avatars are still in assets/img, unused, nothing deleted. */
 const AGENTS = [
   { id:'amin',  name:'أمين',  role:'الإيميلات',  accent:'#2C8078',
-    desc:'يقرا إيميلاتك، يرتّب اللي محتاج رد، ويرد بدالك.' },
-  { id:'sanad', name:'سند',   role:'التذكيرات',  accent:'#C4762A',
-    desc:'يظبّط تذكيراتك ومتابعاتك، ومش بينسى حاجة.' },
-  { id:'yassin',name:'ياسين', role:'المذاكرة',   accent:'#3E7350',
-    desc:'يقسّم المذاكرة، يشرح، ويسألك لحد ما تفهم.' },
-  { id:'karim', name:'كريم',  role:'مشاريع ASG', accent:'#3559B5',
-    desc:'يشتغل على مشاريع ASG ويسلّم الشغل جاهز.' },
-  { id:'nour',  name:'نور',   role:'الكتابة',    accent:'#A9353F',
-    desc:'يكتب النصوص، يراجعها، ويسلّمها بصيغتها النهائية.' }
+    desc:'يقرا إيميلاتك، يرتّب اللي محتاج رد، ويرد بدالك.' }
 ];
 
 /* ---- backend ---- */

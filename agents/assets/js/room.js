@@ -814,8 +814,8 @@ async function sendFile(file){
   if (!isPdf){ setCaption('الغرفة', 'الملف لازم يكون PDF.', { quiet:true }); return; }
   if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'الملف أكبر من 12 ميجا، صغّره وجرّب تاني.', { quiet:true }); return; }
 
-  /* a file goes to the one whose job is reading and summarising it */
-  const target = present.find(a => a.id === 'yassin')
+  /* أمين is the only employee now, so a file goes to him */
+  const target = present.find(a => a.id === 'amin')
               || present.find(a => a.id === speakerId)
               || present[0];
   speakerId = target.id;
@@ -1039,7 +1039,9 @@ async function refreshWork(){
     const res = await fetch(ASG_API + '/api/work', { headers: authHeaders() });
     if (!res.ok){ workItems = []; renderWork(); return; }
     const data = await res.json();
-    workItems = (data && Array.isArray(data.items)) ? data.items : [];
+    const known = AGENTS.map(a => a.name);
+    workItems = ((data && Array.isArray(data.items)) ? data.items : [])
+      .filter(it => it && (!it.agent || known.indexOf(it.agent) > -1));
     renderWork();
   }catch(e){
     /* no board data: stay hidden rather than put an error inside the call */
