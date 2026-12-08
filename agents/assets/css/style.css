@@ -774,3 +774,24 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
   .room.has-work .tile{padding-top:8px;padding-bottom:8px}
   .room.has-work .tile .face{width:44px;height:44px}
 }
+
+/* ---- the agent is working: visible wait, no fake speech ---- */
+.tile .think{
+  position:absolute;bottom:5px;inset-inline:5px;display:none;align-items:center;gap:4px;justify-content:center;
+  padding:3px 7px;border-radius:999px;
+  background:rgba(200,107,60,.16);border:1px solid rgba(200,107,60,.4);
+  color:#F0C6AC;font-size:9.5px;line-height:1;white-space:nowrap;max-width:calc(100% - 12px);
+}
+.tile .think b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.tile .think i{width:3px;height:3px;border-radius:50%;background:var(--clay-2);animation:thinkPulse 1.05s ease-in-out infinite}
+.tile .think i:nth-child(1){animation-delay:0s}
+.tile .think i:nth-child(2){animation-delay:.16s}
+.tile .think i:nth-child(3){animation-delay:.32s}
+.tile.is-thinking{display:flex;border-color:rgba(200,107,60,.42);background:#1A1714}
+.tile.is-thinking .think{display:inline-flex}
+.tile.is-thinking .face{box-shadow:0 0 0 4px rgba(200,107,60,.16)}
+.tile.is-thinking .role{visibility:hidden}
+.tile.is-thinking .accent{opacity:.9}
+.tile.is-thinking .bars{display:none}
+@keyframes thinkPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.tile .think i{animation:none;opacity:.8}}

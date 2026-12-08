@@ -106,11 +106,15 @@ function render(){
     const bars = el('div','bars');
     bars.append(el('i'), el('i'), el('i'));
 
-    t.append(img, bars, el('h3', null, a.name), el('p','role', a.role), el('span','accent'));
+    const think = el('span','think');
+    think.setAttribute('aria-hidden','true');
+    think.append(el('i'), el('i'), el('i'), el('b', null, a.name + ' بيفكر'));
+    t.append(img, bars, think, el('h3', null, a.name), el('p','role', a.role), el('span','accent'));
     t.addEventListener('click', () => speak(a.id));
     tilesEl.append(t);
   });
 
+  if (thinkingId) markThinking(thinkingId);
   tilesEl.dataset.count = String(present.length);
   emptyEl.hidden = present.length > 0;
   tilesEl.hidden = present.length === 0;
@@ -134,6 +138,18 @@ function render(){
 
 function markSpeaking(){
   [...tilesEl.children].forEach(t => t.classList.toggle('is-speaking', t.dataset.agent === speakerId));
+}
+
+/* the free model tier can take a while: show that the agent is working, and
+   clear it the moment his voice actually starts */
+let thinkingId = null;
+function markThinking(agentId){
+  thinkingId = agentId || null;
+  [...tilesEl.children].forEach(t => {
+    const on = !!thinkingId && t.dataset.agent === thinkingId;
+    t.classList.toggle('is-thinking', on);
+    t.setAttribute('aria-busy', on ? 'true' : 'false');
+  });
 }
 
 function speak(id){
@@ -493,6 +509,8 @@ let speechGen = 0, streamAbort = null;
 function interruptSpeech(){
   speechGen++;
   ttsQueue.length = 0;
+  markThinking(null);
+  dropTtsCache();
   try { speech && speech.cancel(); } catch(e){}
   if (ttsAudio){
     try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch(e){}
@@ -511,8 +529,12 @@ function drainSpeech(){
   return new Promise(res => ttsWaiters.push(res));
 }
 
-function speakViaServer(text){
-  return fetch(ASG_API + '/api/tts', {
+/* clause audio is cached by its text, so the next clause can be fetched while
+   the current one is still playing and the speech does not stutter */
+let ttsCache = new Map();
+function fetchTtsUrl(text){
+  if (ttsCache.has(text)) return ttsCache.get(text);
+  const p = fetch(ASG_API + '/api/tts', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ text: text })
@@ -521,12 +543,29 @@ function speakViaServer(text){
     const ct = (res.headers.get('content-type') || '').toLowerCase();
     if (ct.indexOf('audio') !== 0) throw new Error('tts_shape');
     return res.blob();
-  }).then(blob => new Promise((resolve, reject) => {
-    const src = URL.createObjectURL(blob);
+  }).then(blob => URL.createObjectURL(blob));
+  ttsCache.set(text, p);
+  if (ttsCache.size > 10){
+    const oldest = ttsCache.keys().next().value;
+    const url = ttsCache.get(oldest);
+    ttsCache.delete(oldest);
+    url.then(u => { try { URL.revokeObjectURL(u); } catch(e){} }).catch(() => {});
+  }
+  return p;
+}
+function dropTtsCache(){
+  const urls = Array.from(ttsCache.values());
+  ttsCache.clear();
+  urls.forEach(p => p.then(u => { try { URL.revokeObjectURL(u); } catch(e){} }).catch(() => {}));
+}
+
+function speakViaServer(text){
+  return fetchTtsUrl(text).then(src => new Promise((resolve, reject) => {
     const a = new Audio(src);
     a.playbackRate = speakRate;
     ttsAudio = a;
-    const done = ok => { ttsAudio = null; URL.revokeObjectURL(src); ok ? resolve(true) : reject(new Error('tts_play')); };
+    const done = ok => { ttsAudio = null; ok ? resolve(true) : reject(new Error('tts_play')); };
+    a.onplaying = () => { markThinking(null); };
     a.onended = () => done(true);
     a.onerror = () => done(false);
     a.play().catch(() => done(false));
@@ -542,7 +581,7 @@ function speakWithDevice(text, preferArabic){
     u.rate = speakRate;
     u.pitch = 1;
     let started = false;
-    u.onstart = () => { started = true; };
+    u.onstart = () => { started = true; markThinking(null); };
     u.onend = () => resolve(started);
     u.onerror = () => resolve(false);
     try { speech.speak(u); } catch(e){ resolve(false); }
@@ -556,6 +595,7 @@ async function pumpSpeech(){
   while (ttsQueue.length){
     if (g !== speechGen) break;
     const t = ttsQueue.shift();
+    if (!arVoice && ttsQueue.length) { try { fetchTtsUrl(ttsQueue[0]); } catch(e){} }
     setCaption(speakingName || 'الغرفة', 'بيتكلم…', {});
     let ok = false;
     if (arVoice){
@@ -577,13 +617,18 @@ function enqueueSpeech(text){
   const t = (text || '').trim();
   if (!t || !voiceOn) return;
   ttsQueue.push(t);
+  /* warm the next clause while the current one is still talking */
+  if (ttsPlaying && !arVoice) { try { fetchTtsUrl(t); } catch(e){} }
   pumpSpeech();
 }
 
 let sentenceBuf = '';
+/* Speak as soon as there is a clause, not a whole sentence: a comma, a
+   question mark, a full stop or a line break is enough. Short clauses reach
+   /api/tts faster than full sentences, so the first sound starts sooner. */
 function flushSentences(force){
   let m;
-  const re = /^([\s\S]{12,}?[\.\!\?\؟\n])\s*/;
+  const re = /^([\s\S]{6,}?[\.\!\?\؟،,؛;:\n])\s*/;
   while ((m = sentenceBuf.match(re))){
     const chunk = m[1].trim();
     sentenceBuf = sentenceBuf.slice(m[0].length);
@@ -763,11 +808,12 @@ async function sendMessage(raw){
   spokeAnything = false;
   sentenceBuf = '';
   speakingName = target.name;
+  markThinking(target.id);
   if (capPdfBtn) capPdfBtn.hidden = true;
 
   setCaption('أنت', '«' + text + '»', { you:true });
   await new Promise(r => setTimeout(r, 650));
-  setCaption(target.name, 'بيكتب…', {});
+  setCaption(target.name, 'بيفكر…', {});
 
   try{
     const reply = await streamReply(target, text);
@@ -792,6 +838,7 @@ async function sendMessage(raw){
   }finally{
     sending = false;
     sendBtn.disabled = false;
+    markThinking(null);
     setTimeout(refreshWork, 900);
   }
 }
