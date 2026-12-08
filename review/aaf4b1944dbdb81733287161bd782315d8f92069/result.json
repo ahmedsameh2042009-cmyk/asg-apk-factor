@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "sha": "aaf4b1944dbdb81733287161bd782315d8f92069",
+  "steps": [
+    "open",
+    "signup",
+    "service",
+    "database"
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-database"
+  ],
+  "started_at": "2026-12-08T23:05:04.564Z",
+  "page": "agents/study/index.html",
+  "email": "review.aaf4b194@asg.dev",
+  "run_id": 5,
+  "plan_chars": 550,
+  "db_row": {
+    "id": 5,
+    "kind": "study_plan",
+    "chars": 550
+  },
+  "console_errors": [],
+  "finished_at": "2026-12-08T23:05:17.692Z"
+}
