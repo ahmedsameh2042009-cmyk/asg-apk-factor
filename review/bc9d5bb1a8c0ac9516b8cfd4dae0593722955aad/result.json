@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "sha": "bc9d5bb1a8c0ac9516b8cfd4dae0593722955aad",
+  "steps": [
+    "open",
+    "signup",
+    "service",
+    "database"
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-database"
+  ],
+  "started_at": "2026-12-08T23:36:16.033Z",
+  "page": "study-service.html",
+  "email": "review.bc9d5bb1@asg.dev",
+  "run_id": 9,
+  "plan_chars": 733,
+  "db_row": {
+    "id": 9,
+    "kind": "study_plan",
+    "chars": 733
+  },
+  "looks": {
+    "bg": "rgb(10, 10, 9)",
+    "lum": 0.03876862745098039,
+    "font": "\"IBM Plex Sans Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+    "siteCss": true
+  },
+  "content": {
+    "lines": 9,
+    "want": "الكيمياء",
+    "has_subject": true
+  },
+  "plan_dates": {
+    "found": 0,
+    "exam": "2026-12-18",
+    "outside_window": []
+  },
+  "console_errors": [],
+  "finished_at": "2026-12-08T23:36:29.817Z"
+}
