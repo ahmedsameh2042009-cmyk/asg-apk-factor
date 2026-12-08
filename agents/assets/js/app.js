@@ -1,5 +1,5 @@
-/* موظفين ASG — shared state, storage and small helpers.
-   Everything is local for this design pass: no server, no model, no bot. */
+/* موظفين ASG — shared data, server API and small helpers.
+   Presence comes from the backend, never from this browser. */
 
 const AGENTS = [
   { id:'amin',  name:'أمين',  role:'الإيميلات',  accent:'#2C8078',
@@ -14,7 +14,54 @@ const AGENTS = [
     desc:'يكتب النصوص، يراجعها، ويسلّمها بصيغتها النهائية.' }
 ];
 
-const STORE = { meetings:'asg.meetings.v1', tasks:'asg.tasks.v1' };
+/* ---- backend ---- */
+const ASG_API = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents';
+const ASG_KEY = 'asgroom2026';
+
+async function apiGet(path){
+  const r = await fetch(ASG_API + path, {
+    headers: { 'x-asg-key': ASG_KEY },
+    cache: 'no-store'
+  });
+  if (!r.ok){
+    const err = new Error('http_' + r.status);
+    err.status = r.status;
+    throw err;
+  }
+  return r.json();
+}
+async function apiPost(path, body){
+  const r = await fetch(ASG_API + path, {
+    method: 'POST',
+    headers: { 'x-asg-key': ASG_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify(body || {})
+  });
+  if (!r.ok){
+    const err = new Error('http_' + r.status);
+    err.status = r.status;
+    throw err;
+  }
+  return r.json();
+}
+
+/* who the server says is in the room right now: {present:[{agent,name,...}], upcoming:[...]} */
+async function getPresence(){ return apiGet('/api/presence'); }
+async function getMeetings(){ return apiGet('/api/meetings'); }
+
+function presentAgents(presence){
+  const ids = new Set(((presence && presence.present) || []).map(p => p.agent));
+  return AGENTS.filter(a => ids.has(a.id));
+}
+function upcomingLine(presence){
+  const up = (presence && presence.upcoming) || [];
+  if (!up.length) return '';
+  const m = up[0];
+  const who = (m.name || (agentById(m.agent) || {}).name || '');
+  return `${m.title || 'ميعاد'} · ${who} ${m.from ? 'من ' + m.from : ''}`.trim();
+}
+
+/* ---- quick tasks (his own, stay on the device) ---- */
+const TASKS_KEY = 'asg.tasks.v1';
 
 const pad2 = n => String(n).padStart(2,'0');
 const uid = () => Math.random().toString(36).slice(2,9);
@@ -35,84 +82,33 @@ function timeLabel(hhmm){
   return `${hh}:${pad2(m)} ${period}`;
 }
 function dateLabel(iso){
-  const d = new Date(iso + 'T00:00:00');
-  const today = todayISO();
-  const tomorrow = todayISO(new Date(Date.now() + 86400000));
-  if (iso === today) return 'النهاردة';
-  if (iso === tomorrow) return 'بكرة';
+  if (!iso) return '';
+  const d = new Date(String(iso).length > 10 ? iso : iso + 'T00:00:00');
+  const day = todayISO(d);
+  if (day === todayISO()) return 'النهاردة';
+  const tomorrow = new Date(Date.now() + 86400000);
+  if (day === todayISO(tomorrow)) return 'بكرة';
   const days = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
   const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
 }
 
-/* ---------- meetings (local only for now) ---------- */
-function seedMeetings(){
-  const now = new Date();
-  const from = new Date(now.getTime() - 20*60000);
-  const to   = new Date(now.getTime() + 100*60000);
-  return [
-    { id:uid(), title:'مراجعة الإيميلات', date:todayISO(now),
-      from:`${pad2(from.getHours())}:${pad2(from.getMinutes())}`,
-      to:`${pad2(to.getHours())}:${pad2(to.getMinutes())}`,
-      agents:['amin','sanad'] },
-    { id:uid(), title:'اجتماع الفريق', date:todayISO(now),
-      from:'20:00', to:'21:00', agents:AGENTS.map(a => a.id) }
-  ];
-}
-function loadMeetings(){
-  try{
-    const raw = localStorage.getItem(STORE.meetings);
-    if (!raw){ const s = seedMeetings(); localStorage.setItem(STORE.meetings, JSON.stringify(s)); return s; }
-    const list = JSON.parse(raw);
-    return Array.isArray(list) ? list : seedMeetings();
-  }catch(e){ return seedMeetings(); }
-}
-function saveMeetings(list){
-  try{ localStorage.setItem(STORE.meetings, JSON.stringify(list)); }catch(e){}
-}
-function meetingIsNow(m, when = new Date()){
-  if (m.date !== todayISO(when)) return false;
-  const mins = when.getHours()*60 + when.getMinutes();
-  return mins >= minutesOf(m.from) && mins < minutesOf(m.to);
-}
-function presentAt(when = new Date()){
-  const ids = new Set();
-  loadMeetings().forEach(m => { if (meetingIsNow(m, when)) m.agents.forEach(a => ids.add(a)); });
-  return AGENTS.filter(a => ids.has(a.id));
-}
-function meetingNow(when = new Date()){
-  return loadMeetings().find(m => meetingIsNow(m, when)) || null;
-}
-function nextMeeting(when = new Date()){
-  const today = todayISO(when);
-  const mins = when.getHours()*60 + when.getMinutes();
-  const list = loadMeetings()
-    .filter(m => (m.date > today) || (m.date === today && minutesOf(m.from) > mins))
-    .sort((a,b) => (a.date + a.from).localeCompare(b.date + b.from));
-  return list[0] || null;
-}
-function meetingsToday(when = new Date()){
-  return loadMeetings().filter(m => m.date === todayISO(when))
-    .sort((a,b) => minutesOf(a.from) - minutesOf(b.from));
-}
-
-/* ---------- quick tasks ---------- */
 function seedTasks(){
   return ['لخّص إيميلات النهاردة','رتّب مذاكرة الأسبوع','فكرة فيديو جديد','راجع ملف العميل'];
 }
 function loadTasks(){
   try{
-    const raw = localStorage.getItem(STORE.tasks);
-    if (!raw){ const s = seedTasks(); localStorage.setItem(STORE.tasks, JSON.stringify(s)); return s; }
+    const raw = localStorage.getItem(TASKS_KEY);
+    if (!raw){ const s = seedTasks(); localStorage.setItem(TASKS_KEY, JSON.stringify(s)); return s; }
     const list = JSON.parse(raw);
     return Array.isArray(list) ? list : seedTasks();
   }catch(e){ return seedTasks(); }
 }
 function saveTasks(list){
-  try{ localStorage.setItem(STORE.tasks, JSON.stringify(list)); }catch(e){}
+  try{ localStorage.setItem(TASKS_KEY, JSON.stringify(list)); }catch(e){}
 }
 
-/* ---------- ui helpers ---------- */
+/* ---- ui helpers ---- */
 function toast(msg){
   let el = document.querySelector('.toast');
   if (!el){

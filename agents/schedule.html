@@ -37,42 +37,23 @@
 <main class="wrap">
   <section class="page-head">
     <p class="kicker">المواعيد</p>
-    <h1>اتفق على وقت، وهما بس اللي يبقوا في الغرفة</h1>
-    <p>الغرفة بتفتح على الموظفين اللي معاهم ميعاد معاك في الوقت ده. اختار موظف واحد أو الفريق كله، وحدد من إمتى لإمتى.</p>
+    <h1>المواعيد اللي اتفقت عليها</h1>
+    <p>الغرفة بتفتح على الموظفين اللي معاهم ميعاد معاك في الوقت ده. المواعيد بتتفق من بوت الموظف على تليجرام، والصفحة دي بتعرضها من السيرفر وتقدر تلغي أي واحد فيها.</p>
   </section>
 
   <div class="sched-grid">
-    <form class="card form-card" id="meetForm" autocomplete="off">
+    <div class="card form-card">
       <div class="field">
-        <label>مين معاك؟</label>
-        <div class="picker" id="agentPicker"></div>
-        <p class="hint">تقدر تختار أكتر من واحد، أو الفريق كله.</p>
+        <p class="kicker">إزاي الميعاد بيتفق</p>
+        <h2 style="font-size:19px;font-weight:600;line-height:1.45">الميعاد بيتفق عليه من بوت الموظف</h2>
+        <p class="hint">افتح بوت الموظف على تليجرام وقوله: «خليها ميتينج النهاردة ٨ بالليل». البوت يحجز الميعاد، والغرفة تفتح عليه في وقته — واللي مش معاه ميعاد مش بيبقى موجود.</p>
       </div>
-
       <div class="field">
-        <label for="title">اسم الاجتماع</label>
-        <input class="inp" id="title" type="text" placeholder="مثلاً: مراجعة الإيميلات" maxlength="40">
+        <p class="hint">الصفحة دي بتقرا المواعيد من السيرفر. تقدر تلغي أي ميعاد من هنا، وإلغاءه بيشيل الموظف من الغرفة على طول.</p>
       </div>
-
-      <div class="field">
-        <label for="date">اليوم</label>
-        <input class="inp" id="date" type="date">
-      </div>
-
-      <div class="row2">
-        <div class="field">
-          <label for="from">من</label>
-          <input class="inp" id="from" type="time" step="300">
-        </div>
-        <div class="field">
-          <label for="to">لحد</label>
-          <input class="inp" id="to" type="time" step="300">
-        </div>
-      </div>
-
-      <button class="btn btn-primary" type="submit">احجز الميعاد</button>
-      <p class="hint">الميعاد محفوظ على الجهاز ده دلوقتي. لما السيرفر يشتغل هيبقى على حسابك وتقدر تفتحه من أي موبايل.</p>
-    </form>
+      <a class="btn btn-primary" href="room.html">روح الغرفة</a>
+      <p class="hint">لو مفيش مواعيد تحت، يبقى مفيش حد اتفق معاك على ميعاد لسه.</p>
+    </div>
 
     <section>
       <div class="list-head">

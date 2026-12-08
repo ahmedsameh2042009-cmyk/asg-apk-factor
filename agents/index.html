@@ -107,9 +107,17 @@
 
 <script src="assets/js/app.js"></script>
 <script>
-(function(){
+(async function(){
   const grid = document.getElementById('teamGrid');
-  const present = presentAt().map(a => a.id);
+  const faces = document.getElementById('nowFaces');
+  const nowText = document.getElementById('nowText');
+  const nowDot = document.getElementById('nowDot');
+  const meta = document.getElementById('heroMeta');
+
+  let presence = null;
+  try { presence = await getPresence(); } catch(e){ presence = null; }
+  const inRoom = presence ? presentAgents(presence) : [];
+  const ids = inRoom.map(a => a.id);
 
   AGENTS.forEach(a => {
     const li = el('li');
@@ -123,34 +131,27 @@
     img.loading = 'lazy';
     img.width = 64; img.height = 64;
 
-    const h3 = el('h3', null, a.name);
-    const role = el('p','role', a.role);
-    const desc = el('p','desc', a.desc);
-
-    const isIn = present.includes(a.id);
+    const isIn = ids.includes(a.id);
     const state = el('p', 'state' + (isIn ? ' is-in' : ''));
     const dot = el('span','dot-live' + (isIn ? '' : ' is-idle'));
-    state.append(dot, document.createTextNode(isIn ? 'في الغرفة الآن' : 'مش في الغرفة'));
+    state.append(dot, document.createTextNode(
+      presence ? (isIn ? 'في الغرفة الآن' : 'مش في الغرفة')
+               : 'مش قادر أجيب الحضور دلوقتي'));
 
-    card.append(img, h3, role, desc, state);
+    card.append(img, el('h3', null, a.name), el('p','role', a.role), el('p','desc', a.desc), state);
 
     const link = document.createElement('a');
     link.className = 'book';
-    link.href = 'schedule.html?agent=' + a.id;
-    link.setAttribute('aria-label', 'اتفق على وقت مع ' + a.name);
+    link.href = 'schedule.html';
+    link.setAttribute('aria-label', 'مواعيد ' + a.name);
     card.append(link);
 
     li.append(card);
     grid.append(li);
   });
 
-  const p = presentAt();
-  const faces = document.getElementById('nowFaces');
-  const nowText = document.getElementById('nowText');
-  const nowDot = document.getElementById('nowDot');
-
-  if (p.length){
-    p.forEach(a => {
+  if (inRoom.length){
+    inRoom.forEach(a => {
       const im = document.createElement('img');
       im.src = faceOf(a.id, 256); im.alt = a.name; im.title = a.name;
       im.width = 34; im.height = 34;
@@ -159,20 +160,21 @@
     nowText.innerHTML = '';
     nowText.append(document.createTextNode('مستنيينك: '));
     const b = document.createElement('b');
-    b.textContent = p.map(a => a.name).join('، ');
+    b.textContent = inRoom.map(a => a.name).join('، ');
     nowText.append(b);
   } else {
     nowDot.classList.add('is-idle');
-    nowText.textContent = 'فاضية دلوقتي — اتفق على وقت وهتلاقيهم هنا.';
+    nowText.textContent = presence
+      ? 'فاضية دلوقتي — اتفق مع موظف على ميعاد من بوتّه وهتلاقيه هنا.'
+      : 'مش قادر أجيب الحضور دلوقتي.';
   }
 
-  const nm = nextMeeting();
-  const meta = document.getElementById('heroMeta');
-  const presentTxt = p.length ? `${p.length} حاضرين من 5` : 'مفيش حد في الغرفة دلوقتي';
-  const nextTxt = nm
-    ? `الاجتماع الجاي: ${nm.title} · ${dateLabel(nm.date)} ${timeLabel(nm.from)}`
-    : 'مفيش اجتماعات جاية';
-  meta.textContent = presentTxt + '  ·  ' + nextTxt;
+  const parts = [];
+  parts.push(presence ? (inRoom.length ? `${inRoom.length} حاضرين من 5` : 'مفيش حد في الغرفة دلوقتي')
+                      : 'الحضور مش متاح دلوقتي');
+  const up = upcomingLine(presence);
+  parts.push(up ? `الميعاد الجاي: ${up}` : 'مفيش مواعيد جاية');
+  meta.textContent = parts.join('  ·  ');
 })();
 </script>
 </body>
