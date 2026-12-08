@@ -29,6 +29,8 @@ const taskInput  = document.getElementById('taskInput');
 
 let stream = null;
 let micOn = false;
+let currentCamId = null;
+const camPick = document.getElementById('camPick');
 let camOn = false;
 let speakerId = null;
 let previewAt = null;          // Date, when previewing another time today
@@ -187,24 +189,7 @@ async function refresh(){
 }
 
 /* ---------------- caption ---------------- */
-const logEl = document.getElementById('log');
 const roomEl = document.querySelector('.room');
-
-function addLog(who, text, kind){
-  const item = document.createElement('div');
-  item.className = 'log-item ' + (kind === 'me' ? 'me' : 'agent');
-  const h = document.createElement('span');
-  h.className = 'who';
-  h.textContent = who;
-  const b = document.createElement('span');
-  b.className = 'body';
-  b.textContent = text;
-  item.append(h, b);
-  logEl.append(item);
-  logEl.hidden = false;
-  roomEl.classList.add('has-log');
-  logEl.scrollTop = logEl.scrollHeight;
-}
 
 function setCaption(who, text, opts = {}){
   capWho.textContent = who;
@@ -250,13 +235,16 @@ async function startCamera(){
     new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000))
   ]);
   try{
+    const vid = currentCamId
+      ? { deviceId:{ exact: currentCamId }, width:{ideal:1280}, height:{ideal:720} }
+      : { facingMode:'user', width:{ideal:1280}, height:{ideal:720} };
     stream = await ask({
-      video:{ facingMode:'user', width:{ideal:1280}, height:{ideal:720} },
+      video: vid,
       audio:{ echoCancellation:true, noiseSuppression:true }
     });
   }catch(err){
     try{
-      stream = await ask({ video:{ facingMode:'user' } });
+      stream = await ask({ video: currentCamId ? { deviceId:{ exact: currentCamId } } : { facingMode:'user' } });
     }catch(err2){
       stream = null;
       setBlocked('مش قادر أفتح الكاميرا', 'المتصفح رفض الإذن أو مفيش كاميرا. اسمح بالكاميرا من إعدادات الموقع وجرّب تاني — أو كمّل من غيرها.');
@@ -271,9 +259,37 @@ async function startCamera(){
 
   camOn = stream.getVideoTracks().length > 0;
   micOn = stream.getAudioTracks().length > 0;
+  const track = stream.getVideoTracks()[0];
+  if (track && track.getSettings && track.getSettings().deviceId) currentCamId = track.getSettings().deviceId;
   syncCamBtn(); syncMicBtn();
   if (micOn) startMeter();
+  refreshCameraList();
 }
+
+async function refreshCameraList(){
+  if (!camPick || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  let cams = [];
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    cams = devs.filter(d => d.kind === 'videoinput');
+  }catch(e){ return; }
+  if (cams.length < 2){ camPick.hidden = true; return; }
+  const chosen = currentCamId || (cams[0] && cams[0].deviceId) || '';
+  camPick.innerHTML = '';
+  cams.forEach((c, i) => {
+    const o = document.createElement('option');
+    o.value = c.deviceId;
+    o.textContent = c.label || ('كاميرا ' + (i + 1));
+    camPick.append(o);
+  });
+  camPick.value = chosen;
+  camPick.hidden = false;
+}
+
+if (camPick) camPick.addEventListener('change', () => {
+  currentCamId = camPick.value || null;
+  startCamera();
+});
 
 function stopStream(){
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -463,32 +479,77 @@ if (capVoiceBtn) capVoiceBtn.addEventListener('click', () => {
 function idleCaption(){
   const p = currentPresent();
   setCaption('الغرفة', p.length
-    ? 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.'
+    ? 'دوس الميك واتكلم، أو اكتب تحت. الموظف هيرد عليك بصوته.'
     : 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام.', { quiet:true });
 }
 
-function speakReply(text){
-  if (!speech || !voiceOn || !text) return false;
-  try { speech.cancel(); } catch(e){}
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'ar-EG';
-  if (arVoice) u.voice = arVoice;
-  u.rate = 0.97;
-  u.pitch = 1;
+let ttsAudio = null;
+
+function stopSpeech(){
+  try { speech && speech.cancel(); } catch(e){}
+  if (ttsAudio){ try { ttsAudio.pause(); } catch(e){} ttsAudio = null; }
+}
+
+async function speakViaServer(text){
+  const res = await fetch(ASG_API + '/api/tts', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: text })
+  });
+  if (!res.ok) throw new Error('tts_' + res.status);
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  let src = null;
+  if (ct.indexOf('audio') === 0){
+    const blob = await res.blob();
+    src = URL.createObjectURL(blob);
+  } else {
+    let j = {};
+    try { j = await res.json(); } catch(e){}
+    const b64 = j.audio_base64 || j.audio || j.data;
+    if (b64) src = (b64.indexOf('data:') === 0) ? b64 : 'data:audio/mpeg;base64,' + b64;
+    else if (j.url) src = j.url;
+  }
+  if (!src) throw new Error('tts_shape');
+  return await new Promise((resolve, reject) => {
+    const a = new Audio(src);
+    ttsAudio = a;
+    a.onended = () => { ttsAudio = null; resolve(true); };
+    a.onerror = () => { ttsAudio = null; reject(new Error('tts_play')); };
+    a.play().catch(err => { ttsAudio = null; reject(err); });
+  });
+}
+
+function speakWithDevice(text, force){
+  if (!speech) return Promise.resolve(false);
+  return new Promise(resolve => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG';
+    if (force && arVoice) u.voice = arVoice;
+    u.rate = 0.97;
+    u.pitch = 1;
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onend = () => resolve(started);
+    u.onerror = () => resolve(false);
+    try { speech.speak(u); } catch(e){ resolve(false); }
+  });
+}
+
+/* returns true when the reply was actually spoken aloud */
+async function speakReply(text){
+  if (!voiceOn || !text) return false;
+  stopSpeech();
   const mine = ++speakToken;
-  let started = false;
-  u.onstart = () => { started = true; };
-  u.onend = () => { if (mine === speakToken && !sending) idleCaption(); };
-  u.onerror = (ev) => {
-    /* only complain when the device could not speak at all, never about the language */
-    if (!started && !voiceWarned && ev && ev.error !== 'interrupted' && ev.error !== 'canceled'){
-      voiceWarned = true;
-      setCaption('الغرفة', 'الصوت مش شغال على الجهاز ده. الكلام مكتوب في السجل تحت.', { quiet:true });
-    } else if (mine === speakToken && !sending){
-      idleCaption();
-    }
-  };
-  try { speech.speak(u); return true; } catch(e){ return false; }
+  if (arVoice){
+    const ok = await speakWithDevice(text, true);
+    return ok && mine === speakToken;
+  }
+  try {
+    await speakViaServer(text);
+    return mine === speakToken;
+  } catch(e){
+    return await speakWithDevice(text, false);
+  }
 }
 
 function scheduleIdle(ms){
@@ -513,11 +574,24 @@ function startDictation(){
     listening = true;
     micBtn.classList.add('is-listening');
     micPillTxt.textContent = 'بسمعك…';
+    const p = currentPresent();
+    const who = p.length ? (p.find(a => a.id === speakerId) || p[0]).name : null;
+    setCaption('الغرفة', who ? ('بسمعك… اتكلم مع ' + who) : 'بسمعك…', { quiet:true });
   };
   recog.onresult = (e) => {
-    let txt = '';
-    for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-    msgInput.value = txt.trim();
+    let interim = '', final = '';
+    for (let i = 0; i < e.results.length; i++){
+      const r = e.results[i];
+      if (r.isFinal) final += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    if (interim.trim()) setCaption('أنت', '«' + interim.trim() + '»', { you:true });
+    if (final.trim()){
+      const said = final.trim();
+      setCaption('أنت', '«' + said + '»', { you:true });
+      try { recog.stop(); } catch(e){}
+      setTimeout(() => sendMessage(said), 120);
+    }
   };
   recog.onerror = (e) => {
     const c = e && e.error;
@@ -565,12 +639,8 @@ async function streamReply(agent, text, retried){
       try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
       if (ev.type === 'delta'){
         reply += ev.t;
-        setCaption(agent.name, reply, {});
       } else if (ev.type === 'done'){
         reply = ev.reply || reply;
-        setCaption(agent.name, reply, {});
-        if (reply) addLog(agent.name, reply, 'agent');
-        if (reply && !speakReply(reply)) scheduleIdle(7000);
         if (ev.meeting) refresh();
       } else if (ev.type === 'error'){
         throw Object.assign(new Error('stream_error'), { status: 'stream' });
@@ -581,9 +651,8 @@ async function streamReply(agent, text, retried){
   return reply;
 }
 
-document.getElementById('composer').addEventListener('submit', async e => {
-  e.preventDefault();
-  const text = msgInput.value.trim();
+async function sendMessage(raw){
+  const text = (raw || '').trim();
   if (!text || sending) return;
 
   const present = currentPresent();
@@ -595,38 +664,59 @@ document.getElementById('composer').addEventListener('submit', async e => {
   const target = present.find(a => a.id === speakerId) || present[0];
   speakerId = target.id;
   markSpeaking();
-  setCaption('أنت', text, { you:true });
-  addLog('أنت', text, 'me');
   msgInput.value = '';
 
   sending = true;
   sendBtn.disabled = true;
   clearTimeout(idleTimer);
+  stopSpeech();
+
+  setCaption('أنت', '«' + text + '»', { you:true });
+  await new Promise(r => setTimeout(r, 650));
   setCaption(target.name, 'بيكتب…', {});
 
   try{
-    await streamReply(target, text);
+    const reply = await streamReply(target, text);
+    if (reply){
+      setCaption(target.name, 'بيتكلم…', {});
+      const spoke = await speakReply(reply);
+      if (spoke){
+        idleCaption();
+      } else {
+        /* voice failed on this device and the server: fall back to the words */
+        setCaption(target.name, reply, {});
+        scheduleIdle(9000);
+      }
+    }
   }catch(err){
     const st = err && err.status;
     if (st === 429) setCaption('الغرفة', 'في رسايل كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
-    else if (st === 401) setCaption('الغرفة', 'مش قادر أدخل على السيرفر: المفتاح مرفوض.', { quiet:true });
+    else if (st === 401) setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة.', { quiet:true });
     else if (st === 502) setCaption('الغرفة', 'الموظف مش قادر يرد دلوقتي. جرّب تاني بعد شوية.', { quiet:true });
     else setCaption('الغرفة', 'حصلت مشكلة في الاتصال. جرّب تاني.', { quiet:true });
   }finally{
     sending = false;
     sendBtn.disabled = false;
   }
+}
+
+document.getElementById('composer').addEventListener('submit', e => {
+  e.preventDefault();
+  sendMessage(msgInput.value);
 });
 
 /* ---------------- wiring ---------------- */
 micBtn.addEventListener('click', async () => {
-  await toggleMic();
-  if (micOn){
-    if (SR) startDictation();
-    else dictationNote('المتصفح ده مش بيدعم تحويل الكلام لنص، فزرار الميك بيفتح الميكروفون للمكالمة بس. اكتب رسالتك.');
-  } else {
-    stopDictation();
+  if (listening){ stopDictation(); idleCaption(); return; }
+  if (!SR){
+    dictationNote('المتصفح ده مش بيدعم تحويل الكلام لنص. اكتب رسالتك، وهتتقرا بصوت عالي.');
+    return;
   }
+  if (!micOn){
+    await toggleMic();
+  }
+  if (micOn) startDictation();
+  else dictationNote('مش قادر أفتح الميكروفون. اسمح للموقع يستخدم الميك وجرّب تاني.');
 });
 if (!SR){ micBtn.classList.add('is-unsupported'); micBtn.title = 'المتصفح ده مش بيدعم تحويل الكلام لنص'; }
 camBtn.addEventListener('click', toggleCam);
