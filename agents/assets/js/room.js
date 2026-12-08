@@ -436,9 +436,9 @@ if (speech){
   speech.onvoiceschanged = onVoices;
 }
 
-const voiceWarnEl = document.getElementById('voiceWarn');
 function paintVoice(){
-  if (voiceWarnEl) voiceWarnEl.hidden = !(voiceOn && speech && !arVoice);
+  const w = document.getElementById('voiceWarn');
+  if (w) w.hidden = !(voiceOn && speech && !arVoice);
   if (!capVoiceBtn) return;
   capVoiceBtn.classList.toggle('is-off', !voiceOn);
   capVoiceBtn.setAttribute('aria-pressed', String(voiceOn));
