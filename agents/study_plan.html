@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ASG - خطة المذاكرة</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; text-align: center; }
+        .hide { display: none; }
+        #authCard, #app { max-width: 400px; margin: auto; padding: 20px; border: 1px solid #ccc; }
+        input { display: block; width: 100%; margin: 10px 0; padding: 8px; }
+    </style>
+</head>
+<body>
+
+<div id="authCard">
+    <h2>تسجيل الدخول / إنشاء حساب</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="pass" placeholder="كلمة المرور">
+    <button id="authBtn">دخول / تسجيل</button>
+</div>
+
+<div id="app" class="hide">
+    <h2>خطة المذاكرة</h2>
+    <input type="text" id="subject" placeholder="اسم المادة">
+    <input type="text" id="hours" placeholder="عدد الساعات">
+    <button id="planBtn">حفظ الخطة</button>
+    <div id="result" class="hide">
+        <p id="planText"></p>
+        <span id="savedBadge"></span>
+    </div>
+</div>
+
+<script>
+    const API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc";
+    async function call(path, body, auth) {
+        const h = { "content-type": "application/json" };
+        if (auth) h.authorization = "Bearer " + auth;
+        const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined });
+        return await r.json();
+    }
+
+    const authBtn = document.getElementById('authBtn');
+    const planBtn = document.getElementById('planBtn');
+    const authCard = document.getElementById('authCard');
+    const app = document.getElementById('app');
+
+    authBtn.onclick = async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('pass').value;
+        try {
+            let j = await call("/login", { email, password });
+            if (!j.token) j = await call("/signup", { email, password });
+            localStorage.setItem("asg_svc_token", j.token);
+            authCard.classList.add('hide');
+            app.classList.remove('hide');
+        } catch (e) { alert("خطأ في الاتصال"); }
+    };
+
+    planBtn.onclick = async () => {
+        const subject = document.getElementById('subject').value;
+        const hours = document.getElementById('hours').value;
+        const j = await call("/plan", { subject, exam_date: "2026-06-01", hours }, localStorage.getItem("asg_svc_token"));
+        document.getElementById('planText').innerText = j.plan;
+        document.getElementById('savedBadge').innerText = "رقم " + j.id;
+        document.getElementById('result').classList.remove('hide');
+    };
+</script>
+</body>
+</html>
