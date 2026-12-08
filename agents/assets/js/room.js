@@ -754,8 +754,13 @@ document.getElementById('composer').addEventListener('submit', e => {
 
 /* ---------------- device claim banner ---------------- */
 const claimBanner = document.getElementById('claimBanner');
-if (claimBanner && window.__asgClaimed){
-  claimBanner.hidden = false;
+if (claimBanner){
+  const hasToken = !!(typeof deviceToken === 'function' && deviceToken());
+  if (hasToken){
+    const msg = claimBanner.querySelector('span');
+    if (msg && !window.__asgClaimed) msg.textContent = 'الجهاز ده متوثّق ✓ أمين يقدر يقرا إيميلك من جوه الغرفة.';
+    claimBanner.hidden = false;
+  }
   const closeBtn = document.getElementById('claimClose');
   if (closeBtn) closeBtn.addEventListener('click', () => { claimBanner.hidden = true; });
 }
