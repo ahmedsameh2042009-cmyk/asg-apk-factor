@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "sha": "b4eb01a5c19264701703fae29d2520985c8553bf",
+  "steps": [
+    "open",
+    "signup",
+    "service",
+    "database"
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-database"
+  ],
+  "started_at": "2026-12-08T23:22:56.110Z",
+  "page": "login.html",
+  "email": "review.b4eb01a5@asg.dev",
+  "run_id": 8,
+  "plan_chars": 873,
+  "db_row": {
+    "id": 8,
+    "kind": "study_plan",
+    "chars": 883
+  },
+  "plan_dates": {
+    "found": 0,
+    "exam": "2026-12-18",
+    "outside_window": []
+  },
+  "console_errors": [],
+  "finished_at": "2026-12-08T23:23:05.049Z"
+}
