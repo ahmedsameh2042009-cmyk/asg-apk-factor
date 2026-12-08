@@ -1,0 +1,20 @@
+{
+  "ok": false,
+  "sha": "117e5eac0cc22d22989be10ca973bbd404db7ec0",
+  "steps": [],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "failed-database"
+  ],
+  "started_at": "2026-12-08T23:36:08.248Z",
+  "page": "agents/study_service.html",
+  "email": "review.117e5eac@asg.dev",
+  "run_id": 0,
+  "plan_chars": 0,
+  "db_row": null,
+  "step": "database",
+  "error": "no_row_id_on_page",
+  "finished_at": "2026-12-08T23:36:13.474Z"
+}
