@@ -814,7 +814,10 @@ async function sendFile(file){
   if (!isPdf){ setCaption('الغرفة', 'الملف لازم يكون PDF.', { quiet:true }); return; }
   if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'الملف أكبر من 12 ميجا، صغّره وجرّب تاني.', { quiet:true }); return; }
 
-  const target = present.find(a => a.id === speakerId) || present[0];
+  /* a file goes to the one whose job is reading and summarising it */
+  const target = present.find(a => a.id === 'yassin')
+              || present.find(a => a.id === speakerId)
+              || present[0];
   speakerId = target.id;
   markSpeaking();
 
