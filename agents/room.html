@@ -30,6 +30,11 @@
     </div>
   </header>
 
+  <div class="claim-banner" id="claimBanner" hidden>
+    <span>الجهاز ده اتوثّق ✓ دلوقتي أمين يقدر يقرا إيميلك من جوه الغرفة.</span>
+    <button type="button" id="claimClose" aria-label="قفل التنبيه">×</button>
+  </div>
+
   <div class="room-body-in">
     <p class="notice">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
@@ -71,6 +76,7 @@
     <div class="dock-in">
       <div class="caption" id="caption" aria-live="polite">
         <div class="who"><b id="capWho">الغرفة</b><span class="badge-sim" id="capBadge">نموذج</span>
+          <button class="cap-rate" id="capRate" type="button" aria-label="سرعة الكلام">1.25×</button>
           <button class="cap-voice" id="capVoice" type="button" aria-pressed="true" aria-label="صوت الموظف">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
             <span class="slash" aria-hidden="true"></span>

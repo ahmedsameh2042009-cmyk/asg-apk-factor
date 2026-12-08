@@ -17,8 +17,32 @@ const AGENTS = [
 /* ---- backend ---- */
 const ASG_API = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents';
 
-/* the room is open: no key, no passcode, no auth header (contract v34) */
-function authHeaders(){ return {}; }
+/* the room is open: no key, no passcode. The only header is the device claim
+   token, which the server issues once through a link (?claim=<token>). */
+function deviceToken(){
+  try { return localStorage.getItem('asg.device') || ''; } catch(e){ return ''; }
+}
+
+function authHeaders(){
+  const h = {};
+  const d = deviceToken();
+  if (d) h['X-Room-Device'] = d;
+  return h;
+}
+
+/* a one-time claim link vouches for this device; the token stays on it */
+function handleClaimLink(){
+  try{
+    const u = new URL(location.href);
+    const c = u.searchParams.get('claim');
+    if (!c) return;
+    localStorage.setItem('asg.device', c);
+    u.searchParams.delete('claim');
+    history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+    window.__asgClaimed = true;
+  }catch(e){}
+}
+handleClaimLink();
 
 async function apiGet(path){
   const r = await fetch(ASG_API + path, {

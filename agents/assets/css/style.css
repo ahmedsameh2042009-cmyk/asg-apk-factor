@@ -464,6 +464,23 @@ body.room-body{background:var(--bg);overflow:hidden}
 .cap-voice.is-off{color:var(--text-3);border-color:var(--line)}
 .cap-voice.is-off .slash{opacity:1}
 .cap-voice:hover{border-color:var(--line-2);color:var(--text)}
+.cap-rate{
+  font-family:inherit;font-size:10.5px;line-height:1;padding:4px 8px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(242,237,228,.04);color:var(--text-2);
+  margin-inline-start:auto;
+}
+.cap-rate:hover{border-color:var(--line-2);color:var(--text)}
+.claim-banner{
+  display:flex;align-items:center;gap:9px;justify-content:space-between;
+  margin:9px var(--pad) 0;padding:9px 12px;border-radius:var(--r);
+  font-size:12.3px;line-height:1.7;color:#DFEAD9;
+  background:rgba(96,150,86,.12);border:1px solid rgba(96,150,86,.34);
+}
+.claim-banner[hidden]{display:none}
+.claim-banner button{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;
+  color:var(--text-2);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+}
 .ctl.is-listening{background:var(--clay);color:#fff;border-color:var(--clay);animation:pulse 1.4s ease-in-out infinite}
 .ctl.is-unsupported{opacity:.55}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,107,60,.42)}50%{box-shadow:0 0 0 9px rgba(200,107,60,0)}}

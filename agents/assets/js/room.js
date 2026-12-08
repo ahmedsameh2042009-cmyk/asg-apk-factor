@@ -483,49 +483,53 @@ function idleCaption(){
     : 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام.', { quiet:true });
 }
 
-let ttsAudio = null;
+let ttsAudio = null, ttsQueue = [], ttsPlaying = false, ttsWaiters = [], spokeAnything = false, speakingName = '';
+let speakRate = 1.25;
+try { const r0 = parseFloat(localStorage.getItem('asg.rate') || '1.25'); if (r0) speakRate = r0; } catch(e){}
 
 function stopSpeech(){
+  ttsQueue.length = 0;
   try { speech && speech.cancel(); } catch(e){}
   if (ttsAudio){ try { ttsAudio.pause(); } catch(e){} ttsAudio = null; }
+  ttsPlaying = false;
+  const w = ttsWaiters.splice(0);
+  w.forEach(fn => fn());
 }
 
-async function speakViaServer(text){
-  const res = await fetch(ASG_API + '/api/tts', {
+function drainSpeech(){
+  if (!ttsPlaying && !ttsQueue.length) return Promise.resolve();
+  return new Promise(res => ttsWaiters.push(res));
+}
+
+function speakViaServer(text){
+  return fetch(ASG_API + '/api/tts', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ text: text })
-  });
-  if (!res.ok) throw new Error('tts_' + res.status);
-  const ct = (res.headers.get('content-type') || '').toLowerCase();
-  let src = null;
-  if (ct.indexOf('audio') === 0){
-    const blob = await res.blob();
-    src = URL.createObjectURL(blob);
-  } else {
-    let j = {};
-    try { j = await res.json(); } catch(e){}
-    const b64 = j.audio_base64 || j.audio || j.data;
-    if (b64) src = (b64.indexOf('data:') === 0) ? b64 : 'data:audio/mpeg;base64,' + b64;
-    else if (j.url) src = j.url;
-  }
-  if (!src) throw new Error('tts_shape');
-  return await new Promise((resolve, reject) => {
+  }).then(res => {
+    if (!res.ok) throw new Error('tts_' + res.status);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct.indexOf('audio') !== 0) throw new Error('tts_shape');
+    return res.blob();
+  }).then(blob => new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(blob);
     const a = new Audio(src);
+    a.playbackRate = speakRate;
     ttsAudio = a;
-    a.onended = () => { ttsAudio = null; resolve(true); };
-    a.onerror = () => { ttsAudio = null; reject(new Error('tts_play')); };
-    a.play().catch(err => { ttsAudio = null; reject(err); });
-  });
+    const done = ok => { ttsAudio = null; URL.revokeObjectURL(src); ok ? resolve(true) : reject(new Error('tts_play')); };
+    a.onended = () => done(true);
+    a.onerror = () => done(false);
+    a.play().catch(() => done(false));
+  }));
 }
 
-function speakWithDevice(text, force){
+function speakWithDevice(text, preferArabic){
   if (!speech) return Promise.resolve(false);
   return new Promise(resolve => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ar-EG';
-    if (force && arVoice) u.voice = arVoice;
-    u.rate = 0.97;
+    if (preferArabic && arVoice) u.voice = arVoice;
+    u.rate = speakRate;
     u.pitch = 1;
     let started = false;
     u.onstart = () => { started = true; };
@@ -535,22 +539,60 @@ function speakWithDevice(text, force){
   });
 }
 
-/* returns true when the reply was actually spoken aloud */
-async function speakReply(text){
-  if (!voiceOn || !text) return false;
-  stopSpeech();
-  const mine = ++speakToken;
-  if (arVoice){
-    const ok = await speakWithDevice(text, true);
-    return ok && mine === speakToken;
+async function pumpSpeech(){
+  if (ttsPlaying) return;
+  ttsPlaying = true;
+  while (ttsQueue.length){
+    const t = ttsQueue.shift();
+    setCaption(speakingName || 'الغرفة', 'بيتكلم…', {});
+    let ok = false;
+    if (arVoice){
+      ok = await speakWithDevice(t, true);
+    } else {
+      try { await speakViaServer(t); ok = true; }
+      catch(e){ ok = await speakWithDevice(t, false); }
+    }
+    if (ok) spokeAnything = true;
   }
-  try {
-    await speakViaServer(text);
-    return mine === speakToken;
-  } catch(e){
-    return await speakWithDevice(text, false);
+  ttsPlaying = false;
+  const w = ttsWaiters.splice(0);
+  w.forEach(fn => fn());
+  if (!sending) idleCaption();
+}
+
+function enqueueSpeech(text){
+  const t = (text || '').trim();
+  if (!t || !voiceOn) return;
+  ttsQueue.push(t);
+  pumpSpeech();
+}
+
+let sentenceBuf = '';
+function flushSentences(force){
+  let m;
+  const re = /^([\s\S]{12,}?[\.\!\?\؟\n])\s*/;
+  while ((m = sentenceBuf.match(re))){
+    const chunk = m[1].trim();
+    sentenceBuf = sentenceBuf.slice(m[0].length);
+    if (chunk) enqueueSpeech(chunk);
+  }
+  if (force && sentenceBuf.trim()){
+    enqueueSpeech(sentenceBuf);
+    sentenceBuf = '';
   }
 }
+
+const capRateBtn = document.getElementById('capRate');
+const RATES = [1, 1.25, 1.5];
+function paintRate(){ if (capRateBtn) capRateBtn.textContent = speakRate + '×'; }
+paintRate();
+if (capRateBtn) capRateBtn.addEventListener('click', () => {
+  const i = RATES.indexOf(speakRate);
+  speakRate = RATES[(i + 1) % RATES.length] || 1.25;
+  try { localStorage.setItem('asg.rate', String(speakRate)); } catch(e){}
+  paintRate();
+  if (ttsAudio){ try { ttsAudio.playbackRate = speakRate; } catch(e){} }
+});
 
 function scheduleIdle(ms){
   clearTimeout(idleTimer);
@@ -639,8 +681,11 @@ async function streamReply(agent, text, retried){
       try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
       if (ev.type === 'delta'){
         reply += ev.t;
+        sentenceBuf += ev.t;
+        flushSentences(false);
       } else if (ev.type === 'done'){
         reply = ev.reply || reply;
+        flushSentences(true);
         if (ev.meeting) refresh();
       } else if (ev.type === 'error'){
         throw Object.assign(new Error('stream_error'), { status: 'stream' });
@@ -670,6 +715,9 @@ async function sendMessage(raw){
   sendBtn.disabled = true;
   clearTimeout(idleTimer);
   stopSpeech();
+  spokeAnything = false;
+  sentenceBuf = '';
+  speakingName = target.name;
 
   setCaption('أنت', '«' + text + '»', { you:true });
   await new Promise(r => setTimeout(r, 650));
@@ -678,14 +726,13 @@ async function sendMessage(raw){
   try{
     const reply = await streamReply(target, text);
     if (reply){
-      setCaption(target.name, 'بيتكلم…', {});
-      const spoke = await speakReply(reply);
-      if (spoke){
-        idleCaption();
-      } else {
-        /* voice failed on this device and the server: fall back to the words */
+      await drainSpeech();
+      if (!spokeAnything){
+        /* no voice at all on this device or from the server: show the words */
         setCaption(target.name, reply, {});
         scheduleIdle(9000);
+      } else {
+        idleCaption();
       }
     }
   }catch(err){
@@ -704,6 +751,14 @@ document.getElementById('composer').addEventListener('submit', e => {
   e.preventDefault();
   sendMessage(msgInput.value);
 });
+
+/* ---------------- device claim banner ---------------- */
+const claimBanner = document.getElementById('claimBanner');
+if (claimBanner && window.__asgClaimed){
+  claimBanner.hidden = false;
+  const closeBtn = document.getElementById('claimClose');
+  if (closeBtn) closeBtn.addEventListener('click', () => { claimBanner.hidden = true; });
+}
 
 /* ---------------- wiring ---------------- */
 micBtn.addEventListener('click', async () => {
