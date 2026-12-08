@@ -123,7 +123,7 @@ function render(){
     emptyEl.querySelector('h3').textContent = loadError === 401 ? 'السيرفر رفض الطلب' : (loadError ? 'مش قادر أوصل للسيرفر' : 'مفيش حد في الغرفة دلوقتي');
     emptyEl.querySelector('p').textContent = loadError
       ? 'الغرفة بتاخد الحضور من السيرفر، والاتصال فشل. جرّب تحديث الصفحة بعد شوية.'
-      : 'الغرفة بتفتح على الموظفين اللي اتفقت معاهم على ميعاد في بوتهم، والوقت ده جواه. اللي مش معاه ميعاد مش موجود — مش رمادي، مش موجود خالص.';
+      : 'الغرفة بتفتح على أمين لما يبقى اتفقت معاه على ميعاد في بوتّه، والوقت ده جواه. من غير ميعاد مش موجود — مش رمادي، مش موجود خالص.';
     emptyEl.querySelector('.btn').textContent = loadError ? 'جرّب تاني' : 'المواعيد';
     emptyEl.querySelector('.btn').setAttribute('href', loadError ? '#' : 'schedule.html');
     emptyEl.querySelector('.btn').onclick = loadError
