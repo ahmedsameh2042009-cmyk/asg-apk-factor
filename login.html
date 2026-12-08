@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>ASG | تسجيل المذاكرة</title>
+<style>
+body{font-family:sans-serif; background:#f4f4f9; display:flex; justify-content:center; padding-top:50px;}
+#authCard{background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1); width:300px;}
+input{width:100%; margin:10px 0; padding:8px; box-sizing:border-box;}
+button{width:100%; padding:10px; background:#007bff; color:#fff; border:none; cursor:pointer;}
+.hide{display:none;}
+</style>
+</head>
+<body>
+<div id="authCard">
+<input type="email" id="email" placeholder="البريد الإلكتروني">
+<input type="password" id="pass" placeholder="كلمة المرور">
+<button id="authBtn" onclick="handleAuth()">تسجيل الدخول / إنشاء حساب</button>
+</div>
+<script src="js/storage.js"></script>
+</body>
+</html>

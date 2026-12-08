@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لوحة التحكم | ASG</title>
+<style>
+body{font-family:sans-serif; padding:20px;}
+#app{max-width:500px; margin:auto;}
+.hide{display:none;}
+input{width:100%; margin:10px 0; padding:8px;}
+button{padding:10px; background:#28a745; color:#fff; border:none;}
+</style>
+</head>
+<body>
+<div id="app">
+<h2>خطة المذاكرة</h2>
+<input type="text" id="subject" placeholder="اسم المادة">
+<input type="number" id="hours" placeholder="عدد الساعات">
+<button id="planBtn" onclick="savePlan()">حفظ الخطة</button>
+<div id="result" class="hide">
+<p id="planText"></p>
+<span id="savedBadge"></span>
+</div>
+</div>
+<script src="js/storage.js"></script>
+</body>
+</html>
