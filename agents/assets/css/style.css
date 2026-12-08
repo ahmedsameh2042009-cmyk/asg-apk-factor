@@ -455,6 +455,7 @@ body.room-body{background:var(--bg);overflow:hidden}
   background:var(--text);color:#0B0B0A;transition:transform .16s ease,background .18s ease;
 }
 .send:hover{background:#fff}
+.send:disabled{opacity:.45;cursor:default}
 .send:active{transform:scale(.96)}
 .send svg{width:17px;height:17px;transform:scaleX(-1)}
 

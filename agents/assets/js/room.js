@@ -38,13 +38,8 @@ let loading = true;
 let loadError = null;
 let audioCtx = null, analyser = null, meterRaf = 0;
 
-const PLACEHOLDER = {
-  amin:  'الردود الحقيقية لسه مش متوصلة بالغرفة. لما تتوصل، هقرا إيميلاتك وأرد على اللي محتاج رد من هنا.',
-  sanad: 'الردود الحقيقية لسه مش متوصلة بالغرفة. لما تتوصل، هحوّل اللي تقوله لتذكير بوقت ومتابعة.',
-  yassin:'الردود الحقيقية لسه مش متوصلة بالغرفة. لما تتوصل، هقسّم المذاكرة وأشرح وأسألك.',
-  karim: 'الردود الحقيقية لسه مش متوصلة بالغرفة. لما تتوصل، هفتح المشروع وأشتغل على الخطوة الجاية.',
-  nour:  'الردود الحقيقية لسه مش متوصلة بالغرفة. لما تتوصل، هكتب النص وأراجعه قبل ما أسلّمه.'
-};
+let sending = false;
+const sendBtn = document.querySelector('.send');
 
 /* ---------------- server presence ---------------- */
 function clockOf(d){ return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
@@ -141,7 +136,7 @@ function speak(id){
   if (!a) return;
   speakerId = id;
   markSpeaking();
-  setCaption(a.name, PLACEHOLDER[a.id], { sim:true });
+  setCaption('الغرفة', `بتكلم ${a.name} دلوقتي — اكتب رسالتك تحت.`, { quiet:true });
 }
 
 function renderPreview(){
@@ -192,9 +187,9 @@ function setCaption(who, text, opts = {}){
   capWho.textContent = who;
   capLine.textContent = text;
   capLine.classList.toggle('is-you', !!opts.you);
-  capBadge.hidden = !!opts.you;
-  capBadge.textContent = opts.sim ? 'نموذج' : 'حي';
-  capBadge.classList.toggle('is-live', !opts.sim);
+  const quiet = !!(opts.you || opts.quiet);
+  capBadge.hidden = quiet;
+  if (!quiet){ capBadge.textContent = 'حي'; capBadge.classList.add('is-live'); }
 }
 
 /* ---------------- camera + mic ---------------- */
@@ -401,21 +396,78 @@ taskInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeTaskModal();
 });
 
-/* ---------------- message flow (placeholder) ---------------- */
-document.getElementById('composer').addEventListener('submit', e => {
+/* ---------------- message flow: POST /api/stream ---------------- */
+async function streamReply(agent, text, retried){
+  const res = await fetch(ASG_API + '/api/stream', {
+    method: 'POST',
+    headers: { 'x-asg-key': ASG_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ agent: agent.id, text })
+  });
+  if (res.status === 502 && !retried) return streamReply(agent, text, true);
+  if (!res.ok || !res.body) throw Object.assign(new Error('http_' + res.status), { status: res.status });
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', reply = '';
+  while (true){
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop();
+    for (const line of lines){
+      if (!line.startsWith('data:')) continue;
+      let ev;
+      try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
+      if (ev.type === 'delta'){
+        reply += ev.t;
+        setCaption(agent.name, reply, {});
+      } else if (ev.type === 'done'){
+        reply = ev.reply || reply;
+        setCaption(agent.name, reply, {});
+        if (ev.meeting) refresh();
+      } else if (ev.type === 'error'){
+        throw Object.assign(new Error('stream_error'), { status: 'stream' });
+      }
+    }
+  }
+  if (!reply) setCaption(agent.name, 'مردش بكلام. جرّب تاني.', { quiet:true });
+  return reply;
+}
+
+document.getElementById('composer').addEventListener('submit', async e => {
   e.preventDefault();
   const text = msgInput.value.trim();
-  if (!text) return;
+  if (!text || sending) return;
+
   const present = currentPresent();
+  if (!present.length){
+    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي، فمفيش حد هيرد. اتفق على ميعاد من بوت الموظف وارجع.', { quiet:true });
+    return;
+  }
+
+  const target = present.find(a => a.id === speakerId) || present[0];
+  speakerId = target.id;
+  markSpeaking();
   setCaption('أنت', text, { you:true });
   msgInput.value = '';
 
-  if (!present.length){
-    setTimeout(() => setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي، فمفيش حد هيرد. اتفق على ميعاد من بوت الموظف وارجع.', { sim:true }), 500);
-    return;
+  sending = true;
+  sendBtn.disabled = true;
+  setCaption(target.name, 'بيكتب…', {});
+
+  try{
+    await streamReply(target, text);
+  }catch(err){
+    const st = err && err.status;
+    if (st === 429) setCaption('الغرفة', 'في رسايل كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
+    else if (st === 401) setCaption('الغرفة', 'مش قادر أدخل على السيرفر: المفتاح مرفوض.', { quiet:true });
+    else if (st === 502) setCaption('الغرفة', 'الموظف مش قادر يرد دلوقتي. جرّب تاني بعد شوية.', { quiet:true });
+    else setCaption('الغرفة', 'حصلت مشكلة في الاتصال. جرّب تاني.', { quiet:true });
+  }finally{
+    sending = false;
+    sendBtn.disabled = false;
   }
-  const target = present.find(a => a.id === speakerId) || present[0];
-  setTimeout(() => { speakerId = target.id; markSpeaking(); setCaption(target.name, PLACEHOLDER[target.id], { sim:true }); }, 850);
 });
 
 /* ---------------- wiring ---------------- */
@@ -433,13 +485,12 @@ render();
 renderTasks();
 startCamera();
 refresh().then(() => {
-  const first = currentPresent();
-  if (first.length){
-    setCaption(first[0].name, 'أهلاً أحمد. أنا في الغرفة معاك. الردود لسه مش حقيقية في النسخة دي، بس الحضور بقى من المواعيد اللي اتفقنا عليها في البوت.', { sim:true });
+  if (currentPresent().length){
+    setCaption('الغرفة', 'اكتب رسالتك تحت، والموظف اللي في الغرفة هيرد عليك هنا.', { quiet:true });
   } else if (!loadError){
-    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { sim:true });
+    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
   } else {
-    setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { sim:true });
+    setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
   }
 });
 
