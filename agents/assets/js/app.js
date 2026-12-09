@@ -22,7 +22,7 @@ const AGENTS = [
 ];
 
 /* the backend may name the supervisor differently; map the likely ids to one */
-const AGENT_ALIASES = { supervisor:'supervisor', moshref:'supervisor', admin:'supervisor', moshrf:'supervisor' };
+const AGENT_ALIASES = { supervisor:'supervisor', karim:'supervisor', moshref:'supervisor', admin:'supervisor', moshrf:'supervisor' };
 function canonAgentId(id){
   const k = String(id || '').trim().toLowerCase();
   return AGENT_ALIASES[k] || k;

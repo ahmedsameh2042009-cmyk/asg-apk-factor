@@ -822,3 +822,48 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
 .agent-card.coord{border-style:dashed;border-color:rgba(201,180,137,.32)}
 .agent-card.coord::before{background:linear-gradient(to left,transparent,#C9B489,transparent)}
 .agent-card.coord .state{color:#C9B489}
+
+/* ===== محادثة المنسّق داخل الغرفة ===== */
+.coord-chat{
+  direction:rtl;margin:0 0 6px;border:1px solid var(--line-2);border-radius:14px;
+  background:linear-gradient(180deg,rgba(201,180,137,.05),rgba(20,20,17,.55));
+  overflow:hidden;
+}
+.cc-head{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid var(--line)}
+.cc-glyph{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  border:1px dashed rgba(201,180,137,.62);background:rgba(201,180,137,.1);color:#D9C49A}
+.cc-glyph svg{width:60%;height:60%}
+.cc-head b{font-size:12.5px;font-weight:600}
+.cc-state{font-size:11px;color:var(--text-3);margin-inline-start:auto}
+.cc-state.err{color:#E08A57}
+.cc-toggle{background:none;border:0;color:var(--text-3);font:inherit;font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.cc-toggle:hover{color:var(--text-2);background:rgba(242,237,228,.05)}
+.cc-log{max-height:clamp(84px,20vh,190px);overflow:auto;padding:9px 11px;display:grid;gap:7px}
+.coord-chat.is-collapsed .cc-log{display:none}
+.msg{display:grid;gap:3px;max-width:88%}
+.msg.me{justify-self:end;text-align:right}
+.msg .b{padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.65;margin:0;
+  background:#1D1D19;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.msg.me .b{background:rgba(200,107,60,.14);border-color:rgba(200,107,60,.3)}
+.msg .m{font-size:10.5px;color:var(--text-3);margin:0}
+.msg .m b{color:#D9C49A;font-weight:600}
+.msg.failed .b{border-color:rgba(224,138,87,.5)}
+.retry{background:none;border:0;color:var(--clay-2);font:inherit;font-size:11px;cursor:pointer;padding:0;text-align:right}
+.cc-form{display:flex;gap:7px;padding:8px 9px;border-top:1px solid var(--line);align-items:center}
+.cc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#ccInput{flex:1;min-width:0;background:#131310;border:1px solid var(--line-2);border-radius:10px;
+  color:var(--text);font:inherit;font-size:14px;padding:7px 10px}
+#ccInput:focus{outline:none;border-color:rgba(201,180,137,.55)}
+.cc-send{background:var(--text);color:#141410;border:0;border-radius:10px;font:inherit;
+  font-size:12.5px;font-weight:600;padding:8px 13px;cursor:pointer}
+.cc-send:disabled{opacity:.5;cursor:default}
+@media (max-width:740px){
+  .cc-log{max-height:clamp(72px,18vh,150px)}
+  .coord-chat{margin-bottom:5px}
+}
+
+/* على الموبايل: لما الشات يفتح، الكروت تنسحب عشان الغرفة تفضل شاشة واحدة */
+@media (max-width:740px){
+  body.cc-open .tiles{display:none}
+  body.cc-open .empty-room{display:none}
+}

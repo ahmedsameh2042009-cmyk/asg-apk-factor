@@ -114,7 +114,8 @@ function render(){
     think.setAttribute('aria-hidden','true');
     think.append(el('i'), el('i'), el('i'), el('b', null, a.name + ' يفكّر'));
     t.append(img, bars, think, el('h3', null, a.name), el('p','role', a.role), el('span','accent'));
-    if (!a.always) t.addEventListener('click', () => speak(a.id));
+    if (a.always) t.addEventListener('click', () => { if (window.CoordChat) window.CoordChat.focus(); });
+    else t.addEventListener('click', () => speak(a.id));
     tilesEl.append(t);
   });
 
