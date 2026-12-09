@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" 
+content="width=device-width, initial-scale=1.0">
+<title>كشري التحرير - الطعم الأصلي</title>
+<style>
+:root {
+  --bg: #121212;
+  --surface: #1E1E1E;
+  --primary: #F97316;
+  --primary-hover: #EA580C;
+  --text: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --border: #2A2A2A;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, 
+    sans-serif;
+}
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+header {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  margin-left: 1.5rem;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+nav a:hover {
+  color: var(--primary);
+}
+.hero {
+  padding: 5rem 2rem;
+  text-align: center;
+  background: linear-gradient(
+    0deg, 
+    rgba(18,18,18,0.9), 
+    rgba(30,30,30,0.9)
+  );
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto 2rem auto;
+}
+.btn {
+  background-color: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.2s;
+}
+.btn:hover {
+  background-color: var(--primary-hover);
+}
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+.section-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 3rem;
+  color: var(--text);
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: 
+    repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+.menu-item {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.item-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.item-price {
+  color: var(--primary);
+  font-weight: 700;
+}
+.item-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+.order-section {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2.5rem;
+  margin-top: 4rem;
+}
+.form-group {
+  margin-bottom: 1.25rem;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 1rem;
+}
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+footer {
+  text-align: center;
+  padding: 2rem;
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">كشري التحرير</div>
+  <nav>
+    <a href="#menu">المنيو</a>
+    <a href="#order">اطلب الآن</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>طبق كشري أصلي.. على اصوله</h1>
+  <p>أرز، مكرونة، عدس، دقة، صلصة، وبصل مقرمش 
+    محضر بحب وبأعلى جودة كل يوم.</p>
+  <a href="#menu" class="btn">شوف المنيو</a>
+</section>
+
+<div class="container">
+  
+  <section id="menu">
+    <h2 class="section-title">منيو الأسعار</h2>
+    <div class="menu-grid">
+      
+      <div class="menu-item">
+        <div>
+          <div class="item-header">
+            <span class="item-title">طبق صغير</span>
+            <span class="item-price">25 جنية</span>
+          </div>
+          <p class="item-desc">
+            مكس أساسي من المكرونة والرز والعدس، 
+            مع الصلصة والدقة والبصل المقرمش.
+          </p>
+        </div>
+        <button class="btn" 
+          onclick="selectItem('طبق صغير - 25 جنية')">
+          اختيار الطبق
+        </button>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <div class="item-header">
+            <span class="item-title">طبق وسط</span>
+            <span class="item-price">35 جنية</span>
+          </div>
+          <p class="item-desc">
+            الكمية المثالية لوجبة مشبعة ولذيذة 
+            مع حمص وكمية إضافية من الدقة.
+          </p>
+        </div>
+        <button class="btn" 
+          onclick="selectItem('طبق وسط - 35 جنية')">
+          اختيار الطبق
+        </button>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <div class="item-header">
+            <span class="item-title">طبق كبير</span>
+            <span class="item-price">45 جنية</span>
+          </div>
+          <p class="item-desc">
+            الطبق العائلي الكبير للي بيحبوا الكشري 
+            بكل إضافاته المميزة وبكميات وفيرة.
+          </p>
+        </div>
+        <button class="btn" 
+          onclick="selectItem('طبق كبير - 45 جنية')">
+          اختيار الطبق
+        </button>
+      </div>
+
+      <div class="menu-item">
+        <div>
+          <div class="item-header">
+            <span class="item-title">صاروخ التحرير</span>
+            <span class="item-price">60 جنية</span>
+          </div>
+          <p class="item-desc">
+            علبة العيلة الكبيرة مع إضافات خاصة 
+            من الحمص والعيش البلدي المحمص.
+          </p>
+        </div>
+        <button class="btn" 
+          onclick="selectItem('صاروخ التحرير - 60 جنية')">
+          اختيار الطبق
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="order" class="order-section">
+    <h2 class="section-title" 
+      style="margin-bottom: 1.5rem;">
+      طلب سريع عبر واتساب
+    </h2>
+    <form id="orderForm" onsubmit="sendWhatsApp(event)">
+      <div class="form-group">
+        <label for="name">الاسم</label>
+        <input type="text" id="name" 
+          class="form-control" 
+          placeholder="اكتب اسمك هنا" required>
+      </div>
+      <div class="form-group">
+        <label for="address">العنوان بالتفصيل</label>
+        <input type="text" id="address" 
+          class="form-control" 
+          placeholder="المنطقة، الشارع، رقم الحلة أو العمارة" required>
+      </div>
+      <div class="form-group">
+        <label for="selectedItem">الطلب المختار</label>
+        <input type="text" id="selectedItem" 
+          class="form-control" 
+          placeholder="اختر وجبة من المنيو فوق" readonly required>
+      </div>
+      <button type="submit" class="btn" 
+        style="width: 100%;">
+        إرسال الطلب لـ واتساب
+      </button>
+    </form>
+  </section>
+
+</div>
+
+<footer>
+  <p>© 2024 كشري التحرير. جميع الحقوق محفوظة.</p>
+</footer>
+
+<script>
+function selectItem(itemName) {
+  document.getElementById('selectedItem').value = itemName;
+  document.getElementById('order').scrollIntoView({ 
+    behavior: 'smooth' 
+  });
+}
+
+function sendWhatsApp(e) {
+  e.preventDefault();
+  const name = document.getElementById('name').value;
+  const address = document.getElementById('address').value;
+  const item = document.getElementById('selectedItem').value;
+  
+  const phone = "201000000000";
+  const text = "مرحباً، أود طلب وجبة كشري:%0a" +
+    "- الوجبة: " + encodeURIComponent(item) + "%0a" +
+    "- الاسم: " + encodeURIComponent(name) + "%0a" +
+    "- العنوان: " + encodeURIComponent(address);
+    
+  window.open('https://wa.me/' + phone + '?text=' + text, '_blank');
+}
+</script>
+
+</body>
+</html>
