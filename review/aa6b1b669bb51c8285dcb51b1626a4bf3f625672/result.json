@@ -1,0 +1,195 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "aa6b1b669bb51c8285dcb51b1626a4bf3f625672",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", system-ui, Tahoma, sans-serif"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(139, 69, 19) على خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 16px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "14 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.aa6b1b66@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": true,
+      "detail": "ردود الأزرار: 1/1/1"
+    },
+    {
+      "name": "chat_from_server",
+      "ok": true,
+      "detail": "الرد من القاعدة: 181 حرف"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": true,
+      "detail": "الصفحة بتعرض نفس الرد المحفوظ"
+    },
+    {
+      "name": "a11y_live",
+      "ok": true,
+      "detail": "role=log و aria-live=polite على سجل الرسائل"
+    },
+    {
+      "name": "a11y_labels",
+      "ok": true,
+      "detail": "aria-label على زرار الإرسال والحقل"
+    },
+    {
+      "name": "timestamps",
+      "ok": true,
+      "detail": "وقت تحت كل رسالة"
+    },
+    {
+      "name": "quota_chip",
+      "ok": true,
+      "detail": "شريحة الحصة من حدث start"
+    },
+    {
+      "name": "tabs_logout",
+      "ok": true,
+      "detail": "تابين دخول/تسجيل وزرار خروج"
+    },
+    {
+      "name": "touch_targets",
+      "ok": true,
+      "detail": "كل هدف لمس ٤٤px أو أكتر"
+    },
+    {
+      "name": "scale_clean",
+      "ok": false,
+      "detail": "خطوط بره السلم:  | أنصاف أقطار: TEXTAREA:6"
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_320",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_subject",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_substance",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "stop_works",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "offline_banner",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "session_expiry",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "field_contrast",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_dialect",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "jump_button",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-chat",
+    "failed-roundtrip"
+  ],
+  "started_at": "2026-12-09T02:06:23.594Z",
+  "page": "agents/chat/index.html",
+  "email": "review.aa6b1b66@asg.dev",
+  "step": "roundtrip",
+  "error": "scale_clean: خطوط بره السلم:  | أنصاف أقطار: TEXTAREA:6",
+  "failed_check": "scale_clean",
+  "finished_at": "2026-12-09T02:06:40.266Z"
+}
