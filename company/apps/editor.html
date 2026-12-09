@@ -120,6 +120,9 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="ai"><span class="dot" style="background:#b794f4"></span>AI</div>
     <div class="pitem" data-type="image"><span class="dot" style="background:#f6ad55"></span>Image</div>
     <div class="pitem" data-type="gif"><span class="dot" style="background:#f687b3"></span>سلايدشو صور (GIF — مش فيديو)</div>
+    <div class="pitem" data-type="code"><span class="dot" style="background:#4a5568"></span>كود JavaScript</div>
+    <div class="pitem" data-type="subworkflow"><span class="dot" style="background:#805ad5"></span>تشغيل سير عمل تاني</div>
+    <div class="pitem" data-type="respond"><span class="dot" style="background:#38a169"></span>رد على الويب هوك</div>
     <div class="pitem" data-type="stop"><span class="dot" style="background:#a0aec0"></span>Stop</div>
     <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
     <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
@@ -183,6 +186,9 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  ai:{kind:'AI',label:'نموذج لغوي',color:'#b794f4',cfg:{cred:'',model:'gemini-3.5-flash',system:'',prompt:'',max_tokens:'800'}},
  image:{kind:'Image',label:'توليد صورة',color:'#f6ad55',cfg:{cred:'',model:'@cf/black-forest-labs/flux-1-schnell',prompt:''}},
  gif:{kind:'GIF',label:'سلايدشو صور (GIF)',color:'#f687b3',cfg:{images:'',field:'',width:'480',delay:'1200',dry:true}},
+ code:{kind:'Code',label:'كود JavaScript',color:'#4a5568',cfg:{code:'return { doubled: (Number(input.x)||0) * 2 };'}},
+ subworkflow:{kind:'Sub-workflow',label:'تشغيل سير عمل تاني',color:'#805ad5',cfg:{workflow:'',payload:''}},
+ respond:{kind:'Respond',label:'رد على الويب هوك',color:'#38a169',cfg:{status:'200',content_type:'application/json',body:''}},
  merge:{kind:'Merge',label:'دمج',color:'#805ad5',cfg:{mode:'objects',sep:' '}},
  loop:{kind:'Loop',label:'لف على العناصر',color:'#dd6b20',cfg:{field:'items',mode:'template',template:'{{index}}: {{item.name}}',sub:'id',max:'50'}},
  waitfor:{kind:'Wait For',label:'انتظار شرط',color:'#d69e2e',cfg:{url:'',path:'',op:'==',value:'',timeout:'10000',interval:'2000'}},
@@ -277,6 +283,9 @@ function summary(n){
   if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
   if(n.type==='image')return `صورة · ${(c.model||'flux-1-schnell').replace('@cf/','')}`;
   if(n.type==='gif')return `GIF · ${c.width||'480'}px · ${c.delay||'1200'}ms`;
+  if(n.type==='code')return 'كود · ' + String(c.code||'').replace(/\s+/g,' ').slice(0,26);
+  if(n.type==='subworkflow'){const w=WFS.find(x=>String(x.id)===String(c.workflow));return `بينده: ${w?w.name:'؟'}`;}
+  if(n.type==='respond')return `رد ${c.status||'200'} ${c.content_type||''}`;
   if(n.type==='merge')return `دمج ${c.mode||'objects'}`;
   if(n.type==='loop')return `لف على ${c.field||'items'} · ${c.mode||'template'}`;
   if(n.type==='waitfor')return `${c.path||'?'} ${c.op||'=='} ${c.value===undefined?'':c.value}`;
@@ -403,6 +412,22 @@ function familyFields(n){
       <label>وصف الصورة (يقبل {{field}})</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
       <label><input type="checkbox" data-k="translate" ${c.translate===false?'':'checked'}> ترجم الوصف للإنجليزي الأول (الموديل ده بيفهم إنجليزي أحسن)</label>
       <div class="hint">بيرجّع رابط صورة حقيقية على السيرفر + الموديل اللي عملها. لو المزوّد رفض، التشغيل بيقف برسالته.</div>`;
+  }
+  if(n.type==='code'){
+    return area('code','كود JavaScript — المتغير input فيه بيانات اللي قبله، وreturn بيرجّع النتيجة',c.code)
+      +'<div class="hint">بيشتغل جوّه السيرفر بنفس صلاحياته، فمتلزقش فيه كود من مصدر مش واثق فيه. اللي بيرجّعه بيتضاف على البيانات اللي جاية. لو الكود فيه لفة مالهاش نهاية، التشغيل هيقف لحد ما السيرفر يقطع الدالة (~100 ثانية) وهتشوف رسالة مهلة، مش نتيجة.</div>';
+  }
+  if(n.type==='subworkflow'){
+    const opts=WFS.map(x=>`<option value="${esc(String(x.id))}" ${String(c.workflow)===String(x.id)?'selected':''}>${esc(x.name)}</option>`).join('');
+    return `<label>سير العمل اللي هيتشغّل</label><select data-k="workflow"><option value="">— اختار —</option>${opts}</select>`
+      +area('payload','الحمولة اللي هتتبعتله (JSON، يقبل {{field}}) — سيبها فاضية يبقى هتاخد بيانات اللي قبله',c.payload)
+      +'<div class="hint">بينده سير العمل التاني بنفس المحرك ويرجّع نتايجه كاملة (results) وآخر مخرَج (sub_output). لو السير التاني وقع، النود دي بتقف وتقول السبب. أقصى عمق 3 نداءات عشان ميحصلش لف مالوش نهاية.</div>';
+  }
+  if(n.type==='respond'){
+    return `<label>كود الرد</label><input data-k="status" value="${esc(c.status||'200')}">
+      <label>نوع المحتوى</label><select data-k="content_type">${['application/json','text/plain','text/html'].map(t=>`<option ${(c.content_type||'application/json')===t?'selected':''}>${t}</option>`).join('')}</select>`
+      +area('body','جسم الرد (يقبل {{field}}) — سايبه فاضي يبقى بيرجّع البيانات كلها JSON',c.body)
+      +'<div class="hint">دي اللي بترد على اللي نادى الويب هوك: بتحدد كود الحالة والجسم اللي هيوصله، والتشغيل بيقف عندها. مفيدة لو حد برّه مستني رد مخصص مش نتيجة السير كله.</div>';
   }
   if(n.type==='gif'){
     return area('images','روابط الصور — سطر لكل صورة (يقبل {{field}})',c.images)
@@ -598,6 +623,8 @@ let KEY=(new URLSearchParams(location.hash.slice(1))).get('k')||localStorage.get
 if(KEY)localStorage.setItem('wf_key',KEY);
 const H=()=>KEY?{'x-key':KEY,'content-type':'application/json'}:{'content-type':'application/json'};
 let CREDS=[];
+let WFS=[];
+async function loadWfs(){ if(!KEY)return; try{ const r=await fetch(FN+'/api/wf/list',{headers:H()}); const j=await r.json(); WFS=j.items||[]; }catch(e){WFS=[];} }
 async function loadCreds(){ if(!KEY)return; try{ const r=await fetch(FN+'/api/cred/list',{headers:H()}); const j=await r.json(); CREDS=j.items||[]; }catch(e){CREDS=[];} }
 function credSelect(c){
   const o=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)} (${esc(x.service)})</option>`).join('');
@@ -720,7 +747,7 @@ window.addEventListener('keydown',e=>{
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
 bindCredModal();
-loadCreds().then(()=>{render();renderCredList();});
+loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
 (function seed(){
   const t=addNode('trigger',120,120);const h=addNode('http',420,120);const c=addNode('condition',720,120);const tr=addNode('transform',1020,120);
   S.edges=[{id:'e1',from:t.id,to:h.id},{id:'e2',from:h.id,to:c.id},{id:'e3',from:c.id,to:tr.id}];
