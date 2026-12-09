@@ -1,0 +1,214 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "64b735820b31650670dd92801b90c91b4028e148",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", system-ui, Tahoma, sans-serif"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(139, 69, 19) على خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 16px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "22 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.64b73582@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": true,
+      "detail": "ردود الأزرار: 1/3/1"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": true,
+      "detail": "طول الخطة 773 والتوكن موجود"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": true,
+      "detail": "الصفحة بتقول 35 والقاعدة فيها 35 والنص متطابق"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 1280"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 360"
+    },
+    {
+      "name": "no_overflow_320",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 320"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": true,
+      "detail": "10 تاريخ داخل النافذة"
+    },
+    {
+      "name": "plan_subject",
+      "ok": true,
+      "detail": "ندور على الكيمياء"
+    },
+    {
+      "name": "plan_substance",
+      "ok": true,
+      "detail": "10 سطور قابلة للاستخدام"
+    },
+    {
+      "name": "plan_raw_toggle",
+      "ok": false,
+      "detail": "ما ظهرش النص الخام"
+    },
+    {
+      "name": "plan_list_rows",
+      "ok": true,
+      "detail": "1 خطة في «آخر خططك»"
+    },
+    {
+      "name": "tg_link_code",
+      "ok": true,
+      "detail": "كود ربط ظهر: 22C86F"
+    },
+    {
+      "name": "plan_past_warning",
+      "ok": true,
+      "detail": "التاريخ الماضي ظهر كتحذير: التاريخ الذي أدخلته في الماضي، فالسيرفر أعاد رفضاً وليس خطة."
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED | Failed to load resource: the server responded with a status of 401 ()"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "failed https://ahmedsameh2042009-cmyk/asg-apk-factor/agents/assets/css/style.css"
+    },
+    {
+      "name": "a11y_live",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "a11y_labels",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "timestamps",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "quota_chip",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "tabs_logout",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "stop_works",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "offline_banner",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "session_expiry",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "touch_targets",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "scale_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "field_contrast",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_dialect",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "jump_button",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-phone"
+  ],
+  "started_at": "2026-12-09T02:33:55.880Z",
+  "page": "agents/study/index.html",
+  "email": "review.64b73582@asg.dev",
+  "run_id": 35,
+  "plan_chars": 773,
+  "db_row": {
+    "id": 35,
+    "kind": "study_plan",
+    "chars": 773
+  },
+  "finished_at": "2026-12-09T02:34:27.614Z"
+}
