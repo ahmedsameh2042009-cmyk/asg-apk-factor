@@ -154,9 +154,9 @@ function empCard(e){
   return `<div class="card line">
     <div class="hd">${av(e.id)}<div style="flex:1"><h3>${esc(e.name)}</h3><div class="sub">${esc(e.role)} · ${esc(e.model)}</div></div><span class="dot ${dot}"></span></div>
     <div style="padding:10px 14px">
-      ${e.doing?`<div class="kv"><span class="lbl">شغال دلوقتي على</span><span class="v">${esc(e.doing)}</span></div>`:''}
-      ${e.last_result?`<div class="kv"><span class="lbl">آخر نتيجة</span><span class="v">${esc(e.last_result)}</span></div>`:''}
-      ${e.next_step?`<div class="kv"><span class="lbl">الخطوة الجاية</span><span class="v">${esc(e.next_step)}</span></div>`:''}
+      ${(e.doing||'').trim()?`<div class="kv"><span class="lbl">شغال دلوقتي على</span><span class="v">${esc(e.doing)}</span></div>`:''}
+      ${(e.last_result||'').trim()?`<div class="kv"><span class="lbl">آخر نتيجة</span><span class="v">${esc(e.last_result)}</span></div>`:''}
+      ${(e.next_step||'').trim()?`<div class="kv"><span class="lbl">الخطوة الجاية</span><span class="v">${esc(e.next_step)}</span></div>`:''}
     </div>
     <div style="display:flex;gap:8px;padding:0 14px 14px">
       <button class="btn ghost sm" data-go="#/emp/${e.id}">افتح غرفته</button>
