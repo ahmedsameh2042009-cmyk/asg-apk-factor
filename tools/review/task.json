@@ -1,0 +1,6 @@
+{
+  "page": "agents/chat/index.html",
+  "api": "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc",
+  "service": "chat",
+  "subject": ""
+}
