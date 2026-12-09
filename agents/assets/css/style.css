@@ -842,13 +842,14 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
 .cc-toggle:hover{color:var(--text-2);background:rgba(242,237,228,.05)}
 .cc-log{max-height:clamp(84px,20vh,190px);overflow:auto;padding:9px 11px;display:grid;gap:7px}
 .coord-chat.is-collapsed .cc-log{display:none}
-.msg{display:grid;gap:3px;max-width:88%}
+.msg{display:grid;gap:3px;max-width:88%;grid-template-columns:minmax(0,1fr);min-width:0}
 .msg.me{justify-self:end;text-align:right}
 .msg .b{padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.65;margin:0;
   background:#1D1D19;border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
 .msg.me .b{background:rgba(200,107,60,.14);border-color:rgba(200,107,60,.3)}
 .msg .code{margin:6px 0;padding:8px 10px;border-radius:12px;background:#111110;border:1px solid var(--line);
-  overflow-x:auto;direction:ltr;text-align:left;unicode-bidi:isolate}
+  overflow-x:auto;direction:ltr;text-align:left;unicode-bidi:isolate;max-width:100%;min-width:0;box-sizing:border-box}
+.msg .bwrap{min-width:0;max-width:100%}
 .msg .code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;
   white-space:pre;color:#E8EAED;direction:ltr;unicode-bidi:isolate;display:block}
 .msg .m{font-size:10.5px;color:var(--text-3);margin:0}
