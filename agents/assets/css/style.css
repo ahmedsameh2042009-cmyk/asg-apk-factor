@@ -851,7 +851,11 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
   overflow-x:auto;direction:ltr;text-align:left;unicode-bidi:isolate;max-width:100%;min-width:0;box-sizing:border-box}
 .msg .bwrap{min-width:0;max-width:100%}
 .msg .code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;
-  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#E8EAED;direction:ltr;unicode-bidi:isolate;display:block}
+  white-space:pre;overflow-wrap:normal;word-break:normal;color:#E8EAED;direction:ltr;unicode-bidi:isolate;display:block}
+.msg .code::-webkit-scrollbar{height:6px}
+.msg .code::-webkit-scrollbar-thumb{background:#3C3C36;border-radius:3px}
+.msg .code::-webkit-scrollbar-track{background:transparent}
+.codehint{font-size:10.5px;color:var(--text-3);margin:2px 0 0;padding:0 2px}
 .msg .m{font-size:10.5px;color:var(--text-3);margin:0}
 .msg .m b{color:#D9C49A;font-weight:600}
 .msg.failed .b{border-color:rgba(224,138,87,.5)}
