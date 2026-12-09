@@ -157,7 +157,8 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
 .sug .tag{font-size:10.5px; color:var(--amber); font-weight:700; letter-spacing:.3px}
 
 /* messages */
-.msg{display:flex; gap:10px; max-width:100%}
+.msg{display:flex; gap:10px; max-width:100%; animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 .msg.user{justify-content:flex-start; flex-direction:row-reverse}
 .bubble-user{
   background:var(--green); color:#F4FAF6; padding:12px 16px; border-radius:16px 16px 4px 16px;
@@ -196,7 +197,9 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
 /* composer */
 .composer-wrap{padding:8px 22px 18px; background:linear-gradient(to top, var(--paper) 55%, rgba(246,241,231,0))}
 .composer{max-width:800px; margin:0 auto}
-.modes{display:flex; gap:7px; margin-bottom:9px; flex-wrap:wrap}
+.modes{display:flex; gap:7px; margin-bottom:9px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; padding-bottom:2px}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:0 0 auto}
 .mode{
   border:1px solid var(--line-2); background:var(--card); color:var(--ink-2); font-size:12.5px;
   padding:7px 13px; border-radius:20px; transition:.15s; font-weight:500;
@@ -602,7 +605,7 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
     });
     var names = { explain:"شرح مبسّط", summarize:"تلخيص", quiz:"أسئلة مراجعة", solve:"حل مسألة" };
     $("#hintMode").textContent = names[mode] || "شرح مبسّط";
-    if (!silent && state.chatId) api("chats", { op:"rename", id:state.chatId, title:(state.chats.find(function(c){return c.id===state.chatId;})||{}).title || "محادثة جديدة" }).catch(function(){});
+    if (!silent) saveMode(mode);
   }
   $("#modes").onclick = function(ev){
     var b = ev.target.closest(".mode"); if (!b) return;
@@ -621,6 +624,11 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
   });
   $("#send").onclick = send;
 
+  function saveMode(mode){
+    if (!state.chatId) return;
+    var c = state.chats.find(function(x){ return x.id === state.chatId; });
+    if (c) c.mode = mode;
+  }
   function ensureChat(){
     if (state.chatId) return Promise.resolve(state.chatId);
     return api("chats", { op:"create", mode: state.mode }).then(function(j){
@@ -640,6 +648,12 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
     $("#empty").classList.add("hidden");
 
     ensureChat().then(function(chatId){
+      var cur = state.chats.find(function(c){ return c.id === chatId; });
+      if (cur && (!cur.title || cur.title === "محادثة جديدة")){
+        cur.title = text.slice(0, 60);
+        renderChats();
+        $("#chatTitle").textContent = cur.title;
+      }
       addMsg("user", text);
       input.value = ""; autoGrow();
       scrollBottom();
