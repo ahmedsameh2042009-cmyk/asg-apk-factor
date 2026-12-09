@@ -211,7 +211,7 @@ function renderNodes(){
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
     const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':'';
-    el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
+    el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
       ${n.type==='switch'
@@ -260,7 +260,12 @@ function summary(n){
   if(n.type==='sheets')return `${c.action} ${c.range||''}`;
   if(n.type==='email')return `${c.provider} → ${c.to||'?'}`;
   if(n.type==='whatsapp')return `→ ${c.to||'?'}`;
-  return `${c.action}: ${c.field}=${c.value}`;
+  if(n.type==='merge')return `دمج ${c.mode||'objects'}`;
+  if(n.type==='loop')return `لف على ${c.field||'items'} · ${c.mode||'template'}`;
+  if(n.type==='waitfor')return `${c.path||'?'} ${c.op||'=='} ${c.value===undefined?'':c.value}`;
+  if(n.type==='fileread')return (c.url||'من غير رابط').slice(0,42);
+  if(n.type==='filewrite')return `حفظ ${c.name||'ملف'}`;
+  return c.action?`${c.action}: ${c.field||''}=${c.value||''}`:'—';
 }
 function renderEdges(){
   let s='';
@@ -569,7 +574,7 @@ $('#load').onclick=async()=>{
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
 function applyGraph(g){
-  S.nodes=(g.nodes||[]).map(n=>Object.assign({},n));
+  S.nodes=(g.nodes||[]).map(n=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
   S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};render();fitView();
 }
