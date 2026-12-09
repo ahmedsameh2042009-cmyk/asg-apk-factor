@@ -96,7 +96,7 @@
     }
     const b = document.createElement('p');
     b.className = 'b';
-    b.textContent = text;
+    b.textContent = String(text == null ? '' : text).replace(/\*\*/g, '');
     w.append(b, m);
     if (opts.id) w.dataset.id = opts.id;
     el.log.append(w);
