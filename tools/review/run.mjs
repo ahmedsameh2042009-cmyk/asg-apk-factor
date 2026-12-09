@@ -251,11 +251,16 @@ async function main() {
     });
     must('scale_clean', scaleOk.ok, scaleOk.ok ? 'كل الأحجام وأنصاف الأقطار من السلّم' : 'خطوط بره السلم: ' + scaleOk.fs.join(',') + ' | أنصاف أقطار: ' + scaleOk.r.join(','));
     const contrastOk = await page.evaluate(() => {
-      const lum = (c) => { const m = c.match(/[d.]+/g) || [0,0,0]; const f = m.slice(0,3).map((v) => { v = Number(v)/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }); return 0.2126*f[0] + 0.7152*f[1] + 0.0722*f[2]; };
+      const parse = (c) => { const m = String(c || '').match(/[\d.]+/g) || [0,0,0]; return { r: Number(m[0]), g: Number(m[1]), b: Number(m[2]), a: m[3] === undefined ? 1 : Number(m[3]) }; };
+      const lum = (p) => { const f = [p.r, p.g, p.b].map((v) => { v = v/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }); return 0.2126*f[0] + 0.7152*f[1] + 0.0722*f[2]; };
+      const over = (fg, bg) => ({ r: fg.r*fg.a + bg.r*(1-fg.a), g: fg.g*fg.a + bg.g*(1-fg.a), b: fg.b*fg.a + bg.b*(1-fg.a), a: 1 });
       const out = [];
       for (const el of document.querySelectorAll('input, textarea')) {
         const cs = getComputedStyle(el);
-        const a = lum(cs.borderTopColor), b = lum(cs.backgroundColor);
+        const bg = parse(cs.backgroundColor);
+        let bd = parse(cs.borderTopColor);
+        if (bd.a < 1) bd = over(bd, bg);
+        const a = lum(bd), b = lum(bg);
         const ratio = (Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05);
         if (ratio < 3) out.push(el.id + ':' + ratio.toFixed(2));
       }
