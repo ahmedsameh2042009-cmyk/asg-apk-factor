@@ -1,0 +1,119 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "6b98b72eb5dd6530fd41ec4398d5db3bd3ca7ea3",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", -apple-system, BlinkMacSystemFont, \""
+    },
+    {
+      "name": "design_accent_button",
+      "ok": false,
+      "detail": "زر rgb(0, 0, 0) على خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 22px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "17 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.6b98b72e@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": false,
+      "detail": "ردود الأزرار: 2/-1/8"
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_subject",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_substance",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "failed-controls_after_signup"
+  ],
+  "started_at": "2026-12-09T00:23:44.514Z",
+  "page": "agents/study/index.html",
+  "email": "review.6b98b72e@asg.dev",
+  "step": "controls_after_signup",
+  "error": "controls_respond: ردود الأزرار: 2/-1/8",
+  "failed_check": "controls_respond",
+  "finished_at": "2026-12-09T00:23:52.315Z"
+}
