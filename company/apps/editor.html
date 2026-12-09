@@ -340,8 +340,8 @@ function familyFields(n){
     const a=c.action||'send_message';
     let f=selF('action','action',['send_message','send_photo','get_updates','get_me'],a);
     f+=credSelect(c);
-    if(a!=='get_updates')f+=inp('chat_id','chat id',c.chat_id);
-    if(a==='send_message')f+=area('text','text',c.text);
+    if(a!=='get_updates'&&a!=='get_me')f+=inp('chat_id','chat id (أو {{chat_id}} ياخده من اللي بيوصل)',c.chat_id);
+    if(a==='send_message')f+=area('text','text — يقبل {{field}} من اللي داخل',c.text);
     if(a==='send_photo')f+=inp('photo','photo URL',c.photo)+inp('text','caption',c.text);
     return f+dryBox(c);
   }
