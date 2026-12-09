@@ -296,8 +296,7 @@
   });
 
   /* على الموبايل يبدأ مطويًا حتى تبقى الغرفة في شاشة واحدة */
-  const isPhone = window.matchMedia('(max-width: 740px)').matches;
-  setCollapsed(isPhone);
+  setCollapsed(false);
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible'){ loadHistory(true); startPolling(); }
@@ -309,36 +308,31 @@
 
   const titleEl = panel.querySelector('.cc-id b');
   const roleEl  = panel.querySelector('.cc-id i');
-  const MODES = {
-    coordinator: { channel:'coordinator', title:'المنسّق', role:'مدير الشركة · يدير الغرفة', note:'أنت في غرفة المنسّق.' },
-    group:       { channel:'group', title:'الاجتماع المجمع', role:'الخمسة معك في اجتماع واحد', note:'أنت في الاجتماع المجمع — الخمسة معك. اكتب هنا، ويجيب من يخصّه الأمر.' }
-  };
-  function setMode(mode){
-    const m = MODES[mode] || MODES.coordinator;
-    channel = m.channel;
+  const ROSTER  = (typeof AGENTS !== 'undefined') ? AGENTS : [];
+  function metaFor(id){
+    if (id === 'group') return { title:'الاجتماع المجمع', role:'الخمسة معك في اجتماع واحد' };
+    const a = ROSTER.find(x => x.id === id);
+    return a ? { title:a.name, role:a.role || '' } : { title:'المنسّق', role:'مدير الشركة · يدير الغرفة' };
+  }
+  function setChannel(id){
+    channel = id || 'coordinator';
     API = apiFor(channel);
+    const m = metaFor(channel);
     if (titleEl) titleEl.textContent = m.title;
     if (roleEl) roleEl.textContent = m.role;
-    const note = document.getElementById('modeNote');
-    if (note) note.textContent = m.note;
-    document.body.classList.toggle('mode-group', mode === 'group');
-    const c = document.getElementById('modeCoord'), g = document.getElementById('modeGroup');
-    if (c && g){
-      c.classList.toggle('is-on', mode !== 'group'); c.setAttribute('aria-selected', String(mode !== 'group'));
-      g.classList.toggle('is-on', mode === 'group');  g.setAttribute('aria-selected', String(mode === 'group'));
-    }
-    seen.clear(); logEl.innerHTML = ''; clearWaiting();
+    document.body.dataset.channel = channel;
+    seen.clear();
+    [...logEl.querySelectorAll('.msg')].forEach(n => n.remove());
+    clearWaiting();
     setState('جارٍ التحميل…');
     loadHistory(false);
+    try { localStorage.setItem('asg.channel', channel); } catch(e){}
   }
-  const mc = document.getElementById('modeCoord'), mg = document.getElementById('modeGroup');
-  if (mc) mc.addEventListener('click', () => setMode('coordinator'));
-  if (mg) mg.addEventListener('click', () => setMode('group'));
-
   window.CoordChat = {
     focus(){ setCollapsed(false); input.focus(); },
     refresh(){ loadHistory(true); },
-    setMode
+    setChannel,
+    channel(){ return channel; }
   };
 
   loadHistory(false);
