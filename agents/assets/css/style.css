@@ -867,3 +867,7 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
   body.cc-open .tiles{display:none}
   body.cc-open .empty-room{display:none}
 }
+
+.msg .st{color:var(--text-3)}
+.msg .st::before{content:""}
+.note-line{margin:0;font-size:11.5px;color:var(--text-3);line-height:1.6}
