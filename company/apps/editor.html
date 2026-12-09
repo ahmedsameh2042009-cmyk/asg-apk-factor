@@ -55,6 +55,17 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #props textarea{resize:vertical;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 #props input{text-overflow:ellipsis}
 #props pre{background:#111722;border:1px solid var(--line);border-radius:6px;padding:9px;font-size:11px;line-height:1.55;direction:ltr;text-align:left;overflow-y:auto;overflow-x:hidden;max-height:210px;white-space:pre-wrap;word-break:break-word}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50}
+#modal.on{display:flex}
+#modalbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:560px;max-width:94vw;max-height:88vh;overflow:auto;padding:18px}
+#modalbox h2{margin:0 0 4px;font-size:16px}
+#modalbox p.sub{margin:0 0 14px;font-size:12px;color:#9aa7bd;line-height:1.7}
+#modalbox label{display:block;font-size:11px;color:#9aa7bd;margin:10px 0 4px}
+#modalbox input,#modalbox select{width:100%;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:9px 10px;font:inherit;font-size:13px}
+#modalbox .row{display:flex;gap:8px;margin-top:12px}
+.credrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;font-size:12.5px}
+.credrow .svc{font-size:10.5px;color:#9aa7bd;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.okline{background:#1c3b34;border:1px solid #2b8f83;color:#c6f6d5;border-radius:8px;padding:9px 11px;font-size:12px;margin-top:12px;line-height:1.7}
 #toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#1f6f66;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
 .hint{font-size:10.5px;line-height:1.7;color:#7b8aa3;margin-top:10px;padding:0 4px;white-space:normal;overflow-wrap:anywhere;direction:rtl}
@@ -113,6 +124,27 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   </div>
   <div id="props"><h2>الخصائص وسجل التشغيل</h2><div id="pbody"></div></div>
 </div>
+<div id="modal"><div id="modalbox">
+  <div style="display:flex;align-items:center"><h2>بيانات الاعتماد</h2><button class="btn" id="mclose" style="margin-inline-start:auto">إغلاق</button></div>
+  <p class="sub">هنا بتحفظ مفاتيح الخدمات مرة واحدة. المفتاح بيتخزن على السيرفر ومش بيرجع للمتصفح تاني، والنود بتشاور عليه بالاسم بس.</p>
+  <div id="credList"></div>
+  <hr style="border:0;border-top:1px solid #2b3548;margin:14px 0">
+  <h2 style="font-size:14px">أضف بيانات اعتماد</h2>
+  <label>الاسم (اللي هتشاور عليه في النود)</label><input id="cm_name" placeholder="مثال: تليجرام الأساسي">
+  <label>الخدمة</label><select id="cm_service">
+    <option value="telegram">Telegram — بوت</option>
+    <option value="discord">Discord — ويب هوك</option>
+    <option value="slack">Slack — ويب هوك</option>
+    <option value="google">Google — شيتس</option>
+    <option value="resend">Resend — إيميل</option>
+    <option value="brevo">Brevo — إيميل</option>
+    <option value="whatsapp">WhatsApp — Meta</option>
+    <option value="other">حاجة تانية</option>
+  </select>
+  <label>المفتاح / التوكن</label><input id="cm_secret" type="password" placeholder="الصق المفتاح هنا">
+  <div class="row"><button class="btn primary" id="cm_save">حفظ المفتاح</button><span style="font-size:11px;color:#7b8aa3;align-self:center">مش بيظهر تاني بعد الحفظ.</span></div>
+  <div id="cm_result"></div>
+</div></div>
 <div id="toast"></div>
 <script>
 const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{payload:'{"userId":101,"name":"أحمد","score":85}'}},
@@ -360,29 +392,46 @@ function renderProps(){
   if(S.selEdge){box.innerHTML='<div class="hint">وصلة مختارة. اضغط Delete لحذفها.</div>';return;}
   box.innerHTML=runLog();bindCredPanel();
 }
+function renderCredList(){
+  const box=$('#credList'); if(!box)return;
+  if(!CREDS.length){ box.innerHTML='<div class="hint" style="margin:0">لسه مفيش بيانات اعتماد محفوظة.</div>'; return; }
+  box.innerHTML=CREDS.map(c=>`<div class="credrow"><span style="flex:1">${esc(c.name)}</span><span class="svc">${esc(c.service)}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
+  box.querySelectorAll('[data-delcred]').forEach(x=>x.onclick=async()=>{
+    const name=x.dataset.delcred;
+    const r=await fetch(FN+'/api/cred/delete',{method:'POST',headers:H(),body:JSON.stringify({name})});
+    const j=await r.json();
+    if(j.ok){toast('اتحذف: '+name);await loadCreds();renderCredList();render();}
+  });
+}
+function openCreds(){ $('#modal').classList.add('on'); $('#cm_result').innerHTML=''; renderCredList(); $('#cm_name').focus(); }
 function credPanel(){
   if(!KEY)return '';
   const rows=CREDS.map(c=>`<div style="display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px solid #232c3d"><span style="flex:1">${esc(c.name)}</span><span style="color:#7b8aa3">${esc(c.service)}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:2px 7px;font-size:10px">حذف</button></div>`).join('');
-  return `<div style="font-size:11px;color:#7b8aa3;margin:14px 0 4px">بيانات الاعتماد (${CREDS.length})</div>${rows||'<div class="hint">مفيش بيانات اعتماد مخزنة.</div>'}
-  <input id="cr_name" placeholder="اسم (مثال: تليجرام الأساسي)" style="margin-top:8px">
-  <input id="cr_service" placeholder="نوع الخدمة (telegram, resend, brevo, google)" style="margin-top:6px">
-  <input id="cr_secret" type="password" placeholder="المفتاح — بيتخزن على السيرفر ومش بيرجع تاني" style="margin-top:6px">
-  <button class="btn" id="cr_save" style="margin-top:8px;width:100%">حفظ المفتاح</button>`;
+  return `<div style="font-size:11px;color:#7b8aa3;margin:14px 0 4px">بيانات الاعتماد (${CREDS.length})</div>${rows||'<div class="hint">مفيش بيانات اعتماد محفوظة.</div>'}
+  <button class="btn" id="cr_open" style="margin-top:8px;width:100%">أضف بيانات اعتماد</button>`;
+}
+function bindCredModal(){
+  const b=$('#credbtn'); if(b)b.onclick=openCreds;
+  const c=$('#mclose'); if(c)c.onclick=()=>$('#modal').classList.remove('on');
+  const s=$('#cm_save'); if(s)s.onclick=async()=>{
+    const name=$('#cm_name').value.trim(), service=$('#cm_service').value, secret=$('#cm_secret').value;
+    const out=$('#cm_result');
+    if(!name||!secret){ out.innerHTML='<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">اكتب الاسم والمفتاح الأول.</div>'; return; }
+    s.disabled=true;
+    try{
+      const r=await fetch(FN+'/api/cred/set',{method:'POST',headers:H(),body:JSON.stringify({name,service,secret})});
+      const j=await r.json();
+      if(j.ok){
+        $('#cm_secret').value=''; $('#cm_name').value='';
+        await loadCreds(); renderCredList(); render();
+        out.innerHTML=`<div class="okline">اتحفظ «${esc(name)}» للخدمة ${esc(service)}. النود دلوقتي تقدر تشاور عليه من قائمة بيانات الاعتماد.</div>`;
+      } else { out.innerHTML=`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش اتحفظ: ${esc(j.error||('HTTP '+r.status))}</div>`; }
+    }catch(e){ out.innerHTML='<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش قادر أوصل للخادم.</div>'; }
+    finally{ s.disabled=false; }
+  };
 }
 function bindCredPanel(){
-  const b=$('#cr_save'); if(!b)return;
-  b.onclick=async()=>{
-    const name=$('#cr_name').value.trim(),service=$('#cr_service').value.trim(),secret=$('#cr_secret').value;
-    if(!name||!service||!secret){toast('اكمل الاسم والنوع والمفتاح');return;}
-    const r=await fetch(FN+'/api/cred/set',{method:'POST',headers:H(),body:JSON.stringify({name,service,secret})});
-    const j=await r.json();
-    if(j.ok){toast('اتحفظ المفتاح');await loadCreds();render();}else toast('مش قادر أحفظ: '+(j.error||r.status));
-  };
-  document.querySelectorAll('[data-delcred]').forEach(x=>x.onclick=async()=>{
-    const name=x.dataset.delcred;
-    const r=await fetch(FN+'/api/cred/delete',{method:'POST',headers:H(),body:JSON.stringify({name})});
-    const j=await r.json(); if(j.ok){toast('اتحذف');await loadCreds();render();}
-  });
+  const o=$('#cr_open'); if(o)o.onclick=openCreds;
 }
 function runLog(){
   const ids=Object.keys(S.lastRun);
@@ -535,7 +584,8 @@ window.addEventListener('keydown',e=>{
 });
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
-loadCreds().then(()=>render());
+bindCredModal();
+loadCreds().then(()=>{render();renderCredList();});
 (function seed(){
   const t=addNode('trigger',120,120);const h=addNode('http',420,120);const c=addNode('condition',720,120);const tr=addNode('transform',1020,120);
   S.edges=[{id:'e1',from:t.id,to:h.id},{id:'e2',from:h.id,to:c.id},{id:'e3',from:c.id,to:tr.id}];
