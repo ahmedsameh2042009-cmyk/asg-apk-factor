@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مخطط المذاكرة الذكي</title>
+<link rel="stylesheet" href="https://ahmedsameh2042009-cmyk/asg-apk-factor/agents/assets/css/style.css">
+<style>
+:root{
+  --paper:#0a0a09; --sand:#1d1c1a; --line:#2e2c28; --line-strong:#767065;
+  --ink:#f5f1ea; --ink-2:#cdc9c0; --muted:#9b978d;
+  --accent:#8b4513; --accent-ink:#141210; --accent-soft:#241a12;
+  --warn-ink:#f0d68a; --warn-soft:#2a2313; --warn-line:#4a3d1c;
+  --danger:#ff8b78; --danger-soft:#2c1a17;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:32px; --s-8:40px;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
+  --fs-h1:28px; --fs-h2:20px; --fs-h3:17px; --fs-body:16px; --fs-body2:14px; --fs-label:13px; --fs-meta:12px;
+  --lh-tight:1.35; --lh-body:1.75; --touch:44px; --w-read:720px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.5);
+  --ring:0 0 0 3px rgba(200,120,60,.35);
+  --t-fast:120ms; --t-base:160ms;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;font-size:var(--fs-body);line-height:var(--lh-body);min-height:100vh}
+main{max-width:var(--w-read);margin:0 auto;padding:var(--s-7) var(--s-4) var(--s-8)}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-2)}
+h1{font-size:var(--fs-h1);font-weight:600;line-height:var(--lh-tight);margin:0 0 var(--s-2)}
+h2{font-size:var(--fs-h2);font-weight:600;margin:0 0 var(--s-3)}
+h3{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--s-2)}
+p.intro{color:var(--ink-2);font-size:var(--fs-body2);line-height:1.7;margin:0 0 var(--s-5)}
+.card{background:var(--sand);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-5);margin-bottom:var(--s-4);box-shadow:var(--shadow-1)}
+.hide{display:none!important}
+label{display:block;font-size:var(--fs-label);font-weight:600;color:var(--ink-2);margin:var(--s-3) 0 var(--s-2)}
+input,textarea{width:100%;background:#12110f;border:1px solid var(--line-strong);border-radius:12px;color:var(--ink);font-size:var(--fs-body);line-height:1.6;padding:var(--s-3) var(--s-4);font-family:inherit;min-height:var(--touch)}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-md);font-size:var(--fs-body);font-weight:600;padding:var(--s-3) var(--s-5);min-height:var(--touch);cursor:pointer;font-family:inherit;transition:opacity var(--t-fast) ease}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong);font-weight:400;padding:var(--s-2) var(--s-4)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible{outline:none;box-shadow:var(--ring)}
+.tabs{display:flex;gap:var(--s-2);margin:0 0 var(--s-2)}
+.tab{background:transparent;color:var(--ink-2);border:1px solid var(--line-strong);font-weight:400;padding:var(--s-2) var(--s-4);min-height:var(--touch)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.err{color:var(--danger);font-size:var(--fs-body2);min-height:var(--s-5);margin-top:var(--s-2);outline:none}
+.warn{background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:var(--r-md);padding:var(--s-3) var(--s-4);font-size:var(--fs-body2);margin:var(--s-3) 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.hint{font-size:var(--fs-meta);color:var(--muted);margin-top:var(--s-1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);margin:var(--s-3) 0 var(--s-4)}
+.stat{background:#221f1c;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-3);text-align:center}
+.stat b{display:block;font-size:var(--fs-h2);font-weight:600}
+.stat span{font-size:var(--fs-meta);color:var(--muted)}
+.timeline{display:flex;flex-direction:column;gap:var(--s-2)}
+.day{display:grid;grid-template-columns:auto 1fr;gap:var(--s-3);align-items:start;background:#221f1c;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-3)}
+.day.review{border-color:var(--accent);background:var(--accent-soft)}
+.day.exam{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn-ink)}
+.day .n{font-size:var(--fs-meta);color:var(--muted);min-width:56px}
+.day .what{font-size:var(--fs-body2)}
+.raw{white-space:pre-wrap;font-size:var(--fs-body2);line-height:1.9;background:#12110f;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:var(--s-4);max-height:340px;overflow:auto}
+.tg{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.code{font-family:ui-monospace,monospace;font-size:var(--fs-body);background:#12110f;border:1px dashed var(--line-strong);border-radius:var(--r-sm);padding:var(--s-2) var(--s-3)}
+.plans{display:flex;flex-direction:column;gap:var(--s-2)}
+.plan-row{display:flex;justify-content:space-between;gap:var(--s-3);background:#221f1c;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-3);font-size:var(--fs-body2)}
+@media (max-width:520px){.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){main{padding:var(--s-5) var(--s-3) var(--s-8)}h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>مخطط المذاكرة الذكي</h1>
+  <button id="logout" class="ghost hide" type="button" aria-label="تسجيل الخروج">تسجيل الخروج</button>
+</header>
+<p class="intro">أنشئ خطة دراسية مخصصة يوم بيوم بناءً على موعد امتحانك وعدد ساعاتك اليومية، واحصل على رقم مرجعي لحفظها واسترجاعها.</p>
+
+<section id="authCard" class="card" aria-labelledby="authTitle">
+  <h2 id="authTitle">الدخول إلى مخطط المذاكرة الذكي</h2>
+  <div class="tabs" role="tablist" aria-label="اختيار نوع الدخول">
+    <button id="loginTab" class="tab on" role="tab" aria-selected="true" type="button">دخول</button>
+    <button id="signupTab" class="tab" role="tab" aria-selected="false" type="button">حساب جديد</button>
+  </div>
+  <label for="email">البريد الإلكتروني</label>
+  <input id="email" type="email" inputmode="email" autocomplete="username" aria-label="البريد الإلكتروني" placeholder="name@example.com">
+  <label for="pass">كلمة المرور</label>
+  <input id="pass" type="password" autocomplete="current-password" aria-label="كلمة المرور" placeholder="٦ أحرف على الأقل">
+  <button id="authBtn" type="button" aria-label="دخول أو إنشاء حساب">دخول</button>
+  <div id="authErr" class="err" role="alert" aria-live="assertive" tabindex="-1"></div>
+</section>
+
+<section id="app" class="hide" aria-label="خدمة المذاكرة">
+  <div class="card">
+    <h2>خطة مذاكرة جديدة</h2>
+    <label for="subject">المادة</label>
+    <input id="subject" type="text" aria-label="المادة" placeholder="مثال: الكيمياء - العضوية">
+    <div class="row">
+      <div>
+        <label for="exam">تاريخ الامتحان</label>
+        <input id="exam" type="date" aria-label="تاريخ الامتحان">
+        <div class="hint" id="daysHint">عدد الأيام المتبقية: —</div>
+      </div>
+      <div>
+        <label for="hours">ساعات المذاكرة يومياً</label>
+        <input id="hours" type="number" min="1" max="12" step="1" value="2" aria-label="ساعات المذاكرة يومياً">
+        <div class="hint">من ١ إلى ١٢ ساعة</div>
+      </div>
+    </div>
+    <button id="planBtn" type="button" aria-label="إنشاء الخطة">أنشئ الخطة</button>
+    <div id="formErr" class="err" role="alert" aria-live="assertive" tabindex="-1"></div>
+  </div>
+
+  <section id="result" class="card hide" aria-labelledby="resultTitle" aria-live="polite">
+    <h2 id="resultTitle">خطتك</h2>
+    <div id="warnBox" class="warn hide" role="status"></div>
+    <div class="stats">
+      <div class="stat"><b id="statDays">—</b><span>يوم حتى الامتحان</span></div>
+      <div class="stat"><b id="statHours">—</b><span>ساعة يومياً</span></div>
+      <div class="stat"><b id="statTotal">—</b><span>إجمالي الساعات</span></div>
+    </div>
+    <div id="savedBadge" class="hint"></div>
+    <div id="planText" class="timeline" role="list" aria-label="خطة يوم بيوم"></div>
+    <div style="margin-top:var(--s-4);display:flex;gap:var(--s-2);flex-wrap:wrap">
+      <button id="rawBtn" class="ghost" type="button" aria-label="عرض النص الأصلي">عرض النص الأصلي</button>
+      <button id="retryPlan" class="ghost" type="button" aria-label="إعادة إنشاء الخطة">إعادة الإنشاء</button>
+    </div>
+    <pre id="planRaw" class="raw hide" aria-label="النص الأصلي للخطة"></pre>
+  </section>
+
+  <div class="card">
+    <h3>ربط تيليجرام</h3>
+    <div class="tg">
+      <span id="tgState">جاري التحقق…</span>
+      <button id="linkBtn" class="ghost" type="button" aria-label="إنشاء كود ربط">إنشاء كود</button>
+      <span id="tgCode" class="code hide"></span>
+      <a id="tgLink" class="hide" href="#" target="_blank" rel="noopener">فتح البوت</a>
+    </div>
+    <div class="hint" id="tgHint">الربط يحتاج إرسال /start للبوت من حسابك على تيليجرام.</div>
+  </div>
+
+  <div class="card">
+    <h3>آخر خططك</h3>
+    <div id="plans" class="plans"></div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  var API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc";
+  var TOKEN_KEY = "asg_svc_token";
+  var kind = "login", busy = false, lastPlan = null, rawMode = false;
+  function $(id){ return document.getElementById(id); }
+  function T(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
+  function ar(n){ try { return Number(n).toLocaleString("ar-EG", { useGrouping: false }); } catch(e){ return String(n); } }
+  function err(n, t){ if (n) n.textContent = t || ""; }
+  function todayISO(){ var d = new Date(); return d.toISOString().slice(0, 10); }
+  function daysBetween(a, b){ var x = new Date(a + "T00:00:00"), y = new Date(b + "T00:00:00"); return Math.round((y - x) / 86400000); }
+  function setKind(k){
+    kind = k;
+    $("loginTab").classList.toggle("on", k === "login");
+    $("signupTab").classList.toggle("on", k === "signup");
+    $("loginTab").setAttribute("aria-selected", k === "login" ? "true" : "false");
+    $("signupTab").setAttribute("aria-selected", k === "signup" ? "true" : "false");
+    $("authBtn").textContent = k === "login" ? "دخول" : "إنشاء حساب";
+  }
+  $("loginTab").addEventListener("click", function(){ setKind("login"); $("email").focus(); });
+  $("signupTab").addEventListener("click", function(){ setKind("signup"); $("email").focus(); });
+
+  async function call(path, body){
+    var r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+    var j = {}; try { j = await r.json(); } catch(e){}
+    if (!r.ok || j.ok === false) { var e = new Error((j && (j.reply || j.error)) || ("http_" + r.status)); e.status = r.status; throw e; }
+    return j;
+  }
+  async function auth(){
+    var email = ($("email").value || "").trim(), pass = $("pass").value || "";
+    err($("authErr"), "");
+    if (!email) { err($("authErr"), "اكتب البريد الإلكتروني."); $("email").focus(); return; }
+    if (!pass || pass.length < 6) { err($("authErr"), "كلمة المرور ٦ أحرف على الأقل."); $("pass").focus(); return; }
+    var first = kind, second = kind === "signup" ? "login" : "signup", j = null, lastE = null;
+    for (var i = 0; i < 2; i++) {
+      try { j = await call("/" + (i === 0 ? first : second), { email: email, password: pass }); break; } catch (e) { lastE = e; }
+    }
+    if (!j || !j.token) {
+      var msg = "تعذر الدخول. تحقق من البريد الإلكتروني وكلمة المرور.";
+      if (lastE && lastE.status === 409) msg = "البريد مسجّل بالفعل. استخدم تبويب الدخول.";
+      err($("authErr"), msg); $("authErr").focus(); return;
+    }
+    localStorage.setItem(TOKEN_KEY, j.token);
+    $("authCard").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide");
+    $("subject").focus(); loadMe();
+  }
+  $("authBtn").addEventListener("click", auth);
+  $("pass").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); auth(); } });
+  $("logout").addEventListener("click", function(){
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("app").classList.add("hide"); $("authCard").classList.remove("hide"); $("logout").classList.add("hide"); $("email").focus();
+  });
+  function sessionExpired(){
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("app").classList.add("hide"); $("authCard").classList.remove("hide"); $("logout").classList.add("hide");
+    err($("authErr"), "انتهت الجلسة. سجّل الدخول مرة أخرى."); $("authErr").focus();
+  }
+
+  function updDays(){
+    var v = $("exam").value;
+    if (!v) { $("daysHint").textContent = "عدد الأيام المتبقية: —"; return; }
+    var d = daysBetween(todayISO(), v);
+    $("daysHint").textContent = d < 0 ? "التاريخ في الماضي (" + ar(Math.abs(d)) + " يوم)" : "عدد الأيام المتبقية: " + ar(d);
+  }
+  $("exam").addEventListener("change", updDays);
+  $("exam").addEventListener("input", updDays);
+
+  // بارسير متسامح: كل صيغ نص الخطة اللي شفناها من السيرفر
+  function parsePlan(text){
+    var lines = String(text || "").split(String.fromCharCode(10)).map(function(l){ return l.trim(); }).filter(Boolean);
+    var days = [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      var m = l.match(/^[-•*|]?s*(?:اليومs+([٠-٩d]+|الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر))?[^d٠-٩]*([٠-٩d]{4}[-/][٠-٩d]{1,2}[-/][٠-٩d]{1,2})?s*[)-–|:]?s*(.*)$/);
+      if (!m) continue;
+      var dateRaw = m[2] || "";
+      var body = (m[3] || "").trim();
+      if (!body || body.length < 4) continue;
+      var date = "";
+      if (dateRaw) {
+        var parts = dateRaw.replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }).split(/[-/]/);
+        if (parts.length === 3) date = parts[0].length === 4 ? parts[0] + "-" + parts[1].padStart(2, "0") + "-" + parts[2].padStart(2, "0") : "";
+      }
+      days.push({ date: date, body: body, review: /مراجعة|تكرار|review/i.test(body) });
+    }
+    var ratio = lines.length ? days.length / lines.length : 0;
+    return { days: days, ratio: ratio, lines: lines.length };
+  }
+  function degenerate(days){
+    if (days.length < 4) return false;
+    var bodies = days.map(function(d){ return d.body.replace(/s+/g, " "); });
+    var counts = {};
+    bodies.forEach(function(b){ counts[b] = (counts[b] || 0) + 1; });
+    var max = 0; for (var k in counts) max = Math.max(max, counts[k]);
+    return max / days.length > 0.6;
+  }
+  function warn(text){ var w = $("warnBox"); if (!text) { w.classList.add("hide"); w.textContent = ""; return; } w.textContent = text; w.classList.remove("hide"); }
+  function renderPlan(plan, meta){
+    var parsed = parsePlan(plan);
+    var box = $("planText");
+    box.innerHTML = "";
+    var raw = $("planRaw");
+    raw.textContent = plan;
+    rawMode = !(parsed.ratio >= 0.6) || degenerate(parsed.days);
+    if (rawMode) { raw.classList.remove("hide"); box.classList.add("hide"); }
+    else {
+      raw.classList.add("hide"); box.classList.remove("hide");
+      parsed.days.forEach(function(d, i){
+        var el = document.createElement("div");
+        el.className = "day" + (d.review ? " review" : "");
+        el.setAttribute("role", "listitem");
+        var n = document.createElement("span"); n.className = "n"; n.textContent = "اليوم " + ar(i + 1);
+        var what = document.createElement("span"); what.className = "what"; what.textContent = (d.date ? d.date + " — " : "") + d.body;
+        el.appendChild(n); el.appendChild(what); box.appendChild(el);
+      });
+    }
+    var days = meta.days, hours = meta.hours;
+    $("statDays").textContent = ar(days);
+    $("statHours").textContent = ar(hours);
+    $("statTotal").textContent = ar(days * hours);
+    var warns = [];
+    if (meta.past) warns.push("التاريخ الذي أدخلته في الماضي، فالسيرفر أعاد رفضاً وليس خطة. اختر تاريخاً قادماً.");
+    if (meta.hoursZero) warns.push("أدخلت صفر ساعات، والسيرفر يعتبره ساعتين. اختر عدد الساعات بنفسك.");
+    if (degenerate(parsed.days)) warns.push("الخطة التي وصلت مكررة ولا تحتوي تفصيلاً كافياً. اضغط «إعادة الإنشاء» لطلب خطة أفضل.");
+    if (meta.delivered === false) warns.push("الخطة محفوظة في حسابك، لكن لم تُوصَل إلى تيليجرام بعد. اربط البوت ثم أعد الإرسال.");
+    warn(warns.join(" "));
+  }
+
+  async function makePlan(retry){
+    var subject = ($("subject").value || "").trim();
+    var exam = $("exam").value;
+    var hours = Number($("hours").value || 0);
+    err($("formErr"), "");
+    if (!subject) { err($("formErr"), "اكتب اسم المادة."); $("subject").focus(); return; }
+    if (!exam) { err($("formErr"), "اختر تاريخ الامتحان."); $("exam").focus(); return; }
+    if (!hours || hours < 1) { err($("formErr"), "اختر عدد ساعات أكبر من صفر."); $("hours").focus(); return; }
+    busy = true; $("planBtn").disabled = true; $("planBtn").textContent = "جاري الإنشاء…";
+    try {
+      var r = await fetch(API + "/plan", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + T() }, body: JSON.stringify({ subject: subject, exam_date: exam, hours: hours }) });
+      if (r.status === 401) { sessionExpired(); return; }
+      var j = {}; try { j = await r.json(); } catch(e){}
+      if (!r.ok || j.ok === false) throw new Error((j && (j.reply || j.error)) || ("http_" + r.status));
+      lastPlan = { id: j.id, plan: j.plan, subject: subject, exam: exam, hours: hours };
+      $("result").classList.remove("hide");
+      $("savedBadge").textContent = j.id ? "رقم الخطة: " + ar(j.id) : "";
+      var days = Math.max(0, daysBetween(todayISO(), exam));
+      var past = daysBetween(todayISO(), exam) < 0;
+      renderPlan(String(j.plan || ""), { days: days, hours: hours, past: past, hoursZero: false, delivered: j.delivered });
+      $("result").scrollIntoView({ block: "start", behavior: "smooth" });
+      loadMe();
+    } catch (e) {
+      err($("formErr"), "تعذر إنشاء الخطة. أعد المحاولة.");
+      $("formErr").focus();
+    } finally {
+      busy = false; $("planBtn").disabled = false; $("planBtn").textContent = "أنشئ الخطة";
+    }
+  }
+  $("planBtn").addEventListener("click", function(){ makePlan(false); });
+  $("retryPlan").addEventListener("click", function(){ if (lastPlan) { $("subject").value = lastPlan.subject; $("exam").value = lastPlan.exam; $("hours").value = lastPlan.hours; makePlan(true); } });
+  $("rawBtn").addEventListener("click", function(){
+    var raw = $("planRaw");
+    var hidden = raw.classList.contains("hide");
+    raw.classList.toggle("hide", !hidden);
+    $("planText").classList.toggle("hide", hidden);
+    $("rawBtn").textContent = hidden ? "عرض الخطة اليومية" : "عرض النص الأصلي";
+  });
+
+  async function loadMe(){
+    try {
+      var r = await fetch(API + "/me", { headers: { authorization: "Bearer " + T() } });
+      if (r.status === 401) { sessionExpired(); return; }
+      var j = {}; try { j = await r.json(); } catch(e){}
+      var tg = j.telegram || {};
+      if (tg.linked) { $("tgState").textContent = "تيليجرام مرتبط."; }
+      else { $("tgState").textContent = "تيليجرام غير مرتبط، والتوصيل متوقف حتى تربطه."; }
+      if (tg.code) { $("tgCode").textContent = tg.code; $("tgCode").classList.remove("hide"); }
+      var runs = Array.isArray(j.runs) ? j.runs : [];
+      var box = $("plans");
+      box.innerHTML = "";
+      if (!runs.length) { box.innerHTML = '<div class="hint">لا توجد خطط محفوظة بعد.</div>'; }
+      runs.slice(0, 5).forEach(function(x){
+        var row = document.createElement("div"); row.className = "plan-row";
+        var t = document.createElement("span");
+        var subj = (x.input && (x.input.subject || x.input.exam)) || "خطة";
+        t.textContent = subj;
+        var when = document.createElement("span"); when.className = "hint"; when.textContent = (x.created_at || "").slice(0, 10);
+        row.appendChild(t); row.appendChild(when); box.appendChild(row);
+      });
+    } catch (e) { /* القائمة ليست أساس الخدمة */ }
+  }
+  $("linkBtn").addEventListener("click", async function(){
+    $("tgHint").textContent = "جاري إنشاء الكود…"; // the click answers at once; the code arrives after the round-trip
+    try {
+      var r = await fetch(API + "/link-code", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + T() }, body: "{}" });
+      if (r.status === 401) { sessionExpired(); return; }
+      var j = {}; try { j = await r.json(); } catch(e){}
+      if (!r.ok || !j.code) throw new Error("code");
+      $("tgCode").textContent = j.code; $("tgCode").classList.remove("hide");
+      if (j.link) { $("tgLink").href = j.link; $("tgLink").classList.remove("hide"); }
+      $("tgHint").textContent = "أرسل الكود للبوت " + (j.bot || "") + " من حسابك، ثم أعد تحميل الصفحة.";
+    } catch (e) { $("tgHint").textContent = "تعذر إنشاء كود الربط الآن. أعد المحاولة."; }
+  });
+
+  if (T()) { $("authCard").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide"); loadMe(); }
+  else { $("email").focus(); }
+  updDays();
+})();
+</script>
+</body>
+</html>
