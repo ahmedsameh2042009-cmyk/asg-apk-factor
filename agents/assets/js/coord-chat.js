@@ -66,7 +66,7 @@
     m.className = 'm';
     if (role !== 'user'){
       const who = document.createElement('b');
-      who.textContent = 'المنسّق';
+      who.textContent = opts.who || 'المنسّق';
       m.append(who, document.createTextNode(' · '));
     }
     m.append(document.createTextNode(clock(at)));
@@ -121,7 +121,8 @@
     if (!text) return null;
     const role = (m.role || m.from || m.who || '') === 'user' ? 'user' : 'coordinator';
     return { id: m.id ? String(m.id) : null, role, text: String(text),
-             at: m.at || m.ts || m.created_at || null, status: m.status || null };
+             at: m.at || m.ts || m.created_at || null, status: m.status || null,
+             author: m.author || null };
   }
 
   function clearWaiting(){
@@ -146,7 +147,7 @@
       if (st && m.role === 'user') st.textContent = statusText(m.status);
       return;
     }
-    bubble(m.role, m.text, m.at, { id, status: m.status });
+    bubble(m.role, m.text, m.at, { id, status: m.status, who: m.author });
     if (m.role === 'coordinator'){
       clearWaiting();
       setState('ردّ المنسّق');
