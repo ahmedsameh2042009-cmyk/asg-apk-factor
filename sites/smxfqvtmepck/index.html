@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر رُقي - تسوق بأفضل الأسعار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0F1115;
+            --surface-color: #181B22;
+            --surface-border: #2A2F3D;
+            --text-main: #E8EAED;
+            --text-muted: #9AA0A6;
+            --primary: #F97316;
+            --primary-hover: #EA580C;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--surface-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .hero {
+            padding: 80px 5%;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: #FFFFFF;
+            padding: 12px 28px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 48px;
+        }
+
+        .products {
+            padding: 60px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #2A2F3D, #181B22);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .features {
+            padding: 60px 5%;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--surface-border);
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+
+        .feature-item h3 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .feature-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            padding: 40px 5%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 700px) {
+            .grid, .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">رُقي</div>
+        <ul class="nav-links">
+            <li><a href="#products">المنتجات</a></li>
+            <li><a href="#features">المميزات</a></li>
+            <li><a href="#contact">تواصل معنا</a></li>
+        </ul>
+        <a href="#products" class="btn" style="padding: 8px 16px; font-size: 0.9rem;">اطلب الآن</a>
+    </header>
+
+    <section class="hero">
+        <h1>اكتشف تشكيلة منتجاتنا العصرية</h1>
+        <p>جودة عالية وأسعار تنافسية تلبي احتياجاتك اليومية بتصميم أنيق وتجربة تسوق سريعة وآمنة.</p>
+        <a href="#products" class="btn">تسوق المنتجات</a>
+    </section>
+
+    <section id="products" class="products">
+        <h2 class="section-title">أبرز المنتجات</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-img">صورة المنتج الأول</div>
+                <h3>ساعة ذكية رياضية</h3>
+                <p class="price">450 ج.م</p>
+                <button class="btn" onclick="alert('تم إضافة المنتج إلى السلة')">أضف للسلة</button>
+            </div>
+            <div class="card">
+                <div class="card-img">صورة المنتج الثاني</div>
+                <h3>سماعة لاسلكية برو</h3>
+                <p class="price">650 ج.م</p>
+                <button class="btn" onclick="alert('تم إضافة المنتج إلى السلة')">أضف للسلة</button>
+            </div>
+            <div class="card">
+                <div class="card-img">صورة المنتج الثالث</div>
+                <h3>حقيبة ظهر ذكية</h3>
+                <p class="price">890 ج.م</p>
+                <button class="btn" onclick="alert('تم إضافة المنتج إلى السلة')">أضف للسلة</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="features-grid">
+            <div class="feature-item">
+                <h3>شحن سريع</h3>
+                <p>توصيل لجميع المحافظات خلال 48 ساعة فقط.</p>
+            </div>
+            <div class="feature-item">
+                <h3>دفع آمن</h3>
+                <p>خيارات دفع متنوعة ومحمولة بالكامل.</p>
+            </div>
+            <div class="feature-item">
+                <h3>ضمان استرجاع</h3>
+                <p>إمكانية إرجاع المنتج خلال 14 يوم بدون شروط.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <p>جميع حقوق الملكية محفوظة © 2024 متجر رُقي</p>
+    </footer>
+
+</body>
+</html>
