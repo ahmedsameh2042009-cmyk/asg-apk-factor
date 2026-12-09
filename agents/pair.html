@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تعاون · موظفين ASG</title>
+<meta name="description" content="صفحة تعاون واحدة: أنت والمنسّق والدور المسمّى في محادثة واحدة.">
+<meta name="theme-color" content="#0B0B0A">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="pair-page">
+
+<header class="top">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span><b>موظفين ASG</b></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="room.html">الغرفة</a><a href="schedule.html">المواعيد</a></nav>
+</header>
+
+<main class="pair-main">
+  <p class="kicker">تعاون</p>
+  <h1 class="pair-title">محادثة واحدة، ثلاثة أطراف</h1>
+  <p class="pair-sub" id="pairSub">اختر من تريد أن تتعاون معه.</p>
+
+  <div class="pair-pick" id="pairPick" role="group" aria-label="اختر الدور"></div>
+
+  <section class="pair-thread" id="pairThread" hidden>
+    <div class="pair-who" id="pairWho"></div>
+    <p class="pair-honest" id="pairHonest"></p>
+    <div class="cc-log pair-log" id="pairLog" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <form class="cc-form" id="pairForm">
+      <label class="cc-label" for="pairInput">اكتب رسالتك</label>
+      <input id="pairInput" type="text" autocomplete="off" enterkeyhint="send" maxlength="600" placeholder="اكتب رسالتك…">
+      <button type="submit" class="cc-send" id="pairSend">إرسال</button>
+    </form>
+    <p class="cc-state" id="pairState" aria-live="polite"></p>
+  </section>
+</main>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pair.js"></script>
+</body>
+</html>

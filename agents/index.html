@@ -147,6 +147,9 @@
     }
     card.append(state);
 
+    const acts = document.createElement('div');
+    acts.className = 'card-acts';
+
     const chat = document.createElement('button');
     chat.type = 'button';
     chat.className = 'card-chat';
@@ -156,7 +159,16 @@
       ev.preventDefault(); ev.stopPropagation();
       if (window.CardChat) window.CardChat.open(a.id);
     });
-    card.append(chat);
+
+    const coop = document.createElement('a');
+    coop.className = 'card-chat card-coop';
+    coop.href = 'pair.html?a=coordinator&b=' + encodeURIComponent(a.id);
+    coop.textContent = 'تعاون';
+    coop.setAttribute('aria-label', 'تعاون مع ' + a.name);
+    coop.addEventListener('click', ev => ev.stopPropagation());
+
+    acts.append(chat, coop);
+    card.append(acts);
 
     if (!a.always){
       const link = document.createElement('a');
