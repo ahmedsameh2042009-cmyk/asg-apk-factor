@@ -95,6 +95,17 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="limit"><span class="dot" style="background:#f6ad55"></span>Limit</div>
     <div class="pitem" data-type="date"><span class="dot" style="background:#90cdf4"></span>Date</div>
     <div class="pitem" data-type="text"><span class="dot" style="background:#d6bcfa"></span>Text</div>
+    <div class="pitem" data-type="data"><span class="dot" style="background:#68d391"></span>Data</div>
+    <div class="pitem" data-type="table"><span class="dot" style="background:#ecc94b"></span>Table</div>
+    <div class="pitem" data-type="textops"><span class="dot" style="background:#f687b3"></span>Text Ops</div>
+    <div class="pitem" data-type="dateops"><span class="dot" style="background:#9ae6b4"></span>Date Ops</div>
+    <div class="pitem" data-type="convert"><span class="dot" style="background:#b2f5ea"></span>Convert</div>
+    <div class="pitem" data-type="stop"><span class="dot" style="background:#a0aec0"></span>Stop</div>
+    <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
+    <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
+    <div class="pitem" data-type="sheets"><span class="dot" style="background:#9ae6b4"></span>Sheets</div>
+    <div class="pitem" data-type="email"><span class="dot" style="background:#fbb6ce"></span>Email</div>
+    <div class="pitem" data-type="whatsapp"><span class="dot" style="background:#68d391"></span>WhatsApp</div>
     <div class="hint">اسحب النود من عنوانها<br>وصّل من نقطة الخروج للمدخل<br>دبل كليك على الكانفس = Trigger<br>Delete يحذف المختار</div>
   </div>
   <div id="canvas">
@@ -118,7 +129,18 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  dedupe:{kind:'Dedupe',label:'من غير تكرار',color:'#a0aec0',cfg:{field:'id'}},
  limit:{kind:'Limit',label:'عدد',color:'#f6ad55',cfg:{count:'10'}},
  date:{kind:'Date',label:'تاريخ',color:'#90cdf4',cfg:{tz:'Africa/Cairo'}},
- text:{kind:'Text',label:'نص',color:'#d6bcfa',cfg:{action:'replace',field:'',from:'',to:'',sep:','}}};
+ text:{kind:'Text',label:'نص',color:'#d6bcfa',cfg:{action:'replace',field:'',from:'',to:'',sep:','}},
+ data:{kind:'Data',label:'بيانات',color:'#68d391',cfg:{action:'parse',field:'text',to:'',op:'==',spec:'',target:'result'}},
+ table:{kind:'Table',label:'جدول',color:'#ecc94b',cfg:{action:'csv_parse',field:'text',sep:',',target:'items'}},
+ textops:{kind:'Text Ops',label:'عمليات نص',color:'#f687b3',cfg:{action:'regex_match',field:'text',pattern:'',to:'',from:'0',to2:'',count:'8',char:' ',side:'start'}},
+ dateops:{kind:'Date Ops',label:'عمليات تاريخ',color:'#9ae6b4',cfg:{action:'add',field:'iso',tz:'Africa/Cairo',value:'1',unit:'day',to:'',target:'date_info'}},
+ convert:{kind:'Convert',label:'تحويل',color:'#b2f5ea',cfg:{action:'b64_encode',field:'text',from:'0',to:'100'}},
+ stop:{kind:'Stop',label:'إيقاف',color:'#a0aec0',cfg:{}},
+ telegram:{kind:'Telegram',label:'تليجرام',color:'#63b3ed',cfg:{action:'send_message',token:'',chat_id:'',text:'',photo:''}},
+ webhook_out:{kind:'Webhook Out',label:'ويب هوك خارجي',color:'#a3bffa',cfg:{kind:'discord',url:'',text:''}},
+ sheets:{kind:'Sheets',label:'جوجل شيت',color:'#9ae6b4',cfg:{action:'read',sheet_id:'',range:'Sheet1',api_key:''}},
+ email:{kind:'Email',label:'إيميل',color:'#fbb6ce',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
+ whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
@@ -184,6 +206,17 @@ function summary(n){
   if(n.type==='limit')return `first ${c.count||10}`;
   if(n.type==='date')return `now in ${c.tz||'UTC'}`;
   if(n.type==='text')return `${c.action||'replace'}${c.field?' · '+c.field:''}`;
+  if(n.type==='data')return `${c.action}${c.field?' · '+c.field:''}`;
+  if(n.type==='table')return `${c.action}`;
+  if(n.type==='textops')return `${c.action}${c.pattern?' /'+c.pattern+'/':''}`;
+  if(n.type==='dateops')return `${c.action} ${c.value||''}${c.unit||''}`;
+  if(n.type==='convert')return `${c.action}`;
+  if(n.type==='stop')return 'يقف هنا';
+  if(n.type==='telegram')return `${c.action} → ${c.chat_id||'?'}`;
+  if(n.type==='webhook_out')return `${c.kind} → ${(c.url||'').slice(0,26)}`;
+  if(n.type==='sheets')return `${c.action} ${c.range||''}`;
+  if(n.type==='email')return `${c.provider} → ${c.to||'?'}`;
+  if(n.type==='whatsapp')return `→ ${c.to||'?'}`;
   return `${c.action}: ${c.field}=${c.value}`;
 }
 function renderEdges(){
@@ -200,13 +233,95 @@ function renderEdges(){
   svg.querySelectorAll('path[data-edge]').forEach(p=>p.addEventListener('mousedown',ev=>{ev.stopPropagation();S.selEdge=p.dataset.edge;S.sel=null;render();}));
   svg.setAttribute('width',4000);svg.setAttribute('height',3000);
 }
+
+function opts(list,val){return list.map(o=>`<option value="${o}" ${String(val)===String(o)?'selected':''}>${o}</option>`).join('');}
+function inp(k,label,val,type){return `<label>${label}</label><input data-k="${k}" ${type?'type="'+type+'"':''} value="${esc(val===undefined?'':val)}">`;}
+function area(k,label,val){return `<label>${label}</label><textarea data-k="${k}" rows="3">${esc(val===undefined?'':val)}</textarea>`;}
+function selF(k,label,list,val){return `<label>${label}</label><select data-k="${k}">${opts(list,val)}</select>`;}
+function familyFields(n){
+  const c=n.config||{};
+  if(n.type==='data'){
+    const a=c.action||'parse';
+    let f=selF('action','action',['parse','build','set','rename','flatten','aggregate','keys','compare'],a);
+    if(a==='parse')f+=inp('field','field (JSON text)',c.field);
+    if(a==='build')f+=inp('spec','a=path,b=path',c.spec);
+    if(a==='set')f+=area('spec','key=value per line',c.spec);
+    if(a==='rename')f+=inp('field','from',c.field)+inp('to','to',c.to);
+    if(a==='aggregate')f+=inp('field','field',c.field)+selF('op','op',['sum','count','avg','min','max'],c.op);
+    if(a==='keys')f+=inp('field','field',c.field);
+    if(a==='compare')f+=inp('field','field',c.field)+selF('op','op',['>','<','==','!='],c.op)+inp('to','other field',c.to);
+    if(a!=='set')f+=inp('target','store in',c.target);
+    return f;
+  }
+  if(n.type==='table'){
+    const a=c.action||'csv_parse';
+    let f=selF('action','action',['csv_parse','csv_build','group_by'],a);
+    if(a==='csv_parse')f+=inp('field','text field',c.field)+inp('sep','separator',c.sep);
+    if(a==='csv_build')f+=inp('sep','separator',c.sep);
+    if(a==='group_by')f+=inp('field','group by field',c.field);
+    return f;
+  }
+  if(n.type==='textops'){
+    const a=c.action||'regex_match';
+    let f=selF('action','action',['regex_match','regex_replace','substring','pad','encode','slug','length'],a);
+    f+=inp('field','field (empty = text)',c.field);
+    if(a==='regex_match'||a==='regex_replace')f+=inp('pattern','pattern (regex)',c.pattern);
+    if(a==='regex_replace')f+=inp('to','replace with',c.to);
+    if(a==='substring')f+=inp('from','from',c.from)+inp('to','to',c.to);
+    if(a==='pad')f+=inp('count','length',c.count)+inp('char','char',c.char)+selF('side','side',['start','end'],c.side);
+    return f;
+  }
+  if(n.type==='dateops'){
+    const a=c.action||'add';
+    let f=selF('action','action',['add','format','parse','compare'],a);
+    if(a==='add')f+=inp('value','amount',c.value)+selF('unit','unit',['second','minute','hour','day','week'],c.unit);
+    if(a==='format')f+=inp('field','date field',c.field)+inp('tz','timezone',c.tz);
+    if(a==='parse')f+=inp('field','text field',c.field);
+    if(a==='compare')f+=inp('field','first field',c.field)+inp('to','second field',c.to);
+    return f+inp('target','store in',c.target);
+  }
+  if(n.type==='convert'){
+    const a=c.action||'b64_encode';
+    let f=selF('action','action',['b64_encode','b64_decode','url_encode','url_decode','hash','uuid','random'],a);
+    if(a!=='uuid')f+=inp('field','field (empty = text)',c.field);
+    if(a==='random')f+=inp('from','min',c.from)+inp('to','max',c.to);
+    return f;
+  }
+  if(n.type==='stop')return '<div class="hint">النود دي بتوقف التشغيل هنا. أي نود بعدها بتتحسب «اتخطى».</div>';
+  if(n.type==='telegram'){
+    const a=c.action||'send_message';
+    let f=selF('action','action',['send_message','send_photo','get_updates'],a);
+    f+=inp('token','bot token',c.token);
+    if(a!=='get_updates')f+=inp('chat_id','chat id',c.chat_id);
+    if(a==='send_message')f+=area('text','text',c.text);
+    if(a==='send_photo')f+=inp('photo','photo URL',c.photo)+inp('text','caption',c.text);
+    return f;
+  }
+  if(n.type==='webhook_out')return selF('kind','service',['discord','slack'],c.kind)+inp('url','webhook URL',c.url)+area('text','text',c.text);
+  if(n.type==='sheets'){
+    const a=c.action||'read';
+    let f=selF('action','action',['read'],a);
+    f+=inp('sheet_id','spreadsheet id',c.sheet_id)+inp('range','range (Sheet1!A1:D10)',c.range);
+    if(a==='read')f+=inp('api_key','Google API key',c.api_key);
+    return f+'<div class="hint">الكتابة في الشيت محتاجة تسجيل دخول Google، مش API key.</div>';
+  }
+  if(n.type==='email'){
+    let f=selF('provider','provider',['resend','brevo'],c.provider);
+    f+=inp('api_key','API key',c.api_key)+inp('from','from',c.from)+inp('to','to',c.to)+inp('subject','subject',c.subject)+area('body','body (HTML)',c.body);
+    return f;
+  }
+  if(n.type==='whatsapp')return inp('token','Meta access token',c.token)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text);
+  return null;
+}
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
     const n=nodeById(S.sel); if(!n){box.innerHTML='<div class="hint">اختار نود.</div>';return;}
     const c=n.config||{};
     let fields='';
-    if(n.type==='trigger'){
+    const fam=familyFields(n);
+    if(fam!==null)fields=fam;
+    else if(n.type==='trigger'){
       const hook=S.wfToken?`<label>رابط التشغيل الخارجي (Webhook)</label>
         <div style="display:flex;gap:6px;align-items:center"><input id="f_hook" readonly value="${esc(FN+'/api/wf/hook/'+S.wfToken)}" style="flex:1;direction:ltr"><button class="btn" id="copy_hook" style="padding:6px 10px">نسخ</button></div>
         <div class="hint" style="margin-top:6px">أي POST على الرابط ده بيشغّل سير العمل ده، والبيانات اللي تيجي فيه بتبقى بيانات البداية.</div>
@@ -230,6 +345,7 @@ function renderProps(){
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div>${fields}${io}`;
+    box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;el.oninput=el.onchange=()=>{n.config[k]=el.value;renderNodes();if(el.tagName==='SELECT')render();};});
     const cp=$('#copy_hook');if(cp)cp.onclick=()=>{const v=$('#f_hook').value;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ رابط التشغيل');};
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
     bind('f_payload','payload');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');
