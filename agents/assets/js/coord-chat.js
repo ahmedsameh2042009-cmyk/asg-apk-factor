@@ -77,7 +77,18 @@
       pre.append(cd);
       host.append(pre);
       try { pre.scrollLeft = 0; } catch (e) {}
-      requestAnimationFrame(() => { try { pre.scrollLeft = 0; } catch (e) {} });
+      // السطر بيفضل سطر واحد (مفيش لف بيكسر السلاسل العربية)؛ لو فيه سكرول بنقولها بصراحة
+      requestAnimationFrame(() => {
+        try {
+          pre.scrollLeft = 0;
+          if (pre.scrollWidth > pre.clientWidth + 4){
+            const hint = document.createElement('div');
+            hint.className = 'codehint';
+            hint.textContent = '← اسحب جوه البلوك تشوف باقي السطر';
+            host.insertBefore(hint, pre.nextSibling);
+          }
+        } catch (e) {}
+      });
     };
     while ((m = re.exec(raw))){
       addProse(raw.slice(last, m.index));
