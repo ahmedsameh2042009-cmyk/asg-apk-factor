@@ -1,0 +1,162 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "1ae2da35a7b16f26a69adb6e064ae31103314cb2",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", system-ui, Tahoma, sans-serif"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(139, 69, 19) على خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 16px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "13 ليبل عربي"
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "controls_respond",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "signup_works",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "no_overflow_320",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_subject",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_substance",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "a11y_live",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "a11y_labels",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "timestamps",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "quota_chip",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "tabs_logout",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "stop_works",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "offline_banner",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "session_expiry",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "failed-signup"
+  ],
+  "started_at": "2026-12-09T01:42:34.047Z",
+  "page": "agents/chat/index.html",
+  "step": "signup",
+  "error": "page.waitForSelector: Timeout 40000ms exceeded.\nCall log:\n  - waiting for locator('#app:not(.hide)') to be visible\n",
+  "failed_check": null,
+  "finished_at": "2026-12-09T01:43:16.921Z"
+}
