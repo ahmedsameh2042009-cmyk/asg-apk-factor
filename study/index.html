@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مُذاكِر · ASG Study</title>
+<meta name="description" content="منصة مذاكرة ذكية لمنهج تالتة ثانوي أزهر علمي: شرح مبسّط، تلخيص، أسئلة مراجعة، وحل مسائل.">
+<meta name="theme-color" content="#0F5B41">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F5B41'/%3E%3Cpath d='M18 44V20h6l8 12 8-12h6v24h-6V31l-8 11-8-11v13z' fill='%23F6F1E7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://gsfopnsiyqiwthfvpbli.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101C17; --ink-2:#1B2C25; --paper:#F6F1E7; --card:#FFFCF5; --card-2:#FBF6EC;
+  --green:#0F5B41; --green-2:#157A57; --green-soft:#E3EDE5; --green-tint:#EEF4EF;
+  --amber:#C8792A; --amber-soft:#F6E8D6; --line:#E2D9C6; --line-2:#D6CBB4;
+  --muted:#6C7A72; --danger:#A33A2B;
+  --shadow:0 1px 2px rgba(16,28,23,.05), 0 8px 24px -12px rgba(16,28,23,.18);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 1px 1px, rgba(16,28,23,.045) 1px, transparent 0);
+  background-size:22px 22px;
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none !important}
+::selection{background:var(--amber-soft)}
+
+/* ---------------- auth ---------------- */
+#auth{min-height:100%; display:grid; grid-template-columns:1.05fr .95fr}
+.auth-brand{
+  position:relative; overflow:hidden; padding:48px 44px; color:#EFF5F0;
+  background:linear-gradient(155deg,#0B4432 0%,#0F5B41 46%,#0A3A2B 100%);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.auth-brand:before{
+  content:""; position:absolute; inset:-20% -30% auto auto; width:620px; height:620px;
+  background:radial-gradient(circle at 30% 30%, rgba(200,121,42,.42), transparent 62%);
+  filter:blur(6px); pointer-events:none;
+}
+.auth-brand:after{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.28;
+  background-image:linear-gradient(115deg, transparent 47%, rgba(246,241,231,.5) 47.4%, transparent 48%),
+    linear-gradient(65deg, transparent 63%, rgba(246,241,231,.35) 63.4%, transparent 64%);
+  background-size:190px 190px;
+}
+.brand-row{display:flex; align-items:center; gap:12px; position:relative; z-index:1}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--paper);display:grid;place-items:center;color:var(--green);font-weight:700;font-size:21px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.brand-name{font-size:19px;font-weight:700;letter-spacing:.2px}
+.brand-sub{font-size:12.5px;opacity:.72;margin-top:2px;letter-spacing:.4px}
+.auth-hero{position:relative; z-index:1; margin:56px 0 auto}
+.auth-hero h1{font-size:clamp(30px,3.4vw,44px); line-height:1.28; margin:0 0 16px; font-weight:700; letter-spacing:-.4px}
+.auth-hero h1 em{font-style:normal; color:#F3C68A}
+.auth-hero p{font-size:16px; line-height:1.85; color:#D6E6DA; max-width:44ch; margin:0}
+.auth-list{position:relative; z-index:1; display:grid; gap:12px; margin-top:34px; padding:0; list-style:none}
+.auth-list li{display:flex; gap:11px; align-items:flex-start; font-size:14.5px; color:#E4EFE6}
+.auth-list .dot{flex:0 0 auto; width:22px;height:22px;border-radius:8px;background:rgba(246,241,231,.14);display:grid;place-items:center;font-size:11px;color:#F3C68A;margin-top:1px}
+.auth-foot{position:relative; z-index:1; font-size:12.5px; color:#A9C4B3; display:flex; gap:8px; align-items:center}
+.auth-form-wrap{display:grid; place-items:center; padding:40px 28px}
+.auth-card{width:100%; max-width:400px}
+.auth-card h2{font-size:24px; margin:0 0 6px; letter-spacing:-.2px}
+.auth-card .lead{color:var(--muted); font-size:14px; margin:0 0 24px}
+.tabs{display:flex; gap:4px; background:var(--card-2); border:1px solid var(--line); padding:4px; border-radius:12px; margin-bottom:22px}
+.tabs button{flex:1; border:0; background:transparent; padding:9px 0; border-radius:9px; font-size:14px; font-weight:600; color:var(--muted); transition:.18s}
+.tabs button.on{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
+.field{margin-bottom:14px}
+.field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); margin-bottom:6px}
+.field input{
+  width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--line-2);
+  background:var(--card); font-size:15px; color:var(--ink); outline:none; transition:.15s;
+}
+.field input:focus{border-color:var(--green-2); box-shadow:0 0 0 3px rgba(21,122,87,.13)}
+.btn{
+  width:100%; padding:12.5px 18px; border:0; border-radius:11px; background:var(--green);
+  color:#F7FBF8; font-size:15px; font-weight:600; transition:.16s; box-shadow:0 10px 22px -14px rgba(15,91,65,.9);
+}
+.btn:hover{background:var(--green-2); transform:translateY(-1px)}
+.btn:disabled{opacity:.6; transform:none; cursor:default}
+.err{background:#FBEBE7; border:1px solid #EFC9BE; color:var(--danger); font-size:13px; padding:10px 12px; border-radius:10px; margin-bottom:14px; line-height:1.6}
+.fine{font-size:12px; color:var(--muted); text-align:center; margin-top:16px; line-height:1.7}
+
+/* ---------------- app shell ---------------- */
+#app{height:100%; display:grid; grid-template-columns:288px 1fr; overflow:hidden}
+aside{
+  background:var(--card); border-left:1px solid var(--line); display:flex; flex-direction:column;
+  min-height:0; position:relative; z-index:20;
+}
+.side-top{padding:18px 16px 12px}
+.side-brand{display:flex; align-items:center; gap:10px; margin-bottom:16px}
+.side-brand .logo{width:34px;height:34px;border-radius:10px;font-size:16px;background:var(--green);color:#F7FBF8}
+.side-brand b{font-size:16px; letter-spacing:-.2px}
+.side-brand span{display:block; font-size:10.5px; color:var(--muted); letter-spacing:.5px}
+.new-btn{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 14px; border-radius:11px; border:1px solid var(--green); background:var(--green);
+  color:#F7FBF8; font-size:14px; font-weight:600; transition:.16s;
+}
+.new-btn:hover{background:var(--green-2); border-color:var(--green-2)}
+.search{padding:12px 16px 6px}
+.search input{
+  width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card-2); font-size:13px; outline:none; color:var(--ink);
+}
+.search input:focus{border-color:var(--line-2); background:var(--card)}
+.chats{flex:1; overflow-y:auto; padding:6px 10px 10px; min-height:0}
+.chats-label{font-size:11px; color:var(--muted); font-weight:600; letter-spacing:.6px; padding:8px 8px 6px}
+.chat-item{
+  display:flex; align-items:center; gap:8px; padding:10px 10px; border-radius:10px; cursor:pointer;
+  font-size:13.5px; color:var(--ink-2); transition:.14s; position:relative; border:1px solid transparent;
+}
+.chat-item:hover{background:var(--card-2)}
+.chat-item.on{background:var(--green-tint); border-color:#CFE0D3; color:var(--green)}
+.chat-item .t{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500}
+.chat-item .acts{display:none; gap:2px}
+.chat-item:hover .acts{display:flex}
+.icon-btn{border:0; background:transparent; color:var(--muted); width:24px;height:24px; border-radius:7px; display:grid; place-items:center; padding:0}
+.icon-btn:hover{background:#EFE8DA; color:var(--ink)}
+.chat-item.on .icon-btn:hover{background:#DCE9DF}
+.side-foot{border-top:1px solid var(--line); padding:12px 14px; display:flex; align-items:center; gap:10px}
+.avatar{width:34px;height:34px;border-radius:11px;background:var(--amber-soft); color:#8A4E12; display:grid; place-items:center; font-weight:700; font-size:14px; flex:0 0 auto}
+.side-foot .u{flex:1; min-width:0}
+.side-foot .u b{display:block; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.side-foot .u span{font-size:11px; color:var(--muted); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+main{display:flex; flex-direction:column; min-width:0; min-height:0; position:relative}
+.topbar{
+  display:flex; align-items:center; gap:12px; padding:14px 22px; border-bottom:1px solid var(--line);
+  background:rgba(246,241,231,.86); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10;
+}
+.topbar h1{font-size:15.5px; margin:0; font-weight:600; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.chip-note{font-size:11.5px; color:var(--muted); border:1px solid var(--line); padding:4px 9px; border-radius:20px; white-space:nowrap}
+.menu-btn{display:none}
+
+.scroll{flex:1; overflow-y:auto; min-height:0; scroll-behavior:smooth}
+.thread{max-width:800px; margin:0 auto; padding:26px 22px 12px; display:flex; flex-direction:column; gap:18px}
+
+/* empty state */
+.empty{max-width:760px; margin:0 auto; padding:40px 22px 20px; text-align:center}
+.empty .kicker{display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--green); background:var(--green-tint); border:1px solid #D3E2D6; padding:5px 11px; border-radius:20px; margin-bottom:18px; font-weight:600}
+.empty h2{font-size:clamp(22px,2.6vw,30px); margin:0 0 10px; letter-spacing:-.3px}
+.empty p{color:var(--muted); font-size:14.5px; line-height:1.8; margin:0 auto; max-width:52ch}
+.sugs{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:26px; text-align:right}
+.sug{
+  border:1px solid var(--line); background:var(--card); border-radius:14px; padding:14px 15px;
+  text-align:right; transition:.16s; box-shadow:0 1px 0 rgba(16,28,23,.03);
+}
+.sug:hover{border-color:var(--line-2); transform:translateY(-2px); box-shadow:var(--shadow)}
+.sug b{display:block; font-size:13.5px; margin-bottom:5px}
+.sug span{font-size:12.5px; color:var(--muted); line-height:1.65}
+.sug .tag{font-size:10.5px; color:var(--amber); font-weight:700; letter-spacing:.3px}
+
+/* messages */
+.msg{display:flex; gap:10px; max-width:100%}
+.msg.user{justify-content:flex-start; flex-direction:row-reverse}
+.bubble-user{
+  background:var(--green); color:#F4FAF6; padding:12px 16px; border-radius:16px 16px 4px 16px;
+  font-size:14.5px; line-height:1.8; max-width:78%; white-space:pre-wrap; word-break:break-word;
+}
+.msg.ai{align-items:flex-start}
+.ai-mark{
+  flex:0 0 auto; width:30px;height:30px;border-radius:10px;background:var(--green-tint); color:var(--green);
+  display:grid; place-items:center; font-size:13px; font-weight:700; border:1px solid #D3E2D6; margin-top:2px;
+}
+.ai-body{
+  background:var(--card); border:1px solid var(--line); border-right:3px solid var(--green);
+  border-radius:4px 16px 16px 16px; padding:14px 18px; font-size:14.5px; line-height:1.95;
+  max-width:min(100%,660px); word-break:break-word; box-shadow:0 1px 0 rgba(16,28,23,.03);
+}
+.ai-body p{margin:0 0 10px}
+.ai-body p:last-child{margin-bottom:0}
+.ai-body strong{font-weight:700; color:var(--green)}
+.ai-body h3{font-size:14.5px; margin:14px 0 7px; color:var(--green)}
+.ai-body ul,.ai-body ol{margin:8px 0; padding-inline-start:20px}
+.ai-body li{margin:4px 0}
+.ai-body code{background:var(--card-2); border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12.5px; direction:ltr; display:inline-block}
+.ai-body .tbl{width:100%; border-collapse:collapse; margin:10px 0; font-size:13px}
+.ai-body .tbl td,.ai-body .tbl th{border:1px solid var(--line); padding:6px 9px; text-align:right}
+.ai-tools{display:flex; gap:6px; margin-top:8px; opacity:0; transition:.15s}
+.msg.ai:hover .ai-tools{opacity:1}
+.copy{border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:11.5px; padding:4px 9px; border-radius:8px}
+.copy:hover{color:var(--ink); border-color:var(--line-2)}
+.caret{display:inline-block; width:7px; height:16px; background:var(--green); vertical-align:-3px; animation:blink 1s steps(2) infinite; border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+.thinking{display:flex; gap:4px; align-items:center; padding:4px 0}
+.thinking i{width:6px;height:6px;border-radius:50%;background:var(--green-2);opacity:.35;animation:th 1.1s infinite}
+.thinking i:nth-child(2){animation-delay:.16s} .thinking i:nth-child(3){animation-delay:.32s}
+@keyframes th{0%,100%{opacity:.25; transform:translateY(0)}50%{opacity:1; transform:translateY(-3px)}}
+
+/* composer */
+.composer-wrap{padding:8px 22px 18px; background:linear-gradient(to top, var(--paper) 55%, rgba(246,241,231,0))}
+.composer{max-width:800px; margin:0 auto}
+.modes{display:flex; gap:7px; margin-bottom:9px; flex-wrap:wrap}
+.mode{
+  border:1px solid var(--line-2); background:var(--card); color:var(--ink-2); font-size:12.5px;
+  padding:7px 13px; border-radius:20px; transition:.15s; font-weight:500;
+}
+.mode:hover{border-color:var(--green-2); color:var(--green)}
+.mode.on{background:var(--green); border-color:var(--green); color:#F6FBF7}
+.box{
+  display:flex; align-items:flex-end; gap:10px; background:var(--card); border:1px solid var(--line-2);
+  border-radius:18px; padding:10px 12px; box-shadow:var(--shadow); transition:.16s;
+}
+.box:focus-within{border-color:var(--green-2); box-shadow:0 0 0 3px rgba(21,122,87,.1), var(--shadow)}
+.box textarea{
+  flex:1; border:0; background:transparent; resize:none; outline:none; font-size:14.5px; line-height:1.7;
+  max-height:170px; min-height:26px; padding:4px 2px; color:var(--ink);
+}
+.send{
+  flex:0 0 auto; width:38px;height:38px; border-radius:12px; border:0; background:var(--green); color:#F7FBF8;
+  display:grid; place-items:center; transition:.16s;
+}
+.send:hover{background:var(--green-2)}
+.send:disabled{background:#C9D3CB; cursor:default}
+.hint{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:8px; padding:0 4px}
+
+/* mobile */
+.scrim{display:none}
+@media (max-width:900px){
+  #auth{grid-template-columns:1fr}
+  .auth-brand{padding:30px 24px 26px}
+  .auth-hero{margin:26px 0 18px}
+  .auth-list{display:none}
+  .auth-foot{display:none}
+  .auth-form-wrap{padding:26px 20px 40px}
+  #app{grid-template-columns:1fr}
+  aside{position:fixed; inset:0 auto 0 0; width:min(84vw,300px); transform:translateX(-102%); transition:transform .22s ease; box-shadow:0 0 60px rgba(0,0,0,.18)}
+  body.nav-open aside{transform:none}
+  body.nav-open .scrim{display:block; position:fixed; inset:0; background:rgba(16,28,23,.35); z-index:15}
+  .menu-btn{display:grid; place-items:center; width:34px;height:34px;border-radius:10px;border:1px solid var(--line); background:var(--card); color:var(--ink)}
+  .topbar{padding:11px 14px}
+  .thread{padding:18px 14px 8px; gap:14px}
+  .bubble-user{max-width:88%}
+  .ai-body{max-width:100%; padding:12px 14px; font-size:14px}
+  .sugs{grid-template-columns:1fr}
+  .composer-wrap{padding:6px 12px 12px}
+  .empty{padding:26px 16px 10px}
+  .empty h2{font-size:21px}
+}
+.toast{
+  position:fixed; inset-inline:0; bottom:24px; margin:auto; width:max-content; max-width:88vw;
+  background:var(--ink); color:#F6F1E7; font-size:13px; padding:10px 16px; border-radius:11px;
+  opacity:0; transform:translateY(8px); transition:.2s; z-index:60; pointer-events:none; line-height:1.6;
+}
+.toast.show{opacity:1; transform:none}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<section id="auth">
+  <div class="auth-brand">
+    <div class="brand-row">
+      <div class="logo">م</div>
+      <div>
+        <div class="brand-name">مُذاكِر</div>
+        <div class="brand-sub">ASG STUDY</div>
+      </div>
+    </div>
+    <div class="auth-hero">
+      <h1>مذاكرتك مع مدرّس<br>فاهم <em>منهج الأزهر</em> مش بس بيحفظ.</h1>
+      <p>اسأل في أي درس في تالتة ثانوي أزهر علمي، وخُد شرح مبسّط، تلخيص، أو أسئلة مراجعة على مقاس المنهج. محادثاتك محفوظة وترجع لها في أي وقت.</p>
+      <ul class="auth-list">
+        <li><span class="dot">١</span><span>شرح خطوة بخطوة في الكيمياء والفيزياء والرياضيات والأحياء.</span></li>
+        <li><span class="dot">٢</span><span>بلاغة ونحو وتفسير وفقه شافعي، بمثال وشاهد من المنهج.</span></li>
+        <li><span class="dot">٣</span><span>تلخيص قبل الامتحان، وأسئلة متدرجة تصحّح لك إجاباتك.</span></li>
+      </ul>
+    </div>
+    <div class="auth-foot"><span>مجاني بالكامل</span> · <span>من غير كارت بنك</span> · <span>من ASG</span></div>
+  </div>
+
+  <div class="auth-form-wrap">
+    <div class="auth-card">
+      <h2 id="authTitle">ادخل على حسابك</h2>
+      <p class="lead" id="authLead">محادثاتك ومذكرتك محفوظة على حسابك.</p>
+      <div class="tabs">
+        <button id="tabLogin" class="on" type="button">دخول</button>
+        <button id="tabSignup" type="button">حساب جديد</button>
+      </div>
+      <div id="authErr" class="err hidden"></div>
+      <form id="authForm" autocomplete="on">
+        <div class="field">
+          <label for="email">الإيميل</label>
+          <input id="email" type="email" inputmode="email" placeholder="name@example.com" required>
+        </div>
+        <div class="field hidden" id="userField">
+          <label for="username">اسمك</label>
+          <input id="username" type="text" placeholder="اسمك اللي هيظهر في المنصة">
+        </div>
+        <div class="field">
+          <label for="password">الباسورد</label>
+          <input id="password" type="password" placeholder="٦ حروف على الأقل" required>
+        </div>
+        <button class="btn" id="authBtn" type="submit">دخول</button>
+      </form>
+      <p class="fine">بالمتابعة إنت بتوافق على إن المنصة للاستخدام الدراسي.<br>مفتاح الموديل محفوظ على السيرفر ومش بيتبعت للمتصفح.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="app" class="hidden">
+  <div class="scrim" id="scrim"></div>
+  <aside>
+    <div class="side-top">
+      <div class="side-brand">
+        <div class="logo">م</div>
+        <div>
+          <b>مُذاكِر</b>
+          <span>ASG STUDY</span>
+        </div>
+      </div>
+      <button class="new-btn" id="newChat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        محادثة جديدة
+      </button>
+    </div>
+    <div class="search"><input id="chatSearch" type="search" placeholder="دوّر على محادثة…"></div>
+    <div class="chats" id="chatList"></div>
+    <div class="side-foot">
+      <div class="avatar" id="avatar">أ</div>
+      <div class="u">
+        <b id="userName">—</b>
+        <span id="userMail">—</span>
+      </div>
+      <button class="icon-btn" id="logout" title="خروج">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1 id="chatTitle">محادثة جديدة</h1>
+      <span class="chip-note" id="quota">—</span>
+    </div>
+
+    <div class="scroll" id="scroll">
+      <div class="empty" id="empty">
+        <span class="kicker">منهج تالتة ثانوي · أزهر علمي</span>
+        <h2 id="greet">أهلاً، تحب نبدأ بإيه؟</h2>
+        <p>اكتب الدرس أو المسألة اللي واقفة معاك، أو اختار من دول. كل شرح بيتقسم لخطوات وبينتهي بسؤال يتأكد إنك فهمت.</p>
+        <div class="sugs" id="sugs">
+          <button class="sug" data-mode="explain" data-text="اشرح لي درس البلاغة: التشبيه وأركانه، بأمثلة من المنهج.">
+            <span class="tag">بلاغة</span><b>التشبيه وأركانه</b><span>شرح مبسّط + أمثلة وشاهد من المنهج.</span>
+          </button>
+          <button class="sug" data-mode="solve" data-text="مسألة فيزياء: مقاومة 10 أوم وجهد 5 فولت، احسب شدة التيار والقدرة المستهلكة، واشرح كل خطوة.">
+            <span class="tag">فيزياء</span><b>قانون أوم والقدرة</b><span>حل بالخطوات والقانون قبل التعويض.</span>
+          </button>
+          <button class="sug" data-mode="quiz" data-text="اعمل لي 5 أسئلة مراجعة على النحو: الممنوع من الصرف، ومستوى صعب في الآخر.">
+            <span class="tag">نحو</span><b>الممنوع من الصرف</b><span>٥ أسئلة متدرجة تصحّح لي إجاباتي.</span>
+          </button>
+          <button class="sug" data-mode="summarize" data-text="لخّص لي الباب الثاني كيمياء (الاتزان الكيميائي) في نقاط سريعة قبل الامتحان.">
+            <span class="tag">كيمياء</span><b>تلخيص الاتزان</b><span>نقاط مركّزة وأهم التعريفات.</span>
+          </button>
+        </div>
+      </div>
+      <div class="thread" id="thread"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="modes" id="modes">
+          <button class="mode on" data-mode="explain">شرح مبسّط</button>
+          <button class="mode" data-mode="summarize">تلخيص</button>
+          <button class="mode" data-mode="quiz">أسئلة مراجعة</button>
+          <button class="mode" data-mode="solve">حل مسألة</button>
+        </div>
+        <div class="box">
+          <textarea id="input" rows="1" placeholder="اكتب سؤالك… مثلاً: اشرح لي درس التشبيه"></textarea>
+          <button class="send" id="send" title="إرسال">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L4 4l3 8-3 8z"/></svg>
+          </button>
+        </div>
+        <div class="hint"><span>Enter للإرسال · Shift+Enter سطر جديد</span><span id="hintMode">شرح مبسّط</span></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/study";
+  var $ = function(s){ return document.querySelector(s); };
+  var token = localStorage.getItem("st_token") || "";
+  var state = { user:null, chats:[], chatId:null, mode:"explain", sending:false, cap:80, used:0, filter:"" };
+
+  function toast(msg){
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+  function api(action, body, opts){
+    opts = opts || {};
+    var headers = { "Content-Type":"application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    return fetch(API + "?action=" + action, {
+      method: "POST", headers: headers, body: JSON.stringify(body || {})
+    }).then(function(r){
+      return r.json().then(function(j){
+        if (!r.ok) { var e = new Error(j.error || ("خطأ " + r.status)); e.status = r.status; e.payload = j; throw e; }
+        return j;
+      });
+    });
+  }
+
+  /* ---------- auth ---------- */
+  var authMode = "login";
+  function setAuthMode(m){
+    authMode = m;
+    $("#tabLogin").classList.toggle("on", m === "login");
+    $("#tabSignup").classList.toggle("on", m === "signup");
+    $("#userField").classList.toggle("hidden", m === "login");
+    $("#authTitle").textContent = m === "login" ? "ادخل على حسابك" : "اعمل حسابك في دقيقة";
+    $("#authLead").textContent = m === "login" ? "محادثاتك ومذكرتك محفوظة على حسابك." : "الإيميل والباسورد وبس. من غير كارت بنك.";
+    $("#authBtn").textContent = m === "login" ? "دخول" : "إنشاء الحساب";
+    $("#authErr").classList.add("hidden");
+  }
+  $("#tabLogin").onclick = function(){ setAuthMode("login"); };
+  $("#tabSignup").onclick = function(){ setAuthMode("signup"); };
+
+  $("#authForm").onsubmit = function(ev){
+    ev.preventDefault();
+    var email = $("#email").value.trim(), pass = $("#password").value;
+    var body = { email: email, password: pass };
+    if (authMode === "signup") body.username = $("#username").value.trim();
+    var btn = $("#authBtn"); btn.disabled = true; btn.textContent = "لحظة…";
+    api(authMode, body).then(function(j){
+      token = j.token; localStorage.setItem("st_token", token);
+      state.user = j.user; state.cap = j.cap; state.used = j.used;
+      start();
+    }).catch(function(e){
+      var box = $("#authErr"); box.textContent = e.message; box.classList.remove("hidden");
+    }).then(function(){ btn.disabled = false; setAuthMode(authMode); });
+  };
+
+  /* ---------- boot ---------- */
+  function start(){
+    $("#auth").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    $("#userName").textContent = state.user.username;
+    $("#userMail").textContent = state.user.email;
+    $("#avatar").textContent = (state.user.username || "أ").trim().charAt(0);
+    $("#greet").textContent = "أهلاً " + state.user.username + "، تحب نبدأ بإيه؟";
+    renderQuota();
+    loadChats().then(function(){
+      if (state.chats.length) openChat(state.chats[0].id);
+    });
+  }
+  function renderQuota(){
+    var left = Math.max(0, state.cap - state.used);
+    $("#quota").textContent = "فاضل " + left + " رسالة النهاردة";
+  }
+
+  function loadChats(){
+    return api("chats", {}).then(function(j){ state.chats = j.chats || []; renderChats(); });
+  }
+  function renderChats(){
+    var box = $("#chatList"); box.innerHTML = "";
+    var list = state.chats.filter(function(c){
+      return !state.filter || (c.title || "").indexOf(state.filter) > -1;
+    });
+    if (!list.length){
+      var d = document.createElement("div");
+      d.className = "chats-label";
+      d.textContent = state.filter ? "مفيش نتايج" : "لسه مفيش محادثات";
+      box.appendChild(d); return;
+    }
+    var label = document.createElement("div");
+    label.className = "chats-label"; label.textContent = "محادثاتك (" + list.length + ")";
+    box.appendChild(label);
+    list.forEach(function(c){
+      var row = document.createElement("div");
+      row.className = "chat-item" + (c.id === state.chatId ? " on" : "");
+      row.dataset.id = c.id;
+      var t = document.createElement("div"); t.className = "t"; t.textContent = c.title || "محادثة جديدة";
+      var acts = document.createElement("div"); acts.className = "acts";
+      var ren = document.createElement("button"); ren.className = "icon-btn"; ren.title = "تغيير الاسم";
+      ren.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+      var del = document.createElement("button"); del.className = "icon-btn"; del.title = "حذف";
+      del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+      ren.onclick = function(ev){ ev.stopPropagation(); renameChat(c); };
+      del.onclick = function(ev){ ev.stopPropagation(); deleteChat(c); };
+      acts.appendChild(ren); acts.appendChild(del);
+      row.appendChild(t); row.appendChild(acts);
+      row.onclick = function(){ openChat(c.id); };
+      box.appendChild(row);
+    });
+  }
+  function renameChat(c){
+    var name = prompt("اسم المحادثة:", c.title || "");
+    if (!name) return;
+    api("chats", { op:"rename", id:c.id, title:name }).then(function(){
+      c.title = name; renderChats(); if (c.id === state.chatId) $("#chatTitle").textContent = name;
+    }).catch(function(e){ toast(e.message); });
+  }
+  function deleteChat(c){
+    if (!confirm("تحذف المحادثة دي؟")) return;
+    api("chats", { op:"delete", id:c.id }).then(function(){
+      state.chats = state.chats.filter(function(x){ return x.id !== c.id; });
+      if (state.chatId === c.id){ state.chatId = null; clearThread(); }
+      renderChats();
+    }).catch(function(e){ toast(e.message); });
+  }
+
+  /* ---------- thread ---------- */
+  function clearThread(){
+    $("#thread").innerHTML = ""; $("#empty").classList.remove("hidden");
+    $("#chatTitle").textContent = "محادثة جديدة";
+  }
+  function openChat(id){
+    state.chatId = id;
+    document.body.classList.remove("nav-open");
+    renderChats();
+    api("chats", { op:"messages", id:id }).then(function(j){
+      $("#chatTitle").textContent = j.chat.title || "محادثة جديدة";
+      setMode(j.chat.mode || "explain", true);
+      var th = $("#thread"); th.innerHTML = "";
+      (j.messages || []).forEach(function(m){ addMsg(m.role, m.content); });
+      $("#empty").classList.toggle("hidden", (j.messages || []).length > 0);
+      scrollBottom(true);
+    }).catch(function(e){ toast(e.message); });
+  }
+  function scrollBottom(instant){
+    var s = $("#scroll");
+    if (instant) s.scrollTop = s.scrollHeight;
+    else s.scrollTo({ top: s.scrollHeight, behavior: "smooth" });
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function md(text){
+    var out = esc(text);
+    out = out.replace(/```([\s\S]*?)```/g, function(_, code){
+      return '<pre style="background:#FBF6EC;border:1px solid #E2D9C6;border-radius:10px;padding:10px;overflow:auto;direction:ltr;text-align:left"><code style="border:0;background:none;padding:0">' + code.trim() + "</code></pre>";
+    });
+    out = out.replace(/^### (.+)$/gm, "<h3>$1</h3>").replace(/^## (.+)$/gm, "<h3>$1</h3>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    var blocks = out.split(/\n{2,}/).map(function(chunk){
+      if (/^\s*<h3|^\s*<pre/.test(chunk)) return chunk;
+      var lines = chunk.split("\n");
+      var html = "", list = null;
+      lines.forEach(function(line){
+        var m;
+        if ((m = line.match(/^\s*[-*•]\s+(.*)$/))){
+          if (!list || list.tag !== "ul"){ if (list) html += "</" + list.tag + ">"; html += "<ul>"; list = { tag:"ul" }; }
+          html += "<li>" + m[1] + "</li>";
+        } else if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))){
+          if (!list || list.tag !== "ol"){ if (list) html += "</" + list.tag + ">"; html += "<ol>"; list = { tag:"ol" }; }
+          html += "<li>" + m[1] + "</li>";
+        } else {
+          if (list){ html += "</" + list.tag + ">"; list = null; }
+          html += (line.trim() ? "<p>" + line + "</p>" : "");
+        }
+      });
+      if (list) html += "</" + list.tag + ">";
+      return html;
+    }).join("");
+    return blocks;
+  }
+  function addMsg(role, text){
+    var wrap = document.createElement("div");
+    wrap.className = "msg " + (role === "user" ? "user" : "ai");
+    if (role === "user"){
+      var b = document.createElement("div");
+      b.className = "bubble-user"; b.textContent = text;
+      wrap.appendChild(b);
+    } else {
+      var mark = document.createElement("div"); mark.className = "ai-mark"; mark.textContent = "م";
+      var col = document.createElement("div");
+      var body = document.createElement("div"); body.className = "ai-body"; body.innerHTML = md(text);
+      var tools = document.createElement("div"); tools.className = "ai-tools";
+      var cp = document.createElement("button"); cp.className = "copy"; cp.textContent = "نسخ";
+      cp.onclick = function(){
+        navigator.clipboard.writeText(text).then(function(){ cp.textContent = "اتنسخ ✓"; setTimeout(function(){ cp.textContent = "نسخ"; }, 1600); });
+      };
+      tools.appendChild(cp);
+      col.appendChild(body); col.appendChild(tools);
+      wrap.appendChild(mark); wrap.appendChild(col);
+    }
+    $("#thread").appendChild(wrap);
+    return wrap;
+  }
+
+  /* ---------- modes ---------- */
+  function setMode(mode, silent){
+    state.mode = mode;
+    document.querySelectorAll(".mode").forEach(function(b){
+      b.classList.toggle("on", b.dataset.mode === mode);
+    });
+    var names = { explain:"شرح مبسّط", summarize:"تلخيص", quiz:"أسئلة مراجعة", solve:"حل مسألة" };
+    $("#hintMode").textContent = names[mode] || "شرح مبسّط";
+    if (!silent && state.chatId) api("chats", { op:"rename", id:state.chatId, title:(state.chats.find(function(c){return c.id===state.chatId;})||{}).title || "محادثة جديدة" }).catch(function(){});
+  }
+  $("#modes").onclick = function(ev){
+    var b = ev.target.closest(".mode"); if (!b) return;
+    setMode(b.dataset.mode);
+  };
+
+  /* ---------- send ---------- */
+  var input = $("#input");
+  function autoGrow(){
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 170) + "px";
+  }
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); send(); }
+  });
+  $("#send").onclick = send;
+
+  function ensureChat(){
+    if (state.chatId) return Promise.resolve(state.chatId);
+    return api("chats", { op:"create", mode: state.mode }).then(function(j){
+      state.chatId = j.chat.id;
+      state.chats.unshift(j.chat);
+      renderChats();
+      $("#chatTitle").textContent = "محادثة جديدة";
+      return j.chat.id;
+    });
+  }
+
+  function send(){
+    if (state.sending) return;
+    var text = input.value.trim();
+    if (!text) return;
+    state.sending = true; $("#send").disabled = true;
+    $("#empty").classList.add("hidden");
+
+    ensureChat().then(function(chatId){
+      addMsg("user", text);
+      input.value = ""; autoGrow();
+      scrollBottom();
+
+      var ai = addMsg("ai", "");
+      var body = ai.querySelector(".ai-body");
+      body.innerHTML = '<div class="thinking"><i></i><i></i><i></i></div>';
+      var acc = "", started = false;
+
+      var headers = { "Content-Type":"application/json", Authorization: "Bearer " + token };
+      return fetch(API + "?action=send", {
+        method: "POST", headers: headers,
+        body: JSON.stringify({ chat_id: chatId, text: text, mode: state.mode })
+      }).then(function(res){
+        if (!res.ok){
+          return res.json().catch(function(){ return {}; }).then(function(j){
+            body.innerHTML = '<p style="color:#A33A2B">' + esc(j.error || "حصل خطأ، جرب تاني.") + "</p>";
+            if (j.cap) { state.cap = j.cap; state.used = j.cap; renderQuota(); }
+            throw new Error(j.error || "error");
+          });
+        }
+        var reader = res.body.getReader();
+        var dec = new TextDecoder();
+        var buf = "";
+        function pump(){
+          return reader.read().then(function(r){
+            if (r.done){ finish(); return; }
+            buf += dec.decode(r.value, { stream: true });
+            var parts = buf.split("\n\n");
+            buf = parts.pop();
+            parts.forEach(function(part){
+              part.split("\n").forEach(function(line){
+                if (line.indexOf("data:") !== 0) return;
+                var payload = line.slice(5).trim();
+                if (!payload) return;
+                var o; try { o = JSON.parse(payload); } catch(e){ return; }
+                if (o.t){
+                  acc += o.t;
+                  if (!started){ started = true; body.innerHTML = ""; }
+                  body.innerHTML = md(acc) + '<span class="caret"></span>';
+                  scrollBottom();
+                }
+                if (o.err){ toast(o.err); }
+                if (o.done){
+                  if (typeof o.used === "number"){ state.used = o.used; state.cap = o.cap || state.cap; renderQuota(); }
+                }
+              });
+            });
+            return pump();
+          });
+        }
+        return pump();
+      }).then(finish).catch(function(e){
+        if (e && e.message && e.message !== "error") toast(e.message);
+        finish();
+      });
+    }).catch(function(e){
+      toast(e.message || "مشكلة في الاتصال");
+      state.sending = false; $("#send").disabled = false;
+    });
+
+    function finish(){
+      var last = $("#thread").lastElementChild;
+      if (last){
+        var b = last.querySelector(".ai-body");
+        if (b){
+          if (acc && acc.trim()){ b.innerHTML = md(acc); }
+          else if (b.querySelector(".thinking")){ b.innerHTML = '<p style="color:#6C7A72">مفيش رد وصل. جرب تبعت تاني.</p>'; }
+        }
+      }
+      state.sending = false; $("#send").disabled = false;
+      input.focus();
+      scrollBottom();
+      if (acc && acc.trim()){
+        api("chats", {}).then(function(j){ state.chats = j.chats || []; renderChats();
+          var cur = state.chats.find(function(c){ return c.id === state.chatId; });
+          if (cur) $("#chatTitle").textContent = cur.title;
+        }).catch(function(){});
+      }
+    }
+  }
+
+  /* ---------- nav / misc ---------- */
+  $("#newChat").onclick = function(){
+    api("chats", { op:"create", mode: state.mode }).then(function(j){
+      state.chats.unshift(j.chat);
+      state.chatId = j.chat.id;
+      renderChats(); clearThread(); renderChats();
+      document.body.classList.remove("nav-open");
+      $("#empty").classList.remove("hidden");
+      input.focus();
+    }).catch(function(e){ toast(e.message); });
+  };
+  $("#logout").onclick = function(){
+    api("logout", {}).catch(function(){}).then(function(){
+      token = ""; localStorage.removeItem("st_token");
+      state = { user:null, chats:[], chatId:null, mode:"explain", sending:false, cap:80, used:0, filter:"" };
+      $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden");
+      $("#password").value = "";
+    });
+  };
+  $("#chatSearch").oninput = function(ev){ state.filter = ev.target.value.trim(); renderChats(); };
+  $("#menuBtn").onclick = function(){ document.body.classList.add("nav-open"); };
+  $("#scrim").onclick = function(){ document.body.classList.remove("nav-open"); };
+  $("#sugs").onclick = function(ev){
+    var b = ev.target.closest(".sug"); if (!b) return;
+    setMode(b.dataset.mode);
+    input.value = b.dataset.text; autoGrow(); send();
+  };
+
+  /* ---------- init ---------- */
+  if (token){
+    api("me", {}).then(function(j){
+      state.user = j.user; state.cap = j.cap; state.used = j.used; start();
+    }).catch(function(){ token = ""; localStorage.removeItem("st_token"); });
+  }
+})();
+</script>
+</body>
+</html>
