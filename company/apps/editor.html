@@ -35,6 +35,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .node.running{border-color:var(--amber);box-shadow:0 0 0 2px #f6ad5544}
 .node.done{border-color:var(--green)}
 .node.failed{border-color:var(--red)}
+.node.skipped{opacity:.5;border-style:dashed}
 .node header{display:flex;align-items:center;gap:7px;height:38px;padding:0 10px;cursor:move;border-bottom:1px solid var(--line);overflow:hidden}
 .node header b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node .kind{font-size:9px;color:#8fa0ba;direction:ltr;border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;display:inline-block}
@@ -134,7 +135,7 @@ function renderNodes(){
     const el=document.createElement('div');
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
-    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':'';
+    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':'';
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
@@ -214,8 +215,8 @@ function runLog(){
   const ids=Object.keys(S.lastRun);
   const rows=S.nodes.map(n=>{
     const r=S.lastRun[n.id];
-    const st=r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—';
-    const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':'#7b8aa3';
+    const st=n.status==='skipped'?'اتخطى':(r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—');
+    const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':n.status==='skipped'?'#9aa7bd':'#7b8aa3';
     return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #232c3d;font-size:12px">
       <span style="width:7px;height:7px;border-radius:2px;background:${NODES[n.type].color}"></span>
       <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.name}</span>
