@@ -111,7 +111,12 @@ const av = (id, cls='') => `<span class="av ${cls}" style="background:${EMPC[id]
 const lat = (ms) => ms==null ? '' : `<span class="tiny muted">${(ms/1000).toFixed(1)} ث</span>`;
 
 async function api(path, opts={}) {
-  const r = await fetch(FN + path, { ...opts, headers: { 'content-type':'application/json', 'x-key': KEY, ...(opts.headers||{}) } });
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), 150000);
+  let r;
+  try { r = await fetch(FN + path, { ...opts, signal: ctl.signal, headers: { 'content-type':'application/json', 'x-key': KEY, ...(opts.headers||{}) } }); }
+  catch(e) { throw new Error('الطلب اتأخر واتقطع قبل ما يرجع'); }
+  finally { clearTimeout(timer); }
   if (r.status === 401) { localStorage.removeItem('asg_key'); KEY=''; renderLogin(); throw new Error('unauthorized'); }
   return r.json();
 }
@@ -224,7 +229,8 @@ async function viewRoom(room){
       th.querySelectorAll('.bub.sys').forEach(x=>x.closest('.msg').remove());
       (r.replies||[]).forEach(m=>th.insertAdjacentHTML('beforeend', msgHTML(m)));
       th.scrollTop = th.scrollHeight;
-    } catch(e){ th.insertAdjacentHTML('beforeend', `<div class="msg f"><div class="bub sys">حصل خطأ: ${esc(e.message)}</div></div>`); }
+    } catch(e){ th.querySelectorAll('.bub.sys').forEach(x=>x.closest('.msg').remove());
+      th.insertAdjacentHTML('beforeend', `<div class="msg f"><div class="bub sys">وقفت عند خطوة: الرد — السبب: ${esc(e.message)} — اللي يفكّها: ابعت تاني</div></div>`); }
     $('#send').disabled = false;
     loadState();
   };
