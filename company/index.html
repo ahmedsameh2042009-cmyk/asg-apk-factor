@@ -278,10 +278,11 @@ function viewReview(){
         <p class="tiny muted" style="margin-bottom:10px">${esc(r.body||'')}</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
           ${shots.map(s=>`<div><div class="frame">${s.kind==='capture'
-            ? `<img src="${esc(s.url)}" alt=""><span class="badge">صورة متاخدة من الشغل</span>`
+            ? `<img src="${esc(s.url)}" alt=""><span class="badge">صورة متاخدة — خطوة برّه التطبيق</span>`
             : `<iframe src="${esc(s.url)}" loading="lazy"></iframe><span class="badge">معاينة حية</span>`}</div>
             <div class="tiny muted" style="margin-top:4px">${esc(s.label||'')} · <a href="${esc(s.url)}" target="_blank">افتح كامل</a></div></div>`).join('')}
         </div>
+        <div class="tiny muted" style="margin-bottom:8px">الصور بتتاخد بخطوة يدوية برّه التطبيق (المتصفح مش جوه الدالة)، والمعاينة حية من لينك الموقع.</div>
         ${(r.notes||[]).length?`<div class="tiny muted" style="margin-bottom:8px"><b style="color:var(--sand)">ملاحظات مازن ويوسف:</b><ul style="padding-inline-start:18px">${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
         ${r.status==='pending'?`
           <input type="text" id="note-${r.id}" placeholder="سبب الرفض أو ملاحظة (اختياري)" style="margin-bottom:8px">
