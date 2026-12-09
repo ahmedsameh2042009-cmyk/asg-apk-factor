@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASG — مكتب الشركة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d1512;--ink2:#15221d;--ink3:#1d2f28;--sand:#efe6d2;--sand2:#d9cdb2;--line:#2c4238;
+--saf:#e9a23b;--clay:#d9623b;--teal:#2a9d8f;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--sand);font-family:Tajawal,system-ui,sans-serif;font-size:15px;line-height:1.7;direction:rtl;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.kufi{font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;line-height:1.3}
+a{color:var(--saf);text-decoration:none}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.04;background-image:radial-gradient(var(--sand) 1px,transparent 1px);background-size:5px 5px;z-index:0}
+nav{min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 18px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--ink);z-index:20;flex-wrap:wrap}
+.logo{font-family:'Reem Kufi';font-size:20px;white-space:nowrap}.logo b{color:var(--saf)}
+.navsub{font-size:12px;color:var(--sand2);border-right:1px solid var(--line);padding-right:12px}
+.spacer{flex:1}
+.chip{border:2px solid var(--line);border-radius:999px;padding:4px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;color:var(--sand);white-space:nowrap;cursor:pointer;background:none;font-family:inherit}
+.chip.on{border-color:var(--sand);background:var(--ink3);box-shadow:3px 3px 0 var(--sand)}
+.chip.sm{font-size:11.5px;padding:2px 10px;font-weight:500}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.d-working{background:var(--saf);box-shadow:0 0 0 3px #e9a23b22}
+.d-done{background:var(--teal)}.d-stopped{background:var(--clay)}.d-idle{background:var(--sand2);opacity:.5}
+.btn{border:2px solid var(--sand);background:var(--saf);color:#1a1205;font-weight:700;padding:7px 16px;border-radius:10px;box-shadow:3px 3px 0 var(--sand);font-size:14px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-family:inherit;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--sand)}
+.btn.clay{background:var(--clay);color:#fff5ee}
+.btn.teal{background:var(--teal);color:#06211d}
+.btn.sm{padding:4px 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--sand)}
+.btn:disabled{opacity:.5;cursor:default}
+.card{border:2px solid var(--sand);border-radius:var(--r);background:var(--ink2);box-shadow:5px 5px 0 var(--sand);position:relative;overflow:hidden}
+.card.line{border-color:var(--line);box-shadow:5px 5px 0 var(--line)}
+.card.flat{border-color:var(--line);box-shadow:none}
+.card .hd{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:2px solid var(--line)}
+.card .hd h3{font-size:16px}.card .hd .sub{font-size:11.5px;color:var(--sand2)}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-family:'Reem Kufi';font-size:16px;color:#12201a;border:2px solid var(--sand);background:var(--saf)}
+.av.xs{width:26px;height:26px;border-radius:8px;font-size:12px;border-width:1.5px}
+.muted{color:var(--sand2)}.tiny{font-size:11.5px}.lbl{font-size:11px;color:var(--sand2)}
+.tag{font-size:10.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);color:var(--sand2);white-space:nowrap}
+.tag.ok{color:#8fdccf;border-color:#2a9d8f66;background:#2a9d8f1a}
+.tag.warn{color:#f3c88b;border-color:#e9a23b66;background:#e9a23b1a}
+.tag.bad{color:#f0a68f;border-color:#d9623b66;background:#d9623b1a}
+main{padding:16px 18px 60px;max-width:1500px;margin:0 auto;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #2c423855;font-size:13px}
+.kv:last-child{border:0}.kv .v{color:var(--sand2);text-align:left;max-width:62%}
+.thread{display:flex;flex-direction:column;gap:9px;padding:12px 14px;max-height:56vh;overflow:auto}
+.msg{display:flex;flex-direction:column;gap:3px;max-width:88%}
+.msg.u{align-self:flex-start}.msg.f{align-self:flex-end}
+.bub{padding:8px 12px;border-radius:11px;border:2px solid var(--line);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.bub.u{background:var(--saf);color:#1a1205;border-color:var(--sand)}
+.bub.f{background:var(--ink2)}.bub.sys{background:var(--ink3);font-size:12px;color:var(--sand2)}
+.who{font-family:'Reem Kufi';font-size:11.5px;opacity:.85;margin-bottom:2px}
+.to{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--sand2);flex-wrap:wrap}
+.to b{background:#e9a23b22;border:1px solid #e9a23b66;color:#f3c88b;border-radius:5px;padding:0 6px;font-weight:500}
+.seen{font-size:10px;color:#7d8f85}
+.handoff{align-self:center;font-size:11px;color:var(--sand2);border:2px dashed var(--line);border-radius:999px;padding:3px 13px}
+.handoff b{color:var(--sand)}
+.compose{padding:10px 14px 14px;border-top:2px solid var(--line);display:flex;gap:8px;align-items:flex-end}
+textarea,input[type=text],input[type=email]{width:100%;background:var(--ink);border:2px solid var(--line);border-radius:11px;padding:9px 12px;color:var(--sand);font-family:inherit;font-size:14px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--saf)}
+.hint{font-size:10.5px;color:var(--sand2);margin-top:6px}
+.hint b{color:var(--saf);font-weight:400}
+.row{display:flex;align-items:center;gap:9px;font-size:13px;padding:7px 0;border-bottom:1px dashed #2c423855}
+.row:last-child{border:0}.row .g{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame{width:100%;aspect-ratio:16/10;border:2px solid var(--line);border-radius:10px;background:#0a0f0d;overflow:hidden;position:relative}
+.frame iframe{width:200%;height:200%;border:0;transform:scale(.5);transform-origin:top right;background:#fff}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:top}
+.badge{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 8px;border-radius:6px;background:#0d1512cc;border:1px solid var(--line)}
+.sec{display:flex;align-items:center;gap:10px;margin:18px 0 10px}
+.sec h2{font-size:17px}.sec .line{flex:1;height:2px;background:var(--line)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--sand2);font-size:13px}
+.login{max-width:420px;margin:12vh auto;padding:0 18px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.step.ok{border-color:#2a9d8f55}.step.bad{border-color:#d9623b66}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:embed;font-size:11.5px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--sand2);border-top-color:transparent;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;padding:10px 14px 0}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:12px}.thread{max-height:none}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<nav id="nav" style="display:none">
+  <span class="logo">ASG <b>·</b> مكتب الشركة</span>
+  <span class="navsub">٦ موظفين + المشرف</span>
+  <span class="spacer"></span>
+  <button class="chip" data-go="#/overview">نظرة عامة</button>
+  <button class="chip" data-go="#/room">الغرفة المجمّعة</button>
+  <button class="chip" data-go="#/team">غرف الموظفين</button>
+  <button class="chip" data-go="#/review">قسم المراجعة</button>
+  <button class="chip" data-go="#/build">ابني موقع</button>
+</nav>
+<main id="app"></main>
+<script>
+const FN = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
+let KEY = localStorage.getItem('asg_key') || '';
+try { const m = location.hash.match(/k=([A-Za-z0-9]+)/); if (m) { KEY = m[1]; localStorage.setItem('asg_key', KEY); history.replaceState(null,'',location.pathname+'#/overview'); } } catch(e) {}
+let STATE = null;
+const $ = (s, r=document) => r.querySelector(s);
+const esc = (s) => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot'}[c]));
+const EMPC = {karim:'#2a9d8f',mazen:'#e9a23b',yousef:'#8fdccf',nour:'#d9623b',salma:'#e9c98b',ramy:'#2a9d8f',instinct:'#e9a23b'};
+const NAME = {karim:'كريم',mazen:'مازن',yousef:'يوسف',nour:'نور',salma:'سلمى',ramy:'رامي',instinct:'Instinct',ahmed:'أحمد',system:'—'};
+const nm = (id) => NAME[id] || id;
+const av = (id, cls='') => `<span class="av ${cls}" style="background:${EMPC[id]||'#d9cdb2'}">${(nm(id)[0]||'?')}</span>`;
+const lat = (ms) => ms==null ? '' : `<span class="tiny muted">${(ms/1000).toFixed(1)} ث</span>`;
+
+async function api(path, opts={}) {
+  const r = await fetch(FN + path, { ...opts, headers: { 'content-type':'application/json', 'x-key': KEY, ...(opts.headers||{}) } });
+  if (r.status === 401) { localStorage.removeItem('asg_key'); KEY=''; renderLogin(); throw new Error('unauthorized'); }
+  return r.json();
+}
+async function loadState(){ STATE = await api('/api/state'); return STATE; }
+
+function renderLogin(){
+  $('#nav').style.display='none';
+  $('#app').innerHTML = `<div class="login"><div class="card"><div class="hd"><h3>مكتب ASG</h3><span class="sub">كلمة السر</span></div>
+  <div style="padding:14px">
+    <p class="tiny muted" style="margin-bottom:10px">اكتب كلمة سر المكتب اللي بعتهالك، وهتفضل محفوظة على الجهاز ده.</p>
+    <input type="text" id="k" placeholder="كلمة السر" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="go">دخول</button></div>
+    <p class="tiny muted" id="err" style="color:#f0a68f;margin-top:8px"></p>
+  </div></div></div>`;
+  $('#go').onclick = async () => {
+    KEY = $('#k').value.trim(); localStorage.setItem('asg_key', KEY);
+    try { await loadState(); route(); } catch(e){ $('#err').textContent='كلمة السر مش مظبوطة'; }
+  };
+  $('#k').addEventListener('keydown', e => { if(e.key==='Enter') $('#go').click(); });
+}
+
+function navOn(active){
+  $('#nav').style.display='flex';
+  document.querySelectorAll('nav .chip[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===active));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if(b){ location.hash = b.dataset.go; }
+});
+
+/* ------------------------------- overview ------------------------------- */
+function empCard(e){
+  const dot = {working:'d-working',done:'d-done',stopped:'d-stopped',idle:'d-idle'}[e.status]||'d-idle';
+  return `<div class="card line">
+    <div class="hd">${av(e.id)}<div style="flex:1"><h3>${esc(e.name)}</h3><div class="sub">${esc(e.role)} · ${esc(e.model)}</div></div><span class="dot ${dot}"></span></div>
+    <div style="padding:10px 14px">
+      <div class="kv"><span class="lbl">شغال دلوقتي على</span><span class="v">${esc(e.doing||'—')}</span></div>
+      <div class="kv"><span class="lbl">آخر نتيجة</span><span class="v">${esc(e.last_result||'—')}</span></div>
+      <div class="kv"><span class="lbl">الخطوة الجاية</span><span class="v">${esc(e.next_step||'—')}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 14px 14px">
+      <button class="btn ghost sm" data-go="#/emp/${e.id}">افتح غرفته</button>
+      <button class="btn ghost sm" data-go="#/tasks/${e.id}">صفحة المهام</button>
+    </div></div>`;
+}
+function viewOverview(){
+  const m = STATE.employees.find(e=>e.id==='instinct');
+  const pending = STATE.reviews.filter(r=>r.status==='pending').length;
+  $('#app').innerHTML = `
+  <div class="card" style="margin-bottom:14px">
+    <div class="hd">${av('instinct')}<div style="flex:1"><h3>Instinct</h3><div class="sub">المشرف — داخل كل مهمة، بيصلّح ويرفع تقرير</div></div><span class="dot d-working"></span></div>
+    <div style="display:flex;gap:14px;padding:12px 14px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1;min-width:220px" class="tiny muted">${esc(m.next_step||'المكتب شغال. اكتب في الغرفة المجمّعة وسمّي اللي عايزه يرد.')}</div>
+      <button class="btn" data-go="#/room">افتح الغرفة المجمّعة ←</button>
+      ${pending?`<button class="btn teal" data-go="#/review">${pending} شغل مستني مراجعتك</button>`:''}
+    </div></div>
+  <div class="grid">${STATE.employees.filter(e=>e.id!=='instinct').map(empCard).join('')}</div>
+  ${STATE.sites.length?`<div class="sec"><h2>مواقع اتبنت</h2><span class="line"></span></div>
+   <div class="card flat"><div style="padding:6px 14px">${STATE.sites.map(s=>`<div class="row"><span class="g">${esc(s.prompt||s.slug)}</span><a class="tag ok" href="${esc(s.url||(FN+"/site/"+s.slug))}" target="_blank">افتح الموقع</a></div>`).join('')}</div></div>`:''}`;
+}
+
+/* --------------------------------- rooms -------------------------------- */
+function msgHTML(m){
+  if (m.author === 'system' || m.meta?.kind==='handoff') return `<div class="handoff"><b>${esc(m.body)}</b></div>`;
+  const mine = m.author === 'ahmed';
+  const meta = m.meta || {};
+  const seen = (meta.seen_by||[]).length ? `<div class="seen">شافوها: ${meta.seen_by.map(nm).join('، ')}</div>` : '';
+  const reply = m.reply_to ? `<span class="tag">ردّ على ${nm(m.reply_to)}</span>` : '';
+  const to = (!mine && meta.kind!=='plan') ? `<div class="to">لـ <b>${nm(m.author)}</b> ${reply} ${lat(m.latency_ms)}</div>` : '';
+  const stop = meta.stop ? `<div class="tag bad" style="margin-top:4px;display:inline-block">وقفت: ${esc(meta.stop.step)} — ${esc(meta.stop.unblock)}</div>` : '';
+  const sv = meta.supervisor ? `<div class="seen" style="margin-top:3px">المشرف: ${meta.supervisor.finished===true?'خلص ✓':(meta.supervisor.finished===false?'لسه ناقص':'راجع')} — ${esc(meta.supervisor.report||'')}${meta.supervisor.fixed?(' · صلّح: '+esc(String(meta.supervisor.fixed).slice(0,120))):''}</div>` : '';
+  return `<div class="msg ${mine?'u':'f'}">
+    ${to||(mine?'':`<div class="to">لـ <b>${nm(m.author)}</b> ${lat(m.latency_ms)}</div>`)}
+    <div class="bub ${mine?'u':(meta.kind==='plan'?'sys':'f')}">${mine?'':`<div class="who">${nm(m.author)}</div>`}${esc(m.body)}${stop}</div>
+    ${seen}${sv}</div>`;
+}
+async function viewRoom(room){
+  const msgs = await api('/api/room?room='+encodeURIComponent(room));
+  const isCombined = room==='combined';
+  $('#app').innerHTML = `
+  <div class="sec" style="margin-top:0"><h2>${isCombined?'الغرفة المجمّعة':'غرفة '+nm(room)}</h2><span class="line"></span>
+    <div style="display:flex;gap:4px">${['instinct','karim','mazen','yousef','nour','salma','ramy'].map(id=>av(id,'xs')).join('')}</div></div>
+  <div class="card">
+    <div class="hd"><h3>${isCombined?'الستة والمشرف موجودين':'واحد لواحد'}</h3><span class="sub">${isCombined?'سمّي اللي عايزه يرد. مذكرتش اسم؟ المشرف بيوزّع.':'بيكلمك انت بس'}</span></div>
+    <div class="thread" id="thread">${msgs.length?msgs.map(msgHTML).join(''):'<div class="empty">لسه مفيش كلام. اكتب تحت.</div>'}</div>
+    <div class="compose"><textarea id="txt" rows="2" placeholder="${isCombined?'مثال: كريم ونور، عايز أعرف موقف الاشتراكات الجديدة':'اكتب لـ '+nm(room)+'...'}"></textarea>
+      <button class="btn" id="send">ابعت</button></div>
+    <div class="hint" style="padding:0 14px 12px">اسم واحد = هو اللي يرد · اسمين = الاتنين يردوا · من غير اسم = المشرف يوزّع · واحد محتاج التاني = تسليم</div>
+  </div>`;
+  const th = $('#thread'); th.scrollTop = th.scrollHeight;
+  $('#send').onclick = async () => {
+    const text = $('#txt').value.trim(); if(!text) return;
+    $('#txt').value=''; $('#send').disabled = true;
+    th.insertAdjacentHTML('beforeend', `<div class="msg u"><div class="bub u">${esc(text)}</div></div>`);
+    th.insertAdjacentHTML('beforeend', `<div class="msg f"><div class="bub sys"><span class="spin"></span> بيسأل الفريق...</div></div>`);
+    th.scrollTop = th.scrollHeight;
+    try {
+      const r = await api('/api/chat', { method:'POST', body: JSON.stringify({room, text}) });
+      th.querySelectorAll('.bub.sys').forEach(x=>x.closest('.msg').remove());
+      (r.replies||[]).forEach(m=>th.insertAdjacentHTML('beforeend', msgHTML(m)));
+      th.scrollTop = th.scrollHeight;
+    } catch(e){ th.insertAdjacentHTML('beforeend', `<div class="msg f"><div class="bub sys">حصل خطأ: ${esc(e.message)}</div></div>`); }
+    $('#send').disabled = false;
+    loadState();
+  };
+}
+
+/* ------------------------------- employee ------------------------------- */
+function viewTeam(){
+  $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>غرف الموظفين</h2><span class="line"></span></div>
+  <div class="grid">${STATE.employees.filter(e=>e.id!=='instinct').map(e=>`<div class="card line">
+    <div class="hd">${av(e.id)}<div style="flex:1"><h3>${esc(e.name)}</h3><div class="sub">${esc(e.role)} · ${esc(e.model)}</div></div></div>
+    <div style="display:flex;gap:8px;padding:12px 14px"><button class="btn ghost sm" data-go="#/emp/${e.id}">غرفته</button>
+    <button class="btn ghost sm" data-go="#/tasks/${e.id}">مهامه</button></div></div>`).join('')}</div>`;
+}
+function viewTasks(id){
+  const e = STATE.employees.find(x=>x.id===id) || {name:id};
+  const tasks = STATE.tasks.filter(t=>t.emp===id);
+  const msgs = STATE.messages.filter(m=>m.author===id).slice(-6).reverse();
+  $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>مهام ${esc(e.name)}</h2><span class="line"></span>
+    <button class="btn ghost sm" data-go="#/emp/${id}">افتح غرفته</button></div>
+  <div class="grid" style="grid-template-columns:1.1fr .9fr">
+    <div class="card"><div class="hd"><h3>المهام</h3><span class="sub">${tasks.length}</span></div><div style="padding:10px 14px">
+      ${tasks.length?tasks.map(t=>`<div class="row"><span class="g">${esc(t.title)}</span><span class="tag ${t.status==='done'?'ok':(t.status==='stopped'?'bad':'warn')}">${esc(t.status)}</span></div>`).join(''):'<div class="empty">مفيش مهام مفتوحة</div>'}
+    </div></div>
+    <div class="card line"><div class="hd"><h3>آخر شغل</h3></div><div style="padding:10px 14px">
+      ${msgs.length?msgs.map(m=>`<div class="row"><span class="g">${esc(String(m.body).slice(0,90))}</span>${lat(m.latency_ms)}</div>`).join(''):'<div class="empty">لسه مفيش</div>'}
+    </div></div>
+  </div>`;
+}
+
+/* -------------------------------- review -------------------------------- */
+function viewReview(){
+  const items = STATE.reviews;
+  const outbox = STATE.outbox || [];
+  $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>قسم المراجعة</h2><span class="line"></span>
+    <span class="tag ${items.some(r=>r.status==='pending')?'warn':'ok'}">${items.filter(r=>r.status==='pending').length} مستني قرارك</span></div>
+  ${items.length?items.map(r=>{
+    const shots = r.shots||[];
+    const approved = r.status==='approved', rejected = r.status==='rejected';
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="hd"><h3>${esc(r.title)}</h3><span class="spacer"></span>
+        <span class="tag ${approved?'ok':rejected?'bad':'warn'}">${approved?'موافَق':rejected?'مرفوض':'مستني قرارك'}</span></div>
+      <div style="padding:12px 14px">
+        <p class="tiny muted" style="margin-bottom:10px">${esc(r.body||'')}</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          ${shots.map(s=>`<div><div class="frame">${s.kind==='capture'
+            ? `<img src="${esc(s.url)}" alt=""><span class="badge">صورة متاخدة من الشغل</span>`
+            : `<iframe src="${esc(s.url)}" loading="lazy"></iframe><span class="badge">معاينة حية</span>`}</div>
+            <div class="tiny muted" style="margin-top:4px">${esc(s.label||'')} · <a href="${esc(s.url)}" target="_blank">افتح كامل</a></div></div>`).join('')}
+        </div>
+        ${(r.notes||[]).length?`<div class="tiny muted" style="margin-bottom:8px"><b style="color:var(--sand)">ملاحظات مازن ويوسف:</b><ul style="padding-inline-start:18px">${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
+        ${r.status==='pending'?`
+          <input type="text" id="note-${r.id}" placeholder="سبب الرفض أو ملاحظة (اختياري)" style="margin-bottom:8px">
+          <div style="display:flex;gap:8px">
+            <button class="btn" data-approve="${r.id}">✓ وافق وكمّلوا</button>
+            <button class="btn clay" data-reject="${r.id}">✕ ارفض واطلب تعديل</button>
+          </div>`:`<div class="tiny muted">${esc(r.decision_note||'')} ${r.decided_at?('· '+new Date(r.decided_at).toLocaleString('ar-EG')):''}</div>`}
+      </div></div>`;
+  }).join(''):'<div class="empty">مفيش حاجة تحت المراجعة دلوقتي</div>'}
+  <div class="sec"><h2>صندوق الإيميل</h2><span class="line"></span></div>
+  <div class="card flat"><div style="padding:6px 14px">
+    ${outbox.length?outbox.map(o=>`<div class="row"><span class="g">${esc(o.subject||'(بدون عنوان)')} — ${esc(o.to_addr||'')}</span>
+      <span class="tag ${o.status==='approved'?'ok':'warn'}">${o.status==='approved'?'موافَق عليه':'مسودة'}</span>
+      ${o.status!=='approved'?`<button class="btn sm" data-ok="${o.id}">وافق على الإرسال</button>`:''}</div>`).join(''):'<div class="empty">مفيش إيميلات</div>'}
+  </div></div>`;
+  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.approve; const note=$('#note-'+id)?.value||'';
+    b.disabled=true; await api('/api/review/'+id,{method:'POST',body:JSON.stringify({decision:'approve',note,title:(STATE.reviews.find(r=>String(r.id)===id)||{}).title})});
+    await loadState(); viewReview();
+  });
+  document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.reject; const note=$('#note-'+id)?.value||'';
+    b.disabled=true; await api('/api/review/'+id,{method:'POST',body:JSON.stringify({decision:'reject',note,title:(STATE.reviews.find(r=>String(r.id)===id)||{}).title})});
+    await loadState(); viewReview();
+  });
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true; await api('/api/outbox/'+b.dataset.ok,{method:'POST',body:'{}'});
+    await loadState(); viewReview();
+  });
+}
+
+/* --------------------------------- build -------------------------------- */
+function viewBuild(){
+  $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>ابني موقع</h2><span class="line"></span></div>
+  <div class="card"><div class="hd"><h3>فريق البرمجة</h3><span class="sub">كريم يكتب → مازن يكمّل ويصلّح → يوسف يراجع ويسلّم</span></div>
+  <div style="padding:12px 14px">
+    <textarea id="p" rows="3" placeholder="مثال: موقع لشركة أتمتة بالذكاء الاصطناعي، يبيع خدمة أتمتة واتساب للمحلات، بفورم تواصل"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button class="btn" id="go">ابني الموقع</button><span class="tiny muted" id="st"></span></div>
+    <div class="steps" id="steps" style="margin-top:12px"></div>
+  </div></div>
+  <div class="card flat" style="margin-top:14px"><div class="hd"><h3>صورة</h3><span class="sub">رامي · Cloudflare Workers AI</span></div>
+  <div style="padding:12px 14px"><input type="text" id="ip" placeholder="وصف الصورة بالإنجليزي">
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="igo">ارسم</button><span class="tiny muted" id="ist"></span></div>
+  <div id="ires" style="margin-top:10px"></div></div></div>`;
+  $('#go').onclick = async () => {
+    const prompt = $('#p').value.trim(); if(!prompt) return;
+    $('#go').disabled=true; $('#st').innerHTML='<span class="spin"></span> الفريق بيشتغل... (دقيقة تقريبًا)';
+    $('#steps').innerHTML = `<div class="step">١. كريم بيكتب الموقع</div><div class="step">٢. مازن بيكمّل ويصلّح</div><div class="step">٣. يوسف بيراجع</div>`;
+    const r = await api('/api/build',{method:'POST',body:JSON.stringify({prompt})});
+    let n=0;
+    const poll = setInterval(async()=>{
+      n++; await loadState();
+      const t = STATE.tasks.find(x=>String(x.id)===String(r.job_id));
+      if(t && t.status!=='running'){
+        clearInterval(poll);
+        $('#st').textContent='';
+        $('#steps').innerHTML = (t.steps||[]).map(s=>`<div class="step ${s.ok?'ok':'bad'}">${nm(s.emp)}: ${s.ok?'تمام':'وقف'} ${s.ms?('· '+(s.ms/1000).toFixed(1)+' ث'):''} ${s.notes?('· '+esc(String(s.notes).slice(0,140))):''} ${(s.fixes||[]).length?('· صلّح: '+esc(s.fixes.join(' | ').slice(0,160))):''}</div>`).join('');
+        if(t.status==='done'){
+          $('#steps').insertAdjacentHTML('beforeend', `<div class="step ok">الموقع جاهز: <a href="${esc(t.result)}" target="_blank">${esc(t.result)}</a></div>
+          <div class="step">راح قسم المراجعة عشان توافق أو ترفض.</div>`);
+          $('#go').disabled=false;
+        } else {
+          $('#steps').insertAdjacentHTML('beforeend', `<div class="step bad">وقف عند: ${esc(t.stopped_at||'')} — اللي يفكّها: ${esc(t.unblock||'')}</div>`);
+          $('#go').disabled=false;
+        }
+      } else if(n>90){ clearInterval(poll); $('#st').textContent='خد وقت أطول من المتوقع، بص على قسم المراجعة.'; $('#go').disabled=false; }
+    }, 3000);
+  };
+  $('#igo').onclick = async () => {
+    const prompt=$('#ip').value.trim(); if(!prompt) return;
+    $('#ist').innerHTML='<span class="spin"></span> بيرسم...';
+    const r = await api('/api/image',{method:'POST',body:JSON.stringify({prompt})});
+    $('#ist').textContent='';
+    $('#ires').innerHTML = r.url ? `<div class="frame" style="max-width:420px"><img src="${esc(r.url)}"></div><div class="tiny muted">${esc(r.model||'')}</div>`
+      : `<div class="tag bad">${esc(r.stop?.step||'')} — ${esc(r.stop?.reason||'')} · ${esc(r.stop?.unblock||'')}</div>`;
+  };
+}
+
+/* --------------------------------- route -------------------------------- */
+function route(){
+  if(!KEY) return renderLogin();
+  const h = location.hash || '#/overview';
+  const [_, view, arg] = h.split('/');
+  if(view==='overview'){ navOn('#/overview'); viewOverview(); }
+  else if(view==='room'){ navOn('#/room'); viewRoom('combined'); }
+  else if(view==='team'){ navOn('#/team'); viewTeam(); }
+  else if(view==='emp'){ navOn('#/team'); viewRoom(arg); }
+  else if(view==='tasks'){ navOn('#/team'); viewTasks(arg); }
+  else if(view==='review'){ navOn('#/review'); viewReview(); }
+  else if(view==='build'){ navOn('#/build'); viewBuild(); }
+  else { navOn('#/overview'); viewOverview(); }
+}
+window.addEventListener('hashchange', route);
+(async function init(){
+  if(!KEY) return renderLogin();
+  try { await loadState(); route(); setInterval(()=>{ if(KEY) loadState().catch(()=>{}); }, 20000); }
+  catch(e){ renderLogin(); }
+})();
+</script>
+</body>
+</html>
