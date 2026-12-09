@@ -26,24 +26,22 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #edges path.sel{stroke:var(--amber)}
 #edges path.flow{stroke:var(--teal);stroke-dasharray:6 5;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-22}}
-.node{position:absolute;width:200px;background:#1b2333;border:1px solid var(--line);border-radius:10px;user-select:none;box-shadow:0 6px 18px #0006}
+.node{position:absolute;width:212px;background:#1b2333;border:1px solid var(--line);border-radius:10px;user-select:none;box-shadow:0 6px 18px #0006}
 .node.sel{border-color:var(--teal)}
 .node.running{border-color:var(--amber);box-shadow:0 0 0 2px #f6ad5544}
 .node.done{border-color:var(--green)}
 .node.failed{border-color:var(--red)}
-.node header{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:move;border-bottom:1px solid var(--line)}
-.node header b{font-size:13px;font-weight:700}
-.node .kind{font-size:10px;color:#8fa0ba;direction:ltr}
-.node .body{padding:8px 10px;font-size:11px;color:#a9b6ca;min-height:34px;direction:ltr;text-align:left}
+.node header{display:flex;align-items:center;gap:7px;height:38px;padding:0 10px;cursor:move;border-bottom:1px solid var(--line);overflow:hidden}
+.node header b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .kind{font-size:9px;color:#8fa0ba;direction:ltr;border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;display:inline-block}
+.node .body{padding:9px 10px;font-size:11px;line-height:1.5;color:#a9b6ca;min-height:38px;max-height:60px;overflow:hidden;direction:ltr;text-align:left;word-break:break-all}
 .node .x{margin-inline-start:auto;background:none;border:0;color:#7b8aa3;cursor:pointer;font-size:14px}
-.port{position:absolute;width:14px;height:14px;border-radius:50%;background:#2b3548;border:2px solid #5c6d88;top:50%;transform:translateY(-50%);cursor:crosshair}
+.port{position:absolute;width:13px;height:13px;border-radius:50%;background:#2b3548;border:2px solid #5c6d88;top:19px;transform:translateY(-50%);cursor:crosshair}
 .port:hover,.port.hot{background:var(--teal);border-color:var(--teal)}
 .port.in{inset-inline-start:-7px}
 .port.out{inset-inline-end:-7px}
-.port .lbl{position:absolute;top:16px;font-size:9px;color:#8fa0ba;white-space:nowrap}
-.port.in .lbl{inset-inline-start:0}
-.port.out .lbl{inset-inline-end:0}
-#props{width:280px;background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
+
+#props{width:290px;background:var(--panel);border-inline-end:1px solid var(--line);padding:12px;overflow:auto}
 #props h2{font-size:13px;margin:0 0 10px}
 #props label{display:block;font-size:11px;color:#9aa7bd;margin:8px 0 3px}
 #props input,#props select,#props textarea{width:100%;background:#141a26;border:1px solid var(--line);border-radius:6px;color:var(--sand);padding:6px 8px;font:inherit;font-size:12px;direction:ltr}
@@ -61,6 +59,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="load">تحميل</button>
   <button class="btn" id="clear">مسح الكل</button>
   <span style="flex:1"></span>
+  <input id="desc" placeholder="اكتب الأتمتة بالعربي: لما يوصل ليد جديد، ابعتله إيميل..." style="width:320px;background:#141a26;border:1px solid #2b3548;border-radius:8px;color:#e8e2d6;padding:7px 10px;font:inherit;font-size:12px">
+  <button class="btn" id="gen">ابنِ بالوصف</button>
   <button class="btn" id="zo">−</button><span id="zl" style="font-size:12px;min-width:42px;text-align:center">100%</span><button class="btn" id="zi">+</button>
 </div>
 <div id="wrap">
@@ -75,7 +75,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <div id="canvas">
     <div id="world"><svg id="edges"></svg><div id="nodes"></div></div>
   </div>
-  <div id="props"><h2>الخصائص</h2><div id="pbody" class="hint">اختار نود عشان تشوف إعداداتها وبياناتها.</div></div>
+  <div id="props"><h2>الخصائص وسجل التشغيل</h2><div id="pbody"></div></div>
 </div>
 <div id="toast"></div>
 <script>
@@ -92,6 +92,16 @@ function delNode(id){S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter
 function addEdge(from,to){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to))return;S.edges.push({id:uid('e'),from,to});render();toast('تم توصيل النودين');}
 function nodeById(id){return S.nodes.find(n=>n.id===id);}
 function portPos(n,side){return {x:n.x+(side==='out'?200:0),y:n.y+34};}
+function fitView(){
+  if(!S.nodes.length)return;
+  const r=canvas.getBoundingClientRect();
+  const minX=Math.min(...S.nodes.map(n=>n.x))-40, minY=Math.min(...S.nodes.map(n=>n.y))-40;
+  const maxX=Math.max(...S.nodes.map(n=>n.x))+252, maxY=Math.max(...S.nodes.map(n=>n.y))+120;
+  const z=Math.max(0.45,Math.min(1,Math.min(r.width/(maxX-minX),r.height/(maxY-minY))));
+  S.zoom=z; S.pan.x=(r.width-(maxX-minX)*z)/2-minX*z; S.pan.y=(r.height-(maxY-minY)*z)/2-minY*z;
+  world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;
+  render();
+}
 function render(){renderNodes();renderEdges();renderProps();$('#zl').textContent=Math.round(S.zoom*100)+'%';}
 function renderNodes(){
   nodesEl.innerHTML='';
@@ -100,10 +110,10 @@ function renderNodes(){
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
     const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':'';
-    el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span class="kind">${NODES[n.type].kind}</span><span style="margin-inline-start:auto;font-size:11px">${st}</span><button class="x" title="حذف">✕</button></header>
-      <div class="body">${summary(n)}</div>
-      <div class="port in" data-in="${n.id}"><span class="lbl">in</span></div>
-      <div class="port out" data-out="${n.id}"><span class="lbl">out</span></div>`;
+    el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
+      <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
+      <div class="port in" data-in="${n.id}" title="مدخل"></div>
+      <div class="port out" data-out="${n.id}" title="مخرج"></div>`;
     el.querySelector('.x').onclick=e=>{e.stopPropagation();delNode(n.id);};
     el.querySelector('header').addEventListener('mousedown',e=>{
       e.stopPropagation();S.sel=n.id;S.selEdge=null;
@@ -158,7 +168,21 @@ function renderProps(){
     return;
   }
   if(S.selEdge){box.innerHTML='<div class="hint">وصلة مختارة. اضغط Delete لحذفها.</div>';return;}
-  box.innerHTML='<div class="hint">اختار نود عشان تشوف إعداداتها وبياناتها.</div>';
+  box.innerHTML=runLog();
+}
+function runLog(){
+  const ids=Object.keys(S.lastRun);
+  const rows=S.nodes.map(n=>{
+    const r=S.lastRun[n.id];
+    const st=r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—';
+    const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':'#7b8aa3';
+    return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #232c3d;font-size:12px">
+      <span style="width:7px;height:7px;border-radius:2px;background:${NODES[n.type].color}"></span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.name}</span>
+      <span style="color:${col};font-size:11px">${st}</span></div>`;
+  }).join('');
+  const head=ids.length?`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">آخر تشغيل: ${ids.length} نود اشتغلت</div>`:`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">لسه مفيش تشغيل. اضغط تشغيل، وبعدين دوس على أي نود تشوف الداتا اللي دخلت وخرجت منها.</div>`;
+  return head+`<div style="font-size:11px;color:#7b8aa3;margin:10px 0 4px">النود في الجراف (${S.nodes.length})</div>`+rows;
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function applyTransform(input,n){
@@ -202,9 +226,43 @@ function runWorkflow(){
   };
   step(0);
 }
-$('#run').onclick=runWorkflow;
+const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
+let KEY=(new URLSearchParams(location.hash.slice(1))).get('k')||localStorage.getItem('wf_key')||'';
+if(KEY)localStorage.setItem('wf_key',KEY);
+const H=()=>KEY?{'x-key':KEY,'content-type':'application/json'}:{'content-type':'application/json'};
+async function serverRun(){
+  S.lastRun={};S.nodes.forEach(n=>n.status='');
+  const trig=S.nodes.find(n=>n.type==='trigger');
+  if(!trig){toast('محتاج نود Trigger الأول');return;}
+  S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';});render();
+  try{
+    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges})});
+    if(!r.ok){const t=await r.text();toast('الخادم رفض التشغيل ('+r.status+')');S.nodes.forEach(n=>n.status='');render();console.error(t);return;}
+    const j=await r.json();
+    if(j.error){toast(j.error);S.nodes.forEach(n=>n.status='');render();return;}
+    for(const step of j.results){const n=nodeById(step.id);if(!n)continue;n.status=step.status;S.lastRun[n.id]={input:step.input,output:step.output,ms:step.ms};render();await new Promise(z=>setTimeout(z,180));}
+    toast(j.ok?'خلص التشغيل — كل النود اشتغلت فعليًا':'التشغيل وقف عند نود فشلت');
+  }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
+}
+$('#gen').onclick=async()=>{
+  const d=$('#desc').value.trim(); if(!d){toast('اكتب وصف الأول');return;}
+  const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…';
+  try{
+    const r=await fetch(FN+'/api/wf/gen',{method:'POST',headers:H(),body:JSON.stringify({desc:d})});
+    const j=await r.json();
+    if(!j.ok){toast('مش قادر أبني: '+(j.error||r.status));return;}
+    const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){toast('الوصف مرجّعش نود');return;}
+    S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].kind:'Transform',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
+    const ids=new Set(S.nodes.map(n=>n.id));
+    S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
+    S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.lastRun={};render();fitView();
+    toast('اتبنى من الوصف: '+S.nodes.length+' نود'+(g.title?' — '+g.title:''));
+  }catch(e){toast('الموديل مش متاح دلوقتي');console.error(e);}
+  finally{btn.disabled=false;btn.textContent='ابنِ بالوصف';}
+};
+$('#run').onclick=()=>{ if(KEY) serverRun(); else { toast('تشغيل محلي — الـ HTTP وهمي بدون مفتاح'); runWorkflow(); } };
 $('#save').onclick=()=>{localStorage.setItem('wf_graph',JSON.stringify({nodes:S.nodes,edges:S.edges}));toast('اتحفظ في المتصفح');};
-$('#load').onclick=()=>{const raw=localStorage.getItem('wf_graph');if(!raw){toast('مفيش حاجة محفوظة');return;}const g=JSON.parse(raw);S.nodes=g.nodes||[];S.edges=g.edges||[];S.seq=S.nodes.length+S.edges.length+1;S.sel=null;S.lastRun={};render();toast('اتحمّل');};
+$('#load').onclick=()=>{const raw=localStorage.getItem('wf_graph');if(!raw){toast('مفيش حاجة محفوظة');return;}const g=JSON.parse(raw);S.nodes=g.nodes||[];S.edges=g.edges||[];S.seq=S.nodes.length+S.edges.length+1;S.sel=null;S.lastRun={};render();fitView();toast('اتحمّل');};
 $('#clear').onclick=()=>{S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};render();toast('اتمسح');};
 $('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
 $('#zo').onclick=()=>{S.zoom=Math.max(0.4,S.zoom-0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
@@ -246,7 +304,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.
 (function seed(){
   const t=addNode('trigger',120,120);const h=addNode('http',420,120);const c=addNode('condition',720,120);const tr=addNode('transform',1020,120);
   S.edges=[{id:'e1',from:t.id,to:h.id},{id:'e2',from:h.id,to:c.id},{id:'e3',from:c.id,to:tr.id}];
-  S.sel=null;render();
+  S.sel=null;render();setTimeout(fitView,30);
 })();
 </script>
 </body>
