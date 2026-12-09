@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>محرر سير العمل</title>
+<title>محرر سير العمليات</title>
 <style>
   :root {
     --bg-main: #0f172a;
@@ -28,7 +28,7 @@
   /* Top Toolbar */
   .toolbar { height: 56px; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; }
   .logo-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; color: #fff; }
-  .logo-badge { background: var(--primary); color: #fff; padding: 2px 8px; borderRadius: 4px; font-size: 11px; font-weight: bold; }
+  .logo-badge { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
   .btn-group { display: flex; gap: 8px; align-items: center; }
   
   button { background: #334155; color: #fff; border: 1px solid var(--border-color); padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; }
@@ -44,7 +44,7 @@
   /* Main Workspace Layout */
   .workspace { flex: 1; display: flex; position: relative; overflow: hidden; }
 
-  /* Left Sidebar - Palette */
+  /* Palette Panel */
   .palette-panel { width: 220px; background: var(--bg-panel); border-left: 1px solid var(--border-color); padding: 16px; display: flex; flex-direction: column; gap: 12px; z-index: 5; }
   .panel-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
   .palette-item { background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; font-size: 13px; }
@@ -98,7 +98,7 @@
   .inspector-panel { width: 320px; background: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 5; }
   .inspector-header { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 14px; flex-shrink: 0; background: rgba(0,0,0,0.1); }
   .inspector-content { padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-  .empty-inspector { text-align: center; color: var(--text-muted); margin-auto: 0; padding: 40px 10px; font-size: 13px; }
+  .empty-inspector { text-align: center; color: var(--text-muted); margin: auto 0; padding: 40px 10px; font-size: 13px; }
 
   .form-group { display: flex; flex-direction: column; gap: 6px; }
   .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
@@ -157,7 +157,7 @@
   <!-- Main Area -->
   <div class="workspace">
     
-    <!-- Right Panel: Node Inspector (Arabic UI: Right side) -->
+    <!-- Inspector Panel -->
     <aside class="inspector-panel">
       <div class="inspector-header">لوحة التحكم والخصائص</div>
       <div class="inspector-content" id="inspector-body">
@@ -169,13 +169,13 @@
     <main class="canvas-container" id="canvas-container">
       <div class="canvas-world" id="canvas-world">
         <svg class="connections-layer" id="svg-layer">
-          <!-- Dynamic Bezier Paths go here -->
+          <!-- Dynamic Bezier Paths -->
         </svg>
         <div id="nodes-container"></div>
       </div>
     </main>
 
-    <!-- Left Panel: Add Nodes Palette -->
+    <!-- Left Panel: Palette -->
     <aside class="palette-panel">
       <div class="panel-title">إضافة العقد (Nodes)</div>
       
@@ -235,7 +235,7 @@ const state = {
   dragStart: { x: 0, y: 0 },
   draggingNodeId: null,
   nodeDragOffset: { x: 0, y: 0 },
-  connecting: null, // { fromNodeId, fromOutputId, currentX, currentY }
+  connecting: null,
   isRunning: false
 };
 
@@ -244,12 +244,10 @@ const NODE_TYPES = {
   trigger: {
     title: 'Trigger',
     colorClass: 'type-trigger',
-    defaultConfig: { eventType: 'user_signup', payload: '{
-  "userId": 101,
-  "name": "أحمد علي",
-  "role": "admin",
-  "score": 85
-}' }
+    defaultConfig: { 
+      eventType: 'user_signup', 
+      payload: '{\n  "userId": 101,\n  "name": "أحمد علي",\n  "role": "admin",\n  "score": 85\n}' 
+    }
   },
   httpRequest: {
     title: 'HTTP Request',
@@ -283,7 +281,7 @@ function init() {
   render();
 }
 
-// Load Initial Mock Data if LocalStorage empty
+// Load Initial Data
 function loadInitialData() {
   const saved = localStorage.getItem('n8n_arabic_workflow');
   if (saved) {
@@ -299,7 +297,7 @@ function loadInitialData() {
     }
   }
 
-  // Default Workflow Demo Layout
+  // Default Demo Layout
   state.nodes = [
     { id: 'n1', type: 'trigger', x: 800, y: 150, name: 'مُطلق سير العمل', config: { ...NODE_TYPES.trigger.defaultConfig }, status: 'idle' },
     { id: 'n2', type: 'httpRequest', x: 500, y: 150, name: 'طلب بيانات المستخدم', config: { ...NODE_TYPES.httpRequest.defaultConfig }, status: 'idle' },
@@ -331,20 +329,18 @@ function updateCanvasTransform() {
 function renderNodes() {
   nodesContainer.innerHTML = '';
   state.nodes.forEach(node => {
-    const typeInfo = NODE_TYPES[node.type];
+    const typeInfo = NODE_TYPES[node.type] || NODE_TYPES.trigger;
     const el = document.createElement('div');
     el.className = `node ${state.selectedNodeId === node.id ? 'selected' : ''} status-${node.status || 'idle'}`;
     el.style.left = `${node.x}px`;
     el.style.top = `${node.y}px`;
     el.dataset.id = node.id;
 
-    // Input Port (except Trigger)
     let portsHTML = '';
     if (node.type !== 'trigger') {
       portsHTML += `<div class="port input" data-port-id="default" data-port-type="input" title="مدخل"></div>`;
     }
 
-    // Output Ports
     if (node.type === 'condition') {
       portsHTML += `
         <div class="port-container-output">
@@ -375,7 +371,6 @@ function renderNodes() {
       </div>
     `;
 
-    // Node Dragging & Selection Handlers
     const header = el.querySelector('.node-header');
     header.addEventListener('mousedown', (e) => {
       e.stopPropagation();
@@ -389,13 +384,11 @@ function renderNodes() {
       render();
     });
 
-    // Delete Node Button
     el.querySelector('.node-delete-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       deleteNode(node.id);
     });
 
-    // Port Dragging / Connection Events
     el.querySelectorAll('.port.output').forEach(portEl => {
       portEl.addEventListener('mousedown', (e) => {
         e.stopPropagation();
@@ -415,19 +408,17 @@ function renderNodes() {
 }
 
 function getNodeSummary(node) {
-  if (node.type === 'trigger') return `المُدخل: ${node.config.eventType}`;
-  if (node.type === 'httpRequest') return `${node.config.method} - ${node.config.url.substring(0,22)}...`;
-  if (node.type === 'condition') return `الشرط: [${node.config.field}] ${node.config.operator} ${node.config.value}`;
-  if (node.type === 'transform') return `الإجراء: ${node.config.action}`;
+  if (node.type === 'trigger') return `المُدخل: ${node.config.eventType || ''}`;
+  if (node.type === 'httpRequest') return `${node.config.method || 'GET'} - ${(node.config.url || '').substring(0,22)}...`;
+  if (node.type === 'condition') return `الشرط: [${node.config.field || ''}] ${node.config.operator || '=='} ${node.config.value || ''}`;
+  if (node.type === 'transform') return `الإجراء: ${node.config.action || ''}`;
   return '';
 }
 
-// Calculate Port Coordinates in World Space (RTL Layout aware)
 function getPortCoordinates(nodeId, portId, portType) {
   const node = state.nodes.find(n => n.id === nodeId);
   if (!node) return { x: 0, y: 0 };
 
-  // Note: in RTL, input is on right (x + width), output is on left (x)
   if (portType === 'input') {
     return { x: node.x + 220, y: node.y + 35 };
   } else {
@@ -443,7 +434,6 @@ function getPortCoordinates(nodeId, portId, portType) {
 function renderEdges() {
   let svgContent = '';
   
-  // Render Existing Edges
   state.edges.forEach(edge => {
     const fromPos = getPortCoordinates(edge.from, edge.fromOutput, 'output');
     const toPos = getPortCoordinates(edge.to, edge.toInput, 'input');
@@ -453,7 +443,6 @@ function renderEdges() {
     svgContent += `<path class="connection-line ${isSelected ? 'selected' : ''}" d="${pathD}" data-edge-id="${edge.id}"/>`;
   });
 
-  // Render Dragging Connection Line
   if (state.connecting) {
     const fromPos = getPortCoordinates(state.connecting.fromNodeId, state.connecting.fromOutputId, 'output');
     const pathD = calculateBezierPath(fromPos.x, fromPos.y, state.connecting.currentX, state.connecting.currentY);
@@ -462,7 +451,6 @@ function renderEdges() {
 
   svgLayer.innerHTML = svgContent;
 
-  // Edge Selection Listeners
   svgLayer.querySelectorAll('.connection-line[data-edge-id]').forEach(pathEl => {
     pathEl.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -488,8 +476,10 @@ function renderInspector() {
           <label>الوصلة المحددة (Edge)</label>
           <div style="font-size:12px; color:var(--text-muted);">الرمز: ${state.selectedEdgeId}</div>
         </div>
-        <button class="btn-danger" onclick="deleteSelectedEdge()">حذف الوصلة</button>
+        <button class="btn-danger" id="btn-delete-edge">حذف الوصلة</button>
       `;
+      const delBtn = document.getElementById('btn-delete-edge');
+      if (delBtn) delBtn.onclick = deleteSelectedEdge;
     } else {
       inspectorBody.innerHTML = `<div class="empty-inspector">حدد عقدة (Node) لعرض وتعديل خصائصها ونتائج التشغيل</div>`;
     }
@@ -498,8 +488,6 @@ function renderInspector() {
 
   const node = state.nodes.find(n => n.id === state.selectedNodeId);
   if (!node) return;
-
-  const typeInfo = NODE_TYPES[node.type];
 
   let configFieldsHTML = '';
   
@@ -600,7 +588,6 @@ function renderInspector() {
     </div>
   `;
 
-  // Bind Change Events for Inputs
   document.getElementById('node-name-input').oninput = (e) => {
     node.name = e.target.value;
     renderNodes();
@@ -632,7 +619,6 @@ function renderInspector() {
 
 // Event Listeners Setup
 function setupEventListeners() {
-  // Canvas Panning
   canvasContainer.addEventListener('mousedown', (e) => {
     if (e.target === canvasContainer || e.target === canvasWorld || e.target === svgLayer) {
       state.isDraggingCanvas = true;
@@ -657,7 +643,6 @@ function setupEventListeners() {
         renderEdges();
       }
     } else if (state.connecting) {
-      // Update temp connection line coords
       const rect = canvasContainer.getBoundingClientRect();
       state.connecting.currentX = (e.clientX - rect.left - state.pan.x) / state.zoom;
       state.connecting.currentY = (e.clientY - rect.top - state.pan.y) / state.zoom;
@@ -670,7 +655,6 @@ function setupEventListeners() {
     state.draggingNodeId = null;
 
     if (state.connecting) {
-      // Check if released over an input port
       const targetEl = document.elementFromPoint(e.clientX, e.clientY);
       if (targetEl && targetEl.classList.contains('port') && targetEl.classList.contains('input')) {
         const toNodeEl = targetEl.closest('.node');
@@ -678,7 +662,6 @@ function setupEventListeners() {
           const toNodeId = toNodeEl.dataset.id;
           const toInputId = targetEl.dataset.portId || 'default';
           
-          // Add Edge if not already connected
           if (state.connecting.fromNodeId !== toNodeId) {
             const exists = state.edges.some(edge => 
               edge.from === state.connecting.fromNodeId && 
@@ -702,13 +685,11 @@ function setupEventListeners() {
     }
   });
 
-  // Canvas Zooming
   canvasContainer.addEventListener('wheel', (e) => {
     e.preventDefault();
     const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
     const newZoom = Math.max(0.3, Math.min(2.0, state.zoom * zoomFactor));
     
-    // Zoom centered at mouse position
     const rect = canvasContainer.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
@@ -720,7 +701,6 @@ function setupEventListeners() {
     render();
   }, { passive: false });
 
-  // Double Click Canvas -> Add Trigger Node
   canvasContainer.addEventListener('dblclick', (e) => {
     if (e.target === canvasContainer || e.target === canvasWorld || e.target === svgLayer) {
       const rect = canvasContainer.getBoundingClientRect();
@@ -730,11 +710,9 @@ function setupEventListeners() {
     }
   });
 
-  // Palette Item Clicks
   document.querySelectorAll('.palette-item').forEach(item => {
     item.addEventListener('click', () => {
       const type = item.dataset.type;
-      // Spawn node at visible center
       const rect = canvasContainer.getBoundingClientRect();
       const x = (rect.width / 2 - state.pan.x) / state.zoom - 100;
       const y = (rect.height / 2 - state.pan.y) / state.zoom - 50;
@@ -742,7 +720,6 @@ function setupEventListeners() {
     });
   });
 
-  // Key Commands (Delete Key)
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
@@ -754,7 +731,6 @@ function setupEventListeners() {
     }
   });
 
-  // Header Buttons
   document.getElementById('btn-run').onclick = runWorkflow;
   document.getElementById('btn-save').onclick = saveWorkflow;
   document.getElementById('btn-load').onclick = () => { loadInitialData(); render(); alert('تم تحميل سير العمل بنجاح!'); };
@@ -772,10 +748,9 @@ function setupEventListeners() {
   document.getElementById('btn-zoom-reset').onclick = () => { state.zoom = 1; state.pan = { x: 100, y: 100 }; render(); };
 }
 
-// Add Node Helper
 function addNode(type, x, y) {
   const id = 'n_' + Date.now();
-  const typeInfo = NODE_TYPES[type];
+  const typeInfo = NODE_TYPES[type] || NODE_TYPES.trigger;
   const newNode = {
     id,
     type,
@@ -793,7 +768,6 @@ function addNode(type, x, y) {
   render();
 }
 
-// Delete Node Helper
 function deleteNode(nodeId) {
   state.nodes = state.nodes.filter(n => n.id !== nodeId);
   state.edges = state.edges.filter(e => e.from !== nodeId && e.to !== nodeId);
@@ -801,7 +775,6 @@ function deleteNode(nodeId) {
   render();
 }
 
-// Delete Selected Edge Helper
 function deleteSelectedEdge() {
   if (state.selectedEdgeId) {
     state.edges = state.edges.filter(e => e.id !== state.selectedEdgeId);
@@ -810,7 +783,6 @@ function deleteSelectedEdge() {
   }
 }
 
-// Save Workflow to LocalStorage
 function saveWorkflow() {
   const data = {
     nodes: state.nodes,
@@ -819,15 +791,13 @@ function saveWorkflow() {
     zoom: state.zoom
   };
   localStorage.setItem('n8n_arabic_workflow', JSON.stringify(data));
-  alert('تم حفظ سير العمل بنجاح في local storage!');
+  alert('تم حفظ سير العمل بنجاح في LocalStorage!');
 }
 
-// Workflow Execution Engine
 async function runWorkflow() {
   if (state.isRunning) return;
   state.isRunning = true;
   
-  // Reset status
   state.nodes.forEach(n => {
     n.status = 'idle';
     n.lastInput = null;
@@ -842,7 +812,6 @@ async function runWorkflow() {
     return;
   }
 
-  // Queue for BFS Topological Execution
   const queue = [];
   triggers.forEach(t => {
     queue.push({ nodeId: t.id, inputData: null, fromPort: 'default' });
@@ -853,19 +822,16 @@ async function runWorkflow() {
     const node = state.nodes.find(n => n.id === current.nodeId);
     if (!node) continue;
 
-    // Visual status -> running
     node.status = 'running';
     node.lastInput = current.inputData;
     render();
 
-    // Delay for execution simulation
     await new Promise(r => setTimeout(r, 600));
 
     try {
       let outputData = null;
       let activeOutputPort = 'default';
 
-      // Node Logic Processing
       if (node.type === 'trigger') {
         try {
           outputData = JSON.parse(node.config.payload);
@@ -898,7 +864,7 @@ async function runWorkflow() {
         activeOutputPort = conditionPassed ? 'true' : 'false';
       } 
       else if (node.type === 'transform') {
-        const inputObj = current.inputData ? JSON.parse(JSON.stringify(current.inputData)) : {};
+        let inputObj = current.inputData ? JSON.parse(JSON.stringify(current.inputData)) : {};
         if (node.config.action === 'add_field') {
           if (node.config.key) inputObj[node.config.key] = node.config.value || true;
         } else if (node.config.action === 'uppercase') {
@@ -915,7 +881,6 @@ async function runWorkflow() {
       node.lastOutput = outputData;
       render();
 
-      // Find outgoing connections for active output port
       const nextEdges = state.edges.filter(e => e.from === node.id && e.fromOutput === activeOutputPort);
       nextEdges.forEach(e => {
         queue.push({
@@ -937,12 +902,11 @@ async function runWorkflow() {
 }
 
 function escapeHtml(str) {
-  if (typeof str !== 'string') return str;
+  if (typeof str !== 'string') return str || '';
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-// Start App
-init();
+window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
