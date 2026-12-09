@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
@@ -24,6 +25,8 @@ let plan = '';
 let exam = '';
 let browser = null;
 let page = null;
+// Module scope so the finally block and the crash handler can always read the service, even if main() dies early.
+let task = { service: 'chat' };
 const consoleErrors = [];
 const badNetwork = [];
 
@@ -90,7 +93,7 @@ function colorDist(a, b) {
 }
 
 async function main() {
-  const task = JSON.parse(await readFile('tools/review/task.json', 'utf8'));
+  task = JSON.parse(await readFile('tools/review/task.json', 'utf8'));
   result.page = task.page;
   const server = createServer(async (req, res) => {
     const p = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -408,8 +411,22 @@ async function main() {
   result.verdict = result.ok ? 'pass' : 'reject';
 }
 
-process.on('unhandledRejection', (e) => { console.error('harness unhandledRejection:', String((e && e.message) || e), (e && e.stack) || ''); });
-process.on('uncaughtException', (e) => { console.error('harness uncaughtException:', String((e && e.message) || e), (e && e.stack) || ''); });
+// A crash must never leave the job hanging for the 15-minute runner limit: write the proof we have and exit non-zero.
+function fatal(kind, e) {
+  const msg = String((e && e.message) || e).slice(0, 400);
+  console.error('harness ' + kind + ':', msg, String((e && e.stack) || '').slice(0, 1200));
+  result.ok = false;
+  result.verdict = 'reject';
+  result.step = step;
+  result.error = kind + ': ' + msg;
+  result.finished_at = new Date().toISOString();
+  try { mkdirSync(OUT, { recursive: true }); writeFileSync(OUT + '/result.json', JSON.stringify(result, null, 2)); } catch (_) {}
+  process.exit(1);
+}
+process.on('unhandledRejection', (e) => fatal('unhandledRejection', e));
+process.on('uncaughtException', (e) => fatal('uncaughtException', e));
+// Absolute stop, in case even the error path hangs.
+setTimeout(() => fatal('hard_stop', new Error('harness_hard_stop')), 540000).unref();
 console.log('harness start', SHA, 'node', process.version);
 // A stuck step must not hang the job: after 7 minutes the run gives up, writes the proof it has, and says where it stopped.
 const guard = new Promise((_, rej) => setTimeout(() => rej(new Error('harness_global_timeout')), 420000));
