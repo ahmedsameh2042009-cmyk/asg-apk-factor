@@ -85,8 +85,11 @@
       last = m.index + m[0].length;
     }
     const tail = raw.slice(last);
-    if (tail.indexOf('```') >= 0) addCode(tail.replace(/```[a-zA-Z0-9+#._-]*[ \t]*\n?/g, ''));
-    else addProse(tail);
+    const kf = tail.indexOf('```');
+    if (kf >= 0){
+      addProse(tail.slice(0, kf));
+      addCode(tail.slice(kf + 3).replace(/^[a-zA-Z0-9+#._-]*[ \t]*\n?/, ''));
+    } else addProse(tail);
   }
 
   function bubble(role, text, at, opts){
