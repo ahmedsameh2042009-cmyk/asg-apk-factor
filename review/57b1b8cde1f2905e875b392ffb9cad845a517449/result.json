@@ -1,0 +1,128 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "57b1b8cde1f2905e875b392ffb9cad845a517449",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", system-ui, Tahoma, sans-serif"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(139, 69, 19) على خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 16px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "9 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.57b1b8cd@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": true,
+      "detail": "ردود الأزرار: 1/1/1"
+    },
+    {
+      "name": "chat_from_server",
+      "ok": true,
+      "detail": "الرد من القاعدة: 22 حرف"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": true,
+      "detail": "الصفحة بتعرض نفس الرد المحفوظ"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 1280"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 360"
+    },
+    {
+      "name": "console_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "network_clean",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_subject",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    },
+    {
+      "name": "plan_substance",
+      "ok": false,
+      "detail": "ما اتنفذتش: وقفنا قبلها"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-chat",
+    "step-4-phone",
+    "failed-content"
+  ],
+  "started_at": "2026-12-09T00:34:03.744Z",
+  "page": "agents/chat/index.html",
+  "email": "review.57b1b8cd@asg.dev",
+  "run_id": null,
+  "plan_chars": 22,
+  "step": "content",
+  "error": "plan is not defined",
+  "failed_check": null,
+  "finished_at": "2026-12-09T00:34:16.986Z"
+}
