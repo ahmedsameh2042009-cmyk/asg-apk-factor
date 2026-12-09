@@ -18,7 +18,9 @@
   const rawBase = (qs.get('api') || (typeof ASG_API === 'string' ? ASG_API : '')).replace(/\/+$/, '');
   const API = rawBase ? (/\/svc\/room\/chat$/.test(rawBase) ? rawBase : rawBase + '/svc/room/chat') : '';
   const WAIT_MS = Math.max(5, Number(qs.get('wait')) || 120) * 1000;
-  const POLL_MS = 20000;
+  const POLL_MS = 8000;        /* السؤال الدوري العادي */
+  const POLL_FAST_MS = 4000;   /* بعد إرسال رسالة: ننتظر الردّ، فنسأل أسرع */
+  let fastUntil = 0;
 
   const AR = '٠١٢٣٤٥٦٧٨٩';
   const ar = v => String(v).replace(/[0-9]/g, d => AR[+d]);
@@ -142,7 +144,14 @@
       return;
     }
     bubble(m.role, m.text, m.at, { id, status: m.status });
-    if (m.role === 'coordinator'){ clearWaiting(); setState('ردّ المنسّق'); }
+    if (m.role === 'coordinator'){
+      clearWaiting();
+      setState('ردّ المنسّق');
+      if (panel.classList.contains('is-collapsed')){
+        setState('ردّ جديد من المنسّق');
+        toggle.classList.add('has-new');
+      }
+    }
   }
 
   async function loadHistory(silent){
@@ -171,7 +180,7 @@
       msgs.forEach(apply);
       const after = logEl.querySelectorAll('.msg').length;
       if (silent && after === before) return;
-      setState('متصل');
+      if (!toggle.classList.contains('has-new')) setState('متصل');
     } catch (e){
       clearTimeout(timer);
       const off = !navigator.onLine;
@@ -180,16 +189,22 @@
     }
   }
 
+  /* سؤال دوري لا يتوقّف لأن اللوحة مطويّة: الردّ يجب أن يظهر من نفسه،
+     ومطويّة أو مفتوحة لا يهم — الردّ الذي وُجد ولم يظهر كأنه لم يوجد. */
+  function scheduleNext(){
+    clearTimeout(pollTimer);
+    const delay = Date.now() < fastUntil ? POLL_FAST_MS : POLL_MS;
+    pollTimer = setTimeout(async () => {
+      if (document.visibilityState === 'visible') await loadHistory(true);
+      scheduleNext();
+    }, delay);
+  }
   function startPolling(){
     if (pollTimer || !API) return;
-    pollTimer = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      if (panel.classList.contains('is-collapsed')) return;
-      loadHistory(true);
-    }, POLL_MS);
+    scheduleNext();
   }
   function stopPolling(){
-    if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+    if (pollTimer){ clearTimeout(pollTimer); pollTimer = null; }
   }
 
   async function send(text){
@@ -230,7 +245,9 @@
             mm.append(document.createTextNode(' · '), sp);
           }
         }
-        setState('وصلت الرسالة');
+        setState('وصلت الرسالة · ننتظر ردّ المنسّق');
+        fastUntil = Date.now() + 180000;
+        startPolling();
         startWaiting();
       } else {
         bubble('coordinator', ack.text, ack.at);
@@ -263,7 +280,11 @@
     document.body.classList.toggle('cc-open', !collapsed);
     toggle.textContent = collapsed ? 'إظهار' : 'إخفاء';
     toggle.setAttribute('aria-expanded', String(!collapsed));
-    if (collapsed) stopPolling(); else { startPolling(); loadHistory(true); }
+    if (!collapsed){
+      toggle.classList.remove('has-new');
+      loadHistory(true);
+      startPolling();
+    }
   }
   toggle.addEventListener('click', () => {
     const collapsed = !panel.classList.contains('is-collapsed');
@@ -276,9 +297,8 @@
   setCollapsed(isPhone);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !panel.classList.contains('is-collapsed')){
-      loadHistory(true); startPolling();
-    } else stopPolling();
+    if (document.visibilityState === 'visible'){ loadHistory(true); startPolling(); }
+    else stopPolling();
   });
 
   window.addEventListener('offline', () => setState('انقطع الاتصال', 'err'));
@@ -290,5 +310,5 @@
   };
 
   loadHistory(false);
-  if (!isPhone) startPolling();
+  startPolling();
 })();

@@ -956,3 +956,7 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
   .stage-off .in{gap:5px}
   .stage-off #offBody{font-size:11.5px;line-height:1.55}
 }
+
+/* علامة ردّ جديد على زرّ المحادثة المطويّة */
+.cc-toggle.has-new{color:var(--clay-2);border-color:rgba(201,138,91,.45)}
+.cc-toggle.has-new::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--clay-2);margin-inline-start:6px;vertical-align:middle}
