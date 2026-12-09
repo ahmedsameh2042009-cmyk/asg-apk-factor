@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كشري النيل - بلبيس | الطعم المصري الأصيل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #0F382C;
+  --primary-light: #1A5443;
+  --primary-dark: #09241C;
+  --accent: #D95D39;
+  --accent-hover: #C24C29;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Tajawal', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+header {
+  background-color: var(--primary);
+  padding: 1rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.header-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+nav {
+  display: flex;
+  gap: 1.8rem;
+  align-items: center;
+}
+
+nav a {
+  color: #E2E8F0;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #FFFFFF;
+  padding: 5px;
+}
+
+.hero {
+  background: linear-gradient(135deg, rgba(15, 56, 44, 0.92) 0%, rgba(26, 84, 67, 0.88) 100%), url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1400&q=80') center/cover;
+  color: #FFFFFF;
+  padding: 6rem 1.5rem;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  margin-bottom: 1.2rem;
+  line-height: 1.2;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  color: #CBD5E1;
+  margin-bottom: 2.2rem;
+}
+
+.btn {
+  background-color: var(--accent);
+  color: #FFFFFF;
+  padding: 0.85rem 2.2rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-block;
+  font-size: 1rem;
+  box-shadow: 0 4px 14px rgba(217, 93, 57, 0.3);
+}
+
+.btn:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.section {
+  padding: 5rem 1.5rem;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  font-size: 2.2rem;
+  color: var(--primary);
+  margin-bottom: 0.6rem;
+  font-weight: 800;
+}
+
+.section-subtitle {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.card {
+  background: var(--card);
+  padding: 2.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(217, 93, 57, 0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+}
+
+.card-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+}
+
+.card h3 {
+  color: var(--primary);
+  margin-bottom: 0.8rem;
+  font-size: 1.3rem;
+}
+
+.card p {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+.menu-filters {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.6rem 1.4rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.menu-card {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-img {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+}
+
+.menu-body {
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1;
+}
+
+.menu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.menu-head h3 {
+  color: var(--primary);
+  font-size: 1.2rem;
+}
+
+.price {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+.menu-body p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.info-box {
+  background: var(--card);
+  padding: 1.8rem;
+  border-radius: 12px;
+  border-right: 4px solid var(--accent);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.info-box h4 {
+  color: var(--primary);
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.info-box p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.form-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--card);
+  padding: 2.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+.form-group {
+  margin-bottom: 1.3rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.98rem;
+  background-color: #FAFAFA;
+  transition: all 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(217, 93, 57, 0.15);
+}
+
+.status-msg {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  border-radius: 8px;
+  display: none;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.status-msg.success {
+  background-color: #DCFCE7;
+  color: #166534;
+  display: block;
+  border: 1px solid #BBF7D0;
+}
+
+.status-msg.error {
+  background-color: #FEE2E2;
+  color: #991B1B;
+  display: block;
+  border: 1px solid #FECACA;
+}
+
+footer {
+  background-color: var(--primary-dark);
+  color: #94A3B8;
+  padding: 3rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--primary-light);
+}
+
+.footer-container {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.footer-col h4 {
+  color: #FFFFFF;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.footer-col p {
+  margin-bottom: 0.6rem;
+  font-size: 0.93rem;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+  header {
+    padding: 1rem;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    background-color: var(--primary);
+    flex-direction: column;
+    padding: 1.5rem;
+    gap: 1.2rem;
+    border-bottom: 3px solid var(--accent);
+    box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+  }
+  nav.active {
+    display: flex;
+  }
+  .hero h1 {
+    font-size: 2rem;
+  }
+  .hero p {
+    font-size: 1rem;
+  }
+  .section {
+    padding: 3.5rem 1rem;
+  }
+  .form-container {
+    padding: 1.5rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <a href="#" class="logo">
+      <svg class="logo-svg" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3"/>
+      </svg>
+      كشري النيل
+    </a>
+    <button class="menu-toggle" id="mobileMenuBtn" aria-label="فتح القائمة">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav id="navMenu">
+      <a href="#about">عن المطعم</a>
+      <a href="#features">مميزاتنا</a>
+      <a href="#menu">المنيو</a>
+      <a href="#info">الموقع والمواعيد</a>
+      <a href="#reserve">حجز طاولة</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>أصالة الكشري المصري في قلب بلبيس</h1>
+    <p>نقدم لكم أشهى وجبات الكشري والطواجن المجهزة يوميًا بأعلى معايير الجودة والصلصة السرية المميزة.</p>
+    <a href="#reserve" class="btn">احجز طاولتك الآن</a>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="section-header">
+    <h2 class="section-title">عن مطعم كشري النيل</h2>
+    <p class="section-subtitle">خبرة طويلة في تقديم المذاق المصري الأصيل لأهالي بلبيس الكرام.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z"/></svg>
+      </div>
+      <h3>جودة عالية</h3>
+      <p>نختار أجود أنواع الأرز والمكرونة والعدس مع استخدام زيوت نقيّة تمامًا لضمان وجبة صحية وطازجة.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/><path d="M12 6V12L16 14"/></svg>
+      </div>
+      <h3>تحضير طازج</h3>
+      <p>نعد الصلصة والدقة يوميًا بخلطتنا السرية الفريدة لتستمتع بطعم لا يُنسى في كل زيارة.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17L4 12"/></svg>
+      </div>
+      <h3>نظافة فائقة</h3>
+      <p>نلتزم بأعلى معايير النظافة والتعقيم في تحضير الوجبات وخدمة الصالة لضمان راحة جميع الزوار.</p>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section" style="background-color: #F1F5F9; border-radius: 20px;">
+  <div class="section-header">
+    <h2 class="section-title">لماذا تختار كشري النيل؟</h2>
+    <p class="section-subtitle">نهتم بكل التفاصيل لتقديم تجربة طعام فريدة وممتازة.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>أسعار مناسبة للجميع</h3>
+      <p>نوفر أحجامًا مختلفة تناسب الأفراد والعائلات بأفضل قيمة مقابل الجودة المقدمة.</p>
+    </div>
+    <div class="card">
+      <h3>خدمة سريعة وممتازة</h3>
+      <p>يقوم فريقنا بتلبية طلباتكم في أسرع وقت ممكن سواء داخل المطعم أو للتجهيز الفوري.</p>
+    </div>
+    <div class="card">
+      <h3>جلسات مريحة</h3>
+      <p>صالات مكيفة ومجهزة بالكامل لاستقبال الأفراد والعائلات في أجواء مريحة وهادئة.</p>
+    </div>
+  </div>
+</section>
+
+<section id="menu" class="section">
+  <div class="section-header">
+    <h2 class="section-title">قائمة الطعام</h2>
+    <p class="section-subtitle">استمتع باختيار وجبتك المفضلة من قائمتنا المتنوعة.</p>
+  </div>
+  
+  <div class="menu-filters">
+    <button class="filter-btn active" data-filter="all">الكل</button>
+    <button class="filter-btn" data-filter="koshary">الكشري</button>
+    <button class="filter-btn" data-filter="tagine">الطواجن</button>
+    <button class="filter-btn" data-filter="dessert">الحلويات والمشروبات</button>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-card" data-category="koshary">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>طبق النيل الصغير</h3>
+            <span class="price">٢٥ ج.م</span>
+          </div>
+          <p>أرز، مكرونة، عدس أسود، حمص، وبصل مقرمش مع الصلصة والدقة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-category="koshary">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>طبق النيل الوسط</h3>
+            <span class="price">٣٥ ج.م</span>
+          </div>
+          <p>الكمية المثالية لوجبة مشبعة ومغذية مع تقلية وصلصة إضافية.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-category="koshary">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>طبق النيل الكبير</h3>
+            <span class="price">٤٥ ج.م</span>
+          </div>
+          <p>طبق مشبع جدًا للمشتاقين للطعم الأصيل مع إضافات مضاعفة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-category="tagine">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>طاجن مكرونة باللحم</h3>
+            <span class="price">٤٠ ج.م</span>
+          </div>
+          <p>مكرونة بالفرن مع اللحم المفروم المتبل والصلصة الغنية.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-category="tagine">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>طاجن مكرونة بالفراخ</h3>
+            <span class="price">٤٥ ج.م</span>
+          </div>
+          <p>قطع دجاج متبلة بالفرن مع المكرونة والصلصة الخاصة.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-category="dessert">
+      <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1517427294546-5aa121f68e8a?auto=format&fit=crop&w=600&q=80');"></div>
+      <div class="menu-body">
+        <div>
+          <div class="menu-head">
+            <h3>أرز باللبن بالمكسرات</h3>
+            <span class="price">٢٠ ج.م</span>
+          </div>
+          <p>حلوى طازجة ومعدة كلاسيكيًا لتختم بها وجبتك المفضل.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="info" class="section" style="background-color: #F8FAFC;">
+  <div class="section-header">
+    <h2 class="section-title">مواعيد العمل والموقع</h2>
+    <p class="section-subtitle">نستقبلكم يوميًا لتقديم أفضل خدمة وأشهر الوجبات.</p>
+  </div>
+  <div class="info-grid">
+    <div class="info-box">
+      <h4>ساعات العمل</h4>
+      <p>من الساعة ١٠:٠٠ صباحًا حتى الساعة ١٢:٠٠ منتصف الليل طوال أيام الأسبوع.</p>
+    </div>
+    <div class="info-box">
+      <h4>العنوان والتواجد</h4>
+      <p>بلبيس، محافظة الشرقية، مصر بالقرب من الميدان الرئيسي.</p>
+    </div>
+    <div class="info-box">
+      <h4>الطلبات والحجز</h4>
+      <p>يمكنكم الحجز مسبقًا أو الاستفسار من خلال النموذج أسفله مباشرة.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reserve" class="section">
+  <div class="section-header">
+    <h2 class="section-title">حجز طاولة أو تواصل معنا</h2>
+    <p class="section-subtitle">يرجى ملء البيانات التالية وسنتواصل معكم فورًا للتأكيد.</p>
+  </div>
+  <div class="form-container">
+    <form id="leadForm">
+      <div class="form-group">
+        <label for="name">الاسم الكامل</label>
+        <input type="text" id="name" name="name" required placeholder="أدخل اسمك الكريم">
+      </div>
+      <div class="form-group">
+        <label for="email">البريد الإلكتروني</label>
+        <input type="email" id="email" name="email" required placeholder="example@domain.com">
+      </div>
+      <div class="form-group">
+        <label for="message">تفاصيل الحجز أو الاستفسار</label>
+        <textarea id="message" name="message" rows="4" required placeholder="عدد الأفراد، التاريخ، الوقت، أو أي طلب خاص"></textarea>
+      </div>
+      <button type="submit" class="btn" style="width: 100%; font-size: 1.05rem;">إرسال الطلب</button>
+    </form>
+    <div id="statusMsg" class="status-msg"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-container">
+    <div class="footer-col">
+      <h4>مطعم كشري النيل</h4>
+      <p>أفضل وأجود أنواع الكشري والطواجن في بلبيس، طعم أصيل وخدمة ممتازة.</p>
+    </div>
+    <div class="footer-col">
+      <h4>معلومات التواصل</h4>
+      <p>الموقع: بلبيس، محافظة الشرقية، مصر</p>
+      <p>الهاتف: [رقم الهاتف]</p>
+      <p>البريد الإلكتروني: [البريد الإلكتروني]</p>
+    </div>
+    <div class="footer-col">
+      <h4>روابط سريعة</h4>
+      <p><a href="#about" style="color: #94A3B8; text-decoration: none;">عن المطعم</a></p>
+      <p><a href="#menu" style="color: #94A3B8; text-decoration: none;">قائمة الطعام</a></p>
+      <p><a href="#reserve" style="color: #94A3B8; text-decoration: none;">حجز طاولة</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>جميع الحقوق محفوظة &copy; 2025 كشري النيل</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+    document.getElementById('navMenu').classList.toggle('active');
+  });
+
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const menuCards = document.querySelectorAll('.menu-card');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      const filter = btn.getAttribute('data-filter');
+      menuCards.forEach(card => {
+        if (filter === 'all' || card.getAttribute('data-category') === filter) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  document.getElementById('leadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const statusMsg = document.getElementById('statusMsg');
+    statusMsg.className = 'status-msg';
+    statusMsg.style.display = 'none';
+
+    const data = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      message: document.getElementById('message').value.trim()
+    };
+
+    try {
+      const res = await fetch('https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company/api/lead/smxg7a5rk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        statusMsg.textContent = 'تم إرسال طلبك بنجاح! سنتواصل معك قريبًا لتأكيد الحجز.';
+        statusMsg.classList.add('success');
+        this.reset();
+      } else {
+        throw new Error();
+      }
+    } catch (err) {
+      statusMsg.textContent = 'حدث خطأ أثناء إرسال الطلب. يرجى المحاولة لاحقًا.';
+      statusMsg.classList.add('error');
+    }
+  });
+</script>
+
+</body>
+</html>
