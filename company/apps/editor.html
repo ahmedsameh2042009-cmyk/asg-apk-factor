@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محرر سير العمل</title>
+<style>
+:root{--bg:#12161f;--panel:#1a2130;--line:#2b3548;--sand:#e8e2d6;--teal:#4fd1c5;--amber:#f6ad55;--red:#f56565;--green:#48bb78}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--sand);height:100vh;overflow:hidden;direction:rtl}
+#bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#bar h1{font-size:15px;margin:0 0 0 auto;font-weight:800}
+.btn{background:#243044;color:var(--sand);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:#1f6f66;border-color:#2b8f83}
+#wrap{display:flex;height:calc(100vh - 56px)}
+#palette{width:170px;background:var(--panel);border-left:1px solid var(--line);padding:10px}
+#palette h2{font-size:12px;color:#9aa7bd;margin:6px 4px 8px}
+.pitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:#1e2637;font-size:13px}
+.pitem:hover{border-color:var(--teal)}
+.pitem .dot{width:10px;height:10px;border-radius:3px}
+#canvas{position:relative;flex:1;overflow:hidden;background-image:radial-gradient(#232c3d 1px,transparent 1px);background-size:22px 22px;cursor:grab}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edges path{pointer-events:stroke;stroke:#4a5a75;stroke-width:2.5;fill:none;cursor:pointer}
+#edges path.sel{stroke:var(--amber)}
+#edges path.flow{stroke:var(--teal);stroke-dasharray:6 5;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.node{position:absolute;width:200px;background:#1b2333;border:1px solid var(--line);border-radius:10px;user-select:none;box-shadow:0 6px 18px #0006}
+.node.sel{border-color:var(--teal)}
+.node.running{border-color:var(--amber);box-shadow:0 0 0 2px #f6ad5544}
+.node.done{border-color:var(--green)}
+.node.failed{border-color:var(--red)}
+.node header{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:move;border-bottom:1px solid var(--line)}
+.node header b{font-size:13px;font-weight:700}
+.node .kind{font-size:10px;color:#8fa0ba;direction:ltr}
+.node .body{padding:8px 10px;font-size:11px;color:#a9b6ca;min-height:34px;direction:ltr;text-align:left}
+.node .x{margin-inline-start:auto;background:none;border:0;color:#7b8aa3;cursor:pointer;font-size:14px}
+.port{position:absolute;width:14px;height:14px;border-radius:50%;background:#2b3548;border:2px solid #5c6d88;top:50%;transform:translateY(-50%);cursor:crosshair}
+.port:hover,.port.hot{background:var(--teal);border-color:var(--teal)}
+.port.in{inset-inline-start:-7px}
+.port.out{inset-inline-end:-7px}
+.port .lbl{position:absolute;top:16px;font-size:9px;color:#8fa0ba;white-space:nowrap}
+.port.in .lbl{inset-inline-start:0}
+.port.out .lbl{inset-inline-end:0}
+#props{width:280px;background:var(--panel);border-right:1px solid var(--line);padding:12px;overflow:auto}
+#props h2{font-size:13px;margin:0 0 10px}
+#props label{display:block;font-size:11px;color:#9aa7bd;margin:8px 0 3px}
+#props input,#props select,#props textarea{width:100%;background:#141a26;border:1px solid var(--line);border-radius:6px;color:var(--sand);padding:6px 8px;font:inherit;font-size:12px;direction:ltr}
+#props pre{background:#111722;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11px;direction:ltr;text-align:left;overflow:auto;max-height:190px;white-space:pre-wrap}
+#toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#1f6f66;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+.hint{font-size:11px;color:#7b8aa3;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>محرر سير العمل</h1>
+  <button class="btn primary" id="run">▶ تشغيل</button>
+  <button class="btn" id="save">حفظ</button>
+  <button class="btn" id="load">تحميل</button>
+  <button class="btn" id="clear">مسح الكل</button>
+  <span style="flex:1"></span>
+  <button class="btn" id="zo">−</button><span id="zl" style="font-size:12px;min-width:42px;text-align:center">100%</span><button class="btn" id="zi">+</button>
+</div>
+<div id="wrap">
+  <div id="palette">
+    <h2>إضافة نود</h2>
+    <div class="pitem" data-type="trigger"><span class="dot" style="background:#48bb78"></span>Trigger</div>
+    <div class="pitem" data-type="http"><span class="dot" style="background:#4299e1"></span>HTTP Request</div>
+    <div class="pitem" data-type="condition"><span class="dot" style="background:#f6ad55"></span>Condition</div>
+    <div class="pitem" data-type="transform"><span class="dot" style="background:#b794f4"></span>Transform</div>
+    <div class="hint">دبل كليك على الكانفس يضيف Trigger. اسحب من النقطة اليمين للنقطة الشمال عشان توصل نودين. Delete يحذف المختار.</div>
+  </div>
+  <div id="canvas">
+    <div id="world"><svg id="edges"></svg><div id="nodes"></div></div>
+  </div>
+  <div id="props"><h2>الخصائص</h2><div id="pbody" class="hint">اختار نود عشان تشوف إعداداتها وبياناتها.</div></div>
+</div>
+<div id="toast"></div>
+<script>
+const NODES={trigger:{kind:'Trigger',color:'#48bb78',cfg:{payload:'{"userId":101,"name":"أحمد","score":85}'}},
+ http:{kind:'HTTP Request',color:'#4299e1',cfg:{method:'GET',url:'https://api.example.com/users'}},
+ condition:{kind:'Condition',color:'#f6ad55',cfg:{field:'score',op:'>',value:'50'}},
+ transform:{kind:'Transform',color:'#b794f4',cfg:{action:'add',field:'status',value:'vip'}}};
+const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{}};
+const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+function uid(p){return p+(S.seq++);}
+function addNode(type,x,y){const n={id:uid('n'),type,name:NODES[type].kind,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
+function delNode(id){S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.from!==id&&e.to!==id);if(S.sel===id)S.sel=null;render();}
+function addEdge(from,to){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to))return;S.edges.push({id:uid('e'),from,to});render();toast('تم توصيل النودين');}
+function nodeById(id){return S.nodes.find(n=>n.id===id);}
+function portPos(n,side){return {x:n.x+(side==='out'?200:0),y:n.y+34};}
+function render(){renderNodes();renderEdges();renderProps();$('#zl').textContent=Math.round(S.zoom*100)+'%';}
+function renderNodes(){
+  nodesEl.innerHTML='';
+  for(const n of S.nodes){
+    const el=document.createElement('div');
+    el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
+    el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
+    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':'';
+    el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span class="kind">${NODES[n.type].kind}</span><span style="margin-inline-start:auto;font-size:11px">${st}</span><button class="x" title="حذف">✕</button></header>
+      <div class="body">${summary(n)}</div>
+      <div class="port in" data-in="${n.id}"><span class="lbl">in</span></div>
+      <div class="port out" data-out="${n.id}"><span class="lbl">out</span></div>`;
+    el.querySelector('.x').onclick=e=>{e.stopPropagation();delNode(n.id);};
+    el.querySelector('header').addEventListener('mousedown',e=>{
+      e.stopPropagation();S.sel=n.id;S.selEdge=null;
+      const r=world.getBoundingClientRect();
+      S.drag={id:n.id,dx:(e.clientX-r.left)/S.zoom-n.x,dy:(e.clientY-r.top)/S.zoom-n.y};
+      render();
+    });
+    el.querySelector('.port.out').addEventListener('mousedown',e=>{
+      e.stopPropagation();
+      const p=portPos(n,'out');
+      S.connecting={from:n.id,x:p.x,y:p.y};
+      renderEdges();
+    });
+    nodesEl.appendChild(el);
+  }
+}
+function summary(n){
+  const c=n.config||{};
+  if(n.type==='trigger')return (c.payload||'').slice(0,40)+'…';
+  if(n.type==='http')return (c.method||'GET')+' '+(c.url||'');
+  if(n.type==='condition')return `${c.field} ${c.op} ${c.value}`;
+  return `${c.action}: ${c.field}=${c.value}`;
+}
+function renderEdges(){
+  let s='';
+  for(const e of S.edges){
+    const a=nodeById(e.from),b=nodeById(e.to); if(!a||!b)continue;
+    const p1=portPos(a,'out'),p2=portPos(b,'in');
+    const d=`M${p1.x},${p1.y} C${p1.x+70},${p1.y} ${p2.x-70},${p2.y} ${p2.x},${p2.y}`;
+    const live=S.lastRun[e.from]==='done'&&S.lastRun[e.to]?' flow':'';
+    s+=`<path class="${(S.selEdge===e.id?'sel ':'')+live.trim()}" d="${d}" data-edge="${e.id}"/>`;
+  }
+  if(S.connecting){const p1=portPos(nodeById(S.connecting.from),'out');s+=`<path d="M${p1.x},${p1.y} L${S.connecting.x},${S.connecting.y}" stroke="#4fd1c5" stroke-dasharray="5 4" fill="none"/>`;}
+  svg.innerHTML=s;
+  svg.querySelectorAll('path[data-edge]').forEach(p=>p.addEventListener('mousedown',ev=>{ev.stopPropagation();S.selEdge=p.dataset.edge;S.sel=null;render();}));
+  svg.setAttribute('width',4000);svg.setAttribute('height',3000);
+}
+function renderProps(){
+  const box=$('#pbody');
+  if(S.sel){
+    const n=nodeById(S.sel); if(!n){box.innerHTML='<div class="hint">اختار نود.</div>';return;}
+    const c=n.config||{};
+    let fields='';
+    if(n.type==='trigger')fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="5">${esc(c.payload||'')}</textarea>`;
+    if(n.type==='http')fields=`<label>method</label><select id="f_method">${['GET','POST','PUT','DELETE'].map(m=>`<option ${c.method===m?'selected':''}>${m}</option>`).join('')}</select><label>url</label><input id="f_url" value="${esc(c.url||'')}">`;
+    if(n.type==='condition')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
+    if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
+    const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].kind} · ${n.id}</div>${fields}${io}`;
+    const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
+    bind('f_payload','payload');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');
+    return;
+  }
+  if(S.selEdge){box.innerHTML='<div class="hint">وصلة مختارة. اضغط Delete لحذفها.</div>';return;}
+  box.innerHTML='<div class="hint">اختار نود عشان تشوف إعداداتها وبياناتها.</div>';
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function applyTransform(input,n){
+  const out=Object.assign({},input||{});const c=n.config||{};
+  if(c.action==='remove'){delete out[c.field];}else{out[c.field]=c.value;}
+  return out;
+}
+function evalCondition(input,n){
+  const c=n.config||{};const v=input?input[c.field]:undefined;const target=isNaN(Number(c.value))?c.value:Number(c.value);
+  const left=isNaN(Number(v))?v:Number(v);
+  switch(c.op){case '>':return left>target;case '<':return left<target;case '!=':return left!=target;default:return left==target;}
+}
+function runWorkflow(){
+  S.lastRun={};
+  const trigger=S.nodes.find(n=>n.type==='trigger');
+  if(!trigger){toast('محتاج نود Trigger الأول');return;}
+  S.nodes.forEach(n=>{n.status='';});
+  const order=[];const seen=new Set();
+  (function walk(id){if(!id||seen.has(id))return;seen.add(id);order.push(id);S.edges.filter(e=>e.from===id).forEach(e=>walk(e.to));})(trigger.id);
+  let data=null,ok=true;
+  const step=i=>{
+    if(i>=order.length){toast(ok?'خلص التشغيل بنجاح':'التشغيل وقف عند نود فشلت');render();return;}
+    const n=nodeById(order[i]);
+    n.status='running';render();
+    setTimeout(()=>{
+      const input=data;
+      let output=null,failed=false;
+      try{
+        if(n.type==='trigger')output=JSON.parse(n.config.payload||'{}');
+        else if(n.type==='http')output={ok:true,status:200,url:n.config.url,data:[{id:1},{id:2}]};
+        else if(n.type==='condition'){const r=evalCondition(input,n);output={result:r,input:input};}
+        else output=applyTransform(input,n);
+      }catch(err){failed=true;output={error:String(err.message||err)};}
+      S.lastRun[n.id]={input:input,output:output};
+      n.status=failed?'failed':'done';
+      if(failed){ok=false;render();toast('النود '+n.name+' فشلت: '+(output.error||''));return;}
+      data=output;
+      render();
+      setTimeout(()=>step(i+1),220);
+    },420);
+  };
+  step(0);
+}
+$('#run').onclick=runWorkflow;
+$('#save').onclick=()=>{localStorage.setItem('wf_graph',JSON.stringify({nodes:S.nodes,edges:S.edges}));toast('اتحفظ في المتصفح');};
+$('#load').onclick=()=>{const raw=localStorage.getItem('wf_graph');if(!raw){toast('مفيش حاجة محفوظة');return;}const g=JSON.parse(raw);S.nodes=g.nodes||[];S.edges=g.edges||[];S.seq=S.nodes.length+S.edges.length+1;S.sel=null;S.lastRun={};render();toast('اتحمّل');};
+$('#clear').onclick=()=>{S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};render();toast('اتمسح');};
+$('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
+$('#zo').onclick=()=>{S.zoom=Math.max(0.4,S.zoom-0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
+document.querySelectorAll('.pitem').forEach(it=>it.onclick=()=>{
+  const r=canvas.getBoundingClientRect();
+  addNode(it.dataset.type,(r.width/2-S.pan.x)/S.zoom-100+Math.random()*60,(r.height/2-S.pan.y)/S.zoom-40+Math.random()*60);
+});
+canvas.addEventListener('mousedown',e=>{
+  if(e.target!==canvas&&e.target!==world)return;
+  S.panDrag={x:e.clientX-S.pan.x,y:e.clientY-S.pan.y};S.sel=null;S.selEdge=null;render();
+});
+canvas.addEventListener('dblclick',e=>{
+  const r=canvas.getBoundingClientRect();
+  addNode('trigger',(e.clientX-r.left-S.pan.x)/S.zoom-100,(e.clientY-r.top-S.pan.y)/S.zoom-20);
+});
+window.addEventListener('mousemove',e=>{
+  if(S.panDrag){S.pan.x=e.clientX-S.panDrag.x;S.pan.y=e.clientY-S.panDrag.y;world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;return;}
+  if(S.drag){const r=world.getBoundingClientRect();const n=nodeById(S.drag.id);if(n){n.x=Math.round((e.clientX-r.left)/S.zoom-S.drag.dx);n.y=Math.round((e.clientY-r.top)/S.zoom-S.drag.dy);renderNodes();renderEdges();}return;}
+  if(S.connecting){const r=world.getBoundingClientRect();S.connecting.x=(e.clientX-r.left)/S.zoom;S.connecting.y=(e.clientY-r.top)/S.zoom;renderEdges();}
+});
+window.addEventListener('mouseup',e=>{
+  if(S.drag){S.drag=null;}
+  if(S.connecting){
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    const inPort=el&&el.closest?el.closest('.port.in'):null;
+    if(inPort&&inPort.dataset.in)addEdge(S.connecting.from,inPort.dataset.in);
+    S.connecting=null;renderEdges();
+  }
+  S.panDrag=null;
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Delete'||e.key==='Backspace'){
+    if(S.sel)delNode(S.sel);
+    else if(S.selEdge){S.edges=S.edges.filter(x=>x.id!==S.selEdge);S.selEdge=null;render();}
+  }
+});
+canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
+// seed a small graph so the canvas is not empty on first open
+(function seed(){
+  const t=addNode('trigger',120,120);const h=addNode('http',420,120);const c=addNode('condition',720,120);const tr=addNode('transform',1020,120);
+  S.edges=[{id:'e1',from:t.id,to:h.id},{id:'e2',from:h.id,to:c.id},{id:'e3',from:c.id,to:tr.id}];
+  S.sel=null;render();
+})();
+</script>
+</body>
+</html>
