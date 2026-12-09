@@ -118,6 +118,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="fileread"><span class="dot" style="background:#3182ce"></span>File Read</div>
     <div class="pitem" data-type="filewrite"><span class="dot" style="background:#2c7a7b"></span>File Write</div>
     <div class="pitem" data-type="ai"><span class="dot" style="background:#b794f4"></span>AI</div>
+    <div class="pitem" data-type="image"><span class="dot" style="background:#f6ad55"></span>Image</div>
     <div class="pitem" data-type="stop"><span class="dot" style="background:#a0aec0"></span>Stop</div>
     <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
     <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
@@ -177,6 +178,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  convert:{kind:'Convert',label:'تحويل',color:'#b2f5ea',cfg:{action:'b64_encode',field:'text',from:'0',to:'100'}},
  stop:{kind:'Stop',label:'إيقاف',color:'#a0aec0',cfg:{}},
  ai:{kind:'AI',label:'نموذج لغوي',color:'#b794f4',cfg:{cred:'',model:'gemini-3.5-flash',system:'',prompt:'',max_tokens:'800'}},
+ image:{kind:'Image',label:'توليد صورة',color:'#f6ad55',cfg:{cred:'',model:'@cf/black-forest-labs/flux-1-schnell',prompt:''}},
  merge:{kind:'Merge',label:'دمج',color:'#805ad5',cfg:{mode:'objects',sep:' '}},
  loop:{kind:'Loop',label:'لف على العناصر',color:'#dd6b20',cfg:{field:'items',mode:'template',template:'{{index}}: {{item.name}}',sub:'id',max:'50'}},
  waitfor:{kind:'Wait For',label:'انتظار شرط',color:'#d69e2e',cfg:{url:'',path:'',op:'==',value:'',timeout:'10000',interval:'2000'}},
@@ -265,6 +267,7 @@ function summary(n){
   if(n.type==='email')return `${c.provider} → ${c.to||'?'}`;
   if(n.type==='whatsapp')return `→ ${c.to||'?'}`;
   if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
+  if(n.type==='image')return `صورة · ${(c.model||'flux-1-schnell').replace('@cf/','')}`;
   if(n.type==='merge')return `دمج ${c.mode||'objects'}`;
   if(n.type==='loop')return `لف على ${c.field||'items'} · ${c.mode||'template'}`;
   if(n.type==='waitfor')return `${c.path||'?'} ${c.op||'=='} ${c.value===undefined?'':c.value}`;
@@ -364,6 +367,13 @@ function familyFields(n){
     return f+dryBox(c);
   }
   if(n.type==='whatsapp')return credSelect(c)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
+  if(n.type==='image'){
+    const opts=CREDS.filter(x=>x.service==='other'||x.service==='cloudflare').map(x=>x.name);
+    return `<label>بيانات الاعتماد (Cloudflare: account id | api token)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— المفتاح المدمج في السيرفر —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
+      <label>الموديل</label><select data-k="model">${['@cf/black-forest-labs/flux-1-schnell','@cf/black-forest-labs/flux-2-klein-4b','@cf/leonardo/phoenix-1.0'].map(m=>`<option ${(c.model||'@cf/black-forest-labs/flux-1-schnell')===m?'selected':''}>${m}</option>`).join('')}</select>
+      <label>وصف الصورة (يقبل {{field}})</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
+      <div class="hint">بيرجّع رابط صورة حقيقية على السيرفر + الموديل اللي عملها. لو المزوّد رفض، التشغيل بيقف برسالته.</div>`;
+  }
   if(n.type==='ai'){
     const opts=CREDS.filter(x=>x.service==='gemini'||x.service==='other').map(x=>x.name);
     return `<label>بيانات الاعتماد (مفتاح Gemini)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— المفتاح المدمج في السيرفر —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
