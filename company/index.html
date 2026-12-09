@@ -82,7 +82,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--saf)}
 @keyframes s{to{transform:rotate(360deg)}}
 .tabs{display:flex;gap:6px;padding:10px 14px 0}
 @media(max-width:700px){.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}main{padding:12px}.thread{max-height:none}}
-.row,.row .g,.hd h3,.card p,.card span,.card div{word-break:normal;overflow-wrap:break-word;hyphens:none}
+.row,.row .g,.hd h3,.card p,.card span,.card div{word-break:keep-all;overflow-wrap:break-word;hyphens:none}
+.row .g{min-width:0}
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--saf)}
 <script>
 const FN = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 let KEY = localStorage.getItem('asg_key') || '';
-try { const m = location.hash.match(/k=([A-Za-z0-9]+)/); const v = location.hash.match(/v=(\w+)/); if (m) { KEY = m[1]; localStorage.setItem('asg_key', KEY); history.replaceState(null,'',location.pathname + '#/' + (v?v[1]:'overview')); } } catch(e) {}
+try { const m = location.hash.match(/k=([A-Za-z0-9]+)/); const v = location.hash.match(/v=(\w+)/); if (m) { KEY = m[1]; localStorage.setItem('asg_key', KEY); const r=(location.hash.match(/#\/([a-z]+)\/?([\w-]*)/)||[]); history.replaceState(null,'',location.pathname + (r[1] ? '#/'+r[1]+(r[2]?'/'+r[2]:'') : '#/overview')); } } catch(e) {}
 let STATE = null;
 const $ = (s, r=document) => r.querySelector(s);
 const esc = (s) => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot'}[c]));
