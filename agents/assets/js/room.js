@@ -58,8 +58,9 @@ function agentsAt(when){
 }
 
 function currentPresent(){
-  if (previewAt) return agentsAt(previewAt);
-  return presentAgents(presence);
+  const list = previewAt ? agentsAt(previewAt) : presentAgents(presence);
+  const c = AGENTS.find(a => a.always);
+  return (c && !list.some(a => a.id === c.id)) ? list.concat([c]) : list;
 }
 
 function meetingLabel(when){
@@ -97,7 +98,12 @@ function render(){
     t.type = 'button';
     t.style.setProperty('--accent', a.accent);
     t.dataset.agent = a.id;
-    t.setAttribute('aria-label', `تحدّث مع ${a.name}`);
+    if (a.always){
+      t.classList.add('tile--coord');
+      t.setAttribute('aria-label', a.name + ' — ' + a.desc);
+    } else {
+      t.setAttribute('aria-label', `تحدّث مع ${a.name}`);
+    }
 
     const img = faceNode(a, 54);
 
@@ -108,17 +114,18 @@ function render(){
     think.setAttribute('aria-hidden','true');
     think.append(el('i'), el('i'), el('i'), el('b', null, a.name + ' يفكّر'));
     t.append(img, bars, think, el('h3', null, a.name), el('p','role', a.role), el('span','accent'));
-    t.addEventListener('click', () => speak(a.id));
+    if (!a.always) t.addEventListener('click', () => speak(a.id));
     tilesEl.append(t);
   });
 
   if (thinkingId) markThinking(thinkingId);
   tilesEl.dataset.count = String(present.length);
-  emptyEl.hidden = present.length > 0;
+  const staff = present.filter(a => !a.always);
+  emptyEl.hidden = staff.length > 0;
   tilesEl.hidden = present.length === 0;
 
-  if (present.length === 0){
-    emptyEl.querySelector('h3').textContent = loadError === 401 ? 'رفض الخادم الطلب' : (loadError ? 'تعذّر الوصول إلى الخادم' : 'لا أحد في الغرفة الآن');
+  if (staff.length === 0){
+    emptyEl.querySelector('h3').textContent = loadError === 401 ? 'رفض الخادم الطلب' : (loadError ? 'تعذّر الوصول إلى الخادم' : 'لا يوجد موظف في الغرفة الآن');
     emptyEl.querySelector('p').textContent = loadError
       ? 'تأخذ الغرفة الحضور من الخادم، وقد فشل الاتصال. حدّث الصفحة بعد قليل.'
       : 'تفتح الغرفة على أمين عند وجود موعد اتفقت عليه في بوتّه، في وقته. من غير موعد لا يكون موجودًا — لا يظهر باهتًا، بل لا يظهر إطلاقًا.';
@@ -129,7 +136,7 @@ function render(){
       : null;
   }
 
-  if (!present.some(a => a.id === speakerId)) speakerId = present[0] ? present[0].id : null;
+  if (!present.some(a => a.id === speakerId && !a.always)) speakerId = (present.find(a => !a.always) || {}).id || null;
   markSpeaking();
   renderPreview();
 }

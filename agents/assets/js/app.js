@@ -12,7 +12,13 @@ const AGENTS = [
      summoned; otherwise he is not in the room at all. */
   { id:'supervisor', name:'المشرف', role:'إدارة المشاريع', accent:'#9A8B6E',
     avatar:false, mono:'م',
-    desc:'يراجع عمل أمين ويردّ عليك في الغرفة عند استدعائه.' }
+    desc:'يراجع عمل أمين ويردّ عليك في الغرفة عند استدعائه.' },
+  /* المنسّق: عضو رسمي في الشركة، مش موظف له مواعيد. معك دائمًا: هو اللي
+     بيوزّع العمل بين الموظفين ويراجع المخرجات. مش بوت تليجرام، ومش
+     بياخد كلام في الغرفة، ومش بياخد أي صلاحية تنفيذ. */
+  { id:'coordinator', name:'المنسّق', role:'التنسيق', accent:'#C9B489',
+    avatar:false, glyph:'hub', always:true,
+    desc:'يوزّع العمل بين الموظفين، ويراجع المخرجات، ويرفع ما يستحق فقط.' }
 ];
 
 /* the backend may name the supervisor differently; map the likely ids to one */
@@ -97,6 +103,15 @@ function presentAgents(presence){
 /* a tile's face: his portrait when we have one, a monogram when we do not */
 function faceNode(a, size){
   const s = size || 54;
+  if (a && a.glyph === 'hub'){
+    const g = document.createElement('span');
+    g.className = 'mono glyph';
+    g.style.width = s + 'px';
+    g.style.height = s + 'px';
+    g.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><circle cx="12" cy="4.4" r="1.5"/><circle cx="18.6" cy="16" r="1.5"/><circle cx="5.4" cy="16" r="1.5"/><path d="M12 7.5v1.4M13.9 14.1l3.2 1.2M10.1 14.1l-3.2 1.2"/></svg>';
+    g.setAttribute('aria-hidden','true');
+    return g;
+  }
   if (a && a.avatar === false){
     const m = document.createElement('span');
     m.className = 'mono';

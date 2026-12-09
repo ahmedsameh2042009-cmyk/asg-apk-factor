@@ -68,7 +68,7 @@
     <div class="section-head">
       <div>
         <p class="kicker">الفريق</p>
-        <h2>موظف واحد لعملك</h2>
+        <h2>موظفك والمنسّق معك</h2>
       </div>
       <p>تفتح الغرفة على أمين عند وجود موعد. من غير موعد لا يكون في الغرفة.</p>
     </div>
@@ -128,20 +128,24 @@
 
     const img = faceNode(a, 64);
 
-    const isIn = ids.includes(a.id);
+    const isIn = ids.includes(a.id) || !!a.always;
+    if (a.always) card.classList.add('coord');
     const state = el('p', 'state' + (isIn ? ' is-in' : ''));
     const dot = el('span','dot-live' + (isIn ? '' : ' is-idle'));
     state.append(dot, document.createTextNode(
-      presence ? (isIn ? 'في الغرفة الآن' : 'ليس في الغرفة')
+      a.always ? 'معك دائمًا'
+      : presence ? (isIn ? 'في الغرفة الآن' : 'ليس في الغرفة')
                : 'تعذّر جلب الحضور الآن'));
 
     card.append(img, el('h3', null, a.name), el('p','role', a.role), el('p','desc', a.desc), state);
 
-    const link = document.createElement('a');
-    link.className = 'book';
-    link.href = 'schedule.html';
-    link.setAttribute('aria-label', 'مواعيد ' + a.name);
-    card.append(link);
+    if (!a.always){
+      const link = document.createElement('a');
+      link.className = 'book';
+      link.href = 'schedule.html';
+      link.setAttribute('aria-label', 'مواعيد ' + a.name);
+      card.append(link);
+    }
 
     li.append(card);
     grid.append(li);
