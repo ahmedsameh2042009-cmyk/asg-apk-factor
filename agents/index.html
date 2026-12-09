@@ -72,6 +72,7 @@
       </div>
       <p>تفتح الغرفة على أمين عند وجود موعد. من غير موعد لا يكون في الغرفة.</p>
     </div>
+    <div id="mgrBand"></div>
     <ul class="team-grid" id="teamGrid"></ul>
   </section>
 
@@ -121,7 +122,28 @@
   const inRoom = presence ? presentAgents(presence) : [];
   const ids = inRoom.map(a => a.id);
 
-  AGENTS.forEach(a => {
+  const mgr = AGENTS.find(a => a.always);
+  const staff = AGENTS.filter(a => !a.always);
+
+  if (mgr){
+    const band = document.getElementById('mgrBand');
+    const card = el('article','mgr');
+    card.style.setProperty('--accent', mgr.accent);
+    const txt = el('div','mgr-txt');
+    txt.append(el('h3', null, mgr.name), el('p','role', mgr.role), el('p','desc', mgr.desc));
+    const st = el('p','state');
+    st.append(el('span','dot-live'), document.createTextNode('معك دائمًا · يدير الغرفة والمحادثة'));
+    txt.append(st);
+    card.append(faceNode(mgr, 56), txt);
+    const go = document.createElement('a');
+    go.className = 'mgr-go';
+    go.href = 'room.html';
+    go.textContent = 'راسله من الغرفة';
+    card.append(go);
+    band.append(card);
+  }
+
+  staff.forEach(a => {
     const li = el('li');
     const card = el('article','agent-card');
     card.style.setProperty('--accent', a.accent);

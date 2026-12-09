@@ -58,9 +58,8 @@ function agentsAt(when){
 }
 
 function currentPresent(){
-  const list = previewAt ? agentsAt(previewAt) : presentAgents(presence);
-  const c = AGENTS.find(a => a.always);
-  return (c && !list.some(a => a.id === c.id)) ? list.concat([c]) : list;
+  if (previewAt) return agentsAt(previewAt);
+  return presentAgents(presence);
 }
 
 function meetingLabel(when){
