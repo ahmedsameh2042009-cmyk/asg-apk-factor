@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر إتقان - أفضل المنتجات الذكية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0F1115;
+            --card-bg: #1A1D24;
+            --text-main: #E8EAED;
+            --text-muted: #9AA0A6;
+            --accent: #22C55E;
+            --accent-hover: #16A34A;
+            --border: #2D3139;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 17, 21, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .nav-btn {
+            background-color: var(--accent);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .hero {
+            padding: 96px 8%;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 900;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-muted);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 64px;
+            font-size: 16px;
+        }
+
+        .features, .products {
+            padding: 80px 8%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .card-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--accent);
+        }
+
+        .card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-img {
+            height: 200px;
+            background: #252830;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--accent);
+            margin: 16px 0;
+        }
+
+        footer {
+            padding: 48px 8%;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .hero {
+                padding: 64px 5%;
+            }
+            .features, .products {
+                padding: 48px 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">إتقان</div>
+        <a href="#products" class="nav-btn">تسوق الآن</a>
+    </header>
+
+    <section class="hero">
+        <h1>اكتشف الجيل الجديد من المنتجات الذكية</h1>
+        <p>نوفر لك أحدث التقنيات والأجهزة المصممة خصيصاً لتسهيل حياتك اليومية بأعلى جودة وأفضل سعر في السوق.</p>
+        <div class="btn-group">
+            <a href="#products" class="btn btn-primary">تصفح المنتجات</a>
+            <a href="#features" class="btn btn-outline">لماذا نحن؟</a>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <h2 class="section-title">لماذا يختارنا آلاف العملاء؟</h2>
+        <p class="section-subtitle">نضمن لك تجربة تسوق استثنائية من البداية وحتى وصول طلبك</p>
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-icon">
+                    <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h3>ضمان أصلي 100%</h3>
+                <p>جميع منتجاتنا أصلية ومضمونة ضد defectos التصنيع مع إمكانية الاستبدال السريع.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">
+                    <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3>شحن سريع ومجاني</h3>
+                <p>نوصل طلبك لغاية باب البيت في أسرع وقت ممكن مع خدمة تتبع الشحنة لحظة بلحظة.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">
+                    <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </div>
+                <h3>دفع آمن ومتعدد</h3>
+                <p>خيارات دفع مرنة تشمل الدفع عند الاستلام أو البطاقات الائتمانية المشفرة بالكامل.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="products">
+        <h2 class="section-title">أبرز المنتجات</h2>
+        <p class="section-subtitle">تشكيلة مختارة بعناية لتناسب احتياجاتك اليومية</p>
+        <div class="grid-3">
+            <div class="product-card">
+                <div class="product-img">
+                    <svg width="64" height="64" fill="none" stroke="#9AA0A6" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div class="product-body">
+                    <h3>الساعة الذكية برو</h3>
+                    <p>تتبع لياقتك البدنية، معدل نبضات القلب، وإشعارات هاتفك بتصميم أنيق وبطارية تدوم طويلاً.</p>
+                    <div class="product-price">٥٩٩ ج.م</div>
+                    <button class="btn btn-primary" style="width: 100%;">أضف للسلة</button>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-img">
+                    <svg width="64" height="64" fill="none" stroke="#9AA0A6" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                </div>
+                <div class="product-body">
+                    <h3>سماعات لاسلكية إلغاء الضوضاء</h3>
+                    <p>صوت نقي فائق الجودة مع عزل تام للضوضاء المحيطة ومكالمات واضحة في أي مكان.</p>
+                    <div class="product-price">٧٩٩ ج.م</div>
+                    <button class="btn btn-primary" style="width: 100%;">أضف للسلة</button>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-img">
+                    <svg width="64" height="64" fill="none" stroke="#9AA0A6" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="product-body">
+                    <h3>شاحن متنقل فائق السرعة</h3>
+                    <p>سعة ضخمة تكفي لشحن هاتفك عدة مرات مع تقنية الشحن السريع وحماية متكاملة للأجهزة.</p>
+                    <div class="product-price">٣٩٩ ج.م</div>
+                    <button class="btn btn-primary" style="width: 100%;">أضف للسلة</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>جميع الحقوق محفوظة لمتجر إتقان © 2025</p>
+    </footer>
+
+</body>
+</html>
