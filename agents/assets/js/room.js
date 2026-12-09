@@ -84,6 +84,14 @@ function render(){
   }
   presDot.className = 'dot-live' + (present.length ? '' : ' is-idle');
 
+  const sp = document.getElementById('stagePresence');
+  if (sp){
+    if (previewAt) sp.textContent = 'معاينة لوقت آخر، وليست الغرفة الآن';
+    else if (loadError) sp.textContent = 'تعذّر قراءة الحضور الآن';
+    else if (present.length) sp.textContent = 'في الغرفة الآن: ' + present.map(a => a.name || a.title || a.id).join('، ');
+    else sp.textContent = 'المنسّق ليس في الغرفة الآن · الموعد يُتفق عليه من بوتّه';
+  }
+
   if (previewAt){
     roomSub.textContent = `معاينة ${timeLabel(clockOf(previewAt))} · ${dateLabel(todayISO(previewAt))}`;
   } else if (loadError === 401){
@@ -331,7 +339,7 @@ function syncCamBtn(){
   document.getElementById('camDot').className = 'dot-live' + (camOn ? '' : ' is-idle');
   if (!camOn && !blocked){
     offTitle.textContent = 'الكاميرا مغلقة';
-    offBody.textContent = 'يمكنك تشغيلها من الزرّ أدناه. الغرفة تعمل عاديًا بدون كاميرا.';
+    offBody.textContent = 'الغرفة مكان للكلام. اتركها مغلقة وتحدّث بالصوت، أو شغّلها من الزرّ أدناه.';
     offBtn.textContent = 'تشغيل الكاميرا';
     offBtn.hidden = false; offSpin.hidden = true; offIcon.hidden = false;
   }
@@ -1089,7 +1097,10 @@ function startRoom(){
   roomStarted = true;
   render();
   renderTasks();
-  startCamera();
+  /* الكاميرا تبدأ مغلقة: لا بثّ ولا صورة وهمية. تُشغَّل بضغطة من الزرّ. */
+  camOn = false; micOn = false;
+  if (stream) stream.getVideoTracks().forEach(t => t.enabled = false);
+  syncCamBtn(); syncMicBtn();
   refresh().then(() => {
     if (currentPresent().length){
       setCaption('الغرفة', 'اضغط الميكروفون وتحدّث، أو اكتب في الأسفل، وستسمعه يرد عليك.', { quiet:true });
