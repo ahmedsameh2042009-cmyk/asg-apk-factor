@@ -51,7 +51,7 @@
 
   function statusText(st){
     if (!st) return 'وصلت للمنسّق';
-    if (st === 'pending' || st === 'queued' || st === 'unread') return 'لم يُقرأ بعد';
+    if (st === 'pending' || st === 'queued' || st === 'unread') return 'وصلت · المنسّق هيراجع';
     return 'وصلت للمنسّق';
   }
 
