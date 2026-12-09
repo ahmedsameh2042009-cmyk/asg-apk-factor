@@ -71,7 +71,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--saf)}
 .frame img{width:100%;height:100%;object-fit:cover;object-position:top}
 .badge{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 8px;border-radius:6px;background:#0d1512cc;border:1px solid var(--line)}
 .sec{display:flex;align-items:center;gap:10px;margin:18px 0 10px}
-.sec h2{font-size:17px}.sec .line{flex:1;height:2px;background:var(--line)}
+.sec h2{font-size:19px;font-family:Tajawal,system-ui,sans-serif;font-weight:800;letter-spacing:0}.sec .line{flex:1;height:2px;background:var(--line)}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--sand2);font-size:13px}
 .login{max-width:420px;margin:12vh auto;padding:0 18px}
 .steps{display:flex;flex-direction:column;gap:6px}
@@ -254,7 +254,7 @@ function viewTasks(id){
     <button class="btn ghost sm" data-go="#/emp/${id}">افتح غرفته</button></div>
   <div class="grid" style="grid-template-columns:1.1fr .9fr">
     <div class="card"><div class="hd"><h3>المهام</h3><span class="sub">${tasks.length}</span></div><div style="padding:10px 14px">
-      ${tasks.length?tasks.map(t=>`<div class="row" style="align-items:flex-start"><span class="g" style="white-space:normal">${esc(t.title)}</span><span class="tag ${t.status==='done'?'ok':(t.status==='stopped'?'bad':'warn')}">${esc(t.status)}</span></div>`).join(''):'<div class="empty">مفيش مهام مفتوحة</div>'}
+      ${tasks.length?tasks.map(t=>`<div class="row" style="align-items:flex-start;flex-direction:column;gap:3px"><div style="display:flex;gap:8px;width:100%;align-items:flex-start"><span class="g" style="white-space:normal">${esc(t.title)}</span><span class="tag ${t.status==='done'?'ok':(t.status==='stopped'?'bad':'warn')}">${esc(t.status)}</span></div>${t.result?`<div class="tiny muted" style="white-space:normal">${esc(String(t.result).slice(0,180))}</div>`:(t.unblock?`<div class="tiny" style="color:#f0a68f;white-space:normal">${esc(String(t.unblock).slice(0,140))}</div>`:'')}</div>`).join(''):'<div class="empty">مفيش مهام مفتوحة</div>'}
     </div></div>
     <div class="card line"><div class="hd"><h3>آخر شغل</h3></div><div style="padding:10px 14px">
       ${msgs.length?msgs.map(m=>`<div class="row"><span class="g">${esc(String(m.body).slice(0,90))}</span>${lat(m.latency_ms)}</div>`).join(''):'<div class="empty">لسه مفيش</div>'}
