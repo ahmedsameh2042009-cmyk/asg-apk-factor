@@ -8,13 +8,17 @@
 :root{--bg:#12161f;--panel:#1a2130;--line:#2b3548;--sand:#e8e2d6;--teal:#4fd1c5;--amber:#f6ad55;--red:#f56565;--green:#48bb78}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--sand);height:100vh;overflow:hidden;direction:rtl}
-#bar{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#bar{height:54px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#genrow{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#161d29;border-bottom:1px solid var(--line)}
+#desc{flex:1;background:#111722;border:1px solid var(--line);border-radius:9px;color:var(--sand);padding:9px 12px;font:inherit;font-size:13px;outline:none}
+#desc:focus{border-color:var(--teal)}
+#gen{white-space:nowrap;background:#1f6f66;border-color:#2b8f83;padding:9px 16px}
 #bar h1{font-size:15px;margin:0 0 0 auto;font-weight:800}
 .btn{background:#243044;color:var(--sand);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .btn:hover{border-color:var(--teal)}
 .btn.primary{background:#1f6f66;border-color:#2b8f83}
-#wrap{display:flex;height:calc(100vh - 56px)}
-#palette{width:170px;background:var(--panel);border-left:1px solid var(--line);padding:10px}
+#wrap{display:flex;height:calc(100vh - 106px)}
+#palette{width:186px;background:var(--panel);border-inline-start:1px solid var(--line);padding:10px;flex:none}
 #palette h2{font-size:12px;color:#9aa7bd;margin:6px 4px 8px}
 .pitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;background:#1e2637;font-size:13px}
 .pitem:hover{border-color:var(--teal)}
@@ -48,7 +52,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #props pre{background:#111722;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11px;direction:ltr;text-align:left;overflow:auto;max-height:190px;white-space:pre-wrap}
 #toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#1f6f66;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
-.hint{font-size:11px;color:#7b8aa3;margin-top:6px}
+.hint{font-size:10.5px;line-height:1.65;color:#7b8aa3;margin-top:8px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -59,9 +63,13 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="load">تحميل</button>
   <button class="btn" id="clear">مسح الكل</button>
   <span style="flex:1"></span>
-  <input id="desc" placeholder="اكتب الأتمتة بالعربي: لما يوصل ليد جديد، ابعتله إيميل..." style="width:320px;background:#141a26;border:1px solid #2b3548;border-radius:8px;color:#e8e2d6;padding:7px 10px;font:inherit;font-size:12px">
-  <button class="btn" id="gen">ابنِ بالوصف</button>
+  
   <button class="btn" id="zo">−</button><span id="zl" style="font-size:12px;min-width:42px;text-align:center">100%</span><button class="btn" id="zi">+</button>
+</div>
+<div id="genrow">
+  <span style="font-size:12px;color:#9aa7bd;white-space:nowrap">اوصف الأتمتة:</span>
+  <input id="desc" placeholder="مثال: لما يوصل عميل جديد من الفورم، اسأل API بتاع العملاء، ولو الرصيد أكبر من 1000 ضيفه لقائمة VIP">
+  <button class="btn" id="gen">ابنِ بالوصف</button>
 </div>
 <div id="wrap">
   <div id="palette">
@@ -79,15 +87,15 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 </div>
 <div id="toast"></div>
 <script>
-const NODES={trigger:{kind:'Trigger',color:'#48bb78',cfg:{payload:'{"userId":101,"name":"أحمد","score":85}'}},
- http:{kind:'HTTP Request',color:'#4299e1',cfg:{method:'GET',url:'https://api.example.com/users'}},
- condition:{kind:'Condition',color:'#f6ad55',cfg:{field:'score',op:'>',value:'50'}},
- transform:{kind:'Transform',color:'#b794f4',cfg:{action:'add',field:'status',value:'vip'}}};
+const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{payload:'{"userId":101,"name":"أحمد","score":85}'}},
+ http:{kind:'HTTP Request',label:'طلب HTTP',color:'#4299e1',cfg:{method:'GET',url:'https://api.example.com/users'}},
+ condition:{kind:'Condition',label:'شرط',color:'#f6ad55',cfg:{field:'score',op:'>',value:'50'}},
+ transform:{kind:'Transform',label:'تحويل',color:'#b794f4',cfg:{action:'add',field:'status',value:'vip'}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{}};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
 function uid(p){return p+(S.seq++);}
-function addNode(type,x,y){const n={id:uid('n'),type,name:NODES[type].kind,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
+function addNode(type,x,y){const n={id:uid('n'),type,name:NODES[type].label,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
 function delNode(id){S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.from!==id&&e.to!==id);if(S.sel===id)S.sel=null;render();}
 function addEdge(from,to){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to))return;S.edges.push({id:uid('e'),from,to});render();toast('تم توصيل النودين');}
 function nodeById(id){return S.nodes.find(n=>n.id===id);}
@@ -162,7 +170,7 @@ function renderProps(){
     if(n.type==='condition')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
-    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].kind} · ${n.id}</div>${fields}${io}`;
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div>${fields}${io}`;
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
     bind('f_payload','payload');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');
     return;
@@ -252,7 +260,7 @@ $('#gen').onclick=async()=>{
     const j=await r.json();
     if(!j.ok){toast('مش قادر أبني: '+(j.error||r.status));return;}
     const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){toast('الوصف مرجّعش نود');return;}
-    S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].kind:'Transform',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
+    S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].label:'تحويل',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
     const ids=new Set(S.nodes.map(n=>n.id));
     S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
     S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.lastRun={};render();fitView();
