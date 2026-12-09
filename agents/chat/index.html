@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة دردشة AI SaaS</title>
+<link rel="stylesheet" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/agents/assets/css/style.css">
+<style>
+/* معيار ASG: سلم خطوط ٨ أدوار، سلم مسافات، ٤ أنصاف أقطار، line-strong لحدود الحقول، أهداف لمس ٤٤px */
+:root{
+  --paper:#0a0a09; --sand:#1d1c1a; --line:#2e2c28; --line-strong:#767065;
+  --ink:#ffffff; --ink-2:#cdc9c0; --muted:#9b978d;
+  --accent:#8b4513; --accent-ink:#141210; --accent-soft:#241a12;
+  --danger:#ff8b78; --danger-soft:#2c1a17;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-7:32px; --s-8:40px;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
+  --t-fast:120ms; --t-base:160ms; --t-enter:200ms;
+  --fs-h1:28px; --fs-h2:20px; --fs-h3:17px; --fs-body:16px; --fs-body2:14px; --fs-label:13px; --fs-meta:12px;
+  --lh-tight:1.35; --lh-body:1.75;
+  --w-read:720px; --touch:44px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.5);
+  --shadow-2:0 1px 2px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.35);
+  --ring:0 0 0 3px rgba(200,120,60,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;font-size:var(--fs-body);line-height:var(--lh-body);min-height:100vh}
+main{max-width:var(--w-read);margin:0 auto;padding:var(--s-7) var(--s-4) var(--s-8)}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-2)}
+h1{font-size:var(--fs-h1);font-weight:600;line-height:var(--lh-tight);margin:0 0 var(--s-2)}
+h2{font-size:var(--fs-h2);font-weight:600;line-height:1.4;margin:0 0 var(--s-3)}
+p.intro{color:var(--ink-2);font-size:var(--fs-body2);line-height:1.7;margin:0 0 var(--s-5)}
+.card{background:var(--sand);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-5);margin-bottom:var(--s-4);box-shadow:var(--shadow-1)}
+.hide{display:none!important}
+label{display:block;font-size:var(--fs-label);font-weight:600;color:var(--ink-2);margin:var(--s-3) 0 var(--s-2)}
+input,textarea{width:100%;background:#12110f;border:1px solid var(--line-strong);border-radius:var(--r-md);color:var(--ink);font-size:var(--fs-body);line-height:1.6;padding:var(--s-3) var(--s-4);font-family:inherit;min-height:var(--touch)}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+textarea{resize:vertical;min-height:calc(var(--touch) + var(--s-3));border-radius:var(--r-md)}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--r-md);font-size:var(--fs-body);font-weight:600;padding:var(--s-3) var(--s-5);min-height:var(--touch);cursor:pointer;font-family:inherit;transition:opacity var(--t-fast) ease}
+button:hover{opacity:.92}
+button:focus-visible{outline:none;box-shadow:var(--ring)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong);font-weight:400;padding:var(--s-2) var(--s-4)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tabs{display:flex;gap:var(--s-2);margin:0 0 var(--s-2)}
+.tab{background:transparent;color:var(--ink-2);border:1px solid var(--line-strong);font-weight:400;padding:var(--s-2) var(--s-4);min-height:var(--touch)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.err{color:var(--danger);font-size:var(--fs-body2);min-height:var(--s-5);margin-top:var(--s-2);outline:none}
+.bar{display:flex;justify-content:flex-end;margin-bottom:var(--s-2)}
+.quota{font-size:var(--fs-meta);color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--r-full);padding:var(--s-1) var(--s-3)}
+.quota b{color:var(--ink)}
+#chatWindow{min-height:200px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-1);outline:none}
+#chatWindow:focus-visible{box-shadow:var(--ring);border-radius:var(--r-md)}
+.msg{max-width:86%;padding:var(--s-3) var(--s-4);border-radius:var(--r-lg);line-height:1.75;white-space:pre-wrap;word-wrap:break-word;font-size:var(--fs-body)}
+.msg .t{display:block;font-size:var(--fs-meta);color:var(--muted);margin-top:var(--s-2)}
+.msg.user{align-self:flex-start;background:var(--accent);color:var(--accent-ink)}
+.msg.user .t{color:#3a2a20}
+.msg.bot{align-self:flex-end;background:#221f1c;border:1px solid var(--line)}
+.msg.sys{align-self:center;background:transparent;border:1px dashed var(--line-strong);color:var(--ink-2);font-size:var(--fs-body2);max-width:100%}
+.empty{color:var(--muted);font-size:var(--fs-body2);text-align:center;padding:var(--s-6) var(--s-3)}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:var(--r-full);background:var(--muted);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.retry{background:transparent;border:1px solid var(--line-strong);color:var(--ink);font-weight:400;font-size:var(--fs-body2);padding:var(--s-2) var(--s-3);margin-top:var(--s-2);min-height:var(--touch)}
+.offline{display:none;background:var(--danger-soft);border:1px solid var(--danger);color:#ffd9c9;border-radius:var(--r-md);padding:var(--s-3) var(--s-4);font-size:var(--fs-body2);margin:0 0 var(--s-3)}
+.offline.on{display:block}
+#jumpBtn{position:sticky;bottom:var(--s-3);align-self:center;background:var(--sand);border:1px solid var(--line-strong);color:var(--ink);font-size:var(--fs-label);font-weight:600;padding:var(--s-2) var(--s-4);border-radius:var(--r-full);min-height:var(--touch);display:none}
+#jumpBtn.on{display:inline-flex;align-items:center}
+@media (max-width:420px){main{padding:var(--s-5) var(--s-3) var(--s-8)}h1{font-size:24px}.msg{max-width:92%}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>منصة دردشة AI SaaS</h1>
+  <button id="logout" class="ghost hide" type="button" aria-label="تسجيل الخروج">تسجيل الخروج</button>
+</header>
+<p class="intro">منصة سحابية تشبه شات جي بي تي مع سجل المحادثات، تدعم مفتاح جوجل جيميناي وتأتي بألوان أنيقة بالأسود، الأبيض والبني والبرتغالي.</p>
+<div id="offline" class="offline" role="status" aria-live="polite">لا يوجد اتصال بالإنترنت. أعد الاتصال ثم حاول مرة أخرى.</div>
+
+<section id="authCard" class="card" aria-labelledby="authTitle">
+  <h2 id="authTitle">الدخول إلى منصة دردشة AI SaaS</h2>
+  <div class="tabs" role="tablist" aria-label="اختيار نوع الدخول">
+    <button id="loginTab" class="tab on" role="tab" aria-selected="true" type="button">دخول</button>
+    <button id="signupTab" class="tab" role="tab" aria-selected="false" type="button">حساب جديد</button>
+  </div>
+  <label for="email">البريد الإلكتروني</label>
+  <input id="email" type="email" inputmode="email" autocomplete="username" aria-label="البريد الإلكتروني" placeholder="name@example.com">
+  <label for="pass">كلمة المرور</label>
+  <input id="pass" type="password" autocomplete="current-password" aria-label="كلمة المرور" placeholder="٦ أحرف على الأقل">
+  <button id="authBtn" type="button" aria-label="دخول أو إنشاء حساب">دخول</button>
+  <div id="authErr" class="err" role="alert" aria-live="assertive" tabindex="-1"></div>
+</section>
+
+<section id="app" class="card hide" aria-label="المحادثة">
+  <div class="bar"><span class="quota" id="quota" title="عدد الرسائل المستخدمة من الحد اليومي"><span>استخدمت</span> <b id="quotaText">٠/٣٠</b></span></div>
+  <div id="chatWindow" role="log" aria-live="polite" aria-relevant="additions text" aria-label="الرسائل" tabindex="-1"><div id="emptyState" class="empty">ابدأ المحادثة: اكتب رسالتك أدناه ثم اضغط «إرسال».</div></div>
+  <button id="jumpBtn" type="button" aria-label="الانتقال إلى آخر رسالة">آخر رسالة ↓</button>
+  <div id="chatErr" class="err" role="alert" aria-live="assertive" tabindex="-1"></div>
+  <label for="chatInput">رسالتك</label>
+  <textarea id="chatInput" rows="2" aria-label="نص الرسالة" placeholder="اكتب رسالتك…"></textarea>
+  <button id="sendBtn" type="button" aria-label="إرسال الرسالة">إرسال</button>
+</section>
+</main>
+<script>
+(function(){
+  var API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents/svc";
+  var TOKEN_KEY = "asg_svc_token";
+  var QUOTA_LIMIT = 30;
+  var kind = "login", busy = false, ctrl = null, lastMsg = "";
+  function $(id){ return document.getElementById(id); }
+  function T(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
+  function err(node, text){ if (node) node.textContent = text || ""; }
+  function ar(n){ try { return Number(n).toLocaleString("ar-EG", { useGrouping: false }); } catch(e){ return String(n); } }
+  function clock(){ var d = new Date(); return ar(d.getHours()) + ":" + (d.getMinutes() < 10 ? "٠" : "") + ar(d.getMinutes()); }
+  function hideEmpty(){ var e = $("emptyState"); if (e && e.parentNode) e.parentNode.removeChild(e); }
+  function bubble(role, text){
+    hideEmpty();
+    var d = document.createElement("div");
+    d.className = "msg " + (role === "user" ? "user" : role === "assistant" ? "bot" : "sys");
+    var span = document.createElement("span");
+    span.className = "txt"; span.textContent = text;
+    d.appendChild(span);
+    if (role !== "sys") { var tm = document.createElement("span"); tm.className = "t"; tm.textContent = clock(); d.appendChild(tm); }
+    $("chatWindow").appendChild(d);
+    $("chatWindow").scrollTop = $("chatWindow").scrollHeight;
+    return d;
+  }
+  function setQuota(used, limit){
+    var lim = Number(limit || QUOTA_LIMIT) || QUOTA_LIMIT;
+    $("quotaText").textContent = ar(Number(used) || 0) + "/" + ar(lim);
+  }
+  function stopMode(on){
+    var b = $("sendBtn");
+    b.textContent = on ? "إيقاف" : "إرسال";
+    b.setAttribute("aria-label", on ? "إيقاف الرد" : "إرسال الرسالة");
+    b.title = on ? "إيقاف الرد" : "إرسال (Enter)";
+  }
+  function sessionExpired(){
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("app").classList.add("hide");
+    $("authCard").classList.remove("hide");
+    $("logout").classList.add("hide");
+    err($("authErr"), "انتهت الجلسة. سجّل الدخول مرة أخرى.");
+    $("authErr").focus();
+  }
+  async function call(path, body){
+    var r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+    var j = {}; try { j = await r.json(); } catch(e){}
+    if (!r.ok || j.ok === false) { var e = new Error((j && (j.reply || j.error)) || ("http_" + r.status)); e.status = r.status; throw e; }
+    return j;
+  }
+  function setKind(k){
+    kind = k;
+    $("loginTab").classList.toggle("on", k === "login");
+    $("signupTab").classList.toggle("on", k === "signup");
+    $("loginTab").setAttribute("aria-selected", k === "login" ? "true" : "false");
+    $("signupTab").setAttribute("aria-selected", k === "signup" ? "true" : "false");
+    $("authBtn").textContent = k === "login" ? "دخول" : "إنشاء حساب";
+  }
+  $("loginTab").addEventListener("click", function(){ setKind("login"); $("email").focus(); });
+  $("signupTab").addEventListener("click", function(){ setKind("signup"); $("email").focus(); });
+
+  async function auth(){
+    var email = ($("email").value || "").trim(), pass = $("pass").value || "";
+    err($("authErr"), "");
+    if (!email) { err($("authErr"), "اكتب البريد الإلكتروني."); $("email").focus(); return; }
+    if (!pass || pass.length < 6) { err($("authErr"), "كلمة المرور ٦ أحرف على الأقل."); $("pass").focus(); return; }
+    var first = kind, second = kind === "signup" ? "login" : "signup", j = null, lastE = null;
+    for (var i = 0; i < 2; i++) {
+      try { j = await call("/" + (i === 0 ? first : second), { email: email, password: pass }); break; }
+      catch (e) { lastE = e; }
+    }
+    if (!j || !j.token) {
+      var msg = "تعذر الدخول. تحقق من البريد الإلكتروني وكلمة المرور.";
+      if (lastE && lastE.status === 409) msg = "البريد مسجّل بالفعل. استخدم تبويب الدخول.";
+      else if (lastE && lastE.status === 400) msg = "البريد الإلكتروني أو كلمة المرور غير مقبولة. استخدم بريداً صحيحاً وكلمة مرور أطول.";
+      err($("authErr"), msg);
+      $("authErr").focus();
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, j.token);
+    $("authCard").classList.add("hide");
+    $("app").classList.remove("hide");
+    $("logout").classList.remove("hide");
+    $("chatInput").focus();
+    loadHistory();
+  }
+  $("authBtn").addEventListener("click", auth);
+  $("pass").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); auth(); } });
+
+  async function loadHistory(){
+    try {
+      var r = await fetch(API + "/chat/history?limit=30", { headers: { authorization: "Bearer " + T() } });
+      if (r.status === 401) { sessionExpired(); return; }
+      var j = {}; try { j = await r.json(); } catch(e){}
+      (j.messages || []).forEach(function(m){ bubble(m.role, m.content); });
+      $("chatWindow").scrollTop = $("chatWindow").scrollHeight;
+    } catch(e){ /* سجل فاضي مش خطأ */ }
+  }
+
+  function fail(node, text, retryText){
+    node.textContent = text;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "retry"; b.textContent = "أعد المحاولة";
+    b.setAttribute("aria-label", "إعادة إرسال الرسالة");
+    b.addEventListener("click", function(){ node.textContent = ""; if (retryText) sendText(retryText); });
+    node.appendChild(document.createElement("br"));
+    node.appendChild(b);
+  }
+
+  async function sendText(msg){
+    if (busy) return;
+    msg = String(msg || "").trim();
+    if (!msg) { err($("chatErr"), "اكتب رسالة أولاً."); $("chatInput").focus(); return; }
+    lastMsg = msg;
+    err($("chatErr"), "");
+    bubble("user", msg);
+    var node = bubble("assistant", "");
+    node.querySelector(".txt").innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    busy = true; ctrl = new AbortController(); stopMode(true);
+    var full = "";
+    try {
+      var r = await fetch(API + "/chat/stream", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + T() }, body: JSON.stringify({ message: msg }), signal: ctrl.signal });
+      if (r.status === 401) { node.parentNode.removeChild(node); sessionExpired(); busy = false; stopMode(false); return; }
+      if (r.status === 429) { node.parentNode.removeChild(node); bubble("sys", "انتهت حصتك اليومية من الرسائل. حاول مرة أخرى غداً."); busy = false; stopMode(false); return; }
+      if (!r.ok) { var jf = {}; try { jf = await r.json(); } catch(e){} throw new Error((jf && (jf.reply || jf.error)) || ("http_" + r.status)); }
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+      while (true) {
+        var step = await reader.read(); if (step.done) break;
+        buf += dec.decode(step.value, { stream: true });
+        var lines = buf.split(String.fromCharCode(10)); buf = lines.pop() || "";
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim(); if (line.indexOf("data:") !== 0) continue;
+          var pl = null; try { pl = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
+          if (pl.type === "start" && pl.quota) setQuota(pl.quota.used, pl.quota.limit);
+          if (pl.type === "delta" && typeof pl.t === "string") {
+            // الحقل t تراكمي: لو ما بدأش بالنص الحالي نعتبره فرق ونضيفه
+            if (pl.t.indexOf(full) === 0) full = pl.t; else full = full + pl.t;
+            node.querySelector(".txt").textContent = full;
+            $("chatWindow").scrollTop = $("chatWindow").scrollHeight;
+          }
+        }
+      }
+      if (!full.trim()) { node.parentNode.removeChild(node); fail($("chatErr"), "لم يصل رد من الخدمة.", msg); $("chatErr").focus(); }
+    } catch (e) {
+      if (e && e.name === "AbortError") { node.parentNode.removeChild(node); bubble("sys", "تم إيقاف الرد."); }
+      else if (!navigator.onLine) { node.parentNode.removeChild(node); bubble("sys", "لا يوجد اتصال بالإنترنت. أعد الاتصال ثم حاول مرة أخرى."); fail($("chatErr"), "تعذر إرسال الرسالة.", msg); $("chatErr").focus(); }
+      else { node.parentNode.removeChild(node); fail($("chatErr"), "تعذر إرسال الرسالة. أعد المحاولة.", msg); $("chatErr").focus(); }
+    } finally {
+      busy = false; ctrl = null; stopMode(false); $("chatInput").focus();
+    }
+  }
+  function send(){ sendText($("chatInput").value); $("chatInput").value = ""; }
+  $("sendBtn").addEventListener("click", function(){ if (busy && ctrl) { ctrl.abort(); return; } send(); });
+  $("chatInput").addEventListener("keydown", function(e){ if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+
+  $("logout").addEventListener("click", function(){
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    $("app").classList.add("hide"); $("authCard").classList.remove("hide"); $("logout").classList.add("hide");
+    $("chatWindow").innerHTML = '<div id="emptyState" class="empty">ابدأ المحادثة: اكتب رسالتك أدناه ثم اضغط «إرسال».</div>';
+    setQuota(0, QUOTA_LIMIT); err($("chatErr"), ""); err($("authErr"), "");
+    $("email").focus();
+  });
+
+  (function(){
+    var w = $("chatWindow"), b = $("jumpBtn");
+    function upd(){ var far = (w.scrollHeight - w.scrollTop - w.clientHeight) > 120; b.classList.toggle("on", far); }
+    w.addEventListener("scroll", upd);
+    b.addEventListener("click", function(){ w.scrollTop = w.scrollHeight; b.classList.remove("on"); $("chatInput").focus(); });
+    new MutationObserver(upd).observe(w, { childList: true, subtree: true });
+    upd();
+  })();
+  function net(e){ var off = (e && e.type === "offline") ? true : (e && e.type === "online") ? false : !navigator.onLine; $("offline").classList.toggle("on", off); }
+  window.addEventListener("online", net); window.addEventListener("offline", net); net();
+
+  if (T()) { $("authCard").classList.add("hide"); $("app").classList.remove("hide"); $("logout").classList.remove("hide"); loadHistory(); }
+  else { $("email").focus(); }
+})();
+</script>
+</body>
+</html>
