@@ -1005,7 +1005,7 @@ function renderWork(){
   if (roomEl) roomEl.classList.add('has-work');
   const open = workItems.filter(i => i && i.state !== 'done').length;
   workCount.textContent = open
-    ? (workItems.length + ' مهمة · ' + open + ' لسه مخلصتش')
+    ? (workItems.length + ' مهمة · ' + open + ' لم تُنجز بعد')
     : (workItems.length + ' مهمة · كلها خلصت');
   workList.textContent = '';
   workItems.forEach(it => {

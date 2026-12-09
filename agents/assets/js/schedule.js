@@ -20,7 +20,7 @@ function renderRows(meetings){
     const empty = el('div','card');
     empty.style.padding = '22px';
     empty.style.textAlign = 'center';
-    const p = el('p', null, 'مفيش مواعيد متفق عليها دلوقتي. اتفق مع أي موظف من بوتّه على تليجرام، وهتلاقي الميعاد هنا وفي الغرفة.');
+    const p = el('p', null, 'لا توجد مواعيد متفق عليها الآن. اتفق مع الموظف من بوتّه على تليجرام، وستجد الموعد هنا وفي الغرفة.');
     p.style.cssText = 'font-size:13.5px;color:var(--text-3);line-height:1.9';
     empty.append(p);
     meetList.append(empty);
@@ -38,7 +38,7 @@ function renderRows(meetings){
 
     const mid = el('div','mid');
     const h3 = el('h3', null, m.title || 'ميعاد');
-    if (isNow) h3.append(' ', el('span','tag-now','شغال دلوقتي'));
+    if (isNow) h3.append(' ', el('span','tag-now','جارٍ الآن'));
     const who = el('div','who-row');
     const a = agentById(m.agent);
     if (a){
@@ -47,23 +47,23 @@ function renderRows(meetings){
       else { im.src = faceOf(a.id,256); im.alt = a.name; im.title = a.name; im.width = 20; im.height = 20; }
       who.append(im, el('span', null, a.name));
     }
-    if (w.to) who.append(el('span', null, `· لحد ${timeLabel(w.to)}`));
+    if (w.to) who.append(el('span', null, `· حتى ${timeLabel(w.to)}`));
     mid.append(h3, who);
 
     const del = el('button','del');
     del.type = 'button';
-    del.setAttribute('aria-label','الغي الميعاد');
+    del.setAttribute('aria-label','إلغاء الموعد');
     del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>';
     del.addEventListener('click', async () => {
-      if (!confirm('تلغي الميعاد ده؟ الموظف هيخرج من الغرفة على طول.')) return;
+      if (!confirm('هل تلغي هذا الموعد؟ سيخرج الموظف من الغرفة فورًا.')) return;
       del.disabled = true;
       try{
         await apiPost('/api/meeting/cancel', { id: m.id });
-        toast('الميعاد اتلغى');
+        toast('تم إلغاء الموعد');
         load();
       }catch(e){
         del.disabled = false;
-        toast(e.status === 404 ? 'الميعاد مش موجود' : 'مش قادر ألغي دلوقتي، جرّب تاني');
+        toast(e.status === 404 ? 'الموعد غير موجود' : 'تعذّر الإلغاء الآن، حاول مرة أخرى');
       }
     });
 
@@ -79,10 +79,10 @@ function renderError(status){
   box.style.padding = '22px';
   box.style.textAlign = 'center';
   const p = el('p', null, status === 429
-    ? 'في طلبات كتير في الدقيقة. استنى شوية وجرّب تحديث الصفحة.'
+    ? 'هناك طلبات كثيرة في الدقيقة. انتظر قليلًا وحدّث الصفحة.'
     : (status === 401
-      ? 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.'
-      : 'مش قادر أجيب المواعيد من السيرفر دلوقتي. جرّب تحديث الصفحة.'));
+      ? 'رفض الخادم الطلب (401). حدّث الصفحة بعد قليل.'
+      : 'تعذّر جلب المواعيد من الخادم الآن. حدّث الصفحة.'));
   p.style.cssText = 'font-size:13.5px;color:var(--text-3);line-height:1.9';
   box.append(p);
   meetList.append(box);

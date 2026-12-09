@@ -77,11 +77,11 @@
   <span class="mark">ASG</span>
   <h1>خلاصة</h1>
   <span class="bar-acts">
-    <button id="pdfBtn" type="button">حمّل PDF</button>
+    <button id="pdfBtn" type="button">تنزيل PDF</button>
     <button id="printBtn" class="link" type="button">أو اطبع</button>
   </span>
 </div>
-<p class="hint no-print" id="pdfNote">دوس «حمّل PDF» والملف هينزل على جهازك على طول، من غير أي نافذة طباعة.</p>
+<p class="hint no-print" id="pdfNote">اضغط «تنزيل PDF» وسينزل الملف على جهازك فورًا، من غير أي نافذة طباعة.</p>
 
 <div class="sheet-wrap">
   <article class="sheet" id="sheet">
@@ -99,7 +99,7 @@
   </article>
 </div>
 
-<div class="empty" id="emptyState" hidden>مفيش نص للخلاصة. افتح الرابط تاني من البوت.</div>
+<div class="empty" id="emptyState" hidden>لا يوجد نص للخلاصة. افتح الرابط مرة أخرى من البوت.</div>
 
 <script src="assets/vendor/html-to-image.js"></script>
 <script src="assets/vendor/jspdf.umd.min.js"></script>
@@ -220,14 +220,14 @@
   pdfBtn.addEventListener('click', async () => {
     const was = pdfBtn.textContent;
     pdfBtn.disabled = true;
-    pdfBtn.textContent = 'بيتجهّز…';
+    pdfBtn.textContent = 'جارٍ التجهيز…';
     try {
       if (typeof htmlToImage === 'undefined') throw new Error('lib_missing');
       const pdf = await buildPdf();
       pdf.save(fileName());
-      note.textContent = 'الملف نزل على جهازك: ' + fileName();
+      note.textContent = 'تم تنزيل الملف على جهازك: ' + fileName();
     } catch (e) {
-      note.textContent = 'المتصفح مش قادر ينزّل الملف لوحده، فهيفتح نافذة الطباعة: اختار «Save as PDF».';
+      note.textContent = 'المتصفح لا يستطيع تنزيل الملف بنفسه، فستُفتح نافذة الطباعة: اختر «Save as PDF».';
       setTimeout(() => window.print(), 150);
     } finally {
       pdfBtn.disabled = false;

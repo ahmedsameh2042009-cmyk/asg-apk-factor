@@ -6,13 +6,13 @@
    Their avatars are still in assets/img, unused, nothing deleted. */
 const AGENTS = [
   { id:'amin',  name:'أمين',  role:'الإيميلات',  accent:'#2C8078',
-    desc:'يقرا إيميلاتك، يرتّب اللي محتاج رد، ويرد بدالك.' },
+    desc:'يقرأ بريدك، ويرتّب ما يحتاج ردًا، ويردّ نيابةً عنك.' },
   /* المشرف: no portrait yet, so he shows a monogram instead of a made-up face.
      He only appears when the server lists him in presence, meaning he was
      summoned; otherwise he is not in the room at all. */
   { id:'supervisor', name:'المشرف', role:'إدارة المشاريع', accent:'#9A8B6E',
     avatar:false, mono:'م',
-    desc:'بيراجع شغل أمين ويرد عليك في الغرفة لما تستدعيه.' }
+    desc:'يراجع عمل أمين ويردّ عليك في الغرفة عند استدعائه.' }
 ];
 
 /* the backend may name the supervisor differently; map the likely ids to one */
