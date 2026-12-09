@@ -119,7 +119,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  limit:{kind:'Limit',label:'عدد',color:'#f6ad55',cfg:{count:'10'}},
  date:{kind:'Date',label:'تاريخ',color:'#90cdf4',cfg:{tz:'Africa/Cairo'}},
  text:{kind:'Text',label:'نص',color:'#d6bcfa',cfg:{action:'replace',field:'',from:'',to:'',sep:','}}};
-const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{}};
+const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
 function uid(p){return p+(S.seq++);}
@@ -206,7 +206,14 @@ function renderProps(){
     const n=nodeById(S.sel); if(!n){box.innerHTML='<div class="hint">اختار نود.</div>';return;}
     const c=n.config||{};
     let fields='';
-    if(n.type==='trigger')fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="5">${esc(c.payload||'')}</textarea>`;
+    if(n.type==='trigger'){
+      const hook=S.wfToken?`<label>رابط التشغيل الخارجي (Webhook)</label>
+        <div style="display:flex;gap:6px;align-items:center"><input id="f_hook" readonly value="${esc(FN+'/api/wf/hook/'+S.wfToken)}" style="flex:1;direction:ltr"><button class="btn" id="copy_hook" style="padding:6px 10px">نسخ</button></div>
+        <div class="hint" style="margin-top:6px">أي POST على الرابط ده بيشغّل سير العمل ده، والبيانات اللي تيجي فيه بتبقى بيانات البداية.</div>
+        ${S.lastRunAt?`<div class="hint">آخر تشغيل خارجي: ${esc(new Date(S.lastRunAt).toLocaleString('ar-EG'))}</div>`:''}`
+        :`<div class="hint">احفظ سير العمل باسمه عشان تاخد رابط تشغيل خارجي.</div>`;
+      fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="4">${esc(c.payload||'')}</textarea>${hook}`;
+    }
     if(n.type==='http')fields=`<label>method</label><select id="f_method">${['GET','POST','PUT','PATCH','DELETE'].map(m=>`<option ${c.method===m?'selected':''}>${m}</option>`).join('')}</select><label>url</label><input id="f_url" value="${esc(c.url||'')}"><label>headers (JSON)</label><textarea id="f_headers" rows="2" placeholder='{"authorization":"Bearer ..."}'>${esc(typeof c.headers==='string'?c.headers:(c.headers?JSON.stringify(c.headers):''))}</textarea>${(c.method&&c.method!=='GET')?`<label>body (JSON)</label><textarea id="f_body" rows="3">${esc(c.body||'')}</textarea>`:''}`;
     if(n.type==='condition')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     if(n.type==='delay')fields=`<label>wait (ms)</label><input id="f_ms" value="${esc(c.ms||'1000')}">`;
@@ -223,6 +230,7 @@ function renderProps(){
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div>${fields}${io}`;
+    const cp=$('#copy_hook');if(cp)cp.onclick=()=>{const v=$('#f_hook').value;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ رابط التشغيل');};
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
     bind('f_payload','payload');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');
     const mm=$('#f_method');if(mm)mm.addEventListener('change',()=>render());
@@ -303,6 +311,7 @@ $('#save').onclick=async()=>{
   try{
     const r=await fetch(FN+'/api/wf/save',{method:'POST',headers:H(),body:JSON.stringify({name:nm,nodes:S.nodes,edges:S.edges})});
     const j=await r.json();
+    if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;render();}
     toast(j.ok?'اتحفظ على السيرفر: '+nm:('مش قادر أحفظ: '+(j.error||r.status)));
   }catch(e){toast('مش قادر أوصل للخادم');}
   finally{btn.disabled=false;}
@@ -321,7 +330,8 @@ $('#load').onclick=async()=>{
       const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
       const jj=await rr.json();
       if(!jj.ok){toast('مش قادر أفتحه');return;}
-      applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';toast('اتفتح: '+(jj.name||''));
+      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;
+      applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';render();toast('اتفتح: '+(jj.name||''));
     });
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
