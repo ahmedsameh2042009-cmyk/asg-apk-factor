@@ -61,8 +61,9 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 <div id="bar">
   <h1>محرر سير العمل</h1>
   <button class="btn primary" id="run">▶ تشغيل</button>
+  <input id="wfname" placeholder="اسم سير العمل" style="width:150px;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:7px 10px;font:inherit;font-size:12px">
   <button class="btn" id="save">حفظ</button>
-  <button class="btn" id="load">تحميل</button>
+  <button class="btn" id="load">فتح</button>
   <button class="btn" id="clear">مسح الكل</button>
   <span style="flex:1"></span>
   
@@ -292,8 +293,41 @@ $('#gen').onclick=async()=>{
   finally{btn.disabled=false;btn.textContent='ابنِ بالوصف';}
 };
 $('#run').onclick=()=>{ if(KEY) serverRun(); else { toast('تشغيل محلي — الـ HTTP وهمي بدون مفتاح'); runWorkflow(); } };
-$('#save').onclick=()=>{localStorage.setItem('wf_graph',JSON.stringify({nodes:S.nodes,edges:S.edges}));toast('اتحفظ في المتصفح');};
-$('#load').onclick=()=>{const raw=localStorage.getItem('wf_graph');if(!raw){toast('مفيش حاجة محفوظة');return;}const g=JSON.parse(raw);S.nodes=g.nodes||[];S.edges=g.edges||[];S.seq=S.nodes.length+S.edges.length+1;S.sel=null;S.lastRun={};render();fitView();toast('اتحمّل');};
+$('#save').onclick=async()=>{
+  const nm=($('#wfname').value||'').trim();
+  if(!KEY){localStorage.setItem('wf_graph',JSON.stringify({nodes:S.nodes,edges:S.edges}));toast('اتحفظ في المتصفح');return;}
+  if(!nm){toast('اكتب اسم لسير العمل الأول');return;}
+  const btn=$('#save');btn.disabled=true;
+  try{
+    const r=await fetch(FN+'/api/wf/save',{method:'POST',headers:H(),body:JSON.stringify({name:nm,nodes:S.nodes,edges:S.edges})});
+    const j=await r.json();
+    toast(j.ok?'اتحفظ على السيرفر: '+nm:('مش قادر أحفظ: '+(j.error||r.status)));
+  }catch(e){toast('مش قادر أوصل للخادم');}
+  finally{btn.disabled=false;}
+};
+$('#load').onclick=async()=>{
+  if(!KEY){const raw=localStorage.getItem('wf_graph');if(!raw){toast('مفيش حاجة محفوظة');return;}const g=JSON.parse(raw);applyGraph(g);toast('اتحمّل من المتصفح');return;}
+  const box=$('#pbody');
+  box.innerHTML='<div class="hint">بجيب القائمة…</div>';
+  try{
+    const r=await fetch(FN+'/api/wf/list',{headers:H()});
+    const j=await r.json();
+    const items=(j.items||[]);
+    if(!items.length){box.innerHTML='<div class="hint">مفيش سير عمل محفوظ على السيرفر لسه.</div>';return;}
+    box.innerHTML='<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">اختار سير عمل تفتحه</div>'+items.map(it=>`<div class="wfrow" data-id="${it.id}" data-name="${esc(it.name)}" style="padding:9px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px">${esc(it.name)}</div>`).join('');
+    box.querySelectorAll('.wfrow').forEach(row=>row.onclick=async()=>{
+      const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
+      const jj=await rr.json();
+      if(!jj.ok){toast('مش قادر أفتحه');return;}
+      applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';toast('اتفتح: '+(jj.name||''));
+    });
+  }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
+};
+function applyGraph(g){
+  S.nodes=(g.nodes||[]).map(n=>Object.assign({},n));
+  S.edges=(g.edges||[]).map(e=>Object.assign({},e));
+  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};render();fitView();
+}
 $('#clear').onclick=()=>{S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};render();toast('اتمسح');};
 $('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
 $('#zo').onclick=()=>{S.zoom=Math.max(0.4,S.zoom-0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
