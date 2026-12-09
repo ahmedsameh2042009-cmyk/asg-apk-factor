@@ -112,12 +112,17 @@
       if (r.status === 401){ setState('تحتاج رابط الدخول لهذه المحادثة.', true); local.classList.add('failed'); return; }
       if (!r.ok) throw new Error('http ' + r.status);
       const d = await r.json();
-      const ack = norm(d && (d.message || d.reply || d.answer));
-      if (ack && ack.role && ack.role !== 'user'){ bubble(ack.role, ack.text, ack.at); setState('وصل الردّ'); }
-      else {
-        if (ack && ack.id){ local.dataset.id = ack.id; seen.set(ack.id, local); }
-        setState('وصلت الرسالة');
+      const echo = norm(d && d.user_message);
+      const reply = norm(d && (d.reply || d.message));
+      // الفقاعة المحلية بتاخد رقم صفها الحقيقي، فالسؤال الدوري مايعرضهاش تاني
+      if (echo && echo.id){
+        if (seen.has(echo.id) && seen.get(echo.id) !== local) local.remove();
+        else { local.dataset.id = echo.id; seen.set(echo.id, local); }
       }
+      if (reply && reply.id && !seen.has(reply.id)){
+        seen.set(reply.id, bubble(reply.role === 'user' ? 'user' : 'coordinator', reply.text, reply.at, { id: reply.id }));
+        setState('وصل الردّ');
+      } else setState('وصلت الرسالة');
       fastUntil = Date.now() + 180000;
     } catch(e){
       clearTimeout(t); local.classList.add('failed');
