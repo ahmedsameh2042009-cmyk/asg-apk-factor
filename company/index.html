@@ -90,7 +90,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--saf)}
 <div class="grain"></div>
 <nav id="nav" style="display:none">
   <span class="logo">ASG <b>·</b> مكتب الشركة</span>
-  <span class="navsub">٦ موظفين + المشرف</span>
+  <span class="navsub">المشرف + الفريق</span>
   <span class="spacer"></span>
   <button class="chip" data-go="#/overview">نظرة عامة</button>
   <button class="chip" data-go="#/room">الغرفة المجمّعة</button>
@@ -167,12 +167,20 @@ function empCard(e){
 }
 function viewOverview(){
   const m = STATE.employees.find(e=>e.id==='instinct');
+  const ARCH = STATE.archive||{tasks:[],messages:[]};
+  const archHTML = ((ARCH.tasks||[]).length||(ARCH.messages||[]).length) ? `<div class="sec"><h2>أرشيف الفريق القديم</h2><span class="line"></span><span class="sub">كريم ومازن ويوسف — للقراءة بس، بطاقاتهم اتشالت</span></div>
+  <div class="card flat"><div style="padding:8px 14px">
+    ${(ARCH.tasks||[]).slice(0,6).map(t=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(t.emp)}</span><span class="g" style="white-space:normal">${esc(String(t.title||'').slice(0,90))}</span><span class="tag ${t.status==='done'?'ok':'warn'}">${esc(t.status)}</span></div>`).join('')}
+    ${(ARCH.messages||[]).slice(-4).reverse().map(mm=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(mm.author)}</span><span class="g" style="white-space:normal">${esc(String(mm.body||'').slice(0,110))}</span></div>`).join('')}
+  </div></div>` : '';
   const pending = STATE.reviews.filter(r=>r.status==='pending').length;
   $('#app').innerHTML = `
   <div class="card" style="margin-bottom:14px">
-    <div class="hd">${av('instinct')}<div style="flex:1"><h3>Instinct</h3><div class="sub">المشرف — داخل كل مهمة، بيصلّح ويرفع تقرير</div></div><span class="dot d-working"></span></div>
+    <div class="hd">${av('instinct')}<div style="flex:1"><h3>Instinct</h3><div class="sub">المشرف والبرمجة — بيكتب الكود بنفسه، بيختبره في متصفح حقيقي، وبينشره</div></div><span class="dot d-working"></span></div>
     <div style="display:flex;gap:14px;padding:12px 14px;flex-wrap:wrap;align-items:center">
       <div style="flex:1;min-width:220px" class="tiny muted">${esc(m.next_step||'المكتب شغال. اكتب في الغرفة المجمّعة وسمّي اللي عايزه يرد.')}</div>
+      <button class="btn ghost sm" data-go="#/emp/instinct">افتح غرفته</button>
+      <button class="btn ghost sm" data-go="#/tasks/instinct">صفحة المهام</button>
       <button class="btn" data-go="#/room">افتح الغرفة المجمّعة ←</button>
       ${pending?`<button class="btn teal" data-go="#/review">${pending} شغل مستني مراجعتك</button>`:''}
     </div></div>
@@ -180,12 +188,6 @@ function viewOverview(){
   ${STATE.sites.length?(()=>{
   const byPrompt={};
   for(const s of STATE.sites){ const k=s.prompt||s.slug; (byPrompt[k]=byPrompt[k]||[]).push(s); }
-  const ARCH = STATE.archive||{tasks:[],messages:[]};
-  const archHTML = (ARCH.tasks||[]).length||(ARCH.messages||[]).length ? `<div class="sec"><h2>أرشيف الفريق القديم</h2><span class="line"></span><span class="sub">كريم ومازن ويوسف — للقراءة بس، بطاقاتهم اتشالت</span></div>
-  <div class="card flat"><div style="padding:8px 14px">
-    ${(ARCH.tasks||[]).slice(0,6).map(t=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(t.emp)}</span><span class="g" style="white-space:normal">${esc(String(t.title||'').slice(0,90))}</span><span class="tag ${t.status==='done'?'ok':'warn'}">${esc(t.status)}</span></div>`).join('')}
-    ${(ARCH.messages||[]).slice(-4).reverse().map(m=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(m.author)}</span><span class="g" style="white-space:normal">${esc(String(m.body||'').slice(0,110))}</span></div>`).join('')}
-  </div></div>` : '';
   return `<div class="sec"><h2>مواقع اتبنت</h2><span class="line"></span></div><div class="card flat"><div style="padding:6px 14px">`+
     Object.entries(byPrompt).map(([k,list])=>{
       const [newest,...older]=list;
