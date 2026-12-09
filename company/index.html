@@ -44,7 +44,7 @@ nav{min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 18px;bo
 .tag.warn{color:#f3c88b;border-color:#e9a23b66;background:#e9a23b1a}
 .tag.bad{color:#f0a68f;border-color:#d9623b66;background:#d9623b1a}
 main{padding:16px 18px 60px;max-width:1500px;margin:0 auto;position:relative;z-index:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #2c423855;font-size:13px}
 .kv:last-child{border:0}.kv .v{color:var(--sand2);text-align:left;max-width:62%}
 .thread{display:flex;flex-direction:column;gap:9px;padding:12px 14px;max-height:56vh;overflow:auto}
@@ -147,9 +147,9 @@ function empCard(e){
   return `<div class="card line">
     <div class="hd">${av(e.id)}<div style="flex:1"><h3>${esc(e.name)}</h3><div class="sub">${esc(e.role)} · ${esc(e.model)}</div></div><span class="dot ${dot}"></span></div>
     <div style="padding:10px 14px">
-      <div class="kv"><span class="lbl">شغال دلوقتي على</span><span class="v">${esc(e.doing||'—')}</span></div>
-      <div class="kv"><span class="lbl">آخر نتيجة</span><span class="v">${esc(e.last_result||'—')}</span></div>
-      <div class="kv"><span class="lbl">الخطوة الجاية</span><span class="v">${esc(e.next_step||'—')}</span></div>
+      ${e.doing?`<div class="kv"><span class="lbl">شغال دلوقتي على</span><span class="v">${esc(e.doing)}</span></div>`:''}
+      ${e.last_result?`<div class="kv"><span class="lbl">آخر نتيجة</span><span class="v">${esc(e.last_result)}</span></div>`:''}
+      ${e.next_step?`<div class="kv"><span class="lbl">الخطوة الجاية</span><span class="v">${esc(e.next_step)}</span></div>`:''}
     </div>
     <div style="display:flex;gap:8px;padding:0 14px 14px">
       <button class="btn ghost sm" data-go="#/emp/${e.id}">افتح غرفته</button>
