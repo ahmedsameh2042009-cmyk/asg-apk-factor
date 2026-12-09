@@ -44,6 +44,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .port:hover,.port.hot{background:var(--teal);border-color:var(--teal)}
 .port.in{inset-inline-start:-7px}
 .port.out{inset-inline-end:-7px}
+.port.out.ptrue{top:16px}
+.port.out.pfalse{top:62px}
 
 #props{width:372px;background:var(--panel);border-inline-end:1px solid var(--line);padding:12px;overflow:auto}
 #props h2{font-size:13px;margin:0 0 10px}
@@ -86,6 +88,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="extract"><span class="dot" style="background:#9f7aea"></span>Extract</div>
     <div class="pitem" data-type="template"><span class="dot" style="background:#38b2ac"></span>Template</div>
     <div class="pitem" data-type="math"><span class="dot" style="background:#ed8936"></span>Math</div>
+    <div class="pitem" data-type="switch"><span class="dot" style="background:#e53e3e"></span>Switch</div>
     <div class="hint">اسحب النود من عنوانها<br>وصّل من نقطة الخروج للمدخل<br>دبل كليك على الكانفس = Trigger<br>Delete يحذف المختار</div>
   </div>
   <div id="canvas">
@@ -103,16 +106,17 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  filter:{kind:'Filter',label:'فلترة',color:'#f6e05e',cfg:{field:'id',op:'>',value:'0'}},
  extract:{kind:'Extract',label:'استخراج',color:'#9f7aea',cfg:{path:'full_name'}},
  template:{kind:'Template',label:'قالب نص',color:'#38b2ac',cfg:{text:'مرحبا {{full_name}}'}},
- math:{kind:'Math',label:'حساب',color:'#ed8936',cfg:{field:'price',op:'*',value:'1.15',target:'total'}}};
+ math:{kind:'Math',label:'حساب',color:'#ed8936',cfg:{field:'price',op:'*',value:'1.15',target:'total'}},
+ switch:{kind:'Switch',label:'تفريع',color:'#e53e3e',cfg:{field:'score',op:'>',value:'50'}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{}};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
 function uid(p){return p+(S.seq++);}
 function addNode(type,x,y){const n={id:uid('n'),type,name:NODES[type].label,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
 function delNode(id){S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.from!==id&&e.to!==id);if(S.sel===id)S.sel=null;render();}
-function addEdge(from,to){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to))return;S.edges.push({id:uid('e'),from,to});render();toast('تم توصيل النودين');}
+function addEdge(from,to,port){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to&&(e.port||'out')===(port||'out')))return;S.edges.push({id:uid('e'),from,to,port:port||'out'});render();toast('تم توصيل النودين');}
 function nodeById(id){return S.nodes.find(n=>n.id===id);}
-function portPos(n,side){return {x:n.x+(side==='out'?200:0),y:n.y+34};}
+function portPos(n,side,port){const w=212;let dy=19;if(side==='out'&&n.type==='switch')dy=(port==='false'?62:16);return {x:n.x+(side==='out'?w:0),y:n.y+dy};}
 function fitView(){
   if(!S.nodes.length)return;
   const r=canvas.getBoundingClientRect();
@@ -134,7 +138,9 @@ function renderNodes(){
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${n.name}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
-      <div class="port out" data-out="${n.id}" title="مخرج"></div>`;
+      ${n.type==='switch'
+        ? `<div class="port out ptrue" data-out="${n.id}" data-port="true" title="نعم"></div><div class="port out pfalse" data-out="${n.id}" data-port="false" title="لا"></div>`
+        : `<div class="port out" data-out="${n.id}" data-port="out" title="مخرج"></div>`}`;
     el.querySelector('.x').onclick=e=>{e.stopPropagation();delNode(n.id);};
     el.querySelector('header').addEventListener('mousedown',e=>{
       e.stopPropagation();S.sel=n.id;S.selEdge=null;
@@ -142,12 +148,12 @@ function renderNodes(){
       S.drag={id:n.id,dx:(e.clientX-r.left)/S.zoom-n.x,dy:(e.clientY-r.top)/S.zoom-n.y};
       render();
     });
-    el.querySelector('.port.out').addEventListener('mousedown',e=>{
+    el.querySelectorAll('.port.out').forEach(po=>po.addEventListener('mousedown',e=>{
       e.stopPropagation();
-      const p=portPos(n,'out');
-      S.connecting={from:n.id,x:p.x,y:p.y};
+      const p=portPos(n,'out',po.dataset.port);
+      S.connecting={from:n.id,port:po.dataset.port||'out',x:p.x,y:p.y};
       renderEdges();
-    });
+    }));
     nodesEl.appendChild(el);
   }
 }
@@ -161,18 +167,19 @@ function summary(n){
   if(n.type==='extract')return `path: ${c.path||''}`;
   if(n.type==='template')return (c.text||'').slice(0,46);
   if(n.type==='math')return `${c.target||'result'} = ${c.field} ${c.op} ${c.value}`;
+  if(n.type==='switch')return `${c.field} ${c.op} ${c.value} ?`;
   return `${c.action}: ${c.field}=${c.value}`;
 }
 function renderEdges(){
   let s='';
   for(const e of S.edges){
     const a=nodeById(e.from),b=nodeById(e.to); if(!a||!b)continue;
-    const p1=portPos(a,'out'),p2=portPos(b,'in');
+    const p1=portPos(a,'out',e.port),p2=portPos(b,'in');
     const d=`M${p1.x},${p1.y} C${p1.x+70},${p1.y} ${p2.x-70},${p2.y} ${p2.x},${p2.y}`;
     const live=S.lastRun[e.from]==='done'&&S.lastRun[e.to]?' flow':'';
     s+=`<path class="${(S.selEdge===e.id?'sel ':'')+live.trim()}" d="${d}" data-edge="${e.id}"/>`;
   }
-  if(S.connecting){const p1=portPos(nodeById(S.connecting.from),'out');s+=`<path d="M${p1.x},${p1.y} L${S.connecting.x},${S.connecting.y}" stroke="#4fd1c5" stroke-dasharray="5 4" fill="none"/>`;}
+  if(S.connecting){const p1=portPos(nodeById(S.connecting.from),'out',S.connecting.port);s+=`<path d="M${p1.x},${p1.y} L${S.connecting.x},${S.connecting.y}" stroke="#4fd1c5" stroke-dasharray="5 4" fill="none"/>`;}
   svg.innerHTML=s;
   svg.querySelectorAll('path[data-edge]').forEach(p=>p.addEventListener('mousedown',ev=>{ev.stopPropagation();S.selEdge=p.dataset.edge;S.sel=null;render();}));
   svg.setAttribute('width',4000);svg.setAttribute('height',3000);
@@ -190,6 +197,7 @@ function renderProps(){
     if(n.type==='filter')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     if(n.type==='extract')fields=`<label>path (a.b.c)</label><input id="f_path" value="${esc(c.path||'')}">`;
     if(n.type==='template')fields=`<label>text (use {{field}})</label><textarea id="f_text" rows="4">${esc(c.text||'')}</textarea>`;
+    if(n.type==='switch')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     if(n.type==='math')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['+','-','*','/','%'].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}"><label>store in</label><input id="f_target" value="${esc(c.target||'result')}">`;
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
@@ -353,7 +361,7 @@ window.addEventListener('mouseup',e=>{
   if(S.connecting){
     const el=document.elementFromPoint(e.clientX,e.clientY);
     const inPort=el&&el.closest?el.closest('.port.in'):null;
-    if(inPort&&inPort.dataset.in)addEdge(S.connecting.from,inPort.dataset.in);
+    if(inPort&&inPort.dataset.in)addEdge(S.connecting.from,inPort.dataset.in,S.connecting.port);
     S.connecting=null;renderEdges();
   }
   S.panDrag=null;
