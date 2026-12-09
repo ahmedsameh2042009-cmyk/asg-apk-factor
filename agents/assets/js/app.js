@@ -10,7 +10,7 @@ const AGENTS = [
   /* المشرف: no portrait yet, so he shows a monogram instead of a made-up face.
      He only appears when the server lists him in presence, meaning he was
      summoned; otherwise he is not in the room at all. */
-  { id:'supervisor', name:'المشرف', role:'المراجعة', accent:'#9A8B6E',
+  { id:'supervisor', name:'المشرف', role:'إدارة المشاريع', accent:'#9A8B6E',
     avatar:false, mono:'م',
     desc:'بيراجع شغل أمين ويرد عليك في الغرفة لما تستدعيه.' }
 ];
@@ -157,13 +157,19 @@ function dateLabel(iso){
 }
 
 function seedTasks(){
-  return ['لخّص إيميلات النهاردة','رتّب مذاكرة الأسبوع','فكرة فيديو جديد','راجع ملف العميل'];
+  return ['لخّص إيميلات اليوم','رتّب جدول مذاكرة الأسبوع','فكرة فيديو جديدة','راجع ملف العميل'];
 }
+/* the chips used to be seeded in Egyptian Arabic; a device that still has the
+   untouched old list is moved to the standard Arabic one */
+const OLD_SEED = ['لخّص إيميلات النهاردة','رتّب مذاكرة الأسبوع','فكرة فيديو جديد','راجع ملف العميل'];
 function loadTasks(){
   try{
     const raw = localStorage.getItem(TASKS_KEY);
     if (!raw){ const s = seedTasks(); localStorage.setItem(TASKS_KEY, JSON.stringify(s)); return s; }
     const list = JSON.parse(raw);
+    if (Array.isArray(list) && list.length === OLD_SEED.length && list.every((t,i) => t === OLD_SEED[i])){
+      const s = seedTasks(); saveTasks(s); return s;
+    }
     return Array.isArray(list) ? list : seedTasks();
   }catch(e){ return seedTasks(); }
 }

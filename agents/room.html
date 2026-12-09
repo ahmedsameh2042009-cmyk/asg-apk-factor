@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>غرفة الميتينج — موظفين ASG</title>
+<title>غرفة الاجتماع — موظفين ASG</title>
 <meta name="theme-color" content="#0A0A09">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/plex-ar-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,14 +16,14 @@
 <div class="room">
   <header class="room-head">
     <div class="room-head-in">
-      <a class="icon-btn" href="index.html" aria-label="رجوع للرئيسية">
+      <a class="icon-btn" href="index.html" aria-label="العودة إلى الرئيسية">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg>
       </a>
       <div class="room-title">
-        <h1>غرفة الميتينج</h1>
+        <h1>غرفة الاجتماع</h1>
         <p id="roomSub">…</p>
       </div>
-      <div class="presence" title="اللي معاهم ميعاد في الوقت ده">
+      <div class="presence" title="من لديهم موعد في هذا الوقت">
         <span class="dot-live" id="presDot"></span>
         <span><b id="presCount">0</b> في الغرفة</span>
       </div>
@@ -31,14 +31,14 @@
   </header>
 
   <div class="claim-banner" id="claimBanner" hidden>
-    <span>الجهاز ده اتوثّق ✓ دلوقتي أمين يقدر يقرا إيميلك من جوه الغرفة.</span>
-    <button type="button" id="claimClose" aria-label="قفل التنبيه">×</button>
+    <span>تم توثيق هذا الجهاز ✓ أصبح أمين قادرًا على قراءة بريدك من داخل الغرفة.</span>
+    <button type="button" id="claimClose" aria-label="إغلاق التنبيه">×</button>
   </div>
 
   <div class="room-body-in">
     <p class="notice">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
-      <span><b>الردود صوتية.</b> اللي في الغرفة بس اللي اتفقت معاه على ميعاد في بوتّه، وهتسمعه بيرد عليك. الكلام المكتوب في بوت التليجرام.</span>
+      <span><b>الردود صوتية.</b> من في الغرفة فقط هو من اتفقت معه على موعد في بوتّه، وستسمعه يرد عليك. الكلام المكتوب في بوت التليجرام.</span>
     </p>
 
     <div class="stage" id="stage">
@@ -47,24 +47,24 @@
         <div class="in">
           <div class="spinner" id="offSpin" hidden></div>
           <svg id="offIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M16 11l5-3v8l-5-3z"/></svg>
-          <p class="msg-strong" id="offTitle">الكاميرا مقفولة</p>
-          <p id="offBody">تقدر تشغّلها من الزرار اللي تحت. الغرفة شغالة عادي من غير كاميرا.</p>
-          <button class="btn btn-ghost btn-sm" id="offBtn" type="button">شغّل الكاميرا</button>
+          <p class="msg-strong" id="offTitle">الكاميرا مغلقة</p>
+          <p id="offBody">يمكنك تشغيلها من الزرّ أدناه. الغرفة تعمل عاديًا بدون كاميرا.</p>
+          <button class="btn btn-ghost btn-sm" id="offBtn" type="button">تشغيل الكاميرا</button>
         </div>
       </div>
       <div class="stage-tag"><span class="dot-live" id="camDot"></span>أنت</div>
-      <select class="cam-pick" id="camPick" hidden aria-label="اختار الكاميرا"></select>
+      <select class="cam-pick" id="camPick" hidden aria-label="اختر الكاميرا"></select>
       <div class="stage-mute" id="micPill">
         <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <span id="micPillText">الميك شغال</span>
+        <span id="micPillText">الميكروفون يعمل</span>
       </div>
     </div>
 
     <div class="preview-row" id="previewRow"></div>
 
-    <section class="work" id="workPanel" hidden aria-label="شغل أمين">
+    <section class="work" id="workPanel" hidden aria-label="عمل أمين">
       <button class="work-head" id="workHead" type="button" aria-expanded="true">
-        <span class="work-title">شغل أمين</span>
+        <span class="work-title">عمل أمين</span>
         <span class="work-count" id="workCount"></span>
         <svg class="work-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -74,9 +74,9 @@
     <div class="tiles-wrap">
       <div class="tiles" id="tiles"></div>
       <div class="empty-room" id="emptyRoom" hidden>
-        <h3>مفيش حد في الغرفة دلوقتي</h3>
-        <p>الغرفة بتفتح على أمين لما يبقى معاك ميعاد في الوقت ده. من غير ميعاد مش موجود — مش رمادي، مش موجود خالص.</p>
-        <a class="btn btn-primary btn-sm" href="schedule.html">اتفق على وقت</a>
+        <h3>لا أحد في الغرفة الآن</h3>
+        <p>تفتح الغرفة على أمين عند وجود موعد لك في هذا الوقت. من غير موعد لا يكون موجودًا — لا يظهر باهتًا، بل لا يظهر إطلاقًا.</p>
+        <a class="btn btn-primary btn-sm" href="schedule.html">الاتفاق على وقت</a>
       </div>
     </div>
   </div>
@@ -85,7 +85,7 @@
     <div class="dock-in">
       <div class="caption" id="caption" aria-live="polite">
         <div class="who"><b id="capWho">الغرفة</b><span class="badge-sim" id="capBadge">نموذج</span>
-          <button class="cap-pdf" id="capPdf" type="button" hidden title="نزّل الرد كملف PDF">
+          <button class="cap-pdf" id="capPdf" type="button" hidden title="تنزيل الرد كملف PDF">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
             <span>PDF</span>
           </button>
@@ -105,7 +105,7 @@
 
       <form class="composer" id="composer" autocomplete="off">
         <div class="composer-field">
-          <input id="msg" type="text" placeholder="اتكلم بالميك أو اكتب…" aria-label="اكتب رسالة">
+          <input id="msg" type="text" placeholder="تحدّث بالميكروفون أو اكتب…" aria-label="اكتب رسالة">
           <button class="send" type="submit" aria-label="إرسال">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 5l7 7-7 7"/></svg>
           </button>
@@ -116,7 +116,7 @@
         <button class="ctl is-on" id="micBtn" type="button" aria-pressed="true" aria-label="الميكروفون">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
         </button>
-        <button class="ctl" id="fileBtn" type="button" aria-label="ابعت ملف PDF للموظف">
+        <button class="ctl" id="fileBtn" type="button" aria-label="أرسل ملف PDF إلى الموظف">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.2 19.3a4.6 4.6 0 0 1-6.5-6.5l8.4-8.4a3.1 3.1 0 0 1 4.4 4.4l-8.3 8.3a1.6 1.6 0 0 1-2.2-2.2l7.6-7.6"/></svg>
         </button>
         <input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
@@ -138,7 +138,7 @@
 <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
   <div class="box">
     <h3 id="taskModalTitle">مهمة جديدة</h3>
-    <input class="inp" id="taskInput" type="text" placeholder="اسم المهمة، مثلاً: راجع عقد العميل" maxlength="60">
+    <input class="inp" id="taskInput" type="text" placeholder="اسم المهمة، مثلًا: راجع عقد العميل" maxlength="60">
     <div class="acts">
       <button class="btn btn-primary btn-sm" id="taskSave" type="button">حفظ</button>
       <button class="btn btn-ghost btn-sm" id="taskCancel" type="button">إلغاء</button>

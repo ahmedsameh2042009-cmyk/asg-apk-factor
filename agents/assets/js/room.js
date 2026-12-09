@@ -82,13 +82,13 @@ function render(){
   if (previewAt){
     roomSub.textContent = `معاينة ${timeLabel(clockOf(previewAt))} · ${dateLabel(todayISO(previewAt))}`;
   } else if (loadError === 401){
-    roomSub.textContent = 'السيرفر رفض الطلب';
+    roomSub.textContent = 'رفض الخادم الطلب';
   } else if (loadError){
-    roomSub.textContent = 'مش قادر أوصل للسيرفر';
+    roomSub.textContent = 'تعذّر الوصول إلى الخادم';
   } else if (running){
-    roomSub.textContent = `${running.title || 'ميعاد'} · لحد ${running.to || ''}`.trim();
+    roomSub.textContent = `${running.title || 'موعد'} · حتى ${running.to || ''}`.trim();
   } else {
-    roomSub.textContent = 'مفيش ميعاد في الوقت ده';
+    roomSub.textContent = 'لا يوجد موعد في هذا الوقت';
   }
 
   tilesEl.innerHTML = '';
@@ -97,7 +97,7 @@ function render(){
     t.type = 'button';
     t.style.setProperty('--accent', a.accent);
     t.dataset.agent = a.id;
-    t.setAttribute('aria-label', `اتكلم مع ${a.name}`);
+    t.setAttribute('aria-label', `تحدّث مع ${a.name}`);
 
     const img = faceNode(a, 54);
 
@@ -106,7 +106,7 @@ function render(){
 
     const think = el('span','think');
     think.setAttribute('aria-hidden','true');
-    think.append(el('i'), el('i'), el('i'), el('b', null, a.name + ' بيفكر'));
+    think.append(el('i'), el('i'), el('i'), el('b', null, a.name + ' يفكّر'));
     t.append(img, bars, think, el('h3', null, a.name), el('p','role', a.role), el('span','accent'));
     t.addEventListener('click', () => speak(a.id));
     tilesEl.append(t);
@@ -118,11 +118,11 @@ function render(){
   tilesEl.hidden = present.length === 0;
 
   if (present.length === 0){
-    emptyEl.querySelector('h3').textContent = loadError === 401 ? 'السيرفر رفض الطلب' : (loadError ? 'مش قادر أوصل للسيرفر' : 'مفيش حد في الغرفة دلوقتي');
+    emptyEl.querySelector('h3').textContent = loadError === 401 ? 'رفض الخادم الطلب' : (loadError ? 'تعذّر الوصول إلى الخادم' : 'لا أحد في الغرفة الآن');
     emptyEl.querySelector('p').textContent = loadError
-      ? 'الغرفة بتاخد الحضور من السيرفر، والاتصال فشل. جرّب تحديث الصفحة بعد شوية.'
-      : 'الغرفة بتفتح على أمين لما يبقى اتفقت معاه على ميعاد في بوتّه، والوقت ده جواه. من غير ميعاد مش موجود — مش رمادي، مش موجود خالص.';
-    emptyEl.querySelector('.btn').textContent = loadError ? 'جرّب تاني' : 'المواعيد';
+      ? 'تأخذ الغرفة الحضور من الخادم، وقد فشل الاتصال. حدّث الصفحة بعد قليل.'
+      : 'تفتح الغرفة على أمين عند وجود موعد اتفقت عليه في بوتّه، في وقته. من غير موعد لا يكون موجودًا — لا يظهر باهتًا، بل لا يظهر إطلاقًا.';
+    emptyEl.querySelector('.btn').textContent = loadError ? 'حاول مرة أخرى' : 'المواعيد';
     emptyEl.querySelector('.btn').setAttribute('href', loadError ? '#' : 'schedule.html');
     emptyEl.querySelector('.btn').onclick = loadError
       ? (e => { e.preventDefault(); loading = true; refresh(); })
@@ -155,7 +155,7 @@ function speak(id){
   if (!a) return;
   speakerId = id;
   markSpeaking();
-  setCaption('الغرفة', `بتكلم ${a.name} دلوقتي — اكتب رسالتك تحت.`, { quiet:true });
+  setCaption('الغرفة', `تتحدّث الآن مع ${a.name} — اكتب رسالتك في الأسفل.`, { quiet:true });
 }
 
 function renderPreview(){
@@ -167,9 +167,9 @@ function renderPreview(){
     return;
   }
   previewRow.hidden = false;
-  previewRow.append(el('span', null, 'معاينة وقت:'));
+  previewRow.append(el('span', null, 'معاينة الوقت:'));
 
-  const nowChip = el('button','chip' + (previewAt ? '' : ' is-on'), 'دلوقتي');
+  const nowChip = el('button','chip' + (previewAt ? '' : ' is-on'), 'الآن');
   nowChip.type = 'button';
   nowChip.addEventListener('click', () => { previewAt = null; render(); });
   previewRow.append(nowChip);
@@ -219,8 +219,8 @@ function setLoading(){
   stage.classList.remove('is-off','is-blocked');
   stage.classList.add('is-loading');
   offSpin.hidden = false; offIcon.hidden = true; offBtn.hidden = true;
-  offTitle.textContent = 'بفتح الكاميرا…';
-  offBody.textContent = 'لو المتصفح سألك عن إذن الكاميرا، اختار السماح.';
+  offTitle.textContent = 'جارٍ تشغيل الكاميرا…';
+  offBody.textContent = 'إن سألك المتصفح عن إذن الكاميرا، فاختر السماح.';
 }
 
 function setBlocked(title, body){
@@ -229,7 +229,7 @@ function setBlocked(title, body){
   offSpin.hidden = true; offIcon.hidden = false; offBtn.hidden = false;
   offTitle.textContent = title;
   offBody.textContent = body;
-  offBtn.textContent = 'جرّب تاني';
+  offBtn.textContent = 'حاول مرة أخرى';
   camOn = false;
   camBtn.classList.remove('is-on');
   camBtn.classList.add('is-off');
@@ -241,7 +241,7 @@ async function startCamera(){
   setLoading();
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    setBlocked('المتصفح مش سامح بالكاميرا هنا', 'الصفحة لازم تفتح بـ https. لو المشكلة مستمرة، الغرفة شغالة من غير كاميرا.');
+    setBlocked('المتصفح لا يسمح بالكاميرا هنا', 'يجب فتح الصفحة عبر https. إن استمرت المشكلة، فالغرفة تعمل بدون كاميرا.');
     return;
   }
   const ask = opts => Promise.race([
@@ -261,7 +261,7 @@ async function startCamera(){
       stream = await ask({ video: currentCamId ? { deviceId:{ exact: currentCamId } } : { facingMode:'user' } });
     }catch(err2){
       stream = null;
-      setBlocked('مش قادر أفتح الكاميرا', 'المتصفح رفض الإذن أو مفيش كاميرا. اسمح بالكاميرا من إعدادات الموقع وجرّب تاني — أو كمّل من غيرها.');
+      setBlocked('تعذّر تشغيل الكاميرا', 'رفض المتصفح الإذن أو لا توجد كاميرا. اسمح بالكاميرا من إعدادات الموقع وحاول مرة أخرى — أو تابع بدونها.');
       return;
     }
   }
@@ -318,9 +318,9 @@ function syncCamBtn(){
   stage.classList.toggle('is-off', !camOn && !blocked && !stage.classList.contains('is-loading'));
   document.getElementById('camDot').className = 'dot-live' + (camOn ? '' : ' is-idle');
   if (!camOn && !blocked){
-    offTitle.textContent = 'الكاميرا مقفولة';
-    offBody.textContent = 'تقدر تشغّلها من الزرار اللي تحت. الغرفة شغالة عادي من غير كاميرا.';
-    offBtn.textContent = 'شغّل الكاميرا';
+    offTitle.textContent = 'الكاميرا مغلقة';
+    offBody.textContent = 'يمكنك تشغيلها من الزرّ أدناه. الغرفة تعمل عاديًا بدون كاميرا.';
+    offBtn.textContent = 'تشغيل الكاميرا';
     offBtn.hidden = false; offSpin.hidden = true; offIcon.hidden = false;
   }
 }
@@ -329,7 +329,7 @@ function syncMicBtn(){
   micBtn.classList.toggle('is-on', micOn);
   micBtn.classList.toggle('is-off', !micOn);
   micBtn.setAttribute('aria-pressed', String(micOn));
-  micPillTxt.textContent = micOn ? 'الميك شغال' : 'الميك مقفول';
+  micPillTxt.textContent = micOn ? 'الميكروفون يعمل' : 'الميكروفون مغلق';
   if (!micOn) meterBars.forEach(b => b.style.height = '3px');
 }
 
@@ -345,7 +345,7 @@ async function toggleMic(){
       micOn = true;
       startMeter();
     }catch(e){
-      toast('المتصفح رفض الميك. اسمح بيه من إعدادات الموقع.');
+      toast('رفض المتصفح الميكروفون. اسمح به من إعدادات الموقع.');
       micOn = false;
     }
   }
@@ -408,7 +408,7 @@ function renderTasks(){
       chip.addEventListener('click', () => {
         msgInput.value = label;
         msgInput.focus();
-        toast('المهمة جاهزة — اضغط إرسال عشان تبعتها');
+        toast('المهمة جاهزة — اضغط إرسال لإرسالها');
       });
     }
     tasksRow.append(chip);
@@ -442,7 +442,7 @@ document.getElementById('taskSave').addEventListener('click', () => {
   editingIndex = -1;
   closeTaskModal();
   renderTasks();
-  toast('اتحفظت');
+  toast('تم الحفظ');
 });
 taskInput.addEventListener('keydown', e => {
   if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('taskSave').click(); }
@@ -478,7 +478,7 @@ function paintVoice(){
   if (!capVoiceBtn) return;
   capVoiceBtn.classList.toggle('is-off', !voiceOn);
   capVoiceBtn.setAttribute('aria-pressed', String(voiceOn));
-  const t = voiceOn ? 'الصوت شغال — دوس تقفله' : 'الصوت مقفول — دوس تشغله';
+  const t = voiceOn ? 'الصوت يعمل — اضغط لإيقافه' : 'الصوت مغلق — اضغط لتشغيله';
   capVoiceBtn.title = t;
   capVoiceBtn.setAttribute('aria-label', t);
 }
@@ -490,15 +490,15 @@ if (capVoiceBtn) capVoiceBtn.addEventListener('click', () => {
   paintVoice();
   if (!voiceOn){ try { speech && speech.cancel(); } catch(e){} }
   else if (speech && !arVoice){
-    setCaption('الغرفة', 'المتصفح ده مش لاقي صوت عربي. لو الصوت طلع غريب اقفله من زرار الصوت.', { quiet:true });
+    setCaption('الغرفة', 'هذا المتصفح لا يجد صوتًا عربيًا. إن خرج الصوت غريبًا فأوقفه من زرّ الصوت.', { quiet:true });
   }
 });
 
 function idleCaption(){
   const p = currentPresent();
   setCaption('الغرفة', p.length
-    ? 'دوس الميك واتكلم، أو اكتب تحت، وهتسمعه بيرد عليك.'
-    : 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام.', { quiet:true });
+    ? 'اضغط الميكروفون وتحدّث، أو اكتب في الأسفل، وستسمعه يرد عليك.'
+    : 'لا أحد في الغرفة الآن. يُتفق على الموعد من بوت الموظف على تليجرام.', { quiet:true });
 }
 
 let ttsAudio = null, ttsQueue = [], ttsPlaying = false, ttsWaiters = [], spokeAnything = false, speakingName = '';
@@ -599,7 +599,7 @@ async function pumpSpeech(){
     if (g !== speechGen) break;
     const t = ttsQueue.shift();
     if (!arVoice && ttsQueue.length) { fetchTtsUrl(ttsQueue[0]).catch(() => {}); }
-    setCaption(speakingName || 'الغرفة', 'بيتكلم…', {});
+    setCaption(speakingName || 'الغرفة', 'يتحدّث…', {});
     let ok = false;
     if (arVoice){
       ok = await speakWithDevice(t, true);
@@ -702,10 +702,10 @@ function startDictation(){
   recog.onstart = () => {
     listening = true;
     micBtn.classList.add('is-listening');
-    micPillTxt.textContent = 'بسمعك…';
+    micPillTxt.textContent = 'أسمعك…';
     const p = currentPresent();
     const who = p.length ? (p.find(a => a.id === speakerId) || p[0]).name : null;
-    setCaption('الغرفة', who ? ('بسمعك… اتكلم مع ' + who) : 'بسمعك…', { quiet:true });
+    setCaption('الغرفة', who ? ('أسمعك… تحدّث مع ' + who) : 'أسمعك…', { quiet:true });
   };
   recog.onspeechstart = () => { interruptSpeech(); };
   recog.onsoundstart = () => { interruptSpeech(); };
@@ -726,15 +726,15 @@ function startDictation(){
   };
   recog.onerror = (e) => {
     const c = e && e.error;
-    if (c === 'not-allowed' || c === 'service-not-allowed') dictationNote('المتصفح مش مسموح له يستخدم الميكروفون. اسمح له من إعدادات الموقع وجرّب تاني.');
-    else if (c === 'no-speech') dictationNote('مسمعتش حاجة. جرّب تاني واتكلم أقرب للميك.');
-    else if (c === 'network') dictationNote('تحويل الكلام لنص محتاج نت ومش راضي يشتغل دلوقتي. اكتب رسالتك.');
-    else dictationNote('تحويل الكلام لنص مش شغال على المتصفح ده. اكتب رسالتك.');
+    if (c === 'not-allowed' || c === 'service-not-allowed') dictationNote('المتصفح غير مسموح له باستخدام الميكروفون. اسمح له من إعدادات الموقع وحاول مرة أخرى.');
+    else if (c === 'no-speech') dictationNote('لم أسمع شيئًا. حاول مرة أخرى وتحدّث أقرب إلى الميكروفون.');
+    else if (c === 'network') dictationNote('تحويل الكلام إلى نص يحتاج إنترنت ولا يعمل الآن. اكتب رسالتك.');
+    else dictationNote('تحويل الكلام إلى نص لا يعمل على هذا المتصفح. اكتب رسالتك.');
   };
   recog.onend = () => {
     listening = false;
     micBtn.classList.remove('is-listening');
-    micPillTxt.textContent = micOn ? 'الميك شغال' : 'الميك مقفول';
+    micPillTxt.textContent = micOn ? 'الميكروفون يعمل' : 'الميكروفون مغلق';
   };
   try { recog.start(); } catch(e){ listening = false; }
 }
@@ -790,7 +790,7 @@ async function consumeReply(res, agent, myGen){
       }
     }
   }
-  if (!reply) setCaption(agent.name, 'مردش بكلام. جرّب تاني.', { quiet:true });
+  if (!reply) setCaption(agent.name, 'لم يردّ بكلام. حاول مرة أخرى.', { quiet:true });
   return reply;
 }
 
@@ -810,12 +810,12 @@ async function sendFile(file){
   if (sending) return;
   const present = currentPresent();
   if (!present.length){
-    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي، فمفيش حد هيقرا الملف. اتفق على ميعاد من بوت الموظف وارجع.', { quiet:true });
+    setCaption('الغرفة', 'لا أحد في الغرفة الآن، فلن يقرأ أحد الملف. اتفق على موعد من بوت الموظف ثم عُد.', { quiet:true });
     return;
   }
   const isPdf = /pdf$/i.test(file.type || '') || /\.pdf$/i.test(file.name || '');
-  if (!isPdf){ setCaption('الغرفة', 'الملف لازم يكون PDF.', { quiet:true }); return; }
-  if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'الملف أكبر من 12 ميجا، صغّره وجرّب تاني.', { quiet:true }); return; }
+  if (!isPdf){ setCaption('الغرفة', 'يجب أن يكون الملف PDF.', { quiet:true }); return; }
+  if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'حجم الملف أكبر من 12 ميجابايت، صغّره وحاول مرة أخرى.', { quiet:true }); return; }
 
   /* أمين is the only employee now, so a file goes to him */
   const target = present.find(a => a.id === 'amin')
@@ -834,16 +834,16 @@ async function sendFile(file){
   markThinking(target.id);
   if (capPdfBtn) capPdfBtn.hidden = true;
 
-  setCaption('أنت', '«بعثت ملف: ' + (file.name || 'ملف') + '»', { you:true });
+  setCaption('أنت', '«أرسلت ملفًا: ' + (file.name || 'ملف') + '»', { you:true });
   await new Promise(r => setTimeout(r, 500));
-  setCaption(target.name, 'بيقرا الملف…', {});
+  setCaption(target.name, 'يقرأ الملف…', {});
 
   const myGen = speechGen;
   try{
     const fd = new FormData();
     fd.append('file', file, file.name || 'file.pdf');
     fd.append('agent', target.id);
-    fd.append('text', 'لخّص الملف ده');
+    fd.append('text', 'لخّص هذا الملف');
     const res = await fetch(ASG_API + '/api/file', { method: 'POST', headers: authHeaders(), body: fd });
     if (!res.ok) throw Object.assign(new Error('http_' + res.status), { status: res.status });
 
@@ -857,7 +857,7 @@ async function sendFile(file){
       if (reply && myGen === speechGen){ sentenceBuf = reply; flushSentences(true); }
     }
     if (myGen !== speechGen) return;
-    if (!reply){ setCaption(target.name, 'مردش بحاجة على الملف. جرّب تاني.', { quiet:true }); return; }
+    if (!reply){ setCaption(target.name, 'لم يردّ بشيء على الملف. حاول مرة أخرى.', { quiet:true }); return; }
 
     offerPdf(target.name, reply);
     await drainSpeech();
@@ -867,11 +867,11 @@ async function sendFile(file){
   }catch(err){
     if (err && (err.name === 'AbortError' || err.status === 'aborted')) return;
     const st = err && err.status;
-    if (st === 404) setCaption('الغرفة', 'السيرفر لسه مش مستلم ملفات على المسار ده (404).', { quiet:true });
-    else if (st === 413) setCaption('الغرفة', 'الملف أكبر من اللي السيرفر بيقبله.', { quiet:true });
-    else if (st === 429) setCaption('الغرفة', 'في طلبات كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
-    else if (st === 401) setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة.', { quiet:true });
-    else setCaption('الغرفة', 'مش قادر أبعث الملف. جرّب تاني.', { quiet:true });
+    if (st === 404) setCaption('الغرفة', 'الخادم لا يستقبل ملفات على هذا المسار بعد (404).', { quiet:true });
+    else if (st === 413) setCaption('الغرفة', 'حجم الملف أكبر من الحد الذي يقبله الخادم.', { quiet:true });
+    else if (st === 429) setCaption('الغرفة', 'هناك طلبات كثيرة في الدقيقة. انتظر قليلًا وحاول مرة أخرى.', { quiet:true });
+    else if (st === 401) setCaption('الغرفة', 'رفض الخادم الطلب (401). حدّث الصفحة.', { quiet:true });
+    else setCaption('الغرفة', 'تعذّر إرسال الملف. حاول مرة أخرى.', { quiet:true });
   }finally{
     sending = false;
     sendBtn.disabled = false;
@@ -886,7 +886,7 @@ async function sendMessage(raw){
 
   const present = currentPresent();
   if (!present.length){
-    setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي، فمفيش حد هيرد. اتفق على ميعاد من بوت الموظف وارجع.', { quiet:true });
+    setCaption('الغرفة', 'لا أحد في الغرفة الآن، فلن يردّ أحد. اتفق على موعد من بوت الموظف ثم عُد.', { quiet:true });
     return;
   }
 
@@ -907,7 +907,7 @@ async function sendMessage(raw){
 
   setCaption('أنت', '«' + text + '»', { you:true });
   await new Promise(r => setTimeout(r, 650));
-  setCaption(target.name, 'بيفكر…', {});
+  setCaption(target.name, 'يفكّر…', {});
 
   try{
     const reply = await streamReply(target, text);
@@ -925,10 +925,10 @@ async function sendMessage(raw){
   }catch(err){
     if (err && (err.name === 'AbortError' || err.status === 'aborted')) return;
     const st = err && err.status;
-    if (st === 429) setCaption('الغرفة', 'في رسايل كتير في الدقيقة. استنى شوية وجرّب تاني.', { quiet:true });
-    else if (st === 401) setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة.', { quiet:true });
-    else if (st === 502) setCaption('الغرفة', 'الموظف مش قادر يرد دلوقتي. جرّب تاني بعد شوية.', { quiet:true });
-    else setCaption('الغرفة', 'حصلت مشكلة في الاتصال. جرّب تاني.', { quiet:true });
+    if (st === 429) setCaption('الغرفة', 'هناك رسائل كثيرة في الدقيقة. انتظر قليلًا وحاول مرة أخرى.', { quiet:true });
+    else if (st === 401) setCaption('الغرفة', 'رفض الخادم الطلب (401). حدّث الصفحة.', { quiet:true });
+    else if (st === 502) setCaption('الغرفة', 'الموظف غير قادر على الرد الآن. حاول مرة أخرى بعد قليل.', { quiet:true });
+    else setCaption('الغرفة', 'حدثت مشكلة في الاتصال. حاول مرة أخرى.', { quiet:true });
   }finally{
     sending = false;
     sendBtn.disabled = false;
@@ -967,7 +967,7 @@ micBtn.addEventListener('click', async () => {
     await toggleMic();
   }
   if (micOn) startDictation();
-  else dictationNote('مش قادر أفتح الميكروفون. اسمح للموقع يستخدم الميك وجرّب تاني.');
+  else dictationNote('تعذّر فتح الميكروفون. اسمح للموقع باستخدامه وحاول مرة أخرى.');
 });
 if (!SR){ micBtn.classList.add('is-unsupported'); micBtn.title = 'المتصفح ده مش بيدعم تحويل الكلام لنص'; }
 camBtn.addEventListener('click', toggleCam);
@@ -1080,15 +1080,15 @@ function startRoom(){
   startCamera();
   refresh().then(() => {
     if (currentPresent().length){
-      setCaption('الغرفة', 'دوس الميك واتكلم، أو اكتب تحت، وهتسمعه بيرد عليك.', { quiet:true });
+      setCaption('الغرفة', 'اضغط الميكروفون وتحدّث، أو اكتب في الأسفل، وستسمعه يرد عليك.', { quiet:true });
     } else if (!loadError){
-      setCaption('الغرفة', 'مفيش حد في الغرفة دلوقتي. الميعاد بيتفق عليه من بوت الموظف على تليجرام، وأول ما يبقى في ميعاد هتلاقيه هنا.', { quiet:true });
+      setCaption('الغرفة', 'لا أحد في الغرفة الآن. يُتفق على الموعد من بوت الموظف على تليجرام، وفور وجود موعد ستجده هنا.', { quiet:true });
     } else if (loadError === 429){
-      setCaption('الغرفة', 'في طلبات كتير في الدقيقة. استنى شوية وجرّب تحديث الصفحة.', { quiet:true });
+      setCaption('الغرفة', 'هناك طلبات كثيرة في الدقيقة. انتظر قليلًا وحدّث الصفحة.', { quiet:true });
     } else if (loadError === 401){
-      setCaption('الغرفة', 'السيرفر رفض الطلب (401). جرّب تحديث الصفحة بعد شوية.', { quiet:true });
+      setCaption('الغرفة', 'رفض الخادم الطلب (401). حدّث الصفحة بعد قليل.', { quiet:true });
     } else {
-      setCaption('الغرفة', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تحديث الصفحة.', { quiet:true });
+      setCaption('الغرفة', 'تعذّر الوصول إلى الخادم. تحقّق من الشبكة وحدّث الصفحة.', { quiet:true });
     }
   });
   refreshWork();
