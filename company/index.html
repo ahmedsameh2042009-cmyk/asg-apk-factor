@@ -248,13 +248,13 @@ function viewTeam(){
 }
 function viewTasks(id){
   const e = STATE.employees.find(x=>x.id===id) || {name:id};
-  const trio=['kareem','mazen','youssef']; const tasks = STATE.tasks.filter(t=>t.emp===id || (t.emp==='team' && trio.includes(id)));
+  const trio=['karim','mazen','yousef']; const tasks = STATE.tasks.filter(t=>t.emp===id || (t.emp==='team' && trio.includes(id)));
   const msgs = STATE.messages.filter(m=>m.author===id).slice(-6).reverse();
   $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>مهام ${esc(e.name)}</h2><span class="line"></span>
     <button class="btn ghost sm" data-go="#/emp/${id}">افتح غرفته</button></div>
   <div class="grid" style="grid-template-columns:1.1fr .9fr">
     <div class="card"><div class="hd"><h3>المهام</h3><span class="sub">${tasks.length}</span></div><div style="padding:10px 14px">
-      ${tasks.length?tasks.map(t=>`<div class="row"><span class="g">${esc(t.title)}</span><span class="tag ${t.status==='done'?'ok':(t.status==='stopped'?'bad':'warn')}">${esc(t.status)}</span></div>`).join(''):'<div class="empty">مفيش مهام مفتوحة</div>'}
+      ${tasks.length?tasks.map(t=>`<div class="row" style="align-items:flex-start"><span class="g" style="white-space:normal">${esc(t.title)}</span><span class="tag ${t.status==='done'?'ok':(t.status==='stopped'?'bad':'warn')}">${esc(t.status)}</span></div>`).join(''):'<div class="empty">مفيش مهام مفتوحة</div>'}
     </div></div>
     <div class="card line"><div class="hd"><h3>آخر شغل</h3></div><div style="padding:10px 14px">
       ${msgs.length?msgs.map(m=>`<div class="row"><span class="g">${esc(String(m.body).slice(0,90))}</span>${lat(m.latency_ms)}</div>`).join(''):'<div class="empty">لسه مفيش</div>'}
