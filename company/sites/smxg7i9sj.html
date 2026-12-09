@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محل وردة - أزهى الأزهار في بلبيس</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#1b4332;--primary-light:#2d6a4f;--accent:#e76f51;--accent-hover:#d95d39;--bg:#f8f9fa;--text:#212529;--light:#ffffff;}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+  body{background-color:var(--bg);color:var(--text);line-height:1.6;}
+  header{background:var(--light);box-shadow:0 2px 10px rgba(0,0,0,0.05);position:sticky;top:0;z-index:100;}
+  .nav-container{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:1rem;}
+  .logo{font-size:1.6rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:0.5rem;text-decoration:none;}
+  .nav-links{display:flex;gap:1.5rem;list-style:none;}
+  .nav-links a{text-decoration:none;color:var(--text);font-weight:600;transition:color 0.3s;}
+  .nav-links a:hover{color:var(--accent);}
+  .menu-btn{display:none;background:none;border:none;cursor:pointer;}
+  .hero{background:linear-gradient(rgba(27,67,50,0.85),rgba(27,67,50,0.85)),url('https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=1200&q=80') center/cover;color:var(--light);padding:5rem 1rem;text-align:center;}
+  .hero h1{font-size:2.4rem;margin-bottom:1rem;}
+  .hero p{font-size:1.15rem;max-width:600px;margin:0 auto 1.5rem;}
+  .btn{display:inline-block;background:var(--accent);color:var(--light);padding:0.75rem 1.75rem;border-radius:30px;text-decoration:none;font-weight:700;border:none;cursor:pointer;transition:background 0.3s;}
+  .btn:hover{background:var(--accent-hover);}
+  section{padding:4rem 1rem;max-width:1100px;margin:0 auto;}
+  .section-title{text-align:center;font-size:1.8rem;color:var(--primary);margin-bottom:2.5rem;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;}
+  .card{background:var(--light);border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.05);transition:transform 0.3s;}
+  .card:hover{transform:translateY(-5px);}
+  .card-img{height:220px;width:100%;object-fit:cover;}
+  .card-body{padding:1.5rem;}
+  .card-title{font-size:1.25rem;color:var(--primary);margin-bottom:0.5rem;}
+  .price{font-size:1.2rem;font-weight:700;color:var(--accent);margin-top:0.75rem;}
+  .contact-container{background:var(--light);padding:2rem;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.05);max-width:600px;margin:0 auto;}
+  .form-group{margin-bottom:1.2rem;}
+  .form-group label{display:block;margin-bottom:0.5rem;font-weight:600;color:var(--primary);}
+  .form-group input,.form-group textarea{width:100%;padding:0.75rem;border:1px solid #ddd;border-radius:6px;font-size:1rem;}
+  .form-group textarea{resize:vertical;height:120px;}
+  .form-status{margin-top:1rem;padding:0.75rem;border-radius:6px;display:none;text-align:center;}
+  .form-status.success{background:#d4edda;color:#155724;}
+  .form-status.error{background:#f8d7da;color:#721c24;}
+  footer{background:var(--primary);color:var(--light);padding:2rem 1rem;text-align:center;margin-top:3rem;}
+  @media(max-width:768px){
+    .nav-links{display:none;flex-direction:column;position:absolute;top:100%;right:0;width:100%;background:var(--light);padding:1rem;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    .nav-links.active{display:flex;}
+    .menu-btn{display:block;}
+    .hero h1{font-size:1.8rem;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-container">
+    <a href="#" class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6a6 6 0 0 0-6 6c0 3.3 2.7 6 6 6s6-2.7 6-6a6 6 0 0 0-6-6z"/></svg>
+      وردة
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="القائمة">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#services">خدماتنا</a></li>
+      <li><a href="#products">الأسعار والباقات</a></li>
+      <li><a href="#about">من نحن</a></li>
+      <li><a href="#contact">تواصل معنا</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>أجمل باقات الزهور في بلبيس</h1>
+  <p>نقدم أرق تنسيقات الورد الطبيعي لمناسباتكم السعيدة مع خدمة التوصيل السريع داخل مدينة بلبيس.</p>
+  <a href="#products" class="btn">استكشف الباقات</a>
+</section>
+
+<section id="services">
+  <h2 class="section-title">خدماتنا المتميزة</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">تنسيق باقات الهدايا</h3>
+        <p>تصميم باقات ورد فريدة تناسب أعياد الميلاد والمناسبات الخاصة بأحدث الأساليب.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">تجهيز القاعات والمناسبات</h3>
+        <p>تزيين كامل للخطوبات والأفراح بأجود أنواع الزهور الطبيعية وبلمسات راقية.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">توصيل سريع في بلبيس</h3>
+        <p>نضمن وصول باقاتكم طازجة وفي الوقت المحدد إلى أي مكان داخل مدينة بلبيس.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="products">
+  <h2 class="section-title">الباقات والأسعار</h2>
+  <div class="grid">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=600&q=80" alt="باقة الورد الجوري" class="card-img">
+      <div class="card-body">
+        <h3 class="card-title">باقة الجوري الكلاسيكية</h3>
+        <p>تشكيلة فاخرة من الورد الجوري الأحمر مع تغليف أنيق ورائع.</p>
+        <div class="price">١٥٠ جنيه</div>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=600&q=80" alt="باقة الزهور الملونة" class="card-img">
+      <div class="card-body">
+        <h3 class="card-title">باقة الربيع الملونة</h3>
+        <p>مزيج منعش من الزهور الموسمية الملونة لإضفاء البهجة والسرور.</p>
+        <div class="price">٢٠٠ جنيه</div>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=600&q=80" alt="صندوق الورد الفاخر" class="card-img">
+      <div class="card-body">
+        <h3 class="card-title">صندوق الورد الملكي</h3>
+        <p>تنسيق فخم داخل صندوق أنيق مناسب للهدايا القيمة والفاخرة.</p>
+        <div class="price">٣٥٠ جنيه</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2 class="section-title">عن محل وردة</h2>
+  <p style="text-align:center;max-width:700px;margin:0 auto;font-size:1.1rem;color:#4a5568;">
+    محل وردة هو متجرك المحلي في قلب مدينة بلبيس. نعتني باختيار أفضل أنواع الزهور الطبيعية يوميًا لتقديم باقات تعبر عن مشاعرك بأرقى صورة، ونحرص دائمًا على تقديم أفضل جودة بأسعار مناسبة لجميع أهالي بلبيس.
+  </p>
+</section>
+
+<section id="contact">
+  <h2 class="section-title">تواصل معنا للطلب</h2>
+  <div class="contact-container">
+    <form id="contactForm">
+      <div class="form-group">
+        <label for="name">الاسم الكامل</label>
+        <input type="text" id="name" name="name" required placeholder="أدخل اسمك">
+      </div>
+      <div class="form-group">
+        <label for="email">البريد الإلكتروني</label>
+        <input type="email" id="email" name="email" required placeholder="[البريد الإلكتروني]">
+      </div>
+      <div class="form-group">
+        <label for="message">الرسالة أو الطلب</label>
+        <textarea id="message" name="message" required placeholder="اكتب تفاصيل طلبك أو استفسارك هنا..."></textarea>
+      </div>
+      <button type="submit" class="btn" style="width:100%;">إرسال الطلب</button>
+      <div id="formStatus" class="form-status"></div>
+    </form>
+    <div style="margin-top:1.5rem;text-align:center;font-size:0.95rem;color:#666;">
+      <p>العنوان: بلبيس، محافظة الشرقية</p>
+      <p>الهاتف: [رقم الهاتف] | البريد: [البريد الإلكتروني]</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>جميع الحقوق محفوظة &copy; محل وردة - بلبيس</p>
+</footer>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+  });
+
+  const contactForm = document.getElementById('contactForm');
+  const formStatus = document.getElementById('formStatus');
+
+  contactForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formStatus.style.display = 'none';
+    
+    const payload = {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      message: document.getElementById('message').value
+    };
+
+    try {
+      const res = await fetch('https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company/api/lead/smxg7i9sj', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      if (res.ok) {
+        formStatus.className = 'form-status success';
+        formStatus.textContent = 'تم إرسال طلبك بنجاح! سنتم التواصل معك قريبًا.';
+        formStatus.style.display = 'block';
+        contactForm.reset();
+      } else {
+        throw new Error();
+      }
+    } catch (err) {
+      formStatus.className = 'form-status error';
+      formStatus.textContent = 'حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.';
+      formStatus.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
