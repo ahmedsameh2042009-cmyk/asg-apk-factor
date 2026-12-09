@@ -180,6 +180,12 @@ function viewOverview(){
   ${STATE.sites.length?(()=>{
   const byPrompt={};
   for(const s of STATE.sites){ const k=s.prompt||s.slug; (byPrompt[k]=byPrompt[k]||[]).push(s); }
+  const ARCH = STATE.archive||{tasks:[],messages:[]};
+  const archHTML = (ARCH.tasks||[]).length||(ARCH.messages||[]).length ? `<div class="sec"><h2>أرشيف الفريق القديم</h2><span class="line"></span><span class="sub">كريم ومازن ويوسف — للقراءة بس، بطاقاتهم اتشالت</span></div>
+  <div class="card flat"><div style="padding:8px 14px">
+    ${(ARCH.tasks||[]).slice(0,6).map(t=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(t.emp)}</span><span class="g" style="white-space:normal">${esc(String(t.title||'').slice(0,90))}</span><span class="tag ${t.status==='done'?'ok':'warn'}">${esc(t.status)}</span></div>`).join('')}
+    ${(ARCH.messages||[]).slice(-4).reverse().map(m=>`<div class="row" style="align-items:flex-start"><span class="tiny muted" style="flex:none">${esc(m.author)}</span><span class="g" style="white-space:normal">${esc(String(m.body||'').slice(0,110))}</span></div>`).join('')}
+  </div></div>` : '';
   return `<div class="sec"><h2>مواقع اتبنت</h2><span class="line"></span></div><div class="card flat"><div style="padding:6px 14px">`+
     Object.entries(byPrompt).map(([k,list])=>{
       const [newest,...older]=list;
@@ -188,7 +194,7 @@ function viewOverview(){
         <div class="tiny muted" style="margin-top:4px">اتبنا ${new Date(newest.created_at).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Cairo'})} · ${new Date(newest.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'})} · كريم ← مازن ← يوسف · ${esc(newest.slug)}</div>
         <div id="old-${esc(newest.slug)}" style="display:none" class="tiny muted">${older.map(o=>`<a href="${esc(o.url||(FN+"/site/"+o.slug))}" target="_blank" style="margin-inline-end:10px">نسخة ${esc(o.slug)}</a>`).join('')}</div></span>
         <a class="tag ok" href="${esc(newest.url||(FN+"/site/"+newest.slug))}" target="_blank">افتح آخر نسخة</a></div>`;
-    }).join('')+`</div></div>`;})():''}`;
+    }).join('')+`</div></div>`;})():''}${archHTML}`;
 }
 
 /* --------------------------------- rooms -------------------------------- */
