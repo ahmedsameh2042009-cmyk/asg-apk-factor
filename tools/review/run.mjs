@@ -313,7 +313,7 @@ async function main() {
     const hits = keys.filter((k) => reply.includes(k)).length;
     must('chat_answer_matches', arabic >= 40 && hits >= 2, 'حروف عربية ' + arabic + ' وكلمات من السؤال ' + hits + ' — ' + reply.slice(0, 120));
     const generic = reply.length < 40 || /^(مرحباً|أهلاً|كيف يمكنني مساعدتك|لا أستطيع|عذراً، لا)/.test(reply);
-    must('chat_answer_substance', !generic, reply.length < 40 ? 'رد قصير جداً (' + reply.length + ' حرف)' : 'رد عام مش إجابة على الطلب');
+    must('chat_answer_substance', !generic, generic ? (reply.length < 40 ? 'رد قصير جداً (' + reply.length + ' حرف)' : 'رد عام مش إجابة على الطلب') : 'رد ' + reply.length + ' حرف وفيه إجابة على الطلب');
     later('plan_from_server', true, 'لا ينطبق: خدمة محادثة');
     later('plan_dates_window', true, 'لا ينطبق: خدمة محادثة');
     later('plan_subject', true, 'لا ينطبق: خدمة محادثة');
