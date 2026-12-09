@@ -120,6 +120,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="ai"><span class="dot" style="background:#b794f4"></span>AI</div>
     <div class="pitem" data-type="image"><span class="dot" style="background:#f6ad55"></span>Image</div>
     <div class="pitem" data-type="gif"><span class="dot" style="background:#f687b3"></span>سلايدشو صور (GIF — مش فيديو)</div>
+    <div class="pitem" data-type="rss"><span class="dot" style="background:#dd6b20"></span>فيد RSS / Atom</div>
     <div class="pitem" data-type="code"><span class="dot" style="background:#4a5568"></span>كود JavaScript</div>
     <div class="pitem" data-type="subworkflow"><span class="dot" style="background:#805ad5"></span>تشغيل سير عمل تاني</div>
     <div class="pitem" data-type="respond"><span class="dot" style="background:#38a169"></span>رد على الويب هوك</div>
@@ -186,6 +187,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  ai:{kind:'AI',label:'نموذج لغوي',color:'#b794f4',cfg:{cred:'',model:'gemini-3.5-flash',system:'',prompt:'',max_tokens:'800'}},
  image:{kind:'Image',label:'توليد صورة',color:'#f6ad55',cfg:{cred:'',model:'@cf/black-forest-labs/flux-1-schnell',prompt:''}},
  gif:{kind:'GIF',label:'سلايدشو صور (GIF)',color:'#f687b3',cfg:{images:'',field:'',width:'480',delay:'1200',dry:true}},
+ rss:{kind:'RSS',label:'فيد RSS / Atom',color:'#dd6b20',cfg:{url:'',limit:'5',dry:true}},
  code:{kind:'Code',label:'كود JavaScript',color:'#4a5568',cfg:{code:'return { doubled: (Number(input.x)||0) * 2 };'}},
  subworkflow:{kind:'Sub-workflow',label:'تشغيل سير عمل تاني',color:'#805ad5',cfg:{workflow:'',payload:''}},
  respond:{kind:'Respond',label:'رد على الويب هوك',color:'#38a169',cfg:{status:'200',content_type:'application/json',body:''}},
@@ -283,6 +285,7 @@ function summary(n){
   if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
   if(n.type==='image')return `صورة · ${(c.model||'flux-1-schnell').replace('@cf/','')}`;
   if(n.type==='gif')return `GIF · ${c.width||'480'}px · ${c.delay||'1200'}ms`;
+  if(n.type==='rss')return 'فيد · ' + String(c.url||'').replace(/^https?:\/\//,'').slice(0,26);
   if(n.type==='code')return 'كود · ' + String(c.code||'').replace(/\s+/g,' ').slice(0,26);
   if(n.type==='subworkflow'){const w=WFS.find(x=>String(x.id)===String(c.workflow));return `بينده: ${w?w.name:'؟'}`;}
   if(n.type==='respond')return `رد ${c.status||'200'} ${c.content_type||''}`;
@@ -412,6 +415,12 @@ function familyFields(n){
       <label>وصف الصورة (يقبل {{field}})</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
       <label><input type="checkbox" data-k="translate" ${c.translate===false?'':'checked'}> ترجم الوصف للإنجليزي الأول (الموديل ده بيفهم إنجليزي أحسن)</label>
       <div class="hint">بيرجّع رابط صورة حقيقية على السيرفر + الموديل اللي عملها. لو المزوّد رفض، التشغيل بيقف برسالته.</div>`;
+  }
+  if(n.type==='rss'){
+    return inp('url','رابط الفيد (RSS أو Atom)',c.url)
+      +inp('limit','أقصى عدد عناصر (30 كحد أقصى)',c.limit||'5')
+      +'<div class="hint">بيقرا الفيد ويرجّع عنوان الفيد وعدد العناصر ومصفوفة items (title, link, date, author, summary)، وأول عنصر بيتحط كمان في title/link/date/text عشان النود اللي بعدها تستخدمه على طول. لو الرابط مش فيد، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
   }
   if(n.type==='code'){
     return area('code','كود JavaScript — المتغير input فيه بيانات اللي قبله، وreturn بيرجّع النتيجة',c.code)
