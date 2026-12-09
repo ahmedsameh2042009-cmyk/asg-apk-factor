@@ -117,6 +117,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="waitfor"><span class="dot" style="background:#d69e2e"></span>Wait For</div>
     <div class="pitem" data-type="fileread"><span class="dot" style="background:#3182ce"></span>File Read</div>
     <div class="pitem" data-type="filewrite"><span class="dot" style="background:#2c7a7b"></span>File Write</div>
+    <div class="pitem" data-type="ai"><span class="dot" style="background:#b794f4"></span>AI</div>
     <div class="pitem" data-type="stop"><span class="dot" style="background:#a0aec0"></span>Stop</div>
     <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
     <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
@@ -142,6 +143,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <option value="discord">Discord — ويب هوك</option>
     <option value="slack">Slack — ويب هوك</option>
     <option value="google">Google — شيتس</option>
+    <option value="gemini">Google Gemini — ذكاء اصطناعي</option>
     <option value="resend">Resend — إيميل</option>
     <option value="brevo">Brevo — إيميل</option>
     <option value="whatsapp">WhatsApp — Meta</option>
@@ -174,6 +176,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  dateops:{kind:'Date Ops',label:'عمليات تاريخ',color:'#9ae6b4',cfg:{action:'add',field:'iso',tz:'Africa/Cairo',value:'1',unit:'day',to:'',target:'date_info'}},
  convert:{kind:'Convert',label:'تحويل',color:'#b2f5ea',cfg:{action:'b64_encode',field:'text',from:'0',to:'100'}},
  stop:{kind:'Stop',label:'إيقاف',color:'#a0aec0',cfg:{}},
+ ai:{kind:'AI',label:'نموذج لغوي',color:'#b794f4',cfg:{cred:'',model:'gemini-3.5-flash',system:'',prompt:'',max_tokens:'800'}},
  merge:{kind:'Merge',label:'دمج',color:'#805ad5',cfg:{mode:'objects',sep:' '}},
  loop:{kind:'Loop',label:'لف على العناصر',color:'#dd6b20',cfg:{field:'items',mode:'template',template:'{{index}}: {{item.name}}',sub:'id',max:'50'}},
  waitfor:{kind:'Wait For',label:'انتظار شرط',color:'#d69e2e',cfg:{url:'',path:'',op:'==',value:'',timeout:'10000',interval:'2000'}},
@@ -261,6 +264,7 @@ function summary(n){
   if(n.type==='sheets')return `${c.action} ${c.range||''}`;
   if(n.type==='email')return `${c.provider} → ${c.to||'?'}`;
   if(n.type==='whatsapp')return `→ ${c.to||'?'}`;
+  if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
   if(n.type==='merge')return `دمج ${c.mode||'objects'}`;
   if(n.type==='loop')return `لف على ${c.field||'items'} · ${c.mode||'template'}`;
   if(n.type==='waitfor')return `${c.path||'?'} ${c.op||'=='} ${c.value===undefined?'':c.value}`;
@@ -360,6 +364,15 @@ function familyFields(n){
     return f+dryBox(c);
   }
   if(n.type==='whatsapp')return credSelect(c)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
+  if(n.type==='ai'){
+    const opts=CREDS.filter(x=>x.service==='gemini'||x.service==='other').map(x=>x.name);
+    return `<label>بيانات الاعتماد (مفتاح Gemini)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— المفتاح المدمج في السيرفر —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
+      <label>الموديل</label><select data-k="model">${['gemini-3.5-flash','gemini-3.5-flash-lite'].map(m=>`<option ${(c.model||'gemini-3.5-flash')===m?'selected':''}>${m}</option>`).join('')}</select>
+      <label>التعليمات (system، اختياري)</label><textarea data-k="system" rows="3">${esc(c.system||'')}</textarea>
+      <label>الطلب (prompt — يقبل {{field}})</label><textarea data-k="prompt" rows="5">${esc(c.prompt||'')}</textarea>
+      <label>أقصى توكنز في الرد</label><input data-k="max_tokens" value="${esc(c.max_tokens||'800')}">
+      <div class="hint">بيرجّع نص + اسم الموديل + عدد التوكنز. لو الموديل رفض، التشغيل بيقف على النود دي برسالة المزود.</div>`;
+  }
   if(n.type==='merge'){
     const m=c.mode||'objects';
     let f=selF('mode','طريقة الدمج',['objects','concat','text'],m);
