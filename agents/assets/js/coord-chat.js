@@ -167,7 +167,7 @@
       clearTimeout(timer);
       if (r.status === 401){
         setState('الغرفة تحتاج رابط الدخول', 'err');
-        if (!silent) notice('افتح الغرفة من رابط الدخول الخاص بك، ثم أعد المحاولة.', loadHistory);
+        if (!silent && !logEl.querySelector('.notice')) notice('افتح الغرفة من رابط الدخول الخاص بك، ثم أعد المحاولة.', loadHistory);
         return;
       }
       if (!r.ok) throw new Error('http ' + r.status);
