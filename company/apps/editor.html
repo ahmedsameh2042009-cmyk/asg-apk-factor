@@ -112,6 +112,11 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="textops"><span class="dot" style="background:#f687b3"></span>Text Ops</div>
     <div class="pitem" data-type="dateops"><span class="dot" style="background:#9ae6b4"></span>Date Ops</div>
     <div class="pitem" data-type="convert"><span class="dot" style="background:#b2f5ea"></span>Convert</div>
+    <div class="pitem" data-type="merge"><span class="dot" style="background:#805ad5"></span>Merge</div>
+    <div class="pitem" data-type="loop"><span class="dot" style="background:#dd6b20"></span>Loop</div>
+    <div class="pitem" data-type="waitfor"><span class="dot" style="background:#d69e2e"></span>Wait For</div>
+    <div class="pitem" data-type="fileread"><span class="dot" style="background:#3182ce"></span>File Read</div>
+    <div class="pitem" data-type="filewrite"><span class="dot" style="background:#2c7a7b"></span>File Write</div>
     <div class="pitem" data-type="stop"><span class="dot" style="background:#a0aec0"></span>Stop</div>
     <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
     <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
@@ -169,6 +174,11 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  dateops:{kind:'Date Ops',label:'عمليات تاريخ',color:'#9ae6b4',cfg:{action:'add',field:'iso',tz:'Africa/Cairo',value:'1',unit:'day',to:'',target:'date_info'}},
  convert:{kind:'Convert',label:'تحويل',color:'#b2f5ea',cfg:{action:'b64_encode',field:'text',from:'0',to:'100'}},
  stop:{kind:'Stop',label:'إيقاف',color:'#a0aec0',cfg:{}},
+ merge:{kind:'Merge',label:'دمج',color:'#805ad5',cfg:{mode:'objects',sep:' '}},
+ loop:{kind:'Loop',label:'لف على العناصر',color:'#dd6b20',cfg:{field:'items',mode:'template',template:'{{index}}: {{item.name}}',sub:'id',max:'50'}},
+ waitfor:{kind:'Wait For',label:'انتظار شرط',color:'#d69e2e',cfg:{url:'',path:'',op:'==',value:'',timeout:'10000',interval:'2000'}},
+ fileread:{kind:'File Read',label:'قراءة ملف من رابط',color:'#3182ce',cfg:{url:''}},
+ filewrite:{kind:'File Write',label:'كتابة نص لملف',color:'#2c7a7b',cfg:{field:'text',name:'ملف'}},
  telegram:{kind:'Telegram',label:'تليجرام',color:'#63b3ed',cfg:{action:'send_message',token:'',chat_id:'',text:'',photo:''}},
  webhook_out:{kind:'Webhook Out',label:'ويب هوك خارجي',color:'#a3bffa',cfg:{kind:'discord',url:'',text:''}},
  sheets:{kind:'Sheets',label:'جوجل شيت',color:'#9ae6b4',cfg:{action:'read',sheet_id:'',range:'Sheet1',api_key:''}},
@@ -344,6 +354,22 @@ function familyFields(n){
     return f+dryBox(c);
   }
   if(n.type==='whatsapp')return credSelect(c)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
+  if(n.type==='merge'){
+    const m=c.mode||'objects';
+    let f=selF('mode','طريقة الدمج',['objects','concat','text'],m);
+    if(m==='text')f+=inp('sep','الفاصل',c.sep===undefined?' ':c.sep);
+    return f+'<div class="hint">لو النود وصلها أكتر من فرع، بتستنى الفروع وتدمج اللي وصل. objects = كائن واحد، concat = مصفوفة واحدة، text = نص واحد.</div>';
+  }
+  if(n.type==='loop'){
+    const m=c.mode||'template';
+    let f=inp('field','اسم المصفوفة (مثال: items)',c.field)+selF('mode','نوع اللف',['template','field','sum'],m);
+    if(m==='template')f+=area('template','قالب لكل عنصر ({{item.name}} أو {{index}})',c.template);
+    else f+=inp('sub','اسم الحقل جوه كل عنصر',c.sub||(m==='sum'?'value':'id'));
+    return f+inp('max','أقصى عدد عناصر',c.max||'50')+'<div class="hint">بتلف على كل عنصر وترجّع مصفوفة نتايج. الحد الأقصى 200 عنصر في اللفة.</div>';
+  }
+  if(n.type==='waitfor')return inp('url','الرابط اللي بيتسأل',c.url)+inp('path','مسار القيمة في الرد (مثال: data.ready)',c.path)+selF('op','الشرط',['==','!=','>','<'],c.op||'==')+inp('value','القيمة',c.value)+inp('timeout','أقصى انتظار بالمللي (حد 20000)',c.timeout||'10000')+inp('interval','بين كل محاولة بالمللي',c.interval||'2000')+'<div class="hint">بيسأل الرابط كل شوية لحد ما الشرط يتحقق. لو الوقت خلص، التشغيل بيقف ويقول السبب.</div>';
+  if(n.type==='fileread')return inp('url','رابط الملف',c.url)+'<div class="hint">بيقرا نص من أي رابط (أول 20000 حرف).</div>';
+  if(n.type==='filewrite')return inp('field','اسم الحقل اللي فيه النص (فاضي = الداتا كلها)',c.field)+inp('name','اسم الملف',c.name||'ملف')+'<div class="hint">بيحفظ النص على السيرفر ويرجّع رابط تحميل.</div>';
   return null;
 }
 function renderProps(){
