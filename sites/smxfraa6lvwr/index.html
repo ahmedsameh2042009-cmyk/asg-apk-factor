@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر زاد - بوابتك لتسوق ذكي وسريع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0F1115;
+            --surface-color: #181C24;
+            --surface-hover: #212631;
+            --text-main: #E8EAED;
+            --text-muted: #9AA0A6;
+            --accent: #22C55E;
+            --accent-hover: #16A34A;
+            --border: #2D333B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+            background-color: rgba(24, 28, 36, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-btn {
+            background-color: var(--surface-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .hero {
+            padding: 80px 24px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+
+        .cta-btn {
+            background-color: var(--accent);
+            color: #0F1115;
+            border: none;
+            padding: 16px 36px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .products-section {
+            padding: 64px 48px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .product-icon {
+            width: 100%;
+            height: 160px;
+            background-color: var(--surface-hover);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .product-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .buy-btn {
+            background-color: var(--surface-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .buy-btn:hover {
+            background-color: var(--accent);
+            color: #0F1115;
+            border-color: var(--accent);
+        }
+
+        .features-section {
+            background-color: var(--surface-color);
+            padding: 64px 48px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 32px;
+            text-align: center;
+        }
+
+        .feature-item h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .feature-item p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding: 16px 20px;
+            }
+            .hero {
+                padding: 48px 16px;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .products-section, .features-section {
+                padding: 48px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            متجر زاد
+        </div>
+        <button class="cart-btn" onclick="alert('السلة تحتوي على ' + cartCount + ' منتجات')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            السلة (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <section class="hero">
+        <h1>اكتشف أحدث المنتجات الذكية بأفضل الأسعار</h1>
+        <p>تسوق بسهولة وأمان مع توصيل سريع لجميع المدن وضمان جودة حقيقي.</p>
+        <button class="cta-btn" onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">تصفح المنتجات الآن</button>
+    </section>
+
+    <section class="products-section" id="products">
+        <h2 class="section-title">المنتجات الأكثر مبيعاً</h2>
+        <div class="products-grid">
+            
+            <div class="product-card">
+                <div class="product-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <div>
+                    <h3 class="product-title">سماعة لاسلكية برو</h3>
+                    <p class="product-desc">صوت نقي للغاية مع عزل تام للضوضاء وبطارية تدوم طوال اليوم.</p>
+                </div>
+                <div class="product-footer">
+                    <span class="price">450 ج.م</span>
+                    <button class="buy-btn" onclick="addToCart('سماعة لاسلكية برو')">أضف للسلة</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div>
+                    <h3 class="product-title">ساعة ذكية رياضية</h3>
+                    <p class="product-desc">تابع نبضات قلبك ونشاطك اليومي بدقة مع شاشة عالية الوضوح.</p>
+                </div>
+                <div class="product-footer">
+                    <span class="price">750 ج.م</span>
+                    <button class="buy-btn" onclick="addToCart('ساعة ذكية رياضية')">أضف للسلة</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </div>
+                <div>
+                    <h3 class="product-title">شاحن محمول سريع</h3>
+                    <p class="product-desc">سعة 20000 ملي أمبير لشحن هاتفك عدة مرات بكفاءة عالية وأمان.</p>
+                </div>
+                <div class="product-footer">
+                    <span class="price">350 ج.م</span>
+                    <button class="buy-btn" onclick="addToCart('شاحن محمول سريع')">أضف للسلة</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="features-grid">
+            <div class="feature-item">
+                <h3>توصيل سريع</h3>
+                <p>نصلك أينما كنت خلال أيام معدودة بأسعار شحن مخفضة.</p>
+            </div>
+            <div class="feature-item">
+                <h3>دفع آمن</h3>
+                <p>خيارات دفع متعددة وآمنة بالكامل تشمل الدفع عند الاستلام.</p>
+            </div>
+            <div class="feature-item">
+                <h3>ضمان الاستبدال</h3>
+                <p>إمكانية استبدال أو استرداد الأموال خلال 14 روز بكل سهولة.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 متجر زاد. جميع الحقوق محفوظة. البيانات مخزنة محلياً على جهازك.</p>
+    </footer>
+
+    <script>
+        let cartCount = parseInt(localStorage.getItem('cartCount')) || 0;
+        document.getElementById('cart-count').textContent = cartCount;
+
+        function addToCart(productName) {
+            cartCount++;
+            localStorage.setItem('cartCount', cartCount);
+            document.getElementById('cart-count').textContent = cartCount;
+            
+            // تأثير بصري بسيط للزر
+            event.target.textContent = 'تم الإضافة ✓';
+            event.target.style.backgroundColor = 'var(--accent)';
+            event.target.style.color = '#0F1115';
+            
+            setTimeout(() => {
+                event.target.textContent = 'أضف للسلة';
+                event.target.style.backgroundColor = 'var(--surface-hover)';
+                event.target.style.color = 'var(--text-main)';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
