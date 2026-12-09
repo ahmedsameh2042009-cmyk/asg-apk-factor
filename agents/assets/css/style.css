@@ -960,3 +960,56 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
 /* علامة ردّ جديد على زرّ المحادثة المطويّة */
 .cc-toggle.has-new{color:var(--clay-2);border-color:rgba(201,138,91,.45)}
 .cc-toggle.has-new::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--clay-2);margin-inline-start:6px;vertical-align:middle}
+
+/* ============ chat sheet (one per role) ============ */
+.card-chat{
+  position:relative;z-index:3;align-self:flex-start;margin-top:2px;
+  background:rgba(242,237,228,.06);border:1px solid var(--line-2);color:var(--text-2);
+  border-radius:10px;font:inherit;font-size:12.5px;padding:7px 13px;cursor:pointer;
+}
+.card-chat:hover{background:rgba(242,237,228,.1);color:var(--text)}
+.csheet{position:fixed;inset:0;z-index:70;display:grid;align-items:end}
+.csheet[hidden]{display:none}
+.csheet-back{position:absolute;inset:0;background:rgba(6,6,5,.62)}
+.csheet-in{
+  position:relative;background:#111110;border:1px solid var(--line-2);
+  border-top-color:rgba(201,138,91,.34);border-radius:18px 18px 0 0;
+  display:grid;grid-template-rows:auto minmax(120px,1fr) auto;
+  max-height:min(calc(var(--vvh,100dvh) - 10px), 620px);
+  box-shadow:0 -18px 44px rgba(0,0,0,.55);
+}
+.csheet-face{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.csheet .cc-head{border-bottom-color:rgba(201,138,91,.18)}
+.csheet-log{max-height:none;overflow:auto;padding:12px 12px 14px;gap:10px}
+.csheet-empty{font-size:12.5px;color:var(--text-3);text-align:center;padding:26px 12px;margin:0;line-height:1.8}
+.csheet .cc-form{padding:9px 10px 12px}
+body.csheet-open{overflow:hidden}
+.csheet .msg{max-width:86%}
+.csheet .msg .b{font-size:13.5px;line-height:1.7;padding:8px 11px;border-radius:13px}
+.csheet .msg .m{font-size:10.5px;opacity:.85}
+
+/* ============ room mode switch ============ */
+.mode-bar{display:grid;gap:5px;padding:0 2px 1px}
+.mode-chips{display:flex;gap:6px}
+.mode-chip{
+  background:rgba(242,237,228,.04);border:1px solid var(--line);color:var(--text-3);
+  border-radius:9px;font:inherit;font-size:11.5px;padding:5px 10px;cursor:pointer;
+}
+.mode-chip.is-on{background:rgba(201,138,91,.14);border-color:rgba(201,138,91,.42);color:#EFD8C0}
+.mode-note{margin:0;font-size:11px;color:var(--text-3);line-height:1.6}
+body.mode-group .coord-chat{border-color:rgba(201,138,91,.5);background:rgba(201,138,91,.05)}
+body.mode-group .mode-note{color:#D9C49A}
+.csheet{justify-items:stretch}
+.csheet-in{width:100%;box-sizing:border-box}
+.csheet .cc-head{padding:9px 12px}
+.csheet .cc-id b{font-size:13px}
+/* لا تمدّد شبكة الرسائل عرض اللوحة */
+.csheet-in{position:fixed;inset-inline:0;bottom:0;max-width:100vw;overflow:hidden}
+.csheet .cc-log{grid-template-columns:minmax(0,1fr);min-width:0;overflow-x:hidden}
+.csheet .msg{min-width:0;max-width:82%}
+.csheet .msg .b{overflow-wrap:anywhere;word-break:break-word}
+.csheet .csheet-empty{min-width:0;justify-self:stretch}
+.csheet-in{grid-template-columns:minmax(0,1fr)}
+.csheet .cc-form{min-width:0}
+.csheet .cc-form input{min-width:0;flex:1 1 auto;width:100%}
+.csheet .cc-send{flex:0 0 auto}

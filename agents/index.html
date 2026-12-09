@@ -108,6 +108,7 @@
 </footer>
 
 <script src="assets/js/app.js"></script>
+<script src="assets/js/card-chat.js"></script>
 <script>
 (async function(){
   const grid = document.getElementById('teamGrid');
@@ -145,6 +146,17 @@
       card.append(ul);
     }
     card.append(state);
+
+    const chat = document.createElement('button');
+    chat.type = 'button';
+    chat.className = 'card-chat';
+    chat.textContent = 'محادثة';
+    chat.setAttribute('aria-label', 'افتح محادثة ' + a.name);
+    chat.addEventListener('click', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      if (window.CardChat) window.CardChat.open(a.id);
+    });
+    card.append(chat);
 
     if (!a.always){
       const link = document.createElement('a');

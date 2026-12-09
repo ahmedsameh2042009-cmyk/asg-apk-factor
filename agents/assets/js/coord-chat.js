@@ -16,7 +16,10 @@
 
   const qs = new URLSearchParams(location.search);
   const rawBase = (qs.get('api') || (typeof ASG_API === 'string' ? ASG_API : '')).replace(/\/+$/, '');
-  const API = rawBase ? (/\/svc\/room\/chat$/.test(rawBase) ? rawBase : rawBase + '/svc/room/chat') : '';
+  const CHAT_URL = rawBase ? (/\/svc\/room\/chat$/.test(rawBase) ? rawBase : rawBase + '/svc/room/chat') : '';
+  let channel = 'coordinator';
+  const apiFor = id => CHAT_URL ? CHAT_URL + '?channel=' + encodeURIComponent(id || channel) : '';
+  let API = apiFor(channel);
   const WAIT_MS = Math.max(5, Number(qs.get('wait')) || 120) * 1000;
   const POLL_MS = 8000;        /* السؤال الدوري العادي */
   const POLL_FAST_MS = 4000;   /* بعد إرسال رسالة: ننتظر الردّ، فنسأل أسرع */
@@ -304,9 +307,38 @@
   window.addEventListener('offline', () => setState('انقطع الاتصال', 'err'));
   window.addEventListener('online', () => { setState('جارٍ التحميل…'); loadHistory(true); startPolling(); });
 
+  const titleEl = panel.querySelector('.cc-id b');
+  const roleEl  = panel.querySelector('.cc-id i');
+  const MODES = {
+    coordinator: { channel:'coordinator', title:'المنسّق', role:'مدير الشركة · يدير الغرفة', note:'أنت في غرفة المنسّق.' },
+    group:       { channel:'group', title:'الاجتماع المجمع', role:'الخمسة معك في اجتماع واحد', note:'أنت في الاجتماع المجمع — الخمسة معك. اكتب هنا، ويجيب من يخصّه الأمر.' }
+  };
+  function setMode(mode){
+    const m = MODES[mode] || MODES.coordinator;
+    channel = m.channel;
+    API = apiFor(channel);
+    if (titleEl) titleEl.textContent = m.title;
+    if (roleEl) roleEl.textContent = m.role;
+    const note = document.getElementById('modeNote');
+    if (note) note.textContent = m.note;
+    document.body.classList.toggle('mode-group', mode === 'group');
+    const c = document.getElementById('modeCoord'), g = document.getElementById('modeGroup');
+    if (c && g){
+      c.classList.toggle('is-on', mode !== 'group'); c.setAttribute('aria-selected', String(mode !== 'group'));
+      g.classList.toggle('is-on', mode === 'group');  g.setAttribute('aria-selected', String(mode === 'group'));
+    }
+    seen.clear(); logEl.innerHTML = ''; clearWaiting();
+    setState('جارٍ التحميل…');
+    loadHistory(false);
+  }
+  const mc = document.getElementById('modeCoord'), mg = document.getElementById('modeGroup');
+  if (mc) mc.addEventListener('click', () => setMode('coordinator'));
+  if (mg) mg.addEventListener('click', () => setMode('group'));
+
   window.CoordChat = {
     focus(){ setCollapsed(false); input.focus(); },
-    refresh(){ loadHistory(true); }
+    refresh(){ loadHistory(true); },
+    setMode
   };
 
   loadHistory(false);
