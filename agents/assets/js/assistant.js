@@ -30,7 +30,7 @@
   function line(text, cls){
     const p = document.createElement('p');
     p.className = 'as-line' + (cls ? ' ' + cls : '');
-    p.textContent = text;
+    p.textContent = String(text == null ? '' : text).replace(/\*\*/g, '');
     report.append(p);
     return p;
   }
