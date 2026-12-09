@@ -187,7 +187,7 @@ function viewOverview(){
   <div class="grid">${STATE.employees.filter(e=>e.id!=='instinct').map(empCard).join('')}</div>
   ${STATE.sites.length?(()=>{
   const byPrompt={};
-  for(const s of STATE.sites){ const k=s.prompt||s.slug; (byPrompt[k]=byPrompt[k]||[]).push(s); }
+  for(const s of STATE.sites){ const k=s.title||s.slug; (byPrompt[k]=byPrompt[k]||[]).push(s); }
   return `<div class="sec"><h2>مواقع اتبنت</h2><span class="line"></span></div><div class="card flat"><div style="padding:6px 14px">`+
     Object.entries(byPrompt).map(([k,list])=>{
       const [newest,...older]=list;
