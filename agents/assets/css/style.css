@@ -795,3 +795,14 @@ input[type="date"].inp,input[type="time"].inp{color-scheme:dark}
 .tile.is-thinking .bars{display:none}
 @keyframes thinkPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.tile .think i{animation:none;opacity:.8}}
+
+/* ---- a participant with no portrait yet ---- */
+.mono{
+  display:grid;place-items:center;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(160deg,#1F1E1A,#141412);
+  border:1px solid var(--line-2);
+  color:#E6DFD2;font-weight:600;line-height:1;
+  box-shadow:0 0 0 4px rgba(242,237,228,.025);
+}
+.tile.is-speaking .mono{box-shadow:0 0 0 4px rgba(243,238,229,.12)}
+.tile.is-thinking .mono{box-shadow:0 0 0 4px rgba(200,107,60,.16)}

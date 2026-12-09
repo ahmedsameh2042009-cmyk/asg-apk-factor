@@ -6,8 +6,21 @@
    Their avatars are still in assets/img, unused, nothing deleted. */
 const AGENTS = [
   { id:'amin',  name:'أمين',  role:'الإيميلات',  accent:'#2C8078',
-    desc:'يقرا إيميلاتك، يرتّب اللي محتاج رد، ويرد بدالك.' }
+    desc:'يقرا إيميلاتك، يرتّب اللي محتاج رد، ويرد بدالك.' },
+  /* المشرف: no portrait yet, so he shows a monogram instead of a made-up face.
+     He only appears when the server lists him in presence, meaning he was
+     summoned; otherwise he is not in the room at all. */
+  { id:'supervisor', name:'المشرف', role:'المراجعة', accent:'#9A8B6E',
+    avatar:false, mono:'م',
+    desc:'بيراجع شغل أمين ويرد عليك في الغرفة لما تستدعيه.' }
 ];
+
+/* the backend may name the supervisor differently; map the likely ids to one */
+const AGENT_ALIASES = { supervisor:'supervisor', moshref:'supervisor', admin:'supervisor', moshrf:'supervisor' };
+function canonAgentId(id){
+  const k = String(id || '').trim().toLowerCase();
+  return AGENT_ALIASES[k] || k;
+}
 
 /* ---- backend ---- */
 const ASG_API = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/agents';
@@ -77,8 +90,30 @@ async function getMeetings(){
 }
 
 function presentAgents(presence){
-  const ids = new Set(((presence && presence.present) || []).map(p => p.agent));
+  const ids = new Set(((presence && presence.present) || []).map(p => canonAgentId(p && p.agent)));
   return AGENTS.filter(a => ids.has(a.id));
+}
+
+/* a tile's face: his portrait when we have one, a monogram when we do not */
+function faceNode(a, size){
+  const s = size || 54;
+  if (a && a.avatar === false){
+    const m = document.createElement('span');
+    m.className = 'mono';
+    m.style.width = s + 'px';
+    m.style.height = s + 'px';
+    m.style.fontSize = Math.round(s * 0.42) + 'px';
+    m.textContent = a.mono || (a.name || '').slice(0, 1);
+    m.setAttribute('aria-hidden', 'true');
+    return m;
+  }
+  const img = document.createElement('img');
+  img.className = 'face';
+  img.src = faceOf(a.id, 256);
+  img.alt = a.name;
+  img.width = s; img.height = s;
+  img.loading = 'lazy';
+  return img;
 }
 function upcomingLine(presence){
   const up = (presence && presence.upcoming) || [];

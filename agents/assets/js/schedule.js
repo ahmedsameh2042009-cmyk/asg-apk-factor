@@ -43,7 +43,8 @@ function renderRows(meetings){
     const a = agentById(m.agent);
     if (a){
       const im = document.createElement('img');
-      im.src = faceOf(a.id,256); im.alt = a.name; im.title = a.name; im.width = 20; im.height = 20;
+      if (a.avatar === false){ const m = document.createElement('span'); m.className='mono'; m.style.width='20px'; m.style.height='20px'; m.style.fontSize='9px'; m.textContent = a.mono || a.name.slice(0,1); im.replaceWith(m); }
+      else { im.src = faceOf(a.id,256); im.alt = a.name; im.title = a.name; im.width = 20; im.height = 20; }
       who.append(im, el('span', null, a.name));
     }
     if (w.to) who.append(el('span', null, `· لحد ${timeLabel(w.to)}`));

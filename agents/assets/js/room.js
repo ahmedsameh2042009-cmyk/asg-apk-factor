@@ -99,9 +99,7 @@ function render(){
     t.dataset.agent = a.id;
     t.setAttribute('aria-label', `اتكلم مع ${a.name}`);
 
-    const img = document.createElement('img');
-    img.className = 'face'; img.src = faceOf(a.id,256); img.alt = a.name;
-    img.width = 54; img.height = 54; img.loading = 'lazy';
+    const img = faceNode(a, 54);
 
     const bars = el('div','bars');
     bars.append(el('i'), el('i'), el('i'));
@@ -462,7 +460,11 @@ function pickArabicVoice(){
   if (!speech) return;
   let vs = [];
   try { vs = speech.getVoices() || []; } catch(e){ vs = []; }
-  arVoice = vs.find(v => /^ar[-_]?eg/i.test(v.lang)) || vs.find(v => /^ar/i.test(v.lang)) || null;
+  /* standard Arabic, not the Egyptian voice: ar-SA first, then any Arabic
+     voice that is not ar-EG */
+  arVoice = vs.find(v => /^ar[-_]?sa/i.test(v.lang))
+         || vs.find(v => /^ar/i.test(v.lang) && !/^ar[-_]?eg/i.test(v.lang))
+         || vs.find(v => /^ar/i.test(v.lang)) || null;
   if (typeof paintVoice === 'function') paintVoice();
 }
 if (speech){
@@ -543,7 +545,8 @@ function fetchTtsUrl(text){
     const ct = (res.headers.get('content-type') || '').toLowerCase();
     if (ct.indexOf('audio') !== 0) throw new Error('tts_shape');
     return res.blob();
-  }).then(blob => URL.createObjectURL(blob));
+  }).then(blob => URL.createObjectURL(blob))
+    .catch(err => { ttsCache.delete(text); throw err; });
   ttsCache.set(text, p);
   if (ttsCache.size > 10){
     const oldest = ttsCache.keys().next().value;
@@ -576,7 +579,7 @@ function speakWithDevice(text, preferArabic){
   if (!speech) return Promise.resolve(false);
   return new Promise(resolve => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ar-EG';
+    u.lang = 'ar-SA';
     if (preferArabic && arVoice) u.voice = arVoice;
     u.rate = speakRate;
     u.pitch = 1;
@@ -595,7 +598,7 @@ async function pumpSpeech(){
   while (ttsQueue.length){
     if (g !== speechGen) break;
     const t = ttsQueue.shift();
-    if (!arVoice && ttsQueue.length) { try { fetchTtsUrl(ttsQueue[0]); } catch(e){} }
+    if (!arVoice && ttsQueue.length) { fetchTtsUrl(ttsQueue[0]).catch(() => {}); }
     setCaption(speakingName || 'الغرفة', 'بيتكلم…', {});
     let ok = false;
     if (arVoice){
@@ -618,7 +621,7 @@ function enqueueSpeech(text){
   if (!t || !voiceOn) return;
   ttsQueue.push(t);
   /* warm the next clause while the current one is still talking */
-  if (ttsPlaying && !arVoice) { try { fetchTtsUrl(t); } catch(e){} }
+  if (ttsPlaying && !arVoice) { fetchTtsUrl(t).catch(() => {}); }
   pumpSpeech();
 }
 

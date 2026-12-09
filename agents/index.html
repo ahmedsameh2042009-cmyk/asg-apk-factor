@@ -126,12 +126,7 @@
     const card = el('article','agent-card');
     card.style.setProperty('--accent', a.accent);
 
-    const img = document.createElement('img');
-    img.className = 'face';
-    img.src = faceOf(a.id, 256);
-    img.alt = a.name;
-    img.loading = 'lazy';
-    img.width = 64; img.height = 64;
+    const img = faceNode(a, 64);
 
     const isIn = ids.includes(a.id);
     const state = el('p', 'state' + (isIn ? ' is-in' : ''));
