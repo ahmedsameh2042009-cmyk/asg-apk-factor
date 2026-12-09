@@ -146,7 +146,8 @@ function render(){
   tilesEl.dataset.count = String(present.length);
   const staff = present.filter(a => !a.always);
   emptyEl.hidden = true; /* الغرفة فيها المنسّق والمساعد دائمًا؛ لا كارت فراغ */
-  tilesEl.hidden = present.length === 0;
+  /* كارت واحد لا يحتاج صفًّا للاختيار: الاختيار يبدأ من مشاركَيْن */
+  tilesEl.hidden = present.length < 2;
 
   if (staff.length === 0){
     emptyEl.querySelector('h3').textContent = loadError === 401 ? 'رفض الخادم الطلب' : (loadError ? 'تعذّر الوصول إلى الخادم' : 'لا يوجد موظف في الغرفة الآن');
