@@ -187,7 +187,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  sheets:{kind:'Sheets',label:'جوجل شيت',color:'#9ae6b4',cfg:{action:'read',sheet_id:'',range:'Sheet1',api_key:''}},
  email:{kind:'Email',label:'إيميل',color:'#fbb6ce',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
-const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,nextRunAt:null};
+const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
 function uid(p){return p+(S.seq++);}
@@ -413,8 +413,8 @@ function renderProps(){
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="tg_set" style="padding:6px 10px">وصّل البوت</button><button class="btn" id="tg_del" style="padding:6px 10px">شيل الويب هوك</button><button class="btn" id="tg_info" style="padding:6px 10px">حالة الويب هوك</button></div>
         <div id="tg_out" class="hint" style="margin-top:6px"></div>
         <div class="hint">لما حد يكتب للبوت، سير العمل ده بيشتغل لوحده. الرسالة بتوصل للبداية كـ chat_id و text، والنود بتاعة تليجرام تقدر ترد على نفس الشات بـ {{chat_id}}.</div>`;
-      const sch=`<label style="margin-top:10px">جدول تشغيل تلقائي (cron — بتوقيت UTC)</label>
-        <div style="display:flex;gap:6px"><input id="f_cron" value="${esc(S.cron||'')}" style="flex:1;direction:ltr" placeholder="*/15 * * * *"><button class="btn" id="sch_set" style="padding:6px 10px">شغّل الجدول</button><button class="btn" id="sch_off" style="padding:6px 10px">وقف</button></div>
+      const sch=`<label style="margin-top:10px">جدول تشغيل تلقائي (cron — بتوقيت المكان اللي جنبه)</label>
+        <div style="display:flex;gap:6px"><input id="f_cron" value="${esc(S.cron||'')}" style="flex:1;direction:ltr" placeholder="*/15 * * * *"><input id="f_tz" value="${esc(S.tz||'Africa/Cairo')}" style="width:130px;direction:ltr"><button class="btn" id="sch_set" style="padding:6px 10px">شغّل الجدول</button><button class="btn" id="sch_off" style="padding:6px 10px">وقف</button></div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${[['*/5 * * * *','كل ٥ دقايق'],['0 * * * *','كل ساعة'],['0 6 * * *','كل يوم ٦ UTC'],['0 6 * * 0','كل أحد ٦ UTC']].map(([cc,ll])=>`<button class="btn" data-cron="${cc}" style="padding:4px 8px;font-size:11px">${ll}</button>`).join('')}</div>
         <div id="sch_out" class="hint" style="margin-top:6px"></div>
         <div class="hint">${S.cronOn?`الجدول شغال: ${esc(S.cron||'')}`:'الجدول مش شغال'}. آخر تشغيل: ${S.lastRunAt?esc(new Date(S.lastRunAt).toLocaleString('ar-EG')):'—'} · التشغيل الجاي: ${S.nextRunAt?esc(new Date(S.nextRunAt).toLocaleString('ar-EG')):'—'}</div>`;
@@ -460,10 +460,11 @@ function renderProps(){
     const schCall=async(on)=>{
       if(!S.wfId){if(schOut)schOut.textContent='احفظ سير العمل الأول باسمه.';return;}
       const cron=$('#f_cron')?$('#f_cron').value.trim():'';
-      const r=await fetch(FN+'/api/wf/schedule',{method:'POST',headers:H(),body:JSON.stringify(on?{id:S.wfId,cron}:{id:S.wfId,on:false})});
+      const tz=$('#f_tz')?$('#f_tz').value.trim():'Africa/Cairo';
+      const r=await fetch(FN+'/api/wf/schedule',{method:'POST',headers:H(),body:JSON.stringify(on?{id:S.wfId,cron,tz}:{id:S.wfId,on:false})});
       const j=await r.json();
-      if(j.ok){S.cronOn=!!j.on;S.cron=j.cron||S.cron;S.nextRunAt=j.next||null;render();
-        if(schOut)schOut.innerHTML=`<div class="okline">${j.on?('الجدول شغال: '+esc(j.cron)+' — أول تشغيل '+esc(new Date(j.next).toLocaleString('ar-EG'))):'الجدول وقف.'}</div>`;}
+      if(j.ok){S.cronOn=!!j.on;S.cron=j.cron||S.cron;S.tz=j.tz||S.tz;S.nextRunAt=j.next||null;render();
+        if(schOut)schOut.innerHTML=`<div class="okline">${j.on?('الجدول شغال: '+esc(j.cron)+' بتوقيت '+esc(j.tz||'')+' — أول تشغيل '+(j.next_local?esc(j.next_local):esc(new Date(j.next).toLocaleString('ar-EG')))):'الجدول وقف.'}</div>`;}
       else if(schOut)schOut.innerHTML=`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">${esc(j.error||'مش قادر')}</div>`;
     };
     const ss=$('#sch_set');if(ss)ss.onclick=()=>schCall(true);
@@ -622,7 +623,7 @@ $('#load').onclick=async()=>{
       const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
       const jj=await rr.json();
       if(!jj.ok){toast('مش قادر أفتحه');return;}
-      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.nextRunAt=jj.next_run_at||null;
+      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
       applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';render();toast('اتفتح: '+(jj.name||''));
     });
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
