@@ -47,7 +47,7 @@
     opts = opts || {};
     const w = document.createElement('div');
     w.className = 'msg' + (role === 'user' ? ' me' : '') + (opts.failed ? ' failed' : '');
-    const b = document.createElement('p'); b.className = 'b'; b.textContent = text;
+    const b = document.createElement('p'); b.className = 'b'; b.textContent = String(text == null ? '' : text).replace(/\*\*/g, '');
     const m = document.createElement('p'); m.className = 'm';
     const who = document.createElement('b'); who.textContent = nameOf(role);
     m.append(who, document.createTextNode(at ? ' · ' + clock(at) : ''));
