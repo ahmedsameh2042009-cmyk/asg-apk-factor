@@ -280,7 +280,9 @@
       }
       if (!r.ok) throw new Error('http ' + r.status);
       const d = await r.json();
-      const ack = norm(d && (d.message || d.reply || d.answer));
+      const echo0 = norm(d && d.user_message);
+      const reply0 = norm(d && (d.reply || d.message));
+      const ack = reply0 || echo0;
       const isUserEcho = !ack || ack.role === 'user';
       if (isUserEcho){
         /* الرسالة اتخزنت: بتظهر «وصلت للمنسّق»، والردّ بييجي في السؤال اللي بعده */
@@ -302,7 +304,11 @@
         startPolling();
         startWaiting();
       } else {
-        bubble('coordinator', ack.text, ack.at);
+        if (echo0 && echo0.id){
+          const mine = [...logEl.querySelectorAll('.msg.me')].pop();
+          if (mine && !seen.has(echo0.id)){ mine.dataset.id = echo0.id; seen.set(echo0.id, mine); }
+        }
+        if (!seen.has(ack.id)) seen.set(ack.id, bubble('coordinator', ack.text, ack.at, { id: ack.id }));
         clearWaiting();
         setState('ردّ المنسّق');
       }
