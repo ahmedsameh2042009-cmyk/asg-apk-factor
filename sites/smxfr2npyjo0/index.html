@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر بريق - إكسسوارات عصرية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0B0F19;
+            --surface: #131B2E;
+            --surface-hover: #1E293B;
+            --primary: #F97316;
+            --primary-hover: #EA580C;
+            --text: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border: #334155;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .cart-btn {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .cart-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .hero {
+            padding: 80px 5%;
+            text-align: center;
+            background: linear-gradient(to bottom, var(--surface), var(--bg));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 900;
+            margin-bottom: 20px;
+            max-width: 800px;
+            margin-inline: auto;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-inline: auto;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 60px 0 40px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            padding: 0 5% 60px;
+            max-width: 1200px;
+            margin-inline: auto;
+        }
+
+        .product-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .product-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .product-img {
+            height: 200px;
+            background-color: var(--surface-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .product-body {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            padding: 60px 5%;
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feature-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 5%;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 700px) {
+            .hero {
+                padding: 40px 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">بريق</div>
+        <button class="cart-btn" onclick="alert('سلة المشتريات تحتوي على ' + cartCount + ' منتجات')">
+            🛒 السلة (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <section class="hero">
+        <h1>أرقى الإكسسوارات العصرية لتكتمل إطلالتك</h1>
+        <p>تشكيلة فريدة مصممة خصيصاً لتناسب ذوقك الرفيع بجودة عالية وأسعار تنافسية.</p>
+        <a href="#products" class="btn">تصفح المنتجات</a>
+    </section>
+
+    <section class="features">
+        <div class="feature-box">
+            <div class="feature-icon">🚚</div>
+            <div class="feature-title">توصيل سريع</div>
+            <div class="feature-desc">شحن لجميع المحافظات خلال 48 ساعة فقط.</div>
+        </div>
+        <div class="feature-box">
+            <div class="feature-icon">💎</div>
+            <div class="feature-title">جودة مضمونة</div>
+            <div class="feature-desc">خامات أصلية مقاومة للصدأ تدوم طويلاً.</div>
+        </div>
+        <div class="feature-box">
+            <div class="feature-icon">🔄</div>
+            <div class="feature-title">استرجاع سهل</div>
+            <div class="feature-desc">إمكانية الاسترجاع خلال 14 يوم بدون إحراج.</div>
+        </div>
+    </section>
+
+    <h2 class="section-title" id="products">أحدث المنتجات</h2>
+
+    <div class="products-grid">
+        <div class="product-card">
+            <div class="product-img">⌚</div>
+            <div class="product-body">
+                <div class="product-title">ساعة يد كلاسيكية</div>
+                <div class="product-desc">تصميم أنيق يناسب كافة المناسبات الرسمية واليومية.</div>
+                <div class="product-footer">
+                    <div class="product-price">450 ج.م</div>
+                    <button class="btn" onclick="addToCart()">أضف للسلة</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img">💍</div>
+            <div class="product-body">
+                <div class="product-title">خاتم فضة عيار 925</div>
+                <div class="product-desc">مصنوع بعناية فائقة بتفاصيل هندسية مميزة.</div>
+                <div class="product-footer">
+                    <div class="product-price">290 ج.م</div>
+                    <button class="btn" onclick="addToCart()">أضف للسلة</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card">
+            <div class="product-img">📿</div>
+            <div class="product-body">
+                <div class="product-title">سلسلة مع قلادة حجر</div>
+                <div class="product-desc">سلسلة رقيقة مزينة بحجر كريم لامع وجذاب.</div>
+                <div class="product-footer">
+                    <div class="product-price">350 ج.م</div>
+                    <button class="btn" onclick="addToCart()">أضف للسلة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        جميع الحقوق محفوظة لمتجر بريق © 2024 - البيانات محفوظة محلياً
+    </footer>
+
+    <script>
+        let cartCount = localStorage.getItem('cartCount') ? parseInt(localStorage.getItem('cartCount')) : 0;
+        document.getElementById('cart-count').innerText = cartCount;
+
+        function addToCart() {
+            cartCount++;
+            localStorage.setItem('cartCount', cartCount);
+            document.getElementById('cart-count').innerText = cartCount;
+            alert('تم إضافة المنتج إلى السلة بنجاح!');
+        }
+    </script>
+</body>
+</html>
