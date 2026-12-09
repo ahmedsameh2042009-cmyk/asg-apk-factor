@@ -76,6 +76,8 @@
       cd.textContent = String(s).replace(/^\n+|\n+$/g, '');
       pre.append(cd);
       host.append(pre);
+      try { pre.scrollLeft = 0; } catch (e) {}
+      requestAnimationFrame(() => { try { pre.scrollLeft = 0; } catch (e) {} });
     };
     while ((m = re.exec(raw))){
       addProse(raw.slice(last, m.index));
