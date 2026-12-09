@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حجز المواعيد — ASG</title>
+<link rel="stylesheet" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/agents/assets/css/style.css">
+<style>
+  body{min-height:100vh;background:#0A0A09;color:#F3EEE5;font-family:sans-serif}
+  .svc{max-width:800px;margin:0 auto;padding:40px 20px}
+  .card{background:#151513;border:1px solid #333;border-radius:16px;padding:24px;margin-bottom:20px}
+  input{width:100%;background:#222;border:1px solid #444;border-radius:8px;padding:12px;color:#fff;margin-top:5px;margin-bottom:15px}
+  .btn{background:#C86B3C;color:#140b06;padding:12px 20px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:12px;border-bottom:1px solid #333;text-align:right}
+  .status-free{color:#9CCBAB}
+  .status-booked{color:#E8A08F}
+</style>
+</head>
+<body>
+<div class="svc">
+  <h1>حجز المواعيد</h1>
+  <div class="card">
+    <label>الاسم</label><input type="text" id="name">
+    <label>رقم الهاتف</label><input type="tel" id="phone">
+    <label>التاريخ والوقت</label><input type="datetime-local" id="datetime">
+    <button class="btn" id="bookBtn" onclick="confirmBooking()">تأكيد الحجز</button>
+  </div>
+  <div class="card">
+    <h2>المواعيد المتاحة</h2>
+    <table>
+      <tr><th>التوقيت</th><th>الحالة</th></tr>
+      <tr><td>2026-12-10 10:00</td><td class="status-free">متاح</td></tr>
+      <tr><td>2026-12-10 14:00</td><td class="status-booked">محجوز</td></tr>
+    </table>
+  </div>
+</div>
+<script>
+  function confirmBooking() {
+    const name = document.getElementById('name').value;
+    if(!name) return alert('برجاء إدخال البيانات');
+    alert('تم تأكيد الحجز بنجاح يا ' + name);
+    console.log('Booking confirmed for', name);
+  }
+</script>
+</body>
+</html>
