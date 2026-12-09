@@ -180,6 +180,7 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
 .ai-body h3{font-size:14.5px; margin:14px 0 7px; color:var(--green)}
 .ai-body ul,.ai-body ol{margin:8px 0; padding-inline-start:20px}
 .ai-body li{margin:4px 0}
+.ai-body sub,.ai-body sup{font-size:72%; line-height:0}
 .ai-body code{background:var(--card-2); border:1px solid var(--line); padding:1px 5px; border-radius:5px; font-size:12.5px; direction:ltr; display:inline-block}
 .ai-body .tbl{width:100%; border-collapse:collapse; margin:10px 0; font-size:13px}
 .ai-body .tbl td,.ai-body .tbl th{border:1px solid var(--line); padding:6px 9px; text-align:right}
@@ -545,6 +546,13 @@ main{display:flex; flex-direction:column; min-width:0; min-height:0; position:re
   }
   function md(text){
     var out = esc(text);
+    // safety net for stray LaTeX / math notation
+    out = out.replace(/\$\$?([^$]+)\$\$?/g, "$1");
+    out = out.replace(/\\rightleftharpoons/g, "⇌").replace(/\\leftrightharpoons/g, "⇌")
+             .replace(/\\rightarrow/g, "→").replace(/\\leftarrow/g, "←")
+             .replace(/\\times/g, "×").replace(/\\Delta/g, "Δ")
+             .replace(/\\[a-zA-Z]+/g, "");
+    out = out.replace(/_\{([^}]*)\}/g, "<sub>$1</sub>").replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>");
     out = out.replace(/```([\s\S]*?)```/g, function(_, code){
       return '<pre style="background:#FBF6EC;border:1px solid #E2D9C6;border-radius:10px;padding:10px;overflow:auto;direction:ltr;text-align:left"><code style="border:0;background:none;padding:0">' + code.trim() + "</code></pre>";
     });
