@@ -123,7 +123,9 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="telegram"><span class="dot" style="background:#63b3ed"></span>Telegram</div>
     <div class="pitem" data-type="webhook_out"><span class="dot" style="background:#a3bffa"></span>Webhook Out</div>
     <div class="pitem" data-type="sheets"><span class="dot" style="background:#9ae6b4"></span>Sheets</div>
-    <div class="pitem" data-type="email"><span class="dot" style="background:#fbb6ce"></span>Email</div>
+    <div class="pitem" data-type="email"><span class="dot" style="background:#fbb6ce"></span>Email (API)</div>
+    <div class="pitem" data-type="email_read"><span class="dot" style="background:#d6bcfa"></span>قراءة إيميل (IMAP)</div>
+    <div class="pitem" data-type="email_send"><span class="dot" style="background:#b794f4"></span>إرسال إيميل (SMTP)</div>
     <div class="pitem" data-type="whatsapp"><span class="dot" style="background:#68d391"></span>WhatsApp</div>
     <div class="hint">اسحب النود من عنوانها<br>وصّل من نقطة الخروج للمدخل<br>دبل كليك على الكانفس = Trigger<br>Delete يحذف المختار</div>
   </div>
@@ -187,7 +189,9 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  telegram:{kind:'Telegram',label:'تليجرام',color:'#63b3ed',cfg:{action:'send_message',token:'',chat_id:'',text:'',photo:''}},
  webhook_out:{kind:'Webhook Out',label:'ويب هوك خارجي',color:'#a3bffa',cfg:{kind:'discord',url:'',text:''}},
  sheets:{kind:'Sheets',label:'جوجل شيت',color:'#9ae6b4',cfg:{action:'read',sheet_id:'',range:'Sheet1',api_key:''}},
- email:{kind:'Email',label:'إيميل',color:'#fbb6ce',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
+ email:{kind:'Email',label:'إيميل (API)',color:'#fbb6ce',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
+ email_read:{kind:'Email Read',label:'قراءة إيميل (IMAP)',color:'#d6bcfa',cfg:{cred:'',user:'',host:'imap.gmail.com',port:'993',folder:'INBOX',from:'',subject:'',days:'0',limit:'3',unread:false}},
+ email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#b794f4',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:true}},
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
@@ -265,6 +269,8 @@ function summary(n){
   if(n.type==='webhook_out')return `${c.kind} → ${(c.url||'').slice(0,26)}`;
   if(n.type==='sheets')return `${c.action} ${c.range||''}`;
   if(n.type==='email')return `${c.provider} → ${c.to||'?'}`;
+  if(n.type==='email_read')return `IMAP · ${(c.folder||'INBOX')}${c.unread===true||c.unread==='true'?' · غير مقروء':''}`;
+  if(n.type==='email_send')return `SMTP → ${c.to||'?'}`;
   if(n.type==='whatsapp')return `→ ${c.to||'?'}`;
   if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
   if(n.type==='image')return `صورة · ${(c.model||'flux-1-schnell').replace('@cf/','')}`;
@@ -365,6 +371,26 @@ function familyFields(n){
     let f=selF('provider','provider',['resend','brevo'],c.provider);
     f+=credSelect(c)+inp('from','from',c.from)+inp('to','to',c.to)+inp('subject','subject',c.subject)+area('body','body (HTML)',c.body);
     return f+dryBox(c);
+  }
+  if(n.type==='email_read'){
+    const un=c.unread===true||c.unread==='true';
+    return credSelect(c)
+      +inp('user','بريد المرسل (name@gmail.com)',c.user)
+      +inp('host','سيرفر IMAP',c.host||'imap.gmail.com')+inp('port','المنفذ',c.port||'993')
+      +inp('folder','الفولدر',c.folder||'INBOX')
+      +inp('from','المرسل فيه (اختياري)',c.from)+inp('subject','الموضوع فيه (اختياري)',c.subject)
+      +inp('days','آخر كام يوم (0 = من غير حد)',c.days||'0')+inp('limit','أقصى عدد رسائل (10 كحد أقصى)',c.limit||'3')
+      +`<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="unread" data-bool="1" ${un?'checked':''} style="width:auto">الرسائل غير المقروءة بس</label>`
+      +'<div class="hint">بيقرأ من صندوق البريد ببروتوكول IMAP ويرجّع الموضوع والمرسل والتاريخ والنص، وأول رسالة بتبقى في subject/from/text عشان النود اللي بعدها تستخدمها. لو السيرفر رفض الدخول، التشغيل بيقف بكلام السيرفر نفسه.</div>';
+  }
+  if(n.type==='email_send'){
+    return credSelect(c)
+      +inp('user','بريد المرسل (name@gmail.com)',c.user)
+      +inp('host','سيرفر SMTP',c.host||'smtp.gmail.com')+inp('port','المنفذ',c.port||'465')
+      +inp('to','إلى',c.to)+inp('subject','الموضوع',c.subject)+area('body','النص',c.body)
+      +inp('reply_to','رد على رسالة (Message-ID من نود القراءة)',c.reply_to)
+      +'<div class="hint">لو حطيت Message-ID، الرسالة بتتبعت كرد على نفس المحادثة (In-Reply-To + References).</div>'
+      +dryBox(c);
   }
   if(n.type==='whatsapp')return credSelect(c)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
   if(n.type==='image'){
