@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حجز خدمات ASG</title>
+<link rel="stylesheet" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/agents/assets/css/style.css">
+<style>
+  body{min-height:100vh;background:#0A0A09;color:#F3EEE5;font-family:system-ui,sans-serif}
+  .svc{max-width:600px;margin:0 auto;padding:40px 20px}
+  .card{background:#151513;border-radius:16px;padding:24px;margin-top:20px}
+  input{width:100%;background:#0A0A09;border:1px solid #333;border-radius:8px;padding:12px;margin:8px 0;color:#fff}
+  button{background:#C86B3C;color:#140b06;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:600;width:100%}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="svc">
+  <h1>حجز خدمات ASG</h1>
+  <p>احجز خدمتك دلوقتي بكل سهولة.</p>
+  <div class="card">
+    <input id="name" placeholder="اسمك">
+    <input id="service" placeholder="الخدمة المطلوبة">
+    <button id="bookBtn">تأكيد الحجز</button>
+  </div>
+  <div id="msg" style="margin-top:20px"></div>
+</div>
+<script>
+  document.getElementById("bookBtn").onclick = function() {
+    const name = document.getElementById("name").value;
+    const service = document.getElementById("service").value;
+    if(!name || !service) {
+      alert("يا بطل، لازم تملأ كل البيانات!");
+      return;
+    }
+    document.getElementById("msg").textContent = "تم استلام طلبك يا " + name + "، هنراجع تفاصيل " + service + " ونكلمك.";
+  };
+</script>
+</body>
+</html>
