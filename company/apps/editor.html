@@ -393,7 +393,13 @@ function renderProps(){
         <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="rot_hook" style="padding:6px 10px">تجديد التوكن</button><button class="btn" id="rev_hook" style="padding:6px 10px">إلغاء الرابط</button></div>
         <div class="hint">محدود بـ30 طلب في الدقيقة. تجديد التوكن بيلغي القديم فورًا.</div>`
         :`<div class="hint">احفظ سير العمل باسمه عشان تاخد رابط تشغيل خارجي.</div>`;
-      fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="4">${esc(c.payload||'')}</textarea>${hook}`;
+      const tgcred=CREDS.filter(x=>x.service==='telegram').map(x=>x.name);
+      const tg=`<label style="margin-top:10px">بوت تليجرام (بيانات الاعتماد)</label>
+        <select id="f_tgcred"><option value="" ${!c.cred?'selected':''}>— اختار —</option>${tgcred.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="tg_set" style="padding:6px 10px">وصّل البوت</button><button class="btn" id="tg_del" style="padding:6px 10px">شيل الويب هوك</button><button class="btn" id="tg_info" style="padding:6px 10px">حالة الويب هوك</button></div>
+        <div id="tg_out" class="hint" style="margin-top:6px"></div>
+        <div class="hint">لما حد يكتب للبوت، سير العمل ده بيشتغل لوحده. الرسالة بتوصل للبداية كـ chat_id و text، والنود بتاعة تليجرام تقدر ترد على نفس الشات بـ {{chat_id}}.</div>`;
+      fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="4">${esc(c.payload||'')}</textarea>${hook}${tg}`;
     }
     if(n.type==='http')fields=`<label>method</label><select id="f_method">${['GET','POST','PUT','PATCH','DELETE'].map(m=>`<option ${c.method===m?'selected':''}>${m}</option>`).join('')}</select><label>url</label><input id="f_url" value="${esc(c.url||'')}"><label>headers (JSON)</label><textarea id="f_headers" rows="2" placeholder='{"authorization":"Bearer ..."}'>${esc(typeof c.headers==='string'?c.headers:(c.headers?JSON.stringify(c.headers):''))}</textarea>${(c.method&&c.method!=='GET')?`<label>body (JSON)</label><textarea id="f_body" rows="3">${esc(c.body||'')}</textarea>`:''}`;
     if(n.type==='condition')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
@@ -416,6 +422,22 @@ function renderProps(){
     const rb=$('#rot_hook');if(rb)rb.onclick=async()=>{if(!S.wfId)return;const r=await fetch(FN+'/api/wf/token',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,action:'rotate'})});const j=await r.json();if(j.ok){S.wfToken=j.token;render();toast('اتجدد التوكن — القديم بطل شغال');}else toast('مش قادر أجدد');};
     const vb=$('#rev_hook');if(vb)vb.onclick=async()=>{if(!S.wfId)return;const r=await fetch(FN+'/api/wf/token',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,action:'revoke'})});const j=await r.json();if(j.ok){S.wfToken=null;render();toast('الرابط اتلغى');}else toast('مش قادر ألغي');};
     const cp=$('#copy_hook');if(cp)cp.onclick=()=>{const v=$('#f_hook').value;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ رابط التشغيل');};
+    const tgo=$('#tg_out');
+    const tgCall=async(path,extra)=>{
+      const cred=$('#f_tgcred')?$('#f_tgcred').value:'';
+      if(!cred){if(tgo)tgo.textContent='اختار بوت تليجرام الأول (من بيانات الاعتماد).';return;}
+      const body=Object.assign({cred},extra||{});
+      if(path!=='/api/tg/remove')body.id=S.wfId;
+      const r=await fetch(FN+path,{method:'POST',headers:H(),body:JSON.stringify(body)});
+      const j=await r.json();
+      if(path==='/api/tg/setup')tgo.innerHTML=j.ok?`<div class="okline">البوت اتوصل. أي رسالة للبوت هتشغّل سير العمل ده.</div>`:`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش اتوصل: ${esc(j.error||'خطأ')}</div>`;
+      if(path==='/api/tg/remove')tgo.innerHTML=j.ok?`<div class="okline">الويب هوك اتشال — البوت مبقاش بيشتغل لوحده.</div>`:`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش اتشال: ${esc(j.error||'خطأ')}</div>`;
+      if(path==='/api/tg/info')tgo.innerHTML=j.ok?`<div class="okline">الرابط الحالي: ${esc(j.url||'مفيش')} · رسايل مستنية: ${j.pending}${j.last_error?' · آخر خطأ: '+esc(j.last_error):''}</div>`:`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش قادر أقرأ الحالة</div>`;
+    };
+    const ts=$('#tg_set');if(ts)ts.onclick=()=>tgCall('/api/tg/setup');
+    const td=$('#tg_del');if(td)td.onclick=()=>tgCall('/api/tg/remove');
+    const ti=$('#tg_info');if(ti)ti.onclick=()=>tgCall('/api/tg/info');
+    const tgsel=$('#f_tgcred');if(tgsel)tgsel.onchange=()=>{const nd=nodeById(S.sel);if(nd){nd.config=nd.config||{};nd.config.cred=tgsel.value;render();}};
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
     bind('f_payload','payload');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');
     const mm=$('#f_method');if(mm)mm.addEventListener('change',()=>render());
