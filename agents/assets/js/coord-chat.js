@@ -55,13 +55,45 @@
     return 'وصلت للمنسّق';
   }
 
+  // النص بيتقسم لفقرة وكود: الكود جوه <pre dir="ltr"> عشان الحروف والمسافات تتعرض صح في صفحة عربية
+  function renderBody(host, text){
+    const raw = String(text == null ? '' : text);
+    const re = /```([a-zA-Z0-9+#._-]*)[ \t]*\n?([\s\S]*?)```/g;
+    let last = 0, m;
+    const addProse = s => {
+      const t = String(s).replace(/\*\*/g, '').replace(/^\n+|\n+$/g, '');
+      if (!t.trim()) return;
+      const p = document.createElement('p');
+      p.className = 'b';
+      p.textContent = t;
+      host.append(p);
+    };
+    const addCode = s => {
+      const pre = document.createElement('pre');
+      pre.className = 'code';
+      pre.setAttribute('dir', 'ltr');
+      const cd = document.createElement('code');
+      cd.textContent = String(s).replace(/^\n+|\n+$/g, '');
+      pre.append(cd);
+      host.append(pre);
+    };
+    while ((m = re.exec(raw))){
+      addProse(raw.slice(last, m.index));
+      addCode(m[2]);
+      last = m.index + m[0].length;
+    }
+    const tail = raw.slice(last);
+    if (tail.indexOf('```') >= 0) addCode(tail.replace(/```[a-zA-Z0-9+#._-]*[ \t]*\n?/g, ''));
+    else addProse(tail);
+  }
+
   function bubble(role, text, at, opts){
     opts = opts || {};
     const wrap = document.createElement('div');
     wrap.className = 'msg' + (role === 'user' ? ' me' : '');
-    const b = document.createElement('p');
-    b.className = 'b';
-    b.textContent = text;
+    const b = document.createElement('div');
+    b.className = 'bwrap';
+    renderBody(b, text);
     const m = document.createElement('p');
     m.className = 'm';
     if (role !== 'user'){
