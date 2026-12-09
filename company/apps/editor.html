@@ -338,7 +338,7 @@ function familyFields(n){
   if(n.type==='stop')return '<div class="hint">النود دي بتوقف التشغيل هنا. أي نود بعدها بتتحسب «اتخطى».</div>';
   if(n.type==='telegram'){
     const a=c.action||'send_message';
-    let f=selF('action','action',['send_message','send_photo','get_updates'],a);
+    let f=selF('action','action',['send_message','send_photo','get_updates','get_me'],a);
     f+=credSelect(c);
     if(a!=='get_updates')f+=inp('chat_id','chat id',c.chat_id);
     if(a==='send_message')f+=area('text','text',c.text);
