@@ -122,7 +122,16 @@
     try {
       const r = await fetch(api, { headers: headers(), signal: ctl.signal, cache:'no-store' });
       clearTimeout(t);
-      if (r.status === 401){ setState('تحتاج رابط الدخول', true); return; }
+      if (r.status === 401){
+        setState('تحتاج رابط الدخول', true);
+        if (!el.log.children.length){
+          const p = document.createElement('p');
+          p.className = 'csheet-empty';
+          p.textContent = 'افتح الغرفة من رابط الدخول الخاص بك، ثم أعد المحاولة.';
+          el.log.append(p);
+        }
+        return;
+      }
       if (!r.ok) throw new Error('http ' + r.status);
       const d = await r.json();
       const list = Array.isArray(d) ? d : (d.messages || d.items || []);
