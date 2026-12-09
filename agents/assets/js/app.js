@@ -1,28 +1,33 @@
 /* موظفين ASG — shared data, server API and small helpers.
    Presence comes from the backend, never from this browser. */
 
-/* One employee only, by his instruction at 12:47 AM on Dec 9: أمين is the
-   whole company now. The other four are gone from every view on the site.
-   Their avatars are still in assets/img, unused, nothing deleted. */
+/* أسماء الشركة في مكان واحد: تعديل سطر واحد لكل اسم. */
+const NAMES = {
+  mail: 'المُرسِل',
+  code: 'المُهندس',
+  schedule: 'المُنظِّم',
+  projects: 'المُدير',
+  assistant: 'المساعد'
+};
+
+/* الشركة: أربعة أدوار يقوم بها المنسّق نفسه — شخص واحد بأربع قبعات —
+   والخامس مساعد مستقل يعرف صورة الشركة كاملة. لا مفاتيح ولا بيانات دخول هنا. */
 const AGENTS = [
-  { id:'amin',  name:'أمين',  role:'الإيميلات',  accent:'#2C8078',
-    desc:'يقرأ بريدك، ويرتّب ما يحتاج ردًا، ويردّ نيابةً عنك.' },
-  /* المشرف: no portrait yet, so he shows a monogram instead of a made-up face.
-     He only appears when the server lists him in presence, meaning he was
-     summoned; otherwise he is not in the room at all. */
-  { id:'supervisor', name:'المشرف', role:'إدارة المشاريع', accent:'#9A8B6E',
-    avatar:false, mono:'م',
-    desc:'يراجع عمل أمين ويردّ عليك في الغرفة عند استدعائه.' },
-  /* المنسّق: عضو رسمي في الشركة، مش موظف له مواعيد. معك دائمًا: هو اللي
-     بيوزّع العمل بين الموظفين ويراجع المخرجات. مش بوت تليجرام، ومش
-     بياخد كلام في الغرفة، ومش بياخد أي صلاحية تنفيذ. */
-  { id:'coordinator', name:'المنسّق', role:'مدير الشركة', accent:'#C9B489',
-    avatar:false, glyph:'hub', always:true,
-    desc:'يوزّع العمل بين الموظفين، ويراجع المخرجات، ويرفع ما يستحق فقط.' }
+  { id:'mail', name:NAMES.mail, role:'البريد', accent:'#C98A5B',
+    desc:'أراجع بريدك، وأقرأ الرسائل، وأتصرّف فيها كما تطلب.' },
+  { id:'code', name:NAMES.code, role:'البرمجة', accent:'#B9925B',
+    desc:'أكتب الكود بنفسي، من غير وسطاء: صفحات ومواقع وإصلاحات.' },
+  { id:'schedule', name:NAMES.schedule, role:'المواعيد والتذكيرات', accent:'#A8A27A',
+    desc:'أضبط المواعيد والتذكيرات، وأتابعها في وقتها.' },
+  { id:'projects', name:NAMES.projects, role:'مدير المشاريع', accent:'#C9B489',
+    desc:'أتابع كل مشروع منذ أن بدأت معك، وأرفع لك ما يستحق فقط.',
+    projects:['ASG Commons','بوت ASG على تليجرام','تحدّي السرعة','مصنع التطبيقات (APK)','ASG Build','المكتب الافتراضي','غرفة الاجتماعات'] },
+  { id:'assistant', name:NAMES.assistant, role:'المساعد', accent:'#8AA79B',
+    desc:'مساعد مستقل يعرف صورة الشركة كاملة، وتتحدّث معه عن تطويرها.' }
 ];
 
 /* the backend may name the supervisor differently; map the likely ids to one */
-const AGENT_ALIASES = { supervisor:'supervisor', karim:'supervisor', moshref:'supervisor', admin:'supervisor', moshrf:'supervisor' };
+const AGENT_ALIASES = { supervisor:'supervisor', karim:'supervisor', amin:'amin', moshref:'supervisor', admin:'supervisor', moshrf:'supervisor' };
 function canonAgentId(id){
   const k = String(id || '').trim().toLowerCase();
   return AGENT_ALIASES[k] || k;

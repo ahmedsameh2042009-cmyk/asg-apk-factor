@@ -38,7 +38,7 @@
   <div class="room-body-in">
     <p class="notice">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
-      <span><b>الردود صوتية.</b> من في الغرفة فقط هو من اتفقت معه على موعد في بوتّه، وستسمعه يرد عليك. الكلام المكتوب في بوت التليجرام.</span>
+      <span><b>الردود صوتية.</b> الغرفة للمنسّق: تتحدّث فيسمعك، وتكتب في وحدته فيصل إليك ردّه. والمساعد حاضر دائمًا أسفلها بتقرير الحالة.</span>
     </p>
 
     <div class="stage" id="stage">
@@ -97,6 +97,22 @@
     <button type="submit" class="cc-send" id="ccSend">إرسال</button>
   </form>
 </section>
+<section class="assist" id="assistBlock" aria-label="المساعد">
+  <header class="as-head">
+    <img class="as-face" src="assets/img/assistant-64.jpg" alt="" width="24" height="24">
+    <span class="as-id"><b>المساعد</b><i>حاضر دائمًا · تقرير الحالة</i></span>
+    <span class="as-state" id="asState" aria-live="polite">جارٍ التحميل…</span>
+    <button class="cc-toggle" id="asToggle" type="button" aria-expanded="true" aria-controls="asBody">إخفاء</button>
+  </header>
+  <div class="as-body" id="asBody">
+    <div class="as-report" id="asReport" aria-live="polite"></div>
+    <form class="as-form" id="asForm">
+      <label class="cc-label" for="asInput">اكتب رسالتك إلى المساعد</label>
+      <input id="asInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="اسأل المساعد عن الشركة…" maxlength="600">
+      <button type="submit" class="as-send" id="asSend">إرسال</button>
+    </form>
+  </div>
+</section>
       <div class="caption" id="caption" aria-live="polite">
         <div class="who"><b id="capWho">الغرفة</b><span class="badge-sim" id="capBadge">نموذج</span>
           <button class="cap-pdf" id="capPdf" type="button" hidden title="تنزيل الرد كملف PDF">
@@ -104,7 +120,7 @@
             <span>PDF</span>
           </button>
           <button class="cap-rate" id="capRate" type="button" aria-label="سرعة الكلام">1.25×</button>
-          <button class="cap-voice" id="capVoice" type="button" aria-pressed="true" aria-label="صوت الموظف">
+          <button class="cap-voice" id="capVoice" type="button" aria-pressed="true" aria-label="صوت المنسّق">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
             <span class="slash" aria-hidden="true"></span>
           </button>
@@ -130,7 +146,7 @@
         <button class="ctl is-on" id="micBtn" type="button" aria-pressed="true" aria-label="الميكروفون">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
         </button>
-        <button class="ctl" id="fileBtn" type="button" aria-label="أرسل ملف PDF إلى الموظف">
+        <button class="ctl" id="fileBtn" type="button" aria-label="أرسل ملف PDF إلى المنسّق">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.2 19.3a4.6 4.6 0 0 1-6.5-6.5l8.4-8.4a3.1 3.1 0 0 1 4.4 4.4l-8.3 8.3a1.6 1.6 0 0 1-2.2-2.2l7.6-7.6"/></svg>
         </button>
         <input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
@@ -165,5 +181,6 @@
 <script src="assets/js/app.js"></script>
 <script src="assets/js/room.js"></script>
 <script src="assets/js/coord-chat.js"></script>
+<script src="assets/js/assistant.js"></script>
 </body>
 </html>

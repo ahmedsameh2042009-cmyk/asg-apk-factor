@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>موظفين ASG</title>
-<meta name="description" content="أمين، موظف واحد لعملك، تقابله في غرفة اجتماع واحدة.">
+<meta name="description" content="شركة ASG: خمسة أدوار، أربعة منها للمنسّق وواحد لمساعد مستقل، في غرفة اجتماع واحدة.">
 <meta name="theme-color" content="#0A0A09">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -42,7 +42,7 @@
   <section class="hero wrap">
     <span class="eyebrow"><span class="dot"></span>غرفة اجتماع لعملك</span>
     <h1>عملك كله<br>في <em>غرفة واحدة</em>.</h1>
-    <p class="lede">أمين مسؤول عن عملك: البريد الإلكتروني. ادخل الغرفة وتحدّث، وهو يقرأ بريدك ويعود إليك بالنتيجة.</p>
+    <p class="lede">أربعة أدوار يقوم بها المنسّق نفسه: البريد، والبرمجة، والمواعيد، وإدارة المشاريع. والمساعد مستقل يعرف صورة الشركة كاملة.</p>
     <div class="hero-actions">
       <a class="btn btn-primary btn-lg" href="room.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg>
@@ -67,12 +67,11 @@
   <section class="team wrap">
     <div class="section-head">
       <div>
-        <p class="kicker">الفريق</p>
-        <h2>موظفك والمنسّق معك</h2>
+        <p class="kicker">الشركة</p>
+        <h2>خمسة أدوار</h2>
       </div>
-      <p>تفتح الغرفة على أمين عند وجود موعد. من غير موعد لا يكون في الغرفة.</p>
+      <p>أربعة منها للمنسّق نفسه، والخامس مساعد مستقل. الغرفة تُفتح على المنسّق عند وجود موعد.</p>
     </div>
-    <div id="mgrBand"></div>
     <ul class="team-grid" id="teamGrid"></ul>
   </section>
 
@@ -87,24 +86,24 @@
       <article class="step">
         <p class="n">01</p>
         <h3>الاتفاق على وقت</h3>
-        <p>اتفق على الوقت مع أمين. يُحفظ الموعد ويظهر في الغرفة في وقته.</p>
+        <p>اتفق على الوقت مع المنسّق. يُحفظ الموعد ويظهر في الغرفة في وقته.</p>
       </article>
       <article class="step">
         <p class="n">02</p>
         <h3>افتح الغرفة</h3>
-        <p>الكاميرا في الأعلى، وأمين في الأسفل. من غير موعد لن يكون في الغرفة.</p>
+        <p>الكاميرا في الأعلى، والمنسّق في الأسفل. من غير موعد لن يكون في الغرفة.</p>
       </article>
       <article class="step">
         <p class="n">03</p>
         <h3>تحدّث</h3>
-        <p>يظهر الكلام في الأسفل، ويردّ أمين عليك بصوته.</p>
+        <p>يظهر الكلام في الأسفل، ويردّ المنسّق عليك بصوته.</p>
       </article>
     </div>
   </section>
 </main>
 
 <footer class="wrap site-foot">
-  <p class="note"><b>الحضور والردود من الخادم.</b> تفتح الغرفة على أمين عند وجود موعد اتفقت عليه من بوتّه على تليجرام، والردود تصله من الخادم.</p>
+  <p class="note"><b>الحضور والردود من الخادم.</b> تفتح الغرفة على المنسّق عند وجود موعد اتفقت عليه من بوتّه على تليجرام، والردود تصله من الخادم.</p>
   <p class="sign">موظفين ASG</p>
 </footer>
 
@@ -122,28 +121,7 @@
   const inRoom = presence ? presentAgents(presence) : [];
   const ids = inRoom.map(a => a.id);
 
-  const mgr = AGENTS.find(a => a.always);
-  const staff = AGENTS.filter(a => !a.always);
-
-  if (mgr){
-    const band = document.getElementById('mgrBand');
-    const card = el('article','mgr');
-    card.style.setProperty('--accent', mgr.accent);
-    const txt = el('div','mgr-txt');
-    txt.append(el('h3', null, mgr.name), el('p','role', mgr.role), el('p','desc', mgr.desc));
-    const st = el('p','state');
-    st.append(el('span','dot-live'), document.createTextNode('معك دائمًا · يدير الغرفة والمحادثة'));
-    txt.append(st);
-    card.append(faceNode(mgr, 56), txt);
-    const go = document.createElement('a');
-    go.className = 'mgr-go';
-    go.href = 'room.html';
-    go.textContent = 'راسله من الغرفة';
-    card.append(go);
-    band.append(card);
-  }
-
-  staff.forEach(a => {
+  AGENTS.forEach(a => {
     const li = el('li');
     const card = el('article','agent-card');
     card.style.setProperty('--accent', a.accent);
@@ -159,7 +137,13 @@
       : presence ? (isIn ? 'في الغرفة الآن' : 'ليس في الغرفة')
                : 'تعذّر جلب الحضور الآن'));
 
-    card.append(img, el('h3', null, a.name), el('p','role', a.role), el('p','desc', a.desc), state);
+    card.append(img, el('h3', null, a.name), el('p','role', a.role), el('p','desc', a.desc));
+    if (a.projects){
+      const ul = el('ul','proj');
+      a.projects.forEach(p => ul.append(el('li', null, p)));
+      card.append(ul);
+    }
+    card.append(state);
 
     if (!a.always){
       const link = document.createElement('a');

@@ -77,6 +77,11 @@ function render(){
   const running = previewAt ? meetingLabel(when) : ((presence && presence.present) || [])[0];
 
   presCount.textContent = present.length;
+  const presBadge = presCount.parentElement;
+  if (presBadge){
+    presCount.hidden = present.length === 0;
+    presBadge.lastChild.textContent = present.length ? ' في الغرفة' : 'الغرفة مفتوحة';
+  }
   presDot.className = 'dot-live' + (present.length ? '' : ' is-idle');
 
   if (previewAt){
@@ -121,14 +126,14 @@ function render(){
   if (thinkingId) markThinking(thinkingId);
   tilesEl.dataset.count = String(present.length);
   const staff = present.filter(a => !a.always);
-  emptyEl.hidden = staff.length > 0;
+  emptyEl.hidden = true; /* الغرفة فيها المنسّق والمساعد دائمًا؛ لا كارت فراغ */
   tilesEl.hidden = present.length === 0;
 
   if (staff.length === 0){
     emptyEl.querySelector('h3').textContent = loadError === 401 ? 'رفض الخادم الطلب' : (loadError ? 'تعذّر الوصول إلى الخادم' : 'لا يوجد موظف في الغرفة الآن');
     emptyEl.querySelector('p').textContent = loadError
       ? 'تأخذ الغرفة الحضور من الخادم، وقد فشل الاتصال. حدّث الصفحة بعد قليل.'
-      : 'تفتح الغرفة على أمين عند وجود موعد اتفقت عليه في بوتّه، في وقته. من غير موعد لا يكون موجودًا — لا يظهر باهتًا، بل لا يظهر إطلاقًا.';
+      : 'تفتح الغرفة على المنسّق عند وجود موعد اتفقت عليه في بوتّه، في وقته. من غير موعد لا يكون موجودًا — لا يظهر باهتًا، بل لا يظهر إطلاقًا.';
     emptyEl.querySelector('.btn').textContent = loadError ? 'حاول مرة أخرى' : 'المواعيد';
     emptyEl.querySelector('.btn').setAttribute('href', loadError ? '#' : 'schedule.html');
     emptyEl.querySelector('.btn').onclick = loadError
@@ -505,7 +510,7 @@ function idleCaption(){
   const p = currentPresent();
   setCaption('الغرفة', p.length
     ? 'اضغط الميكروفون وتحدّث، أو اكتب في الأسفل، وستسمعه يرد عليك.'
-    : 'لا أحد في الغرفة الآن. يُتفق على الموعد من بوت الموظف على تليجرام.', { quiet:true });
+    : 'لا أحد من الموظفين في الغرفة الآن. الموعد يُتفق عليه من بوت المنسّق على تليجرام.', { quiet:true });
 }
 
 let ttsAudio = null, ttsQueue = [], ttsPlaying = false, ttsWaiters = [], spokeAnything = false, speakingName = '';
@@ -817,14 +822,14 @@ async function sendFile(file){
   if (sending) return;
   const present = currentPresent();
   if (!present.length){
-    setCaption('الغرفة', 'لا أحد في الغرفة الآن، فلن يقرأ أحد الملف. اتفق على موعد من بوت الموظف ثم عُد.', { quiet:true });
+    setCaption('الغرفة', 'لا أحد من الموظفين في الغرفة الآن، فلن يقرأ أحد الملف. اتفق على موعد من بوت المنسّق ثم عُد.', { quiet:true });
     return;
   }
   const isPdf = /pdf$/i.test(file.type || '') || /\.pdf$/i.test(file.name || '');
   if (!isPdf){ setCaption('الغرفة', 'يجب أن يكون الملف PDF.', { quiet:true }); return; }
   if (file.size > 12 * 1024 * 1024){ setCaption('الغرفة', 'حجم الملف أكبر من 12 ميجابايت، صغّره وحاول مرة أخرى.', { quiet:true }); return; }
 
-  /* أمين is the only employee now, so a file goes to him */
+  /* المنسّق is the only employee now, so a file goes to him */
   const target = present.find(a => a.id === 'amin')
               || present.find(a => a.id === speakerId)
               || present[0];
@@ -893,7 +898,7 @@ async function sendMessage(raw){
 
   const present = currentPresent();
   if (!present.length){
-    setCaption('الغرفة', 'لا أحد في الغرفة الآن، فلن يردّ أحد. اتفق على موعد من بوت الموظف ثم عُد.', { quiet:true });
+    setCaption('الغرفة', 'لا أحد من الموظفين في الغرفة الآن، فلن يردّ أحد. اتفق على موعد من بوت المنسّق ثم عُد.', { quiet:true });
     return;
   }
 
@@ -934,7 +939,7 @@ async function sendMessage(raw){
     const st = err && err.status;
     if (st === 429) setCaption('الغرفة', 'هناك رسائل كثيرة في الدقيقة. انتظر قليلًا وحاول مرة أخرى.', { quiet:true });
     else if (st === 401) setCaption('الغرفة', 'رفض الخادم الطلب (401). حدّث الصفحة.', { quiet:true });
-    else if (st === 502) setCaption('الغرفة', 'الموظف غير قادر على الرد الآن. حاول مرة أخرى بعد قليل.', { quiet:true });
+    else if (st === 502) setCaption('الغرفة', 'المنسّق غير قادر على الرد الآن. حاول مرة أخرى بعد قليل.', { quiet:true });
     else setCaption('الغرفة', 'حدثت مشكلة في الاتصال. حاول مرة أخرى.', { quiet:true });
   }finally{
     sending = false;
@@ -955,7 +960,7 @@ if (claimBanner){
   const hasToken = !!(typeof deviceToken === 'function' && deviceToken());
   if (hasToken){
     const msg = claimBanner.querySelector('span');
-    if (msg && !window.__asgClaimed) msg.textContent = 'الجهاز ده متوثّق ✓ أمين يقدر يقرا إيميلك من جوه الغرفة.';
+    if (msg && !window.__asgClaimed) msg.textContent = 'تم توثيق هذا الجهاز ✓ يستطيع المنسّق قراءة بريدك من داخل الغرفة.';
     claimBanner.hidden = false;
   }
   const closeBtn = document.getElementById('claimClose');
@@ -1089,7 +1094,7 @@ function startRoom(){
     if (currentPresent().length){
       setCaption('الغرفة', 'اضغط الميكروفون وتحدّث، أو اكتب في الأسفل، وستسمعه يرد عليك.', { quiet:true });
     } else if (!loadError){
-      setCaption('الغرفة', 'لا أحد في الغرفة الآن. يُتفق على الموعد من بوت الموظف على تليجرام، وفور وجود موعد ستجده هنا.', { quiet:true });
+      setCaption('الغرفة', 'لا أحد من الموظفين في الغرفة الآن. الموعد يُتفق عليه من بوت المنسّق على تليجرام، وفور وجود موعد ستجده هنا.', { quiet:true });
     } else if (loadError === 429){
       setCaption('الغرفة', 'هناك طلبات كثيرة في الدقيقة. انتظر قليلًا وحدّث الصفحة.', { quiet:true });
     } else if (loadError === 401){
