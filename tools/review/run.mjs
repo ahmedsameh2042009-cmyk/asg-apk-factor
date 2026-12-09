@@ -1,0 +1,273 @@
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright';
+
+const SHA = process.env.ASG_SHA || 'local';
+const OUT = 'review/' + SHA;
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
+
+// Default verdict is reject. It becomes pass only when every planned check ran and passed.
+const result = { ok: false, verdict: 'reject', sha: SHA, checks: [], shots: [], started_at: new Date().toISOString() };
+const PLANNED = [
+  'page_loads', 'no_placeholder_text', 'console_clean', 'network_clean',
+  'design_dark', 'design_font', 'design_accent_button', 'design_card_radius', 'design_font_size',
+  'rtl_alignment', 'arabic_labels', 'controls_respond', 'no_overflow_desktop',
+  'signup_works', 'plan_from_server', 'roundtrip_matches', 'no_overflow_phone',
+  'plan_dates_window', 'plan_subject', 'plan_substance'
+];
+let step = 'boot';
+let browser = null;
+let page = null;
+const consoleErrors = [];
+const badNetwork = [];
+
+function note(name, ok, detail) {
+  result.checks.push({ name: name, ok: !!ok, detail: String(detail == null ? '' : detail).slice(0, 400) });
+  return ok;
+}
+class CheckFail extends Error {
+  constructor(name, detail) {
+    super(name + ': ' + detail);
+    this.check = name;
+  }
+}
+function must(name, ok, detail) {
+  note(name, ok, detail);
+  if (!ok) throw new CheckFail(name, detail);
+  return true;
+}
+function later(name, ok, detail) {
+  note(name, ok, detail);
+}
+
+async function shot(name) {
+  await mkdir(OUT, { recursive: true });
+  if (!page) return;
+  await page.screenshot({ path: OUT + '/' + name + '.png', fullPage: true });
+  result.shots.push(name);
+}
+
+async function overflowAt(p) {
+  return await p.evaluate(() => {
+    const w = window.innerWidth;
+    const bad = [];
+    if (document.documentElement.scrollWidth > w + 1) bad.push('scrollWidth ' + document.documentElement.scrollWidth + ' > ' + w);
+    const els = document.querySelectorAll('body *');
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.position === 'fixed') continue;
+      if (r.right > w + 1 || r.left < -1) bad.push((el.id || el.tagName.toLowerCase()) + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
+      if (bad.length > 6) break;
+    }
+    return bad;
+  });
+}
+
+async function respondsTo(p, sel) {
+  return await p.evaluate((s) => new Promise((res) => {
+    let n = 0;
+    const mo = new MutationObserver((m) => { n += m.length; });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    const el = document.querySelector(s);
+    if (!el) { mo.disconnect(); res(-1); return; }
+    el.click();
+    setTimeout(() => { mo.disconnect(); res(n); }, 1800);
+  }), sel);
+}
+
+function colorDist(a, b) {
+  const pa = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(a || '');
+  if (!pa) return 999;
+  return Math.sqrt(Math.pow(Number(pa[1]) - b[0], 2) + Math.pow(Number(pa[2]) - b[1], 2) + Math.pow(Number(pa[3]) - b[2], 2));
+}
+
+async function main() {
+  const task = JSON.parse(await readFile('tools/review/task.json', 'utf8'));
+  result.page = task.page;
+  const server = createServer(async (req, res) => {
+    const p = decodeURIComponent((req.url || '/').split('?')[0]);
+    if (p === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+    try {
+      const rel = p === '/' ? '/' + task.page : p;
+      const buf = await readFile(join(process.cwd(), rel));
+      res.writeHead(200, { 'content-type': MIME[extname(rel)] || 'application/octet-stream' });
+      res.end(buf);
+    } catch (e) { res.writeHead(404); res.end('not found'); }
+  });
+  await new Promise((r) => server.listen(8099, '127.0.0.1', r));
+
+  browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ar-EG' });
+  page = await ctx.newPage();
+  page.on('pageerror', (e) => consoleErrors.push(String(e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(String(m.text()).slice(0, 200)); });
+  page.on('requestfailed', (r) => badNetwork.push('failed ' + r.url()));
+  page.on('response', (r) => { if (r.status() >= 400) badNetwork.push(r.status() + ' ' + r.url()); });
+
+  step = 'open';
+  await page.goto('http://127.0.0.1:8099/' + task.page, { waitUntil: 'load' });
+  await page.waitForSelector('#authCard', { timeout: 25000 });
+  must('page_loads', true, 'الصفحة فتحت وفيها #authCard');
+  await shot('step-1-open');
+
+  step = 'text';
+  const text = await page.evaluate(() => document.body.innerText || '');
+  const badWords = ['lorem', 'todo', 'example.com', 'قريبا', 'قريباً', 'sample text', 'placeholder text', 'coming soon'];
+  const found = badWords.filter((w) => text.toLowerCase().includes(w));
+  must('no_placeholder_text', found.length === 0, found.length ? 'نص مؤقت: ' + found.join(', ') : 'مفيش نص مؤقت');
+
+  step = 'design';
+  const d = await page.evaluate(() => {
+    const cs = getComputedStyle(document.body);
+    const btn = document.querySelector('#authBtn') || document.querySelector('button');
+    const card = document.querySelector('.card') || document.querySelector('#authCard');
+    return {
+      bg: cs.backgroundColor, font: cs.fontFamily, size: parseFloat(cs.fontSize),
+      dir: cs.direction, btnBg: btn ? getComputedStyle(btn).backgroundColor : '',
+      radius: card ? parseFloat(getComputedStyle(card).borderTopLeftRadius) : 0,
+    };
+  });
+  const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(d.bg || '');
+  const lum = m ? (Number(m[1]) * 0.299 + Number(m[2]) * 0.587 + Number(m[3]) * 0.114) / 255 : 1;
+  // Design is measured, not copied: a page may use the colours the order asked for.
+  // A failure here is recorded and the run keeps going, so the rest of the checks still run.
+  later('design_dark', lum < 0.55, 'خلفية ' + d.bg);
+  later('design_font', Boolean(d.font) && !/^(Times|serif)$/i.test(String(d.font).trim()), 'خط ' + String(d.font).slice(0, 60));
+  const btnSolid = Boolean(d.btnBg) && !/rgba?\(\s*0,\s*0,\s*0,\s*0\)/.test(d.btnBg);
+  later('design_accent_button', btnSolid, 'زر ' + d.btnBg + ' على خلفية ' + d.bg);
+  later('design_card_radius', d.radius >= 8, 'حواف ' + d.radius + 'px');
+  later('design_font_size', d.size >= 15, 'حجم الخط ' + d.size + 'px');
+  later('rtl_alignment', d.dir === 'rtl', 'اتجاه ' + d.dir);
+
+  step = 'labels';
+  const labels = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('button, label, h1, h2, h3, th').forEach((el) => { const t = (el.innerText || '').trim(); if (t) out.push(t); });
+    document.querySelectorAll('input, select, textarea').forEach((el) => { const p = el.getAttribute('placeholder'); if (p) out.push(p); });
+    return out;
+  });
+  const nonArabic = labels.filter((t) => !/[\u0600-\u06FF]/.test(t) && !/^[\w.@+-]+@[\w.-]+$/.test(t) && !/^[\d\s:/.-]+$/.test(t));
+  must('arabic_labels', nonArabic.length === 0, nonArabic.length ? 'نصوص إنجليزية: ' + nonArabic.slice(0, 4).join(' | ') : labels.length + ' ليبل عربي');
+
+  step = 'controls_empty_auth';
+  const r1 = await respondsTo(page, '#authBtn');
+
+  step = 'signup';
+  const email = 'review.' + SHA.slice(0, 8) + '@asg.dev';
+  const pass = 'Rv' + SHA.slice(0, 12) + '7';
+  await page.fill('#email', email);
+  await page.fill('#pass', pass);
+  await page.click('#authBtn');
+  await page.waitForSelector('#app:not(.hide)', { timeout: 40000 });
+  must('signup_works', true, 'دخل بحساب ' + email);
+  result.email = email;
+  await shot('step-2-signed-up');
+
+  step = 'controls_after_signup';
+  const mainBtn = task.service === 'chat' ? '#sendBtn' : '#planBtn';
+  const r2 = await respondsTo(page, mainBtn);
+  const r3 = (await page.$('#linkBtn')) ? await respondsTo(page, '#linkBtn') : 1;
+  must('controls_respond', r1 > 0 && r2 > 0 && r3 > 0, 'ردود الأزرار: ' + [r1, r2, r3].join('/'));
+
+  step = 'service';
+  if (task.service === 'chat') {
+    const q = 'اكتب في سطر واحد فقط: هذا اختبار من المراجع.';
+    await page.fill('#chatInput', q);
+    await page.click('#sendBtn');
+    await page.waitForFunction(() => {
+      const w = document.querySelector('#chatWindow');
+      return Boolean(w) && (w.innerText || '').trim().length > 8;
+    }, { timeout: 90000 });
+    const shown = (await page.textContent('#chatWindow')) || '';
+    await shot('step-3-chat');
+    step = 'roundtrip';
+    const tok = await page.evaluate(() => localStorage.getItem('asg_svc_token'));
+    const hres = await fetch(task.api + '/chat/history?limit=10', { headers: { authorization: 'Bearer ' + tok } });
+    const hj = await hres.json();
+    const msgs = Array.isArray(hj.messages) ? hj.messages : [];
+    const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
+    const lastBot = [...msgs].reverse().find((m) => m.role === 'assistant');
+    must('chat_from_server', Boolean(lastBot) && String(lastBot.content || '').trim().length > 0, 'الرد من القاعدة: ' + (lastBot ? String(lastBot.content).length : 0) + ' حرف');
+    must('roundtrip_matches', Boolean(lastUser) && Boolean(lastBot) && shown.includes(String(lastBot.content).slice(0, 40)), lastBot ? 'الصفحة بتعرض نفس الرد المحفوظ' : 'مفيش رد محفوظ في القاعدة');
+    result.run_id = null;
+    result.plan_chars = String(lastBot?.content || '').trim().length;
+  } else {
+  const exam = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  if (await page.$('#exam')) await page.fill('#exam', exam);
+  await page.fill('#subject', task.subject || 'الكيمياء - العضوية');
+  await page.fill('#hours', '3');
+  await page.click('#planBtn');
+  await page.waitForSelector('#result:not(.hide)', { timeout: 90000 });
+  const badge = (await page.textContent('#savedBadge')) || '';
+  const plan = (await page.textContent('#planText')) || '';
+  await shot('step-3-plan');
+
+  step = 'roundtrip';
+  const idm = /(\d+)/.exec(badge);
+  const runId = idm ? Number(idm[1]) : 0;
+  const token = await page.evaluate(() => localStorage.getItem('asg_svc_token'));
+  must('plan_from_server', plan.trim().length > 0 && Boolean(token), 'طول الخطة ' + plan.trim().length + ' والتوكن ' + (token ? 'موجود' : 'مفقود'));
+  const meRes = await fetch(task.api + '/me', { headers: { authorization: 'Bearer ' + token } });
+  const me = await meRes.json();
+  const row = (me.runs || []).find((r) => Number(r.id) === runId);
+  result.run_id = runId;
+  result.plan_chars = plan.trim().length;
+  result.db_row = row ? { id: Number(row.id), kind: row.kind, chars: String(row.result || '').length } : null;
+  const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  must('roundtrip_matches', Boolean(runId) && Boolean(row) && norm(row.result) === norm(plan), row ? 'الصفحة بتقول ' + runId + ' والقاعدة فيها ' + row.id + (norm(row.result) === norm(plan) ? ' والنص متطابق' : ' والنص مختلف') : 'مفيش صف في القاعدة');
+  }
+
+  step = 'desktop_overflow';
+  const ov1 = await overflowAt(page);
+  must('no_overflow_desktop', ov1.length === 0, ov1.length ? ov1.join(' ; ') : 'مفيش خروج عن الشاشة 1280');
+
+  step = 'phone';
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.waitForTimeout(600);
+  const ov2 = await overflowAt(page);
+  must('no_overflow_phone', ov2.length === 0, ov2.length ? ov2.join(' ; ') : 'مفيش خروج عن الشاشة 360');
+  await shot('step-4-phone');
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  step = 'content';
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = plan.match(/\d{4}-\d{2}-\d{2}/g) || [];
+  const outside = dates.filter((x) => x < today || x > exam);
+  must('plan_dates_window', dates.length > 0 && outside.length === 0, dates.length ? (outside.length ? 'بره النافذة: ' + outside.slice(0, 3).join(',') : dates.length + ' تاريخ داخل النافذة') : 'مفيش تواريخ في الخطة');
+  const want = (task.subject || 'الكيمياء').split(/[-–]/)[0].trim().split(' ')[0];
+  must('plan_subject', plan.includes(want), 'ندور على ' + want);
+  const lines = plan.split('\n').filter((l) => l.trim().length > 12).length;
+  must('plan_substance', lines >= 3, lines + ' سطور قابلة للاستخدام');
+
+  step = 'final';
+  later('console_clean', consoleErrors.length === 0, consoleErrors.length ? consoleErrors.slice(0, 3).join(' | ') : 'مفيش أخطاء كونسول');
+  later('network_clean', badNetwork.length === 0, badNetwork.length ? badNetwork.slice(0, 3).join(' | ') : 'مفيش طلبات فاشلة');
+
+  result.ok = result.checks.length > 0 && result.checks.every((c) => c.ok);
+  result.verdict = result.ok ? 'pass' : 'reject';
+}
+
+try {
+  await main();
+} catch (e) {
+  result.ok = false;
+  result.verdict = 'reject';
+  result.step = step;
+  result.error = String((e && e.message) || e).slice(0, 400);
+  result.failed_check = e && e.check ? e.check : null;
+  try { await shot('failed-' + step); } catch (_) {}
+} finally {
+  try { if (browser) await browser.close(); } catch (_) {}
+  for (const name of PLANNED) {
+    if (!result.checks.some((c) => c.name === name)) result.checks.push({ name: name, ok: false, detail: 'ما اتنفذتش: وقفنا قبلها' });
+  }
+  result.ok = result.checks.every((c) => c.ok) && !result.error;
+  result.verdict = result.ok ? 'pass' : 'reject';
+  result.finished_at = new Date().toISOString();
+  await mkdir(OUT, { recursive: true });
+  await writeFile(OUT + '/result.json', JSON.stringify(result, null, 2));
+  process.exit(result.ok ? 0 : 1);
+}
