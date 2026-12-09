@@ -188,7 +188,9 @@ const TASKS_KEY = 'asg.tasks.v1';
 const pad2 = n => String(n).padStart(2,'0');
 const uid = () => Math.random().toString(36).slice(2,9);
 const agentById = id => AGENTS.find(a => a.id === id);
-const faceOf = (id, size) => `assets/img/${id}-${size||256}.jpg`;
+/* الوجوه: شعار البرمجة الهندسي يُحمَّل PNG (أحدّ في ٤٠ بكسل)، والباقي صور JPG */
+const FACE_EXT = { code: 'png' };
+const faceOf = (id, size) => `assets/img/${id}-${size||256}.${FACE_EXT[id] || 'jpg'}`;
 
 function todayISO(d = new Date()){
   return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
