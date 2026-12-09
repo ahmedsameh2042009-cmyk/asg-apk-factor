@@ -1,0 +1,124 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "sha": "d47ed010335af260549f76d127debac38ebf73b9",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(10, 10, 9)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", -apple-system, BlinkMacSystemFont, \""
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(200, 107, 60) بدل #C86B3C"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 22px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "20 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.d47ed010@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": true,
+      "detail": "ردود الأزرار: 2/2/8"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": true,
+      "detail": "طول الخطة 807 والتوكن موجود"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": true,
+      "detail": "الصفحة بتقول 14 والقاعدة فيها 14 والنص متطابق"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 1280"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 360"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": true,
+      "detail": "11 تاريخ داخل النافذة"
+    },
+    {
+      "name": "plan_subject",
+      "ok": true,
+      "detail": "ندور على الكيمياء"
+    },
+    {
+      "name": "plan_substance",
+      "ok": true,
+      "detail": "11 سطور قابلة للاستخدام"
+    },
+    {
+      "name": "console_clean",
+      "ok": true,
+      "detail": "مفيش أخطاء كونسول"
+    },
+    {
+      "name": "network_clean",
+      "ok": true,
+      "detail": "مفيش طلبات فاشلة"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-plan",
+    "step-4-phone"
+  ],
+  "started_at": "2026-12-09T00:15:43.643Z",
+  "page": "agents/study/index.html",
+  "email": "review.d47ed010@asg.dev",
+  "run_id": 14,
+  "plan_chars": 807,
+  "db_row": {
+    "id": 14,
+    "kind": "study_plan",
+    "chars": 807
+  },
+  "finished_at": "2026-12-09T00:15:58.770Z"
+}
