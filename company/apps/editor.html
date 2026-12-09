@@ -372,6 +372,7 @@ function familyFields(n){
     return `<label>بيانات الاعتماد (Cloudflare: account id | api token)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— المفتاح المدمج في السيرفر —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
       <label>الموديل</label><select data-k="model">${['@cf/black-forest-labs/flux-1-schnell','@cf/black-forest-labs/flux-2-klein-4b','@cf/leonardo/phoenix-1.0'].map(m=>`<option ${(c.model||'@cf/black-forest-labs/flux-1-schnell')===m?'selected':''}>${m}</option>`).join('')}</select>
       <label>وصف الصورة (يقبل {{field}})</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
+      <label><input type="checkbox" data-k="translate" ${c.translate===false?'':'checked'}> ترجم الوصف للإنجليزي الأول (الموديل ده بيفهم إنجليزي أحسن)</label>
       <div class="hint">بيرجّع رابط صورة حقيقية على السيرفر + الموديل اللي عملها. لو المزوّد رفض، التشغيل بيقف برسالته.</div>`;
   }
   if(n.type==='ai'){
