@@ -1,0 +1,229 @@
+{
+  "ok": false,
+  "verdict": "reject",
+  "sha": "3f5b527de33f2d398f7764fec00bd789bca0c0af",
+  "checks": [
+    {
+      "name": "page_loads",
+      "ok": true,
+      "detail": "الصفحة فتحت وفيها #authCard"
+    },
+    {
+      "name": "no_placeholder_text",
+      "ok": true,
+      "detail": "مفيش نص مؤقت"
+    },
+    {
+      "name": "design_dark",
+      "ok": true,
+      "detail": "خلفية rgb(0, 0, 0)"
+    },
+    {
+      "name": "design_font",
+      "ok": true,
+      "detail": "خط \"IBM Plex Sans Arabic\", system-ui, Tahoma, sans-serif"
+    },
+    {
+      "name": "design_accent_button",
+      "ok": true,
+      "detail": "زر rgb(139, 69, 19) على خلفية rgb(0, 0, 0)"
+    },
+    {
+      "name": "design_card_radius",
+      "ok": true,
+      "detail": "حواف 16px"
+    },
+    {
+      "name": "design_font_size",
+      "ok": true,
+      "detail": "حجم الخط 16px"
+    },
+    {
+      "name": "rtl_alignment",
+      "ok": true,
+      "detail": "اتجاه rtl"
+    },
+    {
+      "name": "arabic_labels",
+      "ok": true,
+      "detail": "14 ليبل عربي"
+    },
+    {
+      "name": "signup_works",
+      "ok": true,
+      "detail": "دخل بحساب review.3f5b527d@asg.dev"
+    },
+    {
+      "name": "controls_respond",
+      "ok": true,
+      "detail": "ردود الأزرار: 1/1/1"
+    },
+    {
+      "name": "reply_produced",
+      "ok": true,
+      "detail": "رد في القاعدة بطول 173 حرف"
+    },
+    {
+      "name": "chat_from_server",
+      "ok": true,
+      "detail": "الرد من القاعدة: 173 حرف"
+    },
+    {
+      "name": "roundtrip_matches",
+      "ok": true,
+      "detail": "الصفحة بتعرض نفس الرد المحفوظ"
+    },
+    {
+      "name": "a11y_live",
+      "ok": true,
+      "detail": "role=log و aria-live=polite على سجل الرسائل"
+    },
+    {
+      "name": "a11y_labels",
+      "ok": true,
+      "detail": "aria-label على زرار الإرسال والحقل"
+    },
+    {
+      "name": "timestamps",
+      "ok": true,
+      "detail": "وقت تحت كل رسالة"
+    },
+    {
+      "name": "quota_chip",
+      "ok": true,
+      "detail": "شريحة الحصة من حدث start"
+    },
+    {
+      "name": "tabs_logout",
+      "ok": true,
+      "detail": "تابين دخول/تسجيل وزرار خروج"
+    },
+    {
+      "name": "touch_targets",
+      "ok": true,
+      "detail": "كل هدف لمس ٤٤px أو أكتر"
+    },
+    {
+      "name": "scale_clean",
+      "ok": true,
+      "detail": "كل الأحجام وأنصاف الأقطار من السلّم"
+    },
+    {
+      "name": "field_contrast",
+      "ok": false,
+      "detail": "حدود ضعيفة: email:1.00,pass:1.00,chatInput:1.00"
+    },
+    {
+      "name": "no_dialect",
+      "ok": true,
+      "detail": "نصوص الواجهة فصحى بالكامل"
+    },
+    {
+      "name": "jump_button",
+      "ok": true,
+      "detail": "زرار «آخر رسالة» موجود وله aria-label"
+    },
+    {
+      "name": "stop_works",
+      "ok": true,
+      "detail": "زرار الإيقاف وقف البث وكتب «تم إيقاف الرد»"
+    },
+    {
+      "name": "offline_banner",
+      "ok": true,
+      "detail": "شريط «النت واقف» ظهر مع حدث offline"
+    },
+    {
+      "name": "session_expiry",
+      "ok": true,
+      "detail": "401 رجّع لشاشة الدخول برسالة «انتهت الجلسة»"
+    },
+    {
+      "name": "chat_answer_matches",
+      "ok": true,
+      "detail": "حروف عربية 136 وكلمات من السؤال 5 — عزيزي العميل، \n\nنعتذر بشدة عن تأخير طلبكم ليوم واحد بسبب ضغط العمل المفاجئ. تقديرًا لوقتكم، أضفنا إلى حسابكم رصيدًا بقيم"
+    },
+    {
+      "name": "chat_answer_substance",
+      "ok": true,
+      "detail": "رد عام مش إجابة على الطلب"
+    },
+    {
+      "name": "plan_from_server",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "plan_dates_window",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "plan_subject",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "plan_substance",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "no_overflow_desktop",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 1280"
+    },
+    {
+      "name": "no_overflow_phone",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 360"
+    },
+    {
+      "name": "no_overflow_320",
+      "ok": true,
+      "detail": "مفيش خروج عن الشاشة 320"
+    },
+    {
+      "name": "console_clean",
+      "ok": true,
+      "detail": "مفيش أخطاء كونسول"
+    },
+    {
+      "name": "network_clean",
+      "ok": true,
+      "detail": "مفيش طلبات فاشلة"
+    },
+    {
+      "name": "plan_raw_toggle",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "plan_list_rows",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "tg_link_code",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    },
+    {
+      "name": "plan_past_warning",
+      "ok": true,
+      "detail": "لا ينطبق: خدمة محادثة"
+    }
+  ],
+  "shots": [
+    "step-1-open",
+    "step-2-signed-up",
+    "step-3-chat",
+    "step-4-phone"
+  ],
+  "started_at": "2026-12-09T03:26:41.942Z",
+  "page": "agents/chat/index.html",
+  "email": "review.3f5b527d@asg.dev",
+  "run_id": null,
+  "plan_chars": 173,
+  "finished_at": "2026-12-09T03:26:58.308Z"
+}
