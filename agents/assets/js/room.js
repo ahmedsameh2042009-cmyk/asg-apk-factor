@@ -57,9 +57,17 @@ function agentsAt(when){
   return AGENTS.filter(a => ids.has(a.id));
 }
 
+/* المنسّق شخص واحد: أدواره الأربعة تُجمع في مشارك واحد في الغرفة */
+const COORD_TILE = { id:'coordinator', name:'المنسّق', role:'مدير الشركة · يدير الغرفة', glyph:'hub', avatar:false, always:true };
+function roomPresent(){
+  const list = presentAgents(presence);
+  const hasCoord = list.some(a => ['mail','code','schedule','projects'].includes(a.id));
+  const rest = list.filter(a => !['mail','code','schedule','projects'].includes(a.id));
+  return hasCoord ? [COORD_TILE, ...rest] : rest;
+}
 function currentPresent(){
   if (previewAt) return agentsAt(previewAt);
-  return presentAgents(presence);
+  return roomPresent();
 }
 
 function meetingLabel(when){
@@ -100,6 +108,9 @@ function render(){
     roomSub.textContent = 'تعذّر الوصول إلى الخادم';
   } else if (running){
     roomSub.textContent = `${running.title || 'موعد'} · حتى ${running.to || ''}`.trim();
+  } else if (presence && presence.coordinator && presence.coordinator.in_room){
+    const u = new Date(presence.coordinator.until || '');
+    roomSub.textContent = isNaN(u.getTime()) ? 'المنسّق في الغرفة الآن' : `المنسّق في الغرفة · حتى ${timeLabel(clockOf(u))}`;
   } else {
     roomSub.textContent = 'لا يوجد موعد في هذا الوقت';
   }

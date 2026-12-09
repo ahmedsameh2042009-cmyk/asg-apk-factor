@@ -120,6 +120,7 @@
   try { presence = await getPresence(); } catch(e){ presence = null; }
   const inRoom = presence ? presentAgents(presence) : [];
   const ids = inRoom.map(a => a.id);
+  const people = presence ? presencePeople(presence) : [];
 
   AGENTS.forEach(a => {
     const li = el('li');
@@ -157,16 +158,17 @@
     grid.append(li);
   });
 
-  if (inRoom.length){
-    inRoom.forEach(a => {
-      const im = faceNode(a, 34);
-      im.title = a.name;
+  if (people.length){
+    people.forEach(name => {
+      const a = AGENTS.find(x => x.name === name);
+      const im = a ? faceNode(a, 34) : faceNode({glyph:'hub'}, 34);
+      im.title = name;
       faces.append(im);
     });
     nowText.innerHTML = '';
     nowText.append(document.createTextNode('في انتظارك: '));
     const b = document.createElement('b');
-    b.textContent = inRoom.map(a => a.name).join('، ');
+    b.textContent = people.join('، ');
     nowText.append(b);
   } else {
     nowDot.classList.add('is-idle');
@@ -177,9 +179,9 @@
 
   const parts = [];
   if (!presence) parts.push('الحضور غير متاح الآن');
-  else if (inRoom.length === 0) parts.push('لا أحد في الغرفة الآن');
-  else if (inRoom.length === 1) parts.push(`${inRoom[0].name} في الغرفة`);
-  else parts.push(`${inRoom.length} في الغرفة`);
+  else if (people.length === 0) parts.push('لا أحد في الغرفة الآن');
+  else if (people.length === 1) parts.push(`${people[0]} في الغرفة`);
+  else parts.push(`${people.length} في الغرفة`);
   const up = upcomingLine(presence);
   parts.push(up ? `الموعد القادم: ${up}` : 'لا توجد مواعيد قادمة');
   meta.textContent = parts.join('  ·  ');

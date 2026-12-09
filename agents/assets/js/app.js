@@ -100,9 +100,48 @@ async function getMeetings(){
   return Object.assign({}, d, { meetings: list.filter(m => m && ids.indexOf(m.agent) > -1) });
 }
 
+/* الأربعة الأولى شخص واحد: المنسّق، بأربعة أدوار */
+const COORD_ROLE_IDS = ['mail','code','schedule','projects'];
+const isCoordId = id => id === 'coordinator' || id === 'coord' || id === 'المنسّق';
+
+/* من في الغرفة الآن، من مصدر واحد: in_room هو الأصل، وpresent يبقى مدعومًا
+   حتى لا ينكسر شيء قديم، ثم coordinator.in_room كخطّ ثالث. */
+function presenceIds(presence){
+  const p = presence || {};
+  const raw = [];
+  if (Array.isArray(p.in_room)) raw.push(...p.in_room);
+  if (Array.isArray(p.present)) raw.push(...p.present.map(x => x && (x.agent || x.id || x.name)));
+  if (p.coordinator && p.coordinator.in_room) raw.push('coordinator');
+  const ids = new Set();
+  raw.filter(Boolean).forEach(v => {
+    const id = canonAgentId(v);
+    if (isCoordId(id)) COORD_ROLE_IDS.forEach(r => ids.add(r));
+    else ids.add(id);
+  });
+  return ids;
+}
+
 function presentAgents(presence){
-  const ids = new Set(((presence && presence.present) || []).map(p => canonAgentId(p && p.agent)));
+  const ids = presenceIds(presence);
   return AGENTS.filter(a => ids.has(a.id));
+}
+
+/* الأشخاص الحقيقيون في الغرفة: المنسّق شخص واحد مهما تعدّدت أدواره */
+function presencePeople(presence){
+  const p = presence || {};
+  const ids = presenceIds(p);
+  const names = [];
+  if (COORD_ROLE_IDS.some(r => ids.has(r))) names.push('المنسّق');
+  if (ids.has('assistant')) names.push(NAMES.assistant);
+  const known = new Set([...COORD_ROLE_IDS, 'assistant']);
+  const inRoom = Array.isArray(p.in_room) ? p.in_room : [];
+  const inNames = Array.isArray(p.in_room_names) ? p.in_room_names : [];
+  inRoom.forEach((v, i) => {
+    const id = canonAgentId(v);
+    if (known.has(id) || isCoordId(id)) return;
+    names.push(inNames[i] || String(v));
+  });
+  return names;
 }
 
 /* a tile's face: his portrait when we have one, a monogram when we do not */
