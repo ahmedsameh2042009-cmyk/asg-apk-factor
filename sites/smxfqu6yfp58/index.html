@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>متجر الأحلام</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0F1115;color:#E8EAED;}
+header{background:#22C55E;padding:20px;text-align:center;}
+header h1{margin:0;font-size:2.5rem;}
+section.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;height:80vh;background:url('https://images.unsplash.com/photo-1606813909495-0c1c8c7c0c5e?auto=format&fit=crop&w=1400&q=80') center/cover;}
+section.hero h2{font-size:2rem;margin:0;}
+section.hero p{font-size:1.2rem;margin:10px 0;}
+section.hero a{display:inline-block;background:#3B82F6;color:#fff;padding:12px 24px;border-radius:5px;text-decoration:none;transition:background .3s;}
+section.hero a:hover{background:#2563EB;}
+.products{padding:40px 20px;max-width:1200px;margin:auto;}
+.products h3{font-size:2rem;text-align:center;margin-bottom:30px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.card{background:#1A1C20;padding:20px;border-radius:8px;text-align:center;}
+.card img{max-width:100%;border-radius:5px;}
+.card h4{margin:15px 0 10px;font-size:1.3rem;}
+.card p{font-size:1rem;color:#C0C4CC;}
+.card a{display:inline-block;margin-top:10px;background:#F97316;color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none;transition:opacity .3s;}
+.card a:hover{opacity:0.8;}
+footer{background:#1A1C20;padding:20px;text-align:center;font-size:0.9rem;color:#C0C4CC;}
+@media (max-width:600px){header h1{font-size:2rem;}section.hero h2{font-size:1.5rem;}}
+</style>
+</head>
+<body>
+<header>
+<h1>متجر الأحلام</h1>
+</header>
+<section class="hero">
+<h2>أجمل المنتجات بأفضل الأسعار</h2>
+<p>تسوق الآن واكتشف عروضنا الحصرية</p>
+<a href="#products">تسوق الآن</a>
+</section>
+<section id="products" class="products">
+<h3>منتجات مختارة</h3>
+<div class="grid">
+<div class="card">
+<img src="https://images.unsplash.com/photo-1585386959984-a415522b6c5c?auto=format&fit=crop&w=400&q=80" alt="ساعة يد">
+<h4>ساعة يد فاخرة</h4>
+<p>تصميم أنيق ومتين</p>
+<a href="#">أضف إلى السلة</a>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1600180758895-6c5d5c5c6c2b?auto=format&fit=crop&w=400&q=80" alt="نظارة شمسية">
+<h4>نظارة شمسية</h4>
+<p>حماية 100% من الأشعة فوق البنفسجية</p>
+<a href="#">أضف إلى السلة</a>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1581291519195-ef11498d1cf5?auto=format&fit=crop&w=400&q=80" alt="حقيبة ظهر">
+<h4>حقيبة ظهر</h4>
+<p>سعة كبيرة ومريحة</p>
+<a href="#">أضف إلى السلة</a>
+</div>
+</div>
+</section>
+<footer>
+© 2026 متجر الأحلام. كل الحقوق محفوظة.
+</footer>
+</body>
+</html>
