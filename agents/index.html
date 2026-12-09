@@ -153,9 +153,8 @@
 
   if (inRoom.length){
     inRoom.forEach(a => {
-      const im = document.createElement('img');
-      im.src = faceOf(a.id, 256); im.alt = a.name; im.title = a.name;
-      im.width = 34; im.height = 34;
+      const im = faceNode(a, 34);
+      im.title = a.name;
       faces.append(im);
     });
     nowText.innerHTML = '';
