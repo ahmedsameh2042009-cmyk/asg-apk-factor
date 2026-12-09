@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -25,7 +24,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
   body { background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-  /* Top Toolbar */
   .toolbar { height: 56px; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; }
   .logo-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; color: #fff; }
   .logo-badge { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
@@ -41,30 +39,25 @@
   button.btn-danger:hover { filter: brightness(1.1); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Main Workspace Layout */
   .workspace { flex: 1; display: flex; position: relative; overflow: hidden; }
 
-  /* Palette Panel */
   .palette-panel { width: 220px; background: var(--bg-panel); border-left: 1px solid var(--border-color); padding: 16px; display: flex; flex-direction: column; gap: 12px; z-index: 5; }
   .panel-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
   .palette-item { background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; font-size: 13px; }
   .palette-item:hover { border-color: var(--primary); transform: translateY(-1px); background: #1a2332; }
   .type-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-  /* Canvas Area */
   .canvas-container { flex: 1; position: relative; background-color: var(--bg-canvas); background-image: radial-gradient(var(--border-color) 1px, transparent 1px); background-size: 24px 24px; overflow: hidden; cursor: grab; }
   .canvas-container:active { cursor: grabbing; }
   .canvas-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; width: 100%; height: 100%; pointer-events: none; }
   .canvas-world * { pointer-events: auto; }
 
-  /* SVG Overlay for Connections */
   svg.connections-layer { width: 10000px; height: 10000px; position: absolute; top: -5000px; left: -5000px; pointer-events: none; overflow: visible; z-index: 1; }
   path.connection-line { fill: none; stroke: #64748b; stroke-width: 3px; cursor: pointer; pointer-events: stroke; transition: stroke 0.2s; }
   path.connection-line:hover, path.connection-line.selected { stroke: var(--primary); stroke-width: 4px; }
-  path.connection-line.temp { stroke: var(--primary); stroke-dasharray: 6; animation: dash 1s linear infinite; }
+  path.connection-line.temp { stroke: var(--primary); stroke-dasharray: 6; animation: dash 1s linear infinite; pointer-events: none !important; }
   @keyframes dash { to { stroke-dashoffset: -12; } }
 
-  /* Node Styling */
   .node { position: absolute; width: var(--node-width); background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); z-index: 2; transition: border-color 0.2s, box-shadow 0.2s; font-size: 12px; }
   .node.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); }
   .node.status-running { border-color: var(--warning); animation: pulse 1s infinite alternate; }
@@ -80,13 +73,11 @@
 
   .node-body { padding: 10px 12px; color: var(--text-muted); font-size: 11px; line-height: 1.4; }
   
-  /* Ports */
   .port { width: 14px; height: 14px; background: #334155; border: 2px solid var(--text-muted); border-radius: 50%; position: absolute; top: 50%; transform: translateY(-50%); cursor: crosshair; transition: transform 0.15s, background 0.15s; z-index: 3; }
   .port:hover { transform: translateY(-50%) scale(1.3); background: var(--primary); border-color: #fff; }
   .port.input { right: -8px; }
   .port.output { left: -8px; }
   
-  /* Multi-output ports for Condition Node */
   .port-container-output { position: absolute; left: -8px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; pointer-events: none; }
   .port-container-output .port { position: relative; top: 0; transform: none; pointer-events: auto; margin: 4px 0; }
   .port-container-output .port:hover { transform: scale(1.3); }
@@ -94,7 +85,6 @@
   .port-label.true-lbl { color: var(--success); }
   .port-label.false-lbl { color: var(--danger); }
 
-  /* Right Sidebar - Inspector */
   .inspector-panel { width: 320px; background: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; z-index: 5; }
   .inspector-header { padding: 14px 16px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 14px; flex-shrink: 0; background: rgba(0,0,0,0.1); }
   .inspector-content { padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
@@ -102,23 +92,37 @@
 
   .form-group { display: flex; flex-direction: column; gap: 6px; }
   .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-  .form-control { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 10px; border-radius: 6px; font-size: 12px; outline: none; }
+  .form-control { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 10px; border-radius: 6px; font-size: 12px; outline: none; user-select: text; }
   .form-control:focus { border-color: var(--primary); }
   select.form-control { cursor: pointer; }
   
-  /* Execution Logs / JSON Viewer */
-  .json-box { background: #090d16; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px; max-height: 160px; overflow: auto; color: #38bdf8; white-space: pre-wrap; word-break: break-all; }
+  .json-box { background: #090d16; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px; max-height: 160px; overflow: auto; color: #38bdf8; white-space: pre-wrap; word-break: break-all; user-select: text; }
   .status-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; width: fit-content; }
   .status-badge.idle { background: #334155; color: #cbd5e1; }
   .status-badge.running { background: #854d0e; color: #fef08a; }
   .status-badge.done { background: #065f46; color: #a7f3d0; }
   .status-badge.failed { background: #991b1b; color: #fecaca; }
 
-  /* Colors per Node Type */
   .type-trigger { background: #8b5cf6; }
   .type-http { background: #3b82f6; }
   .type-condition { background: #f59e0b; }
   .type-transform { background: #10b981; }
+
+  /* Toast Notification */
+  #toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; pointer-events: none; }
+  .toast { background: #1e293b; border: 1px solid var(--border-color); border-right: 4px solid var(--primary); color: #fff; padding: 10px 16px; border-radius: 6px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); animation: slideIn 0.2s ease-out; opacity: 1; transition: opacity 0.3s; pointer-events: auto; }
+  .toast.success { border-right-color: var(--success); }
+  .toast.danger { border-right-color: var(--danger); }
+  .toast.warning { border-right-color: var(--warning); }
+  @keyframes slideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* Custom Confirm Modal */
+  .modal-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; width: 340px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 14px; }
+  .modal-title { font-weight: 700; font-size: 15px; color: #fff; }
+  .modal-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -222,7 +226,58 @@
 
   </div>
 
+  <div id="toast-container"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">تأكيد الإجراء</div>
+      <div class="modal-desc" id="modal-desc">هل أنت تأكد من تنفيذ هذا الإجراء؟</div>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn">إلغاء</button>
+        <button class="btn-danger" id="modal-confirm-btn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
 <script>
+// Toast Notification Engine
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// Custom Modal Engine
+function showConfirm(title, desc, onConfirm) {
+  const modal = document.getElementById('confirm-modal');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  modal.classList.add('active');
+
+  const handleConfirm = () => {
+    cleanup();
+    onConfirm();
+  };
+  const handleCancel = () => {
+    cleanup();
+  };
+  const cleanup = () => {
+    modal.classList.remove('active');
+    document.getElementById('modal-confirm-btn').removeEventListener('click', handleConfirm);
+    document.getElementById('modal-cancel-btn').removeEventListener('click', handleCancel);
+  };
+
+  document.getElementById('modal-confirm-btn').addEventListener('click', handleConfirm);
+  document.getElementById('modal-cancel-btn').addEventListener('click', handleCancel);
+}
+
 // State Management
 const state = {
   nodes: [],
@@ -246,7 +301,12 @@ const NODE_TYPES = {
     colorClass: 'type-trigger',
     defaultConfig: { 
       eventType: 'user_signup', 
-      payload: '{\n  "userId": 101,\n  "name": "أحمد علي",\n  "role": "admin",\n  "score": 85\n}' 
+      payload: '{
+  "userId": 101,
+  "name": "أحمد علي",
+  "role": "admin",
+  "score": 85
+}' 
     }
   },
   httpRequest: {
@@ -299,10 +359,10 @@ function loadInitialData() {
 
   // Default Demo Layout
   state.nodes = [
-    { id: 'n1', type: 'trigger', x: 800, y: 150, name: 'مُطلق سير العمل', config: { ...NODE_TYPES.trigger.defaultConfig }, status: 'idle' },
-    { id: 'n2', type: 'httpRequest', x: 500, y: 150, name: 'طلب بيانات المستخدم', config: { ...NODE_TYPES.httpRequest.defaultConfig }, status: 'idle' },
-    { id: 'n3', type: 'condition', x: 220, y: 150, name: 'التحقق من النقاط', config: { ...NODE_TYPES.condition.defaultConfig }, status: 'idle' },
-    { id: 'n4', type: 'transform', x: -50, y: 80, name: 'إضافة وسم النجاح', config: { action: 'add_field', key: 'status', value: 'PASSED' }, status: 'idle' }
+    { id: 'n1', type: 'trigger', x: 800, y: 150, name: 'مُطلق سير العمل', config: { ...NODE_TYPES.trigger.defaultConfig }, status: 'idle', lastInput: null, lastOutput: null },
+    { id: 'n2', type: 'httpRequest', x: 500, y: 150, name: 'طلب بيانات المستخدم', config: { ...NODE_TYPES.httpRequest.defaultConfig }, status: 'idle', lastInput: null, lastOutput: null },
+    { id: 'n3', type: 'condition', x: 220, y: 150, name: 'التحقق من النقاط', config: { ...NODE_TYPES.condition.defaultConfig }, status: 'idle', lastInput: null, lastOutput: null },
+    { id: 'n4', type: 'transform', x: -50, y: 80, name: 'إضافة وسم النجاح', config: { action: 'add_field', key: 'status', value: 'PASSED' }, status: 'idle', lastInput: null, lastOutput: null }
   ];
 
   state.edges = [
@@ -656,17 +716,19 @@ function setupEventListeners() {
 
     if (state.connecting) {
       const targetEl = document.elementFromPoint(e.clientX, e.clientY);
-      if (targetEl && targetEl.classList.contains('port') && targetEl.classList.contains('input')) {
-        const toNodeEl = targetEl.closest('.node');
+      const inputPort = targetEl ? targetEl.closest('.port.input') : null;
+      if (inputPort) {
+        const toNodeEl = inputPort.closest('.node');
         if (toNodeEl) {
           const toNodeId = toNodeEl.dataset.id;
-          const toInputId = targetEl.dataset.portId || 'default';
+          const toInputId = inputPort.dataset.portId || 'default';
           
           if (state.connecting.fromNodeId !== toNodeId) {
             const exists = state.edges.some(edge => 
               edge.from === state.connecting.fromNodeId && 
               edge.fromOutput === state.connecting.fromOutputId &&
-              edge.to === toNodeId
+              edge.to === toNodeId &&
+              edge.toInput === toInputId
             );
             if (!exists) {
               state.edges.push({
@@ -676,6 +738,7 @@ function setupEventListeners() {
                 to: toNodeId,
                 toInput: toInputId
               });
+              showToast('تم ربط العقد بنجاح', 'success');
             }
           }
         }
@@ -733,15 +796,16 @@ function setupEventListeners() {
 
   document.getElementById('btn-run').onclick = runWorkflow;
   document.getElementById('btn-save').onclick = saveWorkflow;
-  document.getElementById('btn-load').onclick = () => { loadInitialData(); render(); alert('تم تحميل سير العمل بنجاح!'); };
+  document.getElementById('btn-load').onclick = () => { loadInitialData(); render(); showToast('تم تحميل سير العمل بنجاح', 'success'); };
   document.getElementById('btn-clear').onclick = () => {
-    if (confirm('هل أنت تأكد من مسح جميع العقد؟')) {
+    showConfirm('مسح جميع العقد', 'هل أنت تأكد من مسح جميع العقد والوصلات في سير العمل؟', () => {
       state.nodes = [];
       state.edges = [];
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
       render();
-    }
+      showToast('تم مسح جميع العقد', 'warning');
+    });
   };
   document.getElementById('btn-zoom-in').onclick = () => { state.zoom = Math.min(2, state.zoom * 1.2); render(); };
   document.getElementById('btn-zoom-out').onclick = () => { state.zoom = Math.max(0.3, state.zoom / 1.2); render(); };
@@ -766,6 +830,7 @@ function addNode(type, x, y) {
   state.selectedNodeId = id;
   state.selectedEdgeId = null;
   render();
+  showToast(`تمت إضافة عقدة ${typeInfo.title}`, 'info');
 }
 
 function deleteNode(nodeId) {
@@ -773,6 +838,7 @@ function deleteNode(nodeId) {
   state.edges = state.edges.filter(e => e.from !== nodeId && e.to !== nodeId);
   if (state.selectedNodeId === nodeId) state.selectedNodeId = null;
   render();
+  showToast('تم حذف العقدة', 'info');
 }
 
 function deleteSelectedEdge() {
@@ -780,6 +846,7 @@ function deleteSelectedEdge() {
     state.edges = state.edges.filter(e => e.id !== state.selectedEdgeId);
     state.selectedEdgeId = null;
     render();
+    showToast('تم حذف الوصلة', 'info');
   }
 }
 
@@ -791,12 +858,22 @@ function saveWorkflow() {
     zoom: state.zoom
   };
   localStorage.setItem('n8n_arabic_workflow', JSON.stringify(data));
-  alert('تم حفظ سير العمل بنجاح في LocalStorage!');
+  showToast('تم حفظ سير العمل بنجاح', 'success');
+}
+
+// Helper to extract nested key values (e.g. data.score or score)
+function getNestedValue(obj, key) {
+  if (!obj || !key) return undefined;
+  if (obj[key] !== undefined) return obj[key];
+  if (obj.data && obj.data[key] !== undefined) return obj.data[key];
+  if (obj.body && obj.body[key] !== undefined) return obj.body[key];
+  return undefined;
 }
 
 async function runWorkflow() {
   if (state.isRunning) return;
   state.isRunning = true;
+  showToast('جارٍ تشغيل سير العمل...', 'info');
   
   state.nodes.forEach(n => {
     n.status = 'idle';
@@ -807,7 +884,7 @@ async function runWorkflow() {
 
   const triggers = state.nodes.filter(n => n.type === 'trigger');
   if (triggers.length === 0) {
-    alert('يرجى إضافة عقدة Trigger واحدة على الأقل لبدء التشغيل.');
+    showToast('يرجى إضافة عقدة Trigger واحدة على الأقل لبدء التشغيل.', 'warning');
     state.isRunning = false;
     return;
   }
@@ -840,17 +917,18 @@ async function runWorkflow() {
         }
       } 
       else if (node.type === 'httpRequest') {
+        const inputObj = current.inputData || {};
         outputData = {
           status: 200,
           statusText: 'OK',
           url: node.config.url,
           method: node.config.method,
-          data: current.inputData || { demo: 'response' }
+          data: inputObj
         };
       } 
       else if (node.type === 'condition') {
         const inputObj = current.inputData || {};
-        const fieldValue = inputObj[node.config.field] !== undefined ? inputObj[node.config.field] : null;
+        const fieldValue = getNestedValue(inputObj, node.config.field);
         const targetVal = node.config.value;
         let conditionPassed = false;
 
@@ -899,6 +977,7 @@ async function runWorkflow() {
   }
 
   state.isRunning = false;
+  showToast('اكتمل تشغيل سير العمل بنجاح', 'success');
 }
 
 function escapeHtml(str) {
