@@ -195,6 +195,7 @@ function nodeById(id){return S.nodes.find(n=>n.id===id);}
 function portPos(n,side,port){const w=212;let dy=19;if(side==='out'&&n.type==='switch')dy=(port==='false'?62:16);return {x:n.x+(side==='out'?w:0),y:n.y+dy};}
 function fitView(){
   if(!S.nodes.length)return;
+  S.nodes.forEach((n,i)=>{if(typeof n.x!=='number'||!isFinite(n.x))n.x=80+i*280;if(typeof n.y!=='number'||!isFinite(n.y))n.y=80;});
   const r=canvas.getBoundingClientRect();
   const minX=Math.min(...S.nodes.map(n=>n.x))-40, minY=Math.min(...S.nodes.map(n=>n.y))-40;
   const maxX=Math.max(...S.nodes.map(n=>n.x))+252, maxY=Math.max(...S.nodes.map(n=>n.y))+120;
@@ -596,7 +597,7 @@ $('#load').onclick=async()=>{
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
 function applyGraph(g){
-  S.nodes=(g.nodes||[]).map(n=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});return o;});
+  S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
   S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};render();fitView();
 }
