@@ -20,7 +20,7 @@ function renderRows(meetings){
     const empty = el('div','card');
     empty.style.padding = '22px';
     empty.style.textAlign = 'center';
-    const p = el('p', null, 'لا توجد مواعيد متفق عليها الآن. اتفق مع الموظف من بوتّه على تليجرام، وستجد الموعد هنا وفي الغرفة.');
+    const p = el('p', null, 'لا توجد مواعيد متفق عليها الآن. اتفق مع المنسّق من بوتّه على تليجرام، وستجد الموعد هنا وفي الغرفة.');
     p.style.cssText = 'font-size:13.5px;color:var(--text-3);line-height:1.9';
     empty.append(p);
     meetList.append(empty);
@@ -55,7 +55,7 @@ function renderRows(meetings){
     del.setAttribute('aria-label','إلغاء الموعد');
     del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>';
     del.addEventListener('click', async () => {
-      if (!confirm('هل تلغي هذا الموعد؟ سيخرج الموظف من الغرفة فورًا.')) return;
+      if (!confirm('هل تلغي هذا الموعد؟ سيخرج المنسّق من الغرفة فورًا.')) return;
       del.disabled = true;
       try{
         await apiPost('/api/meeting/cancel', { id: m.id });
