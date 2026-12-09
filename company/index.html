@@ -246,7 +246,7 @@ function viewTeam(){
 }
 function viewTasks(id){
   const e = STATE.employees.find(x=>x.id===id) || {name:id};
-  const tasks = STATE.tasks.filter(t=>t.emp===id);
+  const trio=['kareem','mazen','youssef']; const tasks = STATE.tasks.filter(t=>t.emp===id || (t.emp==='team' && trio.includes(id)));
   const msgs = STATE.messages.filter(m=>m.author===id).slice(-6).reverse();
   $('#app').innerHTML = `<div class="sec" style="margin-top:0"><h2>مهام ${esc(e.name)}</h2><span class="line"></span>
     <button class="btn ghost sm" data-go="#/emp/${id}">افتح غرفته</button></div>
