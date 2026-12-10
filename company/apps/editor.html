@@ -318,7 +318,8 @@ function fitView(){
   world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;
   render();
 }
-function render(){renderNodes();renderEdges();renderProps();const _e=$('#empty');if(_e)_e.style.display=S.nodes.length?'none':'flex';$('#zl').textContent=Math.round(S.zoom*100)+'%';const _d=$('#dirty');if(_d)_d.style.display=S.dirty?'inline':'none';}
+function render(){renderNodes();renderEdges();renderProps();const _e=$('#empty');if(_e)_e.style.display=S.nodes.length?'none':'flex';$('#zl').textContent=Math.round(S.zoom*100)+'%';const _cur=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});
+  const _d=$('#dirty');if(_d)_d.style.display=(S.savedSnap&&_cur===S.savedSnap)?'none':'inline';}
 function renderNodes(){
   nodesEl.innerHTML='';
   for(const n of S.nodes){
@@ -1032,7 +1033,7 @@ $('#save').onclick=async()=>{
   try{
     const r=await fetch(FN+'/api/wf/save',{method:'POST',headers:H(),body:JSON.stringify({name:nm,nodes:S.nodes,edges:S.edges})});
     const j=await r.json();
-    if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;S.dirty=false;render();}
+    if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;S.dirty=false;S.savedSnap=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});render();}
     toast(j.ok?'اتحفظ على السيرفر: '+nm:('مش قادر أحفظ: '+(j.error||r.status)));
   }catch(e){toast('مش قادر أوصل للخادم');}
   finally{btn.disabled=false;}
@@ -1060,7 +1061,9 @@ function applyGraph(g){
   snap();
   S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
-  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};S.dirty=false;render();fitView();
+  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};S.dirty=false;
+  S.savedSnap=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});
+  render();fitView();
 }
 $('#clear').onclick=()=>{if(!S.nodes.length&&!S.edges.length){toast('الكانفس فاضي أصلاً');return;}snap();S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};hideErr();render();toast('اتمسح — ترجع بـ Ctrl+Z أو زرار تراجع');};
 $('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
@@ -1147,7 +1150,9 @@ loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
   const t=addNode('trigger',100,120);const w=addNode('weather',400,120);const tp=addNode('template',700,120);
   w.config.dry=false; tp.config.text='حالة الجو دلوقتي: {{text}}';
   S.edges=[{id:'e1',from:t.id,to:w.id},{id:'e2',from:w.id,to:tp.id}];
-  S.sel=null;S.lastRun={};S.dirty=false;render();setTimeout(fitView,30);
+  S.sel=null;S.lastRun={};S.dirty=false;
+  S.savedSnap=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});
+  render();setTimeout(fitView,30);
 })();
 </script>
 </body>
