@@ -1274,7 +1274,7 @@ async function showLeads(){
   box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
   box.innerHTML='<div style="background:#141a26;border:1px solid #2d3748;border-radius:14px;padding:16px;width:900px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column">'
     +'<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:14px">العملاء اللي وصلوك</b><span id="lcount" style="font-size:12px;color:#9fb0c6"></span><span style="flex:1"></span><button class="btn" id="lm_close" style="padding:4px 10px;font-size:12px">✕</button></div>'
-    +'<div id="lareas" style="font-size:12px;color:#cbd5e0;margin-bottom:8px"></div>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div id="lareas" style="flex:1;font-size:12px;color:#cbd5e0"></div><button class="btn" id="lcsv" style="padding:4px 10px;font-size:12px">تصدير CSV</button></div>'
     +'<input id="lsearch" placeholder="دوّر بالاسم أو التليفون أو المنطقة…" style="width:100%;background:#0d131b;border:1px solid #2b3548;border-radius:9px;color:#e8e2d6;padding:8px 11px;font:inherit;font-size:12.5px;margin-bottom:8px">'
     +'<div id="llist" style="overflow:auto;font-size:12.5px">بجيب القائمة…</div></div>';
   document.body.appendChild(box);
@@ -1288,10 +1288,16 @@ async function showLeads(){
     const shown=f?rows.filter(r=>((r.name||'')+' '+(r.phone||'')+' '+(r.area||'')).toLowerCase().includes(f.toLowerCase())):rows;
     if(!rows.length){ list.innerHTML='<div class="hint" style="color:#fbd38d">لسه مفيش عملاء في السجل. أول تشغيل بيطلع صفوف ويبعتهم هتلاقيهم هنا.</div>'; return; }
     if(!shown.length){ list.innerHTML='<div class="hint">مفيش حاجة مطابقة لـ «'+esc(f)+'».</div>'; return; }
-    list.innerHTML='<style>#llist td{padding:5px 7px;vertical-align:top}#llist a{white-space:nowrap}</style><table style="width:100%;border-collapse:collapse"><tr style="color:#9fb0c6;text-align:right"><td style="padding:4px 6px">#</td><td>الاسم</td><td>التليفون</td><td>النوع</td><td>المنطقة</td><td>المواعيد</td><td>اتبعت</td><td>الخريطة</td></tr>'
-      +shown.map((r,i)=>{ const d=r.sent_at?new Date(r.sent_at).toLocaleDateString('ar-EG'):'—'; const mp=r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):''); return '<tr style="border-top:1px solid #232c3b"><td style="padding:4px 6px">'+(i+1)+'</td><td><b>'+esc(r.name||'—')+'</b></td><td style="direction:ltr;text-align:left">'+esc(r.phone||'')+'</td><td>'+esc(r.kind||'—')+'</td><td>'+esc(r.area||'—')+'</td><td style="font-size:11px;color:#cbd5e0">'+esc(r.hours||'—')+'</td><td style="font-size:11px">'+esc(d)+'</td><td>'+(mp?'<a href="'+esc(mp)+'" target="_blank" style="color:#63b3ed">افتح</a>':'—')+'</td></tr>'; }).join('')+'</table>';
+    list.innerHTML='<style>#llist td{padding:5px 7px;vertical-align:top}#llist a{white-space:nowrap}</style><table style="width:100%;border-collapse:collapse"><tr style="color:#9fb0c6;text-align:right"><td style="padding:4px 6px">#</td><td>الاسم</td><td>التليفون</td><td>النوع</td><td>المنطقة</td><td>المواعيد</td><td>اتبعت</td><td>الخريطة</td><td>تواصل</td></tr>'
+      +shown.map((r,i)=>{ const d=r.sent_at?new Date(r.sent_at).toLocaleDateString('ar-EG'):'—'; const mp=r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):''); return '<tr style="border-top:1px solid #232c3b"><td style="padding:4px 6px">'+(i+1)+'</td><td><b>'+esc(r.name||'—')+'</b></td><td style="direction:ltr;text-align:left">'+esc(r.phone||'')+'</td><td>'+esc(r.kind||'—')+'</td><td>'+esc(r.area||'—')+'</td><td style="font-size:11px;color:#cbd5e0">'+esc(r.hours||'—')+'</td><td style="font-size:11px">'+esc(d)+'</td><td>'+(mp?'<a href="'+esc(mp)+'" target="_blank" style="color:#63b3ed">افتح</a>':'—')+'</td><td style="white-space:nowrap">'+(()=>{ const ph=String(r.phone||'').replace(/[^0-9]/g,''); if(!ph) return '—'; const intl=ph.startsWith('20')?ph:('20'+ph.replace(/^0/,''))); const wa=/^01[0125]/.test(ph)?'<a href="https://wa.me/'+intl+'" target="_blank" style="color:#68d391;margin-inline-end:6px">واتساب</a>':''; return wa+'<a href="tel:+'+intl+'" style="color:#63b3ed">اتصال</a>'; })()+'</td></tr>'; }).join('')+'</table>';
   };
   box.querySelector('#lsearch').oninput=e=>draw(e.target.value);
+  box.querySelector('#lcsv').onclick=()=>{
+    const head=['name','phone','kind','area','address','hours','sent_at','maps'];
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const csv=[head.join(',')].concat(rows.map(r=>head.map(k=>q(k==='maps'?(r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):'')):r[k])).join(','))).join('\r\n');
+    const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff'+csv); a.download='asg-leads.csv'; a.click();
+  };
   try{
     const r=await fetch(FN+'/api/leads/list',{headers:H()});
     const j=await r.json();
