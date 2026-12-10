@@ -109,6 +109,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <h1 id="brand_h1">محرر سير العمل</h1>
   <button class="btn" id="credbtn">بيانات الاعتماد</button>
   <button class="btn primary" id="run">▶ تشغيل</button>
+  <button class="btn" id="rundry" title="يشغّل المسار بالكامل لكن أي نود بتبعت حاجة ما بتبعتش — بيقولك هيبعت إيه بالظبط">جرّب من غير إرسال</button>
   <input id="wfname" placeholder="اسم سير العمل" style="width:150px;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:7px 10px;font:inherit;font-size:12px">
   <button class="btn" id="save">حفظ</button>
   <button class="btn" id="load">فتح</button>
@@ -1481,7 +1482,7 @@ function showWarn(title,msg){
   const bar=$('#errbar'); if(bar) bar.classList.add('warn');
 }
 function hideErr(){ const b=$('#errbar'); if(b){b.style.display='none';b.innerHTML='';b.classList.remove('warn');} }
-async function serverRun(){
+async function serverRun(dryAll){
   hideErr();
   S.lastRun={};S.nodes.forEach(n=>n.status='');
   const trig=S.nodes.find(n=>n.type==='trigger');
@@ -1491,7 +1492,7 @@ async function serverRun(){
   const orphans=S.nodes.filter(n=>!reach.has(n.id));
   S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';else if(!reach.has(n.id))n.status='orphan';});render();
   try{
-    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,id:S.wfId||null})});
+    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,id:S.wfId||null,dry_all:dryAll===true})});
     if(!r.ok){const t=await r.text();S.nodes.forEach(n=>n.status='');render();showErr('الخادم رفض التشغيل (HTTP '+r.status+')',String(t).slice(0,300));console.error(t);return;}
     const j=await r.json();
     if(j.error){S.nodes.forEach(n=>n.status='');render();showErr('التشغيل مرفوض',String(j.error).slice(0,300));return;}
@@ -1513,9 +1514,15 @@ async function serverRun(){
       const dry=(j.results||[]).filter(x=>x.output&&x.output.dry_run);
       if(dry.length){
         const dn=dry.map(x=>'«'+((nodeById(x.id)||{}).name||x.type)+'»').join('، ');
-        showWarn('التشغيل خلص — بس '+dn+' كان في وضع التجربة ومبعتش حاجة',
-          'النود دي متعلمة «تجربة بدون تنفيذ حقيقي»، فمفيش رسالة اتبعتت ولا هتوصل. شيل علامة التجربة من إعدادات النود وبعدها شغّل تاني. النود نفسها فيها علامة «تجربة: مش هيبعت حاجة».');
-        toast('خلص — بس فيه نود في وضع التجربة');
+        if(dryAll===true){
+          showWarn('دي كانت تجربة من غير إرسال — '+dn+' قالت هتبعت إيه بالظبط ومبعتتش حاجة',
+            'كل النود التانية قرأت ونفّذت فعلًا، والنود اللي بتبعت بس هي اللي وقفت. دوس على النود تشوف في لوحتها «هيبعت إيه». لو عايز إرسال حقيقي، دوس «▶ تشغيل».');
+          toast('تجربة خلصت — مفيش حاجة اتبعتت');
+        } else {
+          showWarn('التشغيل خلص — بس '+dn+' كان في وضع التجربة ومبعتش حاجة',
+            'النود دي متعلمة «تجربة بدون تنفيذ حقيقي»، فمفيش رسالة اتبعتت ولا هتوصل. شيل علامة التجربة من إعدادات النود وبعدها شغّل تاني. النود نفسها فيها علامة «تجربة: مش هيبعت حاجة».');
+          toast('خلص — بس فيه نود في وضع التجربة');
+        }
       } else { hideErr(); toast('خلص التشغيل — كل النود اشتغلت فعليًا'); }
     }
     render();
@@ -1557,6 +1564,10 @@ $('#run').onclick=()=>{
   if(KEY){serverRun();return;}
   toast('التشغيل محتاج مفتاح التشغيل');
   $('#pbody').innerHTML='<div style="font-size:12px;line-height:1.8;color:#f6ad55">التشغيل بيحصل على الخادم، فالصفحة محتاجة مفتاح التشغيل عشان تشتغل.<br><span style="color:#9aa7bd">افتح الرابط اللي فيه المفتاح (بعد #k=) وهتلاقي زرار تشغيل شغال. مفيش تشغيل وهمي هنا.</span></div>';
+};
+$('#rundry').onclick=()=>{
+  if(KEY){serverRun(true);return;}
+  toast('التجربة كمان محتاجة مفتاح التشغيل');
 };
 $('#save').onclick=async()=>{
   const nm=($('#wfname').value||'').trim();
