@@ -133,6 +133,11 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="hash"><span class="dot" style="background:#9f7aea"></span>تشفير / Hash</div>
     <div class="pitem" data-type="imgresize"><span class="dot" style="background:#f687b3"></span>تصغير / تحويل صورة</div>
     <div class="pitem" data-type="wiki"><span class="dot" style="background:#cbd5e0"></span>ويكيبيديا</div>
+    <div class="pitem" data-type="prayer"><span class="dot" style="background:#68d391"></span>مواقيت الصلاة</div>
+    <div class="pitem" data-type="air"><span class="dot" style="background:#9ae6b4"></span>جودة الهواء</div>
+    <div class="pitem" data-type="units"><span class="dot" style="background:#e2e8f0"></span>تحويل وحدات</div>
+    <div class="pitem" data-type="unfurl"><span class="dot" style="background:#fbb6ce"></span>معاينة رابط</div>
+    <div class="pitem" data-type="random"><span class="dot" style="background:#a0aec0"></span>قيمة عشوائية / UUID</div>
     <div class="pitem" data-type="iplookup"><span class="dot" style="background:#90cdf4"></span>معلومات IP / مكان</div>
     <div class="pitem" data-type="holidays"><span class="dot" style="background:#faf089"></span>الأعياد الرسمية</div>
     <div class="pitem" data-type="crypto"><span class="dot" style="background:#f6e05e"></span>أسعار الكريبتو</div>
@@ -214,6 +219,11 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  hash:{kind:'Hash',label:'تشفير / Hash',color:'#9f7aea',cfg:{action:'sha256',value:'',dry:true}},
  imgresize:{kind:'Image Resize',label:'تصغير صورة',color:'#f687b3',cfg:{url:'',w:'600',format:'png',dry:true}},
  wiki:{kind:'Wikipedia',label:'ويكيبيديا',color:'#cbd5e0',cfg:{query:'',lang:'ar',dry:true}},
+ prayer:{kind:'Prayer',label:'مواقيت الصلاة',color:'#68d391',cfg:{city:'القاهرة',country:'Egypt',method:'5',dry:true}},
+ air:{kind:'Air',label:'جودة الهواء',color:'#9ae6b4',cfg:{place:'القاهرة',lat:'',lon:'',dry:true}},
+ units:{kind:'Units',label:'تحويل وحدات',color:'#e2e8f0',cfg:{value:'',from:'km',to:'mi',dry:true}},
+ unfurl:{kind:'Unfurl',label:'معاينة رابط',color:'#fbb6ce',cfg:{url:'',dry:true}},
+ random:{kind:'Random',label:'قيمة عشوائية',color:'#a0aec0',cfg:{mode:'uuid',min:'1',max:'100',list:'',len:'12',dry:true}},
  iplookup:{kind:'IP Lookup',label:'معلومات IP',color:'#90cdf4',cfg:{ip:'',dry:true}},
  holidays:{kind:'Holidays',label:'الأعياد الرسمية',color:'#faf089',cfg:{country:'EG',year:'2026',dry:true}},
  crypto:{kind:'Crypto',label:'أسعار الكريبتو',color:'#f6e05e',cfg:{ids:'bitcoin',vs:'usd',dry:true}},
@@ -365,6 +375,11 @@ function summary(n){
   if(n.type==='hash')return c.action||'sha256';
   if(n.type==='imgresize')return 'صورة · ' + (c.w||'600') + 'px ' + (c.format||'png');
   if(n.type==='wiki')return 'ويكيبيديا · ' + (c.query||'?');
+  if(n.type==='prayer')return 'مواقيت · ' + (c.city||'القاهرة');
+  if(n.type==='air')return 'هوا · ' + (c.place||'?');
+  if(n.type==='units')return (c.value||'?') + ' ' + (c.from||'') + ' → ' + (c.to||'');
+  if(n.type==='unfurl')return 'رابط · ' + String(c.url||'').replace(/^https?:\/\//,'').slice(0,22);
+  if(n.type==='random')return 'عشوائي · ' + (c.mode||'uuid');
   if(n.type==='iplookup')return 'IP · ' + (c.ip||'السيرفر');
   if(n.type==='holidays')return 'أعياد ' + (c.country||'EG') + ' ' + (c.year||'');
   if(n.type==='crypto')return (c.ids||'bitcoin') + ' → ' + String(c.vs||'usd').toUpperCase();
@@ -558,6 +573,36 @@ function familyFields(n){
     return inp('query','كلمة البحث',c.query)+inp('lang','لغة ويكيبيديا (ar / en ...)',c.lang||'ar')
       +'<div class="hint">بيدوّر في ويكيبيديا ويرجّع أول نتيجة: العنوان والملخص والرابط والصورة لو موجودة. من غير أي مفتاح.</div>'
       +dryBox(c);
+  }
+  if(n.type==='prayer'){
+    return inp('city','المدينة',c.city||'القاهرة')+inp('country','الدولة (بالإنجليزي)',c.country||'Egypt')
+      +selF('method','طريقة الحساب',['5','4','3','2','1'],c.method||'5')
+      +'<div class="hint">5 = الهيئة المصرية العامة للمساحة (الافتراضي لمصر). بيرجّع الفجر والشروق والظهر والعصر والمغرب والعشاء والتاريخ الهجري، من aladhan.com من غير مفتاح.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='air'){
+    return inp('place','المدينة',c.place||'القاهرة')+inp('lat','أو خط العرض (اختياري)',c.lat)+inp('lon','أو خط الطول (اختياري)',c.lon)
+      +'<div class="hint">بيرجّع مؤشر جودة الهواء وPM2.5 وPM10 ومستوى بالعربي، من open-meteo من غير مفتاح.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='units'){
+    return inp('value','القيمة',c.value)+inp('from','من وحدة (km, mi, kg, lb, c, f, mb, h ...)',c.from||'km')
+      +inp('to','لوحدة',c.to||'mi')
+      +'<div class="hint">طول: m km cm mm mi ft in yd · وزن: kg g mg ton lb oz · بيانات: b kb mb gb tb · وقت: s min h day week · حرارة: c f k. لو الوحدتين مش من نفس النوع، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='unfurl'){
+    return inp('url','الرابط',c.url)
+      +'<div class="hint">بيقرا الصفحة ويرجّع العنوان والوصف والصورة والموقع (Open Graph). لو الصفحة محتاجة تسجيل دخول أو مفيهاش عنوان، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='random'){
+    const m=c.mode||'uuid';
+    let f=selF('mode','النوع',['uuid','int','pick','string'],m);
+    if(m==='int')f+=inp('min','أقل رقم',c.min||'1')+inp('max','أقصى رقم',c.max||'100');
+    if(m==='pick')f+=area('list','الاختيارات — سطر لكل واحد',c.list);
+    if(m==='string')f+=inp('len','طول النص (4-64)',c.len||'12');
+    return f+'<div class="hint">القيمة بترجع في value وtext. uuid مفيد كمعرّف، وint/pick مفيدين للتجارب.</div>'+dryBox(c);
   }
   if(n.type==='iplookup'){
     return inp('ip','عنوان IP (سيبه فاضي = IP السيرفر)',c.ip)
