@@ -1077,9 +1077,12 @@ const genOut=(msg,tone)=>{const o=$('#gen_out');if(!o)return;if(!msg){o.style.di
 $('#gen').onclick=async()=>{
   const d=$('#desc').value.trim();
   if(!d){genOut('اكتب وصف الأول — جملة واحدة كفاية، زي «لما يوصل عميل جديد، لو الرصيد أكبر من ١٠٠٠ ضيفه لقائمة VIP».','bad');$('#desc').focus();return;}
-  const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…'; genOut('بقرأ الوصف وبركّب النود… لو أخد وقت، استنى شوية — البناء بيحصل على السيرفر.',null);
+  const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…';
+  const t0=Date.now(); const tick=()=>genOut('بقرأ الوصف وبركّب النود… '+Math.round((Date.now()-t0)/1000)+' ثانية. لو عدّت ١٠٠ ثانية البناء بيوقف ويقولك السبب — مش هيفضل واقف من غير كلام.',null);
+  tick(); const tk=setInterval(tick,1000);
+  const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),100000);
   try{
-    const r=await fetch(FN+'/api/wf/gen',{method:'POST',headers:H(),body:JSON.stringify({desc:d})});
+    const r=await fetch(FN+'/api/wf/gen',{method:'POST',headers:H(),body:JSON.stringify({desc:d}),signal:ac.signal});
     const j=await r.json();
     if(!j.ok){genOut('البناء وقف عند الموديل: '+(j.error||('HTTP '+r.status))+'. اللي تعمله: بسّط الوصف (٣–٦ خطوات بالترتيب)، أو ابنيه بإيدك من «إضافة نود» على اليمين — كل نود لوحدها شغالة.','bad');toast('مش قادر أبني');return;}
     const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){genOut('الوصف مرجّعش أي نود. جرّب توصف خطوات صريحة: «هات الطقس، حوّله لنص، ابعته على تليجرام».','bad');return;}
@@ -1090,8 +1093,12 @@ $('#gen').onclick=async()=>{
     S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
     S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.lastRun={};render();fitView();
     genOut('اتبنى: '+S.nodes.length+' نود'+(g.title?(' — '+g.title):'')+(unknown?(' · فيه '+unknown+' نود جاية بنوع مش موجود وسمّيتها «نود مش معروفة» — شيلها أو بدّلها من اليمين'):'')+'. راجع الإعدادات في كل نود بعدين شغّل.',unknown?'bad':null);
-  }catch(e){genOut('مش قادر أوصل للخادم — البناء ما اتنفذش. اللي تعمله: اتأكد إن النت شغال وجرّب تاني، أو ابنيه بإيدك من «إضافة نود».','bad');console.error(e);}
-  finally{btn.disabled=false;btn.textContent='ابنِ بالوصف';}
+  }catch(e){
+    if(e&&e.name==='AbortError')genOut('الموديل ما ردّش في ١٠٠ ثانية، فالبنا وقف. اللي تعمله: جرّب تاني بعد شوية، أو ابنيه بإيدك من «إضافة نود» — كل نود لوحدها شغالة ومش محتاجة موديل.','bad');
+    else genOut('مش قادر أوصل للخادم — البناء ما اتنفذش. اللي تعمله: اتأكد إن النت شغال وجرّب تاني، أو ابنيه بإيدك من «إضافة نود».','bad');
+    console.error(e);
+  }
+  finally{clearInterval(tk);clearTimeout(to);btn.disabled=false;btn.textContent='ابنِ بالوصف';}
 };
 $('#run').onclick=()=>{
   if(KEY){serverRun();return;}
