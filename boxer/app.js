@@ -38,7 +38,7 @@
       if (floatWa) floatWa.classList.toggle('is-in', y > window.innerHeight * 0.55);
 
       if (heroImg && !reduce && y < window.innerHeight * 1.3) {
-        heroImg.style.transform = 'translate3d(0,' + (y * 0.16).toFixed(1) + 'px,0)';
+        heroImg.style.transform = 'translate3d(0,' + Math.min(46, y * 0.09).toFixed(1) + 'px,0)';
       }
       ticking = false;
     });
@@ -96,10 +96,9 @@
       tap: true
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
     BRANCHES.forEach(function (b, i) {
