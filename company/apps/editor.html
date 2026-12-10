@@ -274,7 +274,8 @@ async function runFrom(id){
   const n=nodeById(id); if(!n)return;
   const trig=S.nodes.find(x=>x.type==='trigger');
   let seed={};
-  try{ seed=JSON.parse(String(trig&&trig.config&&trig.config.payload||'{}')); }catch(e){ seed={}; }
+  const rawSeed=String(trig&&trig.config&&trig.config.payload||'').trim();
+  if(rawSeed){ try{ seed=JSON.parse(rawSeed); }catch(e){ showErr('التشغيل ما بدأش: بيانات البداية مش JSON سليم','نص نود «بداية» فيه غلط في الـ JSON. صلّحه أو سيب الخانة فاضية لو مش محتاج بيانات، وبعدها شغّل تاني.'); S.nodes.forEach(x=>x.status=''); render(); return; } }
   S.lastRun={}; S.nodes.forEach(x=>x.status=''); n.status='running'; render();
   try{
     const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,from:id,seed,id:S.wfId||null})});
