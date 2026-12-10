@@ -90,6 +90,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="load">فتح</button>
   <button class="btn" id="clear">مسح الكل</button>
   <button class="btn" id="hist">سجل التشغيل</button>
+  <button class="btn" id="keys" title="الاختصارات">؟</button>
+  <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
   <button class="btn" id="undo">↶ تراجع</button>
   <span style="flex:1"></span>
   
@@ -259,7 +261,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 let UNDO=[]; let CLIP=null;
-function snap(){ UNDO.push(JSON.stringify({nodes:S.nodes,edges:S.edges})); if(UNDO.length>25)UNDO.shift(); }
+function snap(){ S.dirty=true; UNDO.push(JSON.stringify({nodes:S.nodes,edges:S.edges})); if(UNDO.length>25)UNDO.shift(); }
 function undo(){ if(!UNDO.length){toast('مفيش حاجة أتراجع عنها');return;} const g=JSON.parse(UNDO.pop()); S.nodes=g.nodes; S.edges=g.edges; S.sel=null; S.selEdge=null; render(); toast('رجعت خطوة لورا'); }
 function copySel(){ const n=nodeById(S.sel); if(!n){toast('اختار نود الأول');return;} CLIP=JSON.parse(JSON.stringify(n)); toast('اتنقلت: '+(n.name||n.type)); }
 function pasteClip(){ if(!CLIP){toast('مفيش نود منقولة — اضغط Ctrl+C على نود');return;} snap(); const nn=JSON.parse(JSON.stringify(CLIP)); nn.id=uid('n'); nn.x=(nn.x||0)+40; nn.y=(nn.y||0)+40; nn.status=''; S.nodes.push(nn); S.sel=nn.id; S.selEdge=null; render(); toast('اتلزقت نود جديدة'); }
@@ -316,7 +318,7 @@ function fitView(){
   world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;
   render();
 }
-function render(){renderNodes();renderEdges();renderProps();const _e=$('#empty');if(_e)_e.style.display=S.nodes.length?'none':'flex';$('#zl').textContent=Math.round(S.zoom*100)+'%';}
+function render(){renderNodes();renderEdges();renderProps();const _e=$('#empty');if(_e)_e.style.display=S.nodes.length?'none':'flex';$('#zl').textContent=Math.round(S.zoom*100)+'%';const _d=$('#dirty');if(_d)_d.style.display=S.dirty?'inline':'none';}
 function renderNodes(){
   nodesEl.innerHTML='';
   for(const n of S.nodes){
@@ -1030,7 +1032,7 @@ $('#save').onclick=async()=>{
   try{
     const r=await fetch(FN+'/api/wf/save',{method:'POST',headers:H(),body:JSON.stringify({name:nm,nodes:S.nodes,edges:S.edges})});
     const j=await r.json();
-    if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;render();}
+    if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;S.dirty=false;render();}
     toast(j.ok?'اتحفظ على السيرفر: '+nm:('مش قادر أحفظ: '+(j.error||r.status)));
   }catch(e){toast('مش قادر أوصل للخادم');}
   finally{btn.disabled=false;}
@@ -1058,7 +1060,7 @@ function applyGraph(g){
   snap();
   S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
-  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};render();fitView();
+  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};S.dirty=false;render();fitView();
 }
 $('#clear').onclick=()=>{if(!S.nodes.length&&!S.edges.length){toast('الكانفس فاضي أصلاً');return;}snap();S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};hideErr();render();toast('اتمسح — ترجع بـ Ctrl+Z أو زرار تراجع');};
 $('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
@@ -1123,6 +1125,19 @@ if(_palq)_palq.oninput=()=>{
 };
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
+function showKeys(){
+  const old=document.querySelector('#keysmodal'); if(old)old.remove();
+  const rows=[['Ctrl + Z','تراجع عن آخر خطوة'],['Ctrl + C','نسخ النود المختارة'],['Ctrl + V','لزق نود منسوخة'],['Ctrl + D','تكرار النود المختارة'],['Delete','حذف النود أو الوصلة المختارة'],['دبل كليك على الكانفس','إضافة نود بداية'],['سحب من النقطة اليمين للنقطة الشمال','توصيل نودين'],['عجلة الماوس','تكبير وتصغير'],['سحب الكانفس','تحريك الشاشة']];
+  const box=document.createElement('div'); box.id='keysmodal';
+  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.72);display:flex;align-items:center;justify-content:center;z-index:60';
+  box.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;width:460px;max-width:94vw;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>الاختصارات</b><button class="btn" id="keysclose">إغلاق</button></div>'
+    + rows.map(([k,v])=>'<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #232c3d;font-size:12px"><span style="min-width:150px;direction:ltr;text-align:start;color:#9fb0c6">'+k+'</span><span>'+v+'</span></div>').join('')
+    + '<div class="hint" style="margin-top:10px">الكانفس مش بيحفظ لوحده. دوس «حفظ» عشان سير العمل يتحفظ على السيرفر.</div></div>';
+  document.body.appendChild(box);
+  box.onclick=e=>{if(e.target===box)box.remove();};
+  document.querySelector('#keysclose').onclick=()=>box.remove();
+}
+const _keysBtn=$('#keys'); if(_keysBtn)_keysBtn.onclick=showKeys;
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 bindCredModal();
