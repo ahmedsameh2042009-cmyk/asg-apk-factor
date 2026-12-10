@@ -951,11 +951,21 @@ function renderCredList(){
   const box=$('#credList'); if(!box)return;
   if(!CREDS.length){ box.innerHTML='<div class="hint" style="margin:0">لسه مفيش بيانات اعتماد محفوظة.</div>'; return; }
   box.innerHTML=CREDS.map(c=>`<div class="credrow"><span style="flex:1">${esc(c.name)}</span><span class="svc">${esc(c.service)}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
-  box.querySelectorAll('[data-delcred]').forEach(x=>x.onclick=async()=>{
+  bindCredDeletes(box);
+}
+function bindCredDeletes(scope){
+  if(!scope)return;
+  scope.querySelectorAll('[data-delcred]').forEach(x=>x.onclick=async()=>{
     const name=x.dataset.delcred;
-    const r=await fetch(FN+'/api/cred/delete',{method:'POST',headers:H(),body:JSON.stringify({name})});
-    const j=await r.json();
-    if(j.ok){toast('اتحذف: '+name);await loadCreds();renderCredList();render();}
+    if(x.dataset.armed!=='1'){x.dataset.armed='1';x.textContent='متأكد؟';setTimeout(()=>{if(x.isConnected){x.dataset.armed='';x.textContent='حذف';}},4000);return;}
+    x.disabled=true;
+    try{
+      const r=await fetch(FN+'/api/cred/delete',{method:'POST',headers:H(),body:JSON.stringify({name})});
+      const j=await r.json().catch(()=>({}));
+      if(j.ok){toast('اتحذف: '+name);await loadCreds();renderCredList();render();genOut('اتحذف «'+name+'». أي نود كانت بتشاور عليه هتوقف وتقول إنها مش لاقياه — ضيف غيره أو غيّر النود.','ok');}
+      else genOut('الحذف ما حصلش: '+(j.error||'الخادم رفض').toString().slice(0,200),'bad');
+    }catch(e){genOut('مش قادر أوصل للخادم فالحذف ما حصلش.','bad');}
+    finally{x.disabled=false;}
   });
 }
 function openCreds(){ $('#modal').classList.add('on'); $('#cm_result').innerHTML=''; renderCredList(); $('#cm_name').focus(); }
@@ -987,6 +997,7 @@ function bindCredModal(){
 }
 function bindCredPanel(){
   const o=$('#cr_open'); if(o)o.onclick=openCreds;
+  bindCredDeletes($('#pbody'));
 }
 function runLog(){
   const ids=Object.keys(S.lastRun);
