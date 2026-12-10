@@ -176,7 +176,7 @@ async function publishSite(slug, btn){
   catch(err){ say('الرفع ما كمّلش: '+err.message+' — اضغط «انشر» تاني.'); if(btn){ btn.disabled=false; btn.textContent='انشر'; } return; }
   if(btn){ btn.disabled = false; btn.textContent = 'انشر'; }
   if(!r.ok){ say('الرفع فشل: '+(r.error||'السبب مش معروف')+' — مفيش حاجة اتنشرت.'); return; }
-  say('اترفع على GitHub ✓ — بيتنشر على Pages دلوقتي (٦–٧ دقايق). هتأكد لوحدي وأقولك.');
+  say('اترفع على GitHub ✓ — بيتنشر على Pages دلوقتي (من دقيقة لعشر). هتأكد لوحدي وأقولك.');
   verifySite(slug, say, Date.now());
 }
 async function verifySite(slug, say, started){
@@ -409,7 +409,7 @@ function viewBuild(){
         if(t.status==='done'){
           const slug = String(t.result||'').split('/').pop().replace(/\.html$/,'');
           $('#steps').insertAdjacentHTML('beforeend', `<div class="step ok">الكود اترفع على GitHub: <a href="${esc(t.result)}" target="_blank">${esc(t.result)}</a></div>
-          <div class="step" id="buildup">GitHub Pages بياخد ٦–٧ دقايق لحد ما اللينك يفتح للناس — مش جاهز دلوقتي. <button class="btn ghost sm" id="buildup_btn" data-pub="${esc(slug)}">اتأكد إن اللينك فتح</button></div>
+          <div class="step" id="buildup">GitHub Pages بياخد من دقيقة لعشر دقايق (حسب GitHub) لحد ما اللينك يفتح للناس — مش جاهز دلوقتي. <button class="btn ghost sm" id="buildup_btn" data-pub="${esc(slug)}">اتأكد إن اللينك فتح</button></div>
           <div class="step">راح قسم المراجعة عشان توافق أو ترفض.</div>`);
           $('#go').disabled=false;
         } else {
