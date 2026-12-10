@@ -240,6 +240,37 @@ function empCard(e){
       <button class="btn ghost sm" data-go="#/tasks/${e.id}">صفحة المهام</button>
     </div></div>`;
 }
+async function loadWfCards(){
+  const box=document.getElementById('wflist'); if(!box) return;
+  let r;
+  try { r = await api('/api/wf/list'); }
+  catch(e){ box.innerHTML='<div class="tiny muted" style="padding:8px 14px">قائمة سير العمل ما رجعتش: '+esc(e.message)+' — اضغط تحديث.</div>'; return; }
+  if(!r.ok){ box.innerHTML='<div class="tiny muted" style="padding:8px 14px">ما قدرتش أجيب القائمة: '+esc(r.error||'السبب مش معروف')+'</div>'; return; }
+  if(!(r.items||[]).length){ box.innerHTML='<div class="tiny muted" style="padding:8px 14px">لسه مفيش سير عمل. اضغط «ابنِ بالوصف» جوه المحرر واكتب اللي عايزه بجملة عربي.</div>'; return; }
+  const sched=(w)=>{
+    if(!w.cron_on) return 'مش مجدول — بيشتغل لما تدوس تشغيل';
+    const m=String(w.cron||'').match(/^(\d+)\s+(\d+)\s+\*\s+\*\s+\*$/);
+    const tz=w.tz||'Africa/Cairo';
+    const nx=w.next_run_at?new Date(w.next_run_at).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:tz}):'—';
+    if(m){ const hh=String(m[2]).padStart(2,'0'), mm=String(m[1]).padStart(2,'0'); return 'كل يوم '+hh+':'+mm+' · الجاي '+nx; }
+    return 'الجدول: '+String(w.cron||'—')+' · الجاي '+nx;
+  };
+  const lastRun=(w)=>{
+    const lr=w.last_run||null;
+    if(!lr) return '<span class="muted">لسه ما اشتغلش</span>';
+    if(lr.ok) return '<span style="color:#68d391">آخر تشغيل نجح</span>';
+    return '<span style="color:#fc8181">آخر تشغيل وقف</span>'+(lr.error?' — '+esc(String(lr.error).slice(0,90)):'');
+  };
+  box.innerHTML=(r.items||[]).map(w=>{
+    const retry=Number(w.retry_n||0);
+    return '<div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap">'
+      +'<span style="flex:1;min-width:200px"><b>'+esc(w.name||'')+'</b>'
+      +'<div class="tiny muted" style="margin-top:2px">'+esc(sched(w))+'</div>'
+      +'<div class="tiny" style="margin-top:2px">'+lastRun(w)+(retry>0?' <span style="color:#f6ad55">· فيه إعادة معادّة تلقائيًا ('+retry+' من 2)</span>':'')+'</div></span>'
+      +'<a class="btn ghost sm" href="apps/editor.html#k='+encodeURIComponent(KEY)+'&wf='+encodeURIComponent(w.id)+'">افتح</a>'
+      +'</div>';
+  }).join('');
+}
 function viewOverview(){
   const m = STATE.employees.find(e=>e.id==='instinct');
   const ARCH = STATE.archive||{tasks:[],messages:[]};
@@ -259,6 +290,8 @@ function viewOverview(){
       <button class="btn" data-go="#/room">افتح الغرفة المجمّعة ←</button>
       ${pending?`<button class="btn teal" data-go="#/review">${pending} شغل مستني مراجعتك</button>`:''}
     </div></div>
+  <div class="sec"><h2>سير العمل</h2><span class="line"></span><span class="sub">الأتمتات اللي بتبنيها — حالتها وجدولها</span></div>
+  <div class="card flat" style="margin-bottom:14px"><div id="wflist" style="padding:8px 14px" class="tiny muted">بجيب سير العمل…</div></div>
   <div class="grid">${STATE.employees.filter(e=>e.id!=='instinct').map(empCard).join('')}</div>
   ${STATE.sites.length?(()=>{
   const byPrompt={};
@@ -465,14 +498,14 @@ function route(){
   if(!KEY) return renderLogin();
   const h = location.hash || '#/overview';
   const [_, view, arg] = h.split('/');
-  if(view==='overview'){ navOn('#/overview'); viewOverview(); }
+  if(view==='overview'){ navOn('#/overview'); viewOverview(); loadWfCards(); }
   else if(view==='room'){ navOn('#/room'); viewRoom('combined'); }
   else if(view==='team'){ navOn('#/team'); viewTeam(); }
   else if(view==='emp'){ navOn('#/team'); viewRoom(arg); }
   else if(view==='tasks'){ navOn('#/team'); viewTasks(arg); }
   else if(view==='review'){ navOn('#/review'); viewReview(); }
   else if(view==='build'){ navOn('#/build'); viewBuild(); }
-  else { navOn('#/overview'); viewOverview(); }
+  else { navOn('#/overview'); viewOverview(); loadWfCards(); }
 }
 window.addEventListener('hashchange', route);
 (async function init(){
