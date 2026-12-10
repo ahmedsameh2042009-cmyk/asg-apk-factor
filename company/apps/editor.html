@@ -1199,7 +1199,7 @@ function applyGraph(g){
   snap();
   S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
-  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};S.dirty=false;
+  S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};S.dirty=false;hideErr();
   S.savedSnap=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});
   render();fitView();
 }
