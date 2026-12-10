@@ -1010,7 +1010,9 @@ function runLog(){
       <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.name}</span>
       <span style="color:${col};font-size:11px">${st}</span></div>`;
   }).join('');
-  const head=ids.length?`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">آخر تشغيل: ${ids.length} نود اشتغلت</div>`:`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">لسه مفيش تشغيل. اضغط تشغيل، وبعدين دوس على أي نود تشوف الداتا اللي دخلت وخرجت منها.</div>`;
+  const nDone=S.nodes.filter(n=>n.status==='done').length, nFail=S.nodes.filter(n=>n.status==='failed').length, nSkip=S.nodes.filter(n=>n.status==='skipped').length, nNot=S.nodes.filter(n=>n.status==='notrun'||n.status==='orphan').length;
+  const sum=[nDone?nDone+' نجحت':'',nFail?nFail+' فشلت':'',nSkip?nSkip+' اتخطت':'',nNot?nNot+' ماوصلتش':'',(!nDone&&!nFail&&!nSkip&&!nNot)?ids.length+' نود اشتغلت':''].filter(Boolean).join(' · ');
+  const head=ids.length?`<div style="font-size:11px;color:${nFail?'#feb2b2':'#9aa7bd'};margin-bottom:8px">آخر تشغيل: ${sum}${nFail?' — دوس على النود الحمرا تشوف سبب الفشل بكلام الخدمة.':''}</div>`:`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">لسه مفيش تشغيل. اضغط تشغيل، وبعدين دوس على أي نود تشوف الداتا اللي دخلت وخرجت منها.</div>`;
   return head+`<div style="font-size:11px;color:#7b8aa3;margin:10px 0 4px">النود في الجراف (${S.nodes.length})</div>`+rows+credPanel();
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -1174,6 +1176,7 @@ $('#load').onclick=async()=>{
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#modal')&&$('#modal').classList.contains('on')){e.preventDefault();$('#modal').classList.remove('on');return;}
   if(e.key==='Escape'&&$('#wf_close')){e.preventDefault();S.sel=null;S.selEdge=null;render();}
 });
 function applyGraph(g){
