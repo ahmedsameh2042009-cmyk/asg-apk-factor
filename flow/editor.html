@@ -1058,7 +1058,9 @@ function renderProps(){
     };
     const mset=$('#m_set');if(mset)mset.onclick=()=>mailCall(true);
     const moff=$('#m_off');if(moff)moff.onclick=()=>mailCall(false);
-    const mcsel=$('#f_mcred');if(mcsel)mcsel.onchange=()=>{const nd=nodeById(S.sel);if(nd){nd.config=nd.config||{};nd.config.cred=mcsel.value;nd.config.source='email';render();}};
+    const mcsel=$('#f_mcred');if(mcsel)mcsel.onchange=()=>{const nd=nodeById(S.sel);if(nd){nd.config=nd.config||{};nd.config.cred=mcsel.value;nd.config.source='email';const cc=CREDS.find(x=>x.name===mcsel.value);if(cc&&cc.addr&&(!nd.config.user||/^(name|user|you|example|test)@/i.test(String(nd.config.user))))nd.config.user=cc.addr;render();}};
+    const acsel=$('#pbody select[data-k="cred"]');
+    if(acsel)acsel.addEventListener('change',()=>{const nd=nodeById(S.sel);if(!nd)return;const cc=CREDS.find(x=>x.name===acsel.value);if(cc&&cc.addr&&(!nd.config.user||/^(name|user|you|example|test)@/i.test(String(nd.config.user)))){nd.config.user=cc.addr;render();}});
     const tgsel=$('#f_tgcred');if(tgsel)tgsel.onchange=()=>{const nd=nodeById(S.sel);if(nd){nd.config=nd.config||{};nd.config.cred=tgsel.value;render();}};
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
     bind('f_payload','payload');bind('f_muser','user');bind('f_mhost','host');bind('f_mfolder','folder');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');
@@ -1185,6 +1187,11 @@ function credProblem(n){
   const c=CREDS.find(x=>x.name===name);
   if(!c) return {short:'الاعتماد «'+name+'» مش موجود',text:'الاعتماد «'+name+'» مش موجود في المخزن',where:'الاعتماد اتمسح أو اتغير اسمه. اختار اعتماد تاني من النود أو ضيفه من جديد.'};
   if(!need.svc.includes(String(c.service||''))) return {short:'الاعتماد المختار مش '+need.label,text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف '+need.label+' من زر «بيانات الاعتماد».'};
+  if(n.type==='email_send'||n.type==='email_read'){
+    const u=String((n.config&&n.config.user)||'').trim();
+    const addr=String(c.addr||'').trim();
+    if((!u||/^(name|user|you|example|test)@/i.test(u)) && !addr) return {short:'عنوان المرسل مش متظبط',text:'النود دي محتاجة عنوان المرسل، والاعتماد «'+name+'» مفيهوش عنوان متسجل.',where:'افتح «بيانات الاعتماد» واكتب عنوان الإرسال جنب الاعتماد مرة واحدة — بعدها كل نود بريد هتاخده لوحدها.'};
+  }
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
