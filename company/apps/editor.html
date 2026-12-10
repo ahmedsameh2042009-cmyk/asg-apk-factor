@@ -68,6 +68,10 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .okline{background:#1c3b34;border:1px solid #2b8f83;color:#c6f6d5;border-radius:8px;padding:9px 11px;font-size:12px;margin-top:12px;line-height:1.7}
 #toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#1f6f66;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
+#empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+#empty .card{background:#151c28;border:1px dashed #33405a;border-radius:14px;padding:22px 26px;max-width:430px;text-align:center;font-size:12.5px;line-height:2;color:#c7d2e0}
+#empty .card b{color:#e8eef7;font-size:14px}
+#palq{width:100%;box-sizing:border-box;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:7px 9px;font:inherit;font-size:12px;margin:0 0 8px}
 .hint{font-size:10.5px;line-height:1.7;color:#7b8aa3;margin-top:10px;padding:0 4px;white-space:normal;overflow-wrap:anywhere;direction:rtl}
 </style>
 </head>
@@ -94,6 +98,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 <div id="wrap">
   <div id="palette">
     <h2>إضافة نود</h2>
+    <input id="palq" placeholder="دوّر على نود…">
+    <div id="palempty" class="hint" style="display:none">مفيش نود بالاسم ده. جرّب كلمة تانية زي «إيميل» أو «ترجمة».</div>
     <div class="pitem" data-type="trigger"><span class="dot" style="background:#48bb78"></span>Trigger</div>
     <div class="pitem" data-type="http"><span class="dot" style="background:#4299e1"></span>HTTP Request</div>
     <div class="pitem" data-type="condition"><span class="dot" style="background:#f6ad55"></span>Condition</div>
@@ -156,6 +162,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="hint">اسحب النود من عنوانها<br>وصّل من نقطة الخروج للمدخل<br>دبل كليك على الكانفس = Trigger<br>Delete يحذف المختار</div>
   </div>
   <div id="canvas">
+    <div id="empty"><div class="card"><b>الكانفس فاضي</b><br>١) اضغط دبل كليك هنا تجيب المشغّل<br>٢) ضيف اللي بعده من القائمة على اليمين<br>٣) وصّل من نقطة الخروج لنقطة الدخول<br>٤) دوس تشغيل وشوف بيانات كل نود</div></div>
     <div id="world"><svg id="edges"></svg><div id="nodes"></div></div>
   </div>
   <div id="props"><h2>الخصائص وسجل التشغيل</h2><div id="pbody"></div></div>
@@ -303,7 +310,7 @@ function fitView(){
   world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;
   render();
 }
-function render(){renderNodes();renderEdges();renderProps();$('#zl').textContent=Math.round(S.zoom*100)+'%';}
+function render(){renderNodes();renderEdges();renderProps();const _e=$('#empty');if(_e)_e.style.display=S.nodes.length?'none':'flex';$('#zl').textContent=Math.round(S.zoom*100)+'%';}
 function renderNodes(){
   nodesEl.innerHTML='';
   for(const n of S.nodes){
@@ -682,6 +689,77 @@ function familyFields(n){
   if(n.type==='filewrite')return inp('field','اسم الحقل اللي فيه النص (فاضي = الداتا كلها)',c.field)+inp('name','اسم الملف',c.name||'ملف')+'<div class="hint">بيحفظ النص على السيرفر ويرجّع رابط تحميل.</div>';
   return null;
 }
+const DESC={
+trigger:'بداية السير: بيانات جاهزة، أو رابط ويب هوك، أو جدول تلقائي، أو إيميل جديد. كل سير محتاج مشغّل واحد.',
+http:'بينادي أي API على النت وبيرجع الرد. حط الرابط والطريقة، وأي توكن تحطه في الهيدرز.',
+condition:'بيسأل سؤال على حقل في البيانات. لو الشرط مش متحقق، اللي بعده بيتخطى.',
+transform:'بيضيف حقل للبيانات أو بيشيله، وباقي البيانات بتفضل زي ما هي.',
+delay:'بيستنى مدة بالمللي ثانية قبل ما يكمّل.',
+filter:'زي الشرط، بس بيقفل الفرع كله لو الشرط مش متحقق.',
+extract:'بيجيب قيمة واحدة من البيانات بمسار زي user.name أو items.0.id.',
+template:'بيكتب نص فيه قيم من البيانات بـ {{اسم_الحقل}}.',
+math:'عملية حسابية على حقل، والناتج بيتخزن في حقل جديد.',
+switch:'شرط بمخرجين: true و false، كل واحد بيكمّل في طريق مختلف.',
+sort:'بيرتب قائمة على الحقل اللي تختاره.',
+dedupe:'بيشيل التكرار من القائمة على أساس حقل.',
+limit:'بيقصر القائمة على أول عدد معين من العناصر.',
+date:'بياخد التاريخ الحالي في التوقيت اللي تختاره.',
+text:'عمليات على نص: استبدال، تقسيم، حروف كبيرة أو صغيرة، مسح المسافات.',
+data:'شغل على JSON: تحويل من نص، بناء كائن، تعديل، تجميع (sum/count/avg)، مقارنة.',
+table:'CSV و JSON: بيحوّل نص CSV لقائمة كائنات أو العكس.',
+textops:'عمليات نص أعمق: regex، تقسيم، حشو، قص من الجناب.',
+dateops:'حساب تواريخ: زوّد أو اطرح أيام، فرق بين تاريخين، تحويل صيغة.',
+convert:'تحويل صيغ: base64، hex، URL encode، أرقام.',
+merge:'بيدمج بيانات الفرعين في كائن واحد.',
+loop:'بيلف على عناصر قائمة ويعمل قالب لكل عنصر.',
+waitfor:'بيفضل يسأل رابط لحد ما الشرط يتحقق أو الوقت يخلص، وبعدين بيوقف ويقول السبب.',
+fileread:'بيقرأ نص من أي رابط على النت (أول ٢٠ كيلو).',
+filewrite:'بيحفظ نص كملف على التخزين ويرجّع الرابط.',
+stop:'بيوقف السير هنا. لو كتبت رسالة، بتظهر كسبب التوقف.',
+ai:'بيسأل موديل لغوي ويرجّع الرد. محتاج مفتاح في بيانات الاعتماد.',
+image:'بيولّد صورة من وصف نصي. محتاج مفتاح Cloudflare، والوصف العربي بيتحوّل إنجليزي قبل التوليد.',
+gif:'سلايدشو GIF من صور. مش فيديو ومش ذكاء اصطناعي، ومفيش كتابة على الصور.',
+rss:'بيقرأ آخر عناصر فيد RSS أو Atom من أي موقع.',
+weather:'الطقس الحالي في مكان (open-meteo، مجاني بدون مفتاح).',
+fx:'سعر عملة مقابل عملة تانية (open.er-api).',
+translate:'بيترجم نص لأي لغة.',
+tts:'بيحوّل نص لصوت MP3. إنجليزي أو إسباني بس، مفيش صوت عربي مجاني.',
+htmlread:'بيقرأ صفحة ويب ويرجّع نصها أو لينكاتها أو عناصر معينة.',
+qrcode:'بيولّد كود QR من نص أو رابط.',
+csvjson:'CSV و JSON من نص مباشرة.',
+hash:'بيحسب SHA-256 أو غيرها لنص، hex أو base64.',
+imgresize:'بيصغّر صورة من رابط ويحوّل صيغتها.',
+wiki:'ملخص من ويكيبيديا عربي أو إنجليزي.',
+prayer:'مواقيت الصلاة لمكان في يوم (Aladhan).',
+air:'جودة الهواء (AQI) لمكان (open-meteo).',
+units:'تحويل وحدات: طول، وزن، حرارة، حجم.',
+unfurl:'بيجيب عنوان ووصف وصورة من رابط عشان تعمل معاينة.',
+random:'UUID أو رقم عشوائي أو عنصر عشوائي من قائمة.',
+iplookup:'معلومات IP: البلد والمدينة ومزود الخدمة.',
+holidays:'الأعياد الرسمية لبلد في سنة (nager.at).',
+crypto:'سعر عملة كريبتو من CoinGecko.',
+dns:'بيقرأ سجلات DNS لاسم (A، MX، TXT وغيرها).',
+code:'كود JavaScript بيشتغل على السيرفر ويرجّع كائن. input فيه البيانات الداخلة.',
+subworkflow:'بيشغّل سير عمل محفوظ تاني ويرجّع نتيجته.',
+respond:'بيرد على الويب هوك بكود وحالة وجسم تحدده انت.',
+telegram:'بيبعت رسالة تليجرام. محتاج توكن بوت و chat_id.',
+webhook_out:'بيبعت رسالة على ويب هوك خارجي (Discord أو Slack أو أي رابط).',
+sheets:'بيقرأ أو يكتب في Google Sheets. محتاج حساب Google متوصل.',
+email:'بيبعت إيميل بمزود API. محتاج مفتاح من المزود.',
+email_read:'بيقرأ صندوق Gmail بـ IMAP. محتاج كلمة مرور التطبيقات.',
+email_send:'بيبعت إيميل من Gmail بـ SMTP. محتاج كلمة مرور التطبيقات.',
+whatsapp:'بيبعت رسالة واتساب عن طريق Meta Cloud API. محتاج توكن ومعرّف رقم.'};
+const LBL={'field':'الحقل (field)','op':'المقارنة (op)','value':'القيمة (value)','count':'العدد (count)','wait (ms)':'المدة بالمللي ثانية','path (a.b.c)':'المسار (path)','text (use {{field}})':'النص (استخدم {{حقل}})','dir':'الترتيب (dir)','timezone':'التوقيت (timezone)','action':'العملية (action)','from / separator':'من / الفاصل','to':'إلى (to)','store in':'يتخزن في (target)','payload (JSON)':'بيانات البداية (JSON)','method':'الطريقة (method)','url':'الرابط (url)','headers (JSON)':'الهيدرز (JSON)','body (JSON)':'جسم الطلب (JSON)','field (empty = text)':'الحقل (فاضي = النص)','field (JSON text)':'الحقل اللي فيه نص JSON','a=path,b=path':'a=مسار,b=مسار','key=value per line':'key=value كل واحد في سطر','from':'من (from)','other field':'الحقل التاني','text':'النص (text)'};
+function arLabels(h){
+  const parts=String(h).split('<label>'); let out=parts[0];
+  for(let i=1;i<parts.length;i++){
+    const seg=parts[i], j=seg.indexOf('</label>');
+    if(j<0){out+='<label>'+seg;continue;}
+    const raw=seg.slice(0,j), key=raw.trim();
+    out+='<label>'+(LBL[key]||raw)+seg.slice(j);
+  }
+  return out;
+}
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
@@ -734,7 +812,7 @@ function renderProps(){
     if(n.type==='math')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['+','-','*','/','%'].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}"><label>store in</label><input id="f_target" value="${esc(c.target||'result')}">`;
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
-    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div>${fields}${io}`;
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${arLabels(fields)}${io}`;
     if(n.type!=='trigger'){ const rb2=document.createElement('button'); rb2.className='btn'; rb2.style.marginTop='10px'; rb2.textContent='▶ شغّل من هنا'; rb2.onclick=()=>runFrom(n.id); box.appendChild(rb2); }
     box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;const bool=el.dataset.bool==='1';
       el.oninput=el.onchange=()=>{n.config[k]=bool?el.checked:el.value;renderNodes();if(el.tagName==='SELECT'||bool)render();};});
@@ -1000,6 +1078,17 @@ window.addEventListener('keydown',e=>{
     else if(S.selEdge){snap();S.edges=S.edges.filter(x=>x.id!==S.selEdge);S.selEdge=null;render();}
   }
 });
+const _palq=$('#palq');
+if(_palq)_palq.oninput=()=>{
+  const q=_palq.value.trim().toLowerCase();let shown=0;
+  document.querySelectorAll('.pitem').forEach(it=>{
+    const n=NODES[it.dataset.type]||{};
+    const hay=(it.textContent+' '+(n.kind||'')+' '+it.dataset.type+' '+(n.label||'')).toLowerCase();
+    const hit=!q||hay.includes(q);
+    it.style.display=hit?'':'none'; if(hit)shown++;
+  });
+  const pe=$('#palempty'); if(pe)pe.style.display=shown?'none':'block';
+};
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
@@ -1007,9 +1096,11 @@ const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 bindCredModal();
 loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
 (function seed(){
-  const t=addNode('trigger',120,120);const h=addNode('http',420,120);const c=addNode('condition',720,120);const tr=addNode('transform',1020,120);
-  S.edges=[{id:'e1',from:t.id,to:h.id},{id:'e2',from:h.id,to:c.id},{id:'e3',from:c.id,to:tr.id}];
-  S.sel=null;render();setTimeout(fitView,30);
+  if(S.nodes.length){render();return;}
+  const t=addNode('trigger',100,120);const w=addNode('weather',400,120);const tp=addNode('template',700,120);
+  w.config.dry=false; tp.config.text='الجو في القاهرة: {{text}}';
+  S.edges=[{id:'e1',from:t.id,to:w.id},{id:'e2',from:w.id,to:tp.id}];
+  S.sel=null;S.lastRun={};render();setTimeout(fitView,30);
 })();
 </script>
 </body>
