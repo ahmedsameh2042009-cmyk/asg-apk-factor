@@ -340,11 +340,11 @@ function renderNodes(){
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
     const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':n.status==='orphan'?'مش موصولة':'';
-    const cp=credProblem(n); if(cp) el.classList.add('needscred');
+    const cp=credProblem(n); const sp=scheduleProblem(n); if(cp||sp) el.classList.add('needscred');
     const dryOn=isSendNode(n.type)&&(n.config||{}).dry!==false;
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
-      ${(cp||dryOn)?`<div class="nbadges">${cp?`<div class="credwarn" title="${esc(cp.text+' — '+cp.where)}">⚠ ${esc(cp.short)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت</div>':''}</div>`:''}
+      ${(cp||sp||dryOn)?`<div class="nbadges">${cp?`<div class="credwarn" title="${esc(cp.text+' — '+cp.where)}">⚠ ${esc(cp.short)}</div>`:''}${sp?`<div class="credwarn" title="${esc(sp.text+' — '+sp.where)}">⚠ ${esc(sp.short)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت</div>':''}</div>`:''}
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
       ${n.type==='switch'
         ? `<div class="port out ptrue" data-out="${n.id}" data-port="true" title="نعم"></div><div class="port out pfalse" data-out="${n.id}" data-port="false" title="لا"></div>`
@@ -873,17 +873,38 @@ function renderProps(){
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const lr=S.lastRun[n.id];
     const failLine=(n.status==='failed'&&lr)?`<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.7">النود دي فشلت في آخر تشغيل. السبب اللي رجع من الخدمة: <span style="direction:ltr;display:inline-block">${esc(String((lr.output&&lr.output.error)||'من غير رسالة').slice(0,300))}</span></div>`:'';
+    const sp2=scheduleProblem(n);
+    const schLine=sp2?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">⚠ ${esc(sp2.text)}<div style="color:#e2c98a;margin-top:4px">${esc(sp2.where)}</div><div id="sch_fix" style="margin-top:8px"></div></div>`:'';
     const cp2=credProblem(n);
     const credLine=cp2?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">⚠ ${esc(cp2.text)}<div style="color:#e2c98a;margin-top:4px">${esc(cp2.where)}</div></div>`:'';
     const probs=(lr&&lr.output&&Array.isArray(lr.output.problems)&&lr.output.problems.length)?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">آخر تشغيل: النود دي ما بعتتش حاجة.<div style="margin-top:4px">${esc(lr.output.problems.join(' · '))}</div></div>`:'';
     const io=lr?`<h2 style="margin-top:14px">البيانات</h2><label>الداخل (input)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:260px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre>`:'';
-    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${credLine}${probs}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${schLine}${credLine}${probs}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
     const KEYED=['telegram','whatsapp','sheets','email','email_read','email_send'];
     if(KEYED.includes(n.type)){
       const cbtn=document.createElement('button'); cbtn.className='btn'; cbtn.style.marginTop='10px'; cbtn.style.width='100%';
       cbtn.textContent=CREDS.length?'+ ضيف بيانات اعتماد تانية':'+ ضيف بيانات اعتماد (مطلوبة للنود دي)';
       cbtn.onclick=openCreds; box.appendChild(cbtn);
       if(!CREDS.length){const w=document.createElement('div');w.className='hint';w.style.color='#f6ad55';w.textContent='النود دي مش هتشتغل قبل ما تضيف المفتاح بتاعها هنا.';box.appendChild(w);}
+    }
+    const sf=$('#sch_fix');
+    if(sf && n.type==='trigger'){
+      const tc=trigCron(n);
+      if(!S.wfId){ sf.innerHTML='<div class="hint" style="margin:0">احفظ سير العمل الأول، وبعدها تقدر تشغّل الجدولة بضغطة.</div>'; }
+      else if(tc.cron){
+        const b=document.createElement('button'); b.className='btn'; b.textContent='شغّل الجدولة دي ('+tc.cron+')';
+        b.onclick=async()=>{
+          b.disabled=true; b.textContent='بيشغّل…';
+          try{
+            const r=await fetch(FN+'/api/wf/schedule',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,cron:tc.cron,tz:tc.tz||S.tz||'Africa/Cairo'})});
+            const j=await r.json();
+            if(j.ok){ S.cronOn=true; S.cron=j.cron||tc.cron; S.tz=j.tz||S.tz; S.nextRunAt=j.next||null; toast('الجدولة شغالت — التشغيل الجاي '+new Date(j.next).toLocaleString('ar-EG')); render(); }
+            else { b.disabled=false; b.textContent='شغّل الجدولة دي ('+tc.cron+')'; sf.insertAdjacentHTML('beforeend','<div style="color:#feb2b2;margin-top:6px">'+esc(j.error||'الجدولة ما اشتغلتش')+'</div>'); }
+          }catch(e){ b.disabled=false; b.textContent='شغّل الجدولة دي ('+tc.cron+')'; sf.insertAdjacentHTML('beforeend','<div style="color:#feb2b2;margin-top:6px">مش قادر أوصل للخادم</div>'); }
+        };
+        sf.appendChild(b);
+        if(tc.tz) sf.insertAdjacentHTML('beforeend','<div class="hint" style="margin:6px 0 0">التوقيت: '+esc(tc.tz)+'</div>');
+      }
     }
     if(n.type!=='trigger'){ const rb2=document.createElement('button'); rb2.className='btn'; rb2.style.marginTop='10px'; rb2.textContent='▶ شغّل من هنا'; rb2.onclick=()=>runFrom(n.id); box.appendChild(rb2); }
     box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;const bool=el.dataset.bool==='1';
@@ -1084,6 +1105,17 @@ function credProblem(n){
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
+function trigCron(n){
+  try { const p=JSON.parse(String((n.config&&n.config.payload)||'{}')); return {cron:String(p.cron||'').trim(), tz:String(p.timezone||p.tz||'').trim()}; } catch(e){ return {cron:'',tz:''}; }
+}
+function scheduleProblem(n){
+  if(n.type!=='trigger') return null;
+  const t=trigCron(n);
+  if(!t.cron) return S.cronOn?null:{short:'مفيش جدولة — بيشتغل يدوي بس',text:'النود دي مفيهاش جدول تشغيل، وسير العمل مش مجدول، فهو مش هيشتغل لوحده.',where:'حط في «بيانات البداية» حقل cron (مثال 0 7 * * *) و timezone، وبعدها شغّل الجدولة.'};
+  if(!S.cronOn) return {short:'الجدولة مقفولة — مش هيشتغل لوحده',text:'الـ payload فيه جدول ('+t.cron+') بس الجدولة في سير العمل مقفولة، فمفيش تشغيل تلقائي هيحصل.',where:'اضغط «شغّل الجدولة دي» تحت، أو افتح لوحة سجل التشغيل وحط الجدول هناك.',cron:t.cron,tz:t.tz};
+  if(S.cron&&String(S.cron)!==t.cron) return {short:'الجدولة الشغالة مختلفة عن النود',text:'الجدولة الشغالة ('+S.cron+') مختلفة عن اللي مكتوب في النود ('+t.cron+').',where:'وحّد الاتنين: شغّل الجدولة من الـ payload أو عدّل الـ payload.'};
+  return null;
+}
 function dryBox(c){
   const on=c.dry!==false;
   return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون تنفيذ حقيقي (dry run)</label>
