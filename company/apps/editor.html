@@ -35,6 +35,9 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .node.running{border-color:var(--amber);box-shadow:0 0 0 2px #f6ad5544}
 .node.done{border-color:var(--green)}
 .node.failed{border-color:var(--red)}
+.node.needscred{border-color:#d69e2e;box-shadow:0 0 0 2px #d69e2e33}
+.credwarn{margin-top:6px;padding:4px 7px;border-radius:6px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:10.5px;line-height:1.5}
+.drywarn{margin-top:6px;padding:4px 7px;border-radius:6px;background:#1a2436;border:1px solid #4a7bb7;color:#bee3f8;font-size:10.5px;line-height:1.5}
 .node.skipped{opacity:.5;border-style:dashed}
 .node header{display:flex;align-items:center;gap:7px;height:38px;padding:0 10px;cursor:move;border-bottom:1px solid var(--line);overflow:hidden}
 .node header b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -336,8 +339,10 @@ function renderNodes(){
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
     const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':n.status==='orphan'?'مش موصولة':'';
+    const cp=credProblem(n); if(cp) el.classList.add('needscred');
+    const dryOn=isSendNode(n.type)&&(n.config||{}).dry!==false;
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
-      <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
+      <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div>${cp?`<div class="credwarn" title="${esc(cp.where)}">⚠ ${esc(cp.text)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت حاجة</div>':''}</div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
       ${n.type==='switch'
         ? `<div class="port out ptrue" data-out="${n.id}" data-port="true" title="نعم"></div><div class="port out pfalse" data-out="${n.id}" data-port="false" title="لا"></div>`
@@ -523,7 +528,7 @@ function familyFields(n){
       +'<div class="hint">بيقرأ من صندوق البريد ببروتوكول IMAP ويرجّع الموضوع والمرسل والتاريخ والنص، وأول رسالة بتبقى في subject/from/text عشان النود اللي بعدها تستخدمها. لو السيرفر رفض الدخول، التشغيل بيقف بكلام السيرفر نفسه.</div>';
   }
   if(n.type==='email_send'){
-    return credSelect(c)
+    return credSelect(c,CRED_NEED.email_send)
       +inp('user','بريد المرسل (name@gmail.com)',c.user)
       +inp('host','سيرفر SMTP',c.host||'smtp.gmail.com')+inp('port','المنفذ',c.port||'465')
       +inp('to','إلى',c.to)+inp('subject','الموضوع',c.subject)+area('body','النص',c.body)
@@ -866,8 +871,11 @@ function renderProps(){
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const lr=S.lastRun[n.id];
     const failLine=(n.status==='failed'&&lr)?`<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.7">النود دي فشلت في آخر تشغيل. السبب اللي رجع من الخدمة: <span style="direction:ltr;display:inline-block">${esc(String((lr.output&&lr.output.error)||'من غير رسالة').slice(0,300))}</span></div>`:'';
+    const cp2=credProblem(n);
+    const credLine=cp2?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">⚠ ${esc(cp2.text)}<div style="color:#e2c98a;margin-top:4px">${esc(cp2.where)}</div></div>`:'';
+    const probs=(lr&&lr.output&&Array.isArray(lr.output.problems)&&lr.output.problems.length)?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">آخر تشغيل: النود دي ما بعتتش حاجة.<div style="margin-top:4px">${esc(lr.output.problems.join(' · '))}</div></div>`:'';
     const io=lr?`<h2 style="margin-top:14px">البيانات</h2><label>الداخل (input)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:260px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre>`:'';
-    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${credLine}${probs}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
     const KEYED=['telegram','whatsapp','sheets','email','email_read','email_send'];
     if(KEYED.includes(n.type)){
       const cbtn=document.createElement('button'); cbtn.className='btn'; cbtn.style.marginTop='10px'; cbtn.style.width='100%';
@@ -1050,15 +1058,34 @@ let CREDS=[];
 let WFS=[];
 async function loadWfs(){ if(!KEY)return; try{ const r=await fetch(FN+'/api/wf/list',{headers:H()}); const j=await r.json(); WFS=j.items||[]; }catch(e){WFS=[];} }
 async function loadCreds(){ if(!KEY)return; try{ const r=await fetch(FN+'/api/cred/list',{headers:H()}); const j=await r.json(); CREDS=j.items||[]; }catch(e){CREDS=[];} }
-function credSelect(c){
-  const o=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)} (${esc(x.service)})</option>`).join('');
+function credSelect(c,need){
+  const ok=(x)=>!need||need.svc.includes(String(x.service||''));
+  const o=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)} (${esc(x.service)})${ok(x)?'':' — نوعه مش مناسب'}</option>`).join('');
   return `<label>بيانات الاعتماد</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— اختار —</option>${o}</select>
   <div class="hint">المفاتيح متخزنة على السيرفر. النود بتشاور على الاسم بس، والمفتاح عمره ما بيرجع للمتصفح.</div>`;
 }
+const CRED_NEED={
+  telegram:{svc:['telegram'],label:'توكن بوت تليجرام'},
+  whatsapp:{svc:['whatsapp'],label:'توكن واتساب'},
+  sheets:{svc:['sheets','google','other'],label:'حساب Google Sheets'},
+  email:{svc:['email','smtp','gmail','other'],label:'اعتماد بريد (SMTP)'},
+  email_read:{svc:['email','smtp','gmail','other'],label:'اعتماد بريد (IMAP)'},
+  email_send:{svc:['email','smtp','gmail','other'],label:'اعتماد بريد (SMTP)'}
+};
+function credProblem(n){
+  const need=CRED_NEED[n.type]; if(!need) return null;
+  const name=String((n.config&&n.config.cred)||'').trim();
+  if(!name) return {text:'محتاج '+need.label+' — مفيش اعتماد مختار',where:'افتح النود واختار بيانات الاعتماد، أو ضيف اعتماد جديد من زر «بيانات الاعتماد».'};
+  const c=CREDS.find(x=>x.name===name);
+  if(!c) return {text:'الاعتماد «'+name+'» مش موجود في المخزن',where:'الاعتماد اتمسح أو اتغير اسمه. اختار اعتماد تاني من النود أو ضيفه من جديد.'};
+  if(!need.svc.includes(String(c.service||''))) return {text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف اعتماد '+need.label+' من زر «بيانات الاعتماد».'};
+  return null;
+}
+function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
 function dryBox(c){
   const on=c.dry!==false;
   return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون تنفيذ حقيقي (dry run)</label>
-  <div class="hint">${on?'التجربة مفعّلة: النود مش بتنفّذ فعلًا، بتوريك بس اللي كانت هتعمله. شيل العلامة عشان تجيب بيانات حقيقية.':'النود بتضرب الخدمة فعلًا وترجّع بيانات حقيقية.'}</div>`;
+  <div class="hint">${on?'التجربة مفعّلة: مفيش أي حاجة بتتبعت ومفيش رسالة بتوصل. النود بتوريك بس اللي كانت هتعمله. شيل العلامة عشان تتنفّذ فعلًا.':'النود بتضرب الخدمة فعلًا — الرسالة بتتبعت بجد.'}</div>`;
 }
 function showErr(title,msg,nodeId){
   const bar=$('#errbar'); if(!bar)return;
@@ -1100,7 +1127,15 @@ async function serverRun(){
       const names=orphansLeft.slice(0,4).map(n=>'«'+(n.name||n.type)+'»').join('، ')+(orphansLeft.length>4?' وغيرها':'');
       showWarn('فيه '+orphansLeft.length+' نود مش موصولة بالبداية فمشتغلتش: '+names,'وصّل كل نود باللي قبلها من نقطة الخروج لنقطة الدخول، وبعدها شغّل تاني.');
       toast('التشغيل خلص — بس فيه نود مش موصولة');
-    } else { hideErr(); toast('خلص التشغيل — كل النود اشتغلت فعليًا'); }
+    } else {
+      const dry=(j.results||[]).filter(x=>x.output&&x.output.dry_run);
+      if(dry.length){
+        const dn=dry.map(x=>'«'+((nodeById(x.id)||{}).name||x.type)+'»').join('، ');
+        showWarn('التشغيل خلص — بس '+dn+' كان في وضع التجربة ومبعتش حاجة',
+          'النود دي متعلمة «تجربة بدون تنفيذ حقيقي»، فمفيش رسالة اتبعتت ولا هتوصل. شيل علامة التجربة من إعدادات النود وبعدها شغّل تاني. النود نفسها فيها علامة «تجربة: مش هيبعت حاجة».');
+        toast('خلص — بس فيه نود في وضع التجربة');
+      } else { hideErr(); toast('خلص التشغيل — كل النود اشتغلت فعليًا'); }
+    }
     render();
   }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
 }
