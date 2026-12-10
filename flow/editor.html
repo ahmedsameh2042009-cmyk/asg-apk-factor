@@ -1188,6 +1188,48 @@ function credProblem(n){
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
+function openBuilder(){
+  const old=document.querySelector('#buildmodal'); if(old)old.remove();
+  const box=document.createElement('div'); box.id='buildmodal';
+  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.innerHTML='<div style="background:#141a26;border:1px solid #2d3748;border-radius:14px;padding:18px;width:560px;max-width:94vw">'
+    +'<b style="font-size:14px">ابنِ بالوصف</b>'
+    +'<div class="hint" style="margin:6px 0 10px">اكتب اللي عايزه بالعربي العادي. مثال: «ابعتلي مواقيت الصلاة كل يوم 7 الصبح على إيميلي». مش محتاج تكتب جدول ولا إيميل ولا JSON.</div>'
+    +'<textarea id="bm_desc" rows="4" placeholder="ابعتلي مواقيت الصلاة كل يوم 7 الصبح على إيميلي" style="width:100%;background:#0d131b;border:1px solid #2b3548;border-radius:9px;color:#e8e2d6;padding:9px 11px;font:inherit;font-size:13px"></textarea>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" id="bm_go">ابنِ</button><button class="btn" id="bm_no">إلغاء</button></div>'
+    +'<div id="bm_out" style="margin-top:10px;font-size:12.5px;line-height:1.8"></div></div>';
+  document.body.appendChild(box);
+  const close=()=>box.remove();
+  box.querySelector('#bm_no').onclick=close;
+  box.onclick=e=>{if(e.target===box)close();};
+  box.querySelector('#bm_go').onclick=async()=>{
+    const desc=(box.querySelector('#bm_desc').value||'').trim();
+    const out=box.querySelector('#bm_out');
+    if(!desc){out.innerHTML='<span style="color:#feb2b2">اكتب الوصف الأول</span>';return;}
+    const b=box.querySelector('#bm_go'); b.disabled=true; b.textContent='بيبني…';
+    out.innerHTML='<span style="color:#9fb0c6">بفهم الوصف وببني المسار وبجرّبه…</span>';
+    try{
+      const r=await fetch(FN+'/api/wf/build',{method:'POST',headers:H(),body:JSON.stringify({desc})});
+      const j=await r.json();
+      if(!j.ok){out.innerHTML='<span style="color:#feb2b2">'+esc(j.error||'مش قادر أبني')+'</span>';b.disabled=false;b.textContent='ابنِ';return;}
+      S.wfId=j.id||null; S.wfToken=null; S.lastRun={};
+      S.cron=j.schedule?j.schedule.cron:null; S.cronOn=!!(j.schedule&&j.schedule.on); S.tz=(j.schedule&&j.schedule.tz)||S.tz; S.nextRunAt=j.schedule?j.schedule.next:null;
+      applyGraph(j.graph||{});
+      const nm=document.querySelector('#wfname'); if(nm)nm.value=j.name||'';
+      (j.run&&j.run.results||[]).forEach(st=>{const nn=nodeById(st.id); if(nn){nn.status=st.status; S.lastRun[st.id]={input:st.input,output:st.output,ms:st.ms};}});
+      render();
+      const okRun=j.run&&j.run.ok;
+      const failed=(j.run&&j.run.results||[]).find(x=>x.status==='failed');
+      out.innerHTML='<div style="color:#c6f6d5">اتبنى: '+(j.graph.nodes||[]).length+' نود · اسمه «'+esc(j.name)+'»</div>'
+        +'<div style="color:'+(j.schedule?'#c6f6d5':'#fbd38d')+'">'+(j.schedule?('الجدولة اشتغلت: '+esc(schedLabel())+' · الجاي '+esc(new Date(j.schedule.next).toLocaleString('ar-EG'))):'مفيش جدول اتحدد من الوصف')+'</div>'
+        +'<div style="color:'+(okRun?'#c6f6d5':'#feb2b2')+'">'+(okRun?'التشغيل التجريبي نجح':'التشغيل وقف: '+esc((failed&&failed.output&&failed.output.error)||j.run&&j.run.error||'خطأ'))+'</div>'
+        +((j.notes&&j.notes.length)?('<div style="color:#fbd38d;margin-top:6px">محتاج منك: '+j.notes.map(esc).join(' · ')+'</div>'):'');
+      toast(okRun?'اتبنى واشتغل':'اتبنى بس التشغيل وقف');
+      b.disabled=false; b.textContent='ابنِ';
+    }catch(e){out.innerHTML='<span style="color:#feb2b2">مش قادر أوصل للخادم</span>';b.disabled=false;b.textContent='ابنِ';}
+  };
+}
+
 function cronBuild(mode,time,days,minute,tz,custom){
   const hm=String(time||'07:00').split(':');
   const h=Math.max(0,Math.min(23,Number(hm[0])||0)), m=Math.max(0,Math.min(59,Number(hm[1])||0));
@@ -1593,6 +1635,8 @@ function showKeys(){
   box.onclick=e=>{if(e.target===box)box.remove();};
   document.querySelector('#keysclose').onclick=()=>box.remove();
 }
+const _bbar=document.getElementById('bar'); const _bback=document.getElementById('back_shell');
+if(_bbar&&_bback){ const bb=document.createElement('button'); bb.className='btn primary'; bb.id='buildbtn'; bb.textContent='ابنِ بالوصف'; bb.title='اكتب اللي عايزه بالعربي وهو يبني المسار والجدولة'; bb.onclick=openBuilder; _bbar.insertBefore(bb,_bback); }
 const _backBtn=$('#back_shell');
 if(SHELL==='public'){
   const bar=document.getElementById('bar');
