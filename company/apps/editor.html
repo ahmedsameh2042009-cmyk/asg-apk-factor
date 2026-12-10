@@ -1285,6 +1285,7 @@ async function saveSched(on){
     n.config=n.config||{};
     n.config.schedule={mode:on?mode:'off',cron:S.cronOn?(j.cron||cron):'',tz:tz,time:time,days:days};
     render();
+    try{ const sv=$('#save'); if(sv) sv.click(); }catch(_){}
     toast(j.on?('الجدولة شغالة — الجاي '+new Date(j.next).toLocaleString('ar-EG')):'الجدولة وقفت');
   }catch(e){ if(out)out.innerHTML='<span style="color:#feb2b2">مش قادر أوصل للخادم</span>'; }
 }
