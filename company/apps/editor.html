@@ -1109,10 +1109,11 @@ document.querySelectorAll('.pitem').forEach(it=>{
 });
 const _palq=$('#palq');
 if(_palq)_palq.oninput=()=>{
-  const q=_palq.value.trim().toLowerCase();let shown=0;
+  const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'');
+  const q=norm(_palq.value.trim());let shown=0;
   document.querySelectorAll('.pitem').forEach(it=>{
     const n=NODES[it.dataset.type]||{};
-    const hay=(it.textContent+' '+(n.kind||'')+' '+it.dataset.type+' '+(n.label||'')).toLowerCase();
+    const hay=norm(it.textContent+' '+(n.kind||'')+' '+it.dataset.type+' '+(n.label||''));
     const hit=!q||hay.includes(q);
     it.style.display=hit?'':'none'; if(hit)shown++;
   });
