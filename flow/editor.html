@@ -378,10 +378,11 @@ function openNodeMenu(id,x,y){
     window.addEventListener('mousedown',off,true);
   },0);
 }
-function openAddHere(fromId,port,x,y){
+function openAddHere(fromId,port,x,y,sx,sy){
   const old=document.querySelector('#addhere'); if(old)old.remove();
   const box=document.createElement('div'); box.id='addhere';
-  box.style.cssText='position:fixed;left:'+Math.min(x,window.innerWidth-280)+'px;top:'+Math.min(y,window.innerHeight-380)+'px;background:#141a26;border:1px solid #4fd1c5;border-radius:12px;padding:10px;z-index:9998;width:270px;box-shadow:0 16px 44px rgba(0,0,0,.6);direction:rtl';
+  const px=(typeof sx==='number'?sx:x), py=(typeof sy==='number'?sy:y);
+  box.style.cssText='position:fixed;left:'+Math.max(8,Math.min(px,window.innerWidth-290))+'px;top:'+Math.max(8,Math.min(py,window.innerHeight-390))+'px;background:#141a26;border:1px solid #4fd1c5;border-radius:12px;padding:10px;z-index:9998;width:270px;box-shadow:0 16px 44px rgba(0,0,0,.6);direction:rtl';
   const types=Object.keys(NODES).filter(t=>t!=='trigger');
   box.innerHTML='<div style="font-size:12px;color:#9fb0c6;margin-bottom:6px">ضيف نود هنا (وهتوصل لوحدها)</div><input id="ah_q" placeholder="دور على نود…" style="width:100%;background:#0f1520;border:1px solid #2d3748;border-radius:8px;color:#e6edf7;padding:7px 9px;font:inherit;font-size:12.5px"><div id="ah_list" style="max-height:240px;overflow:auto;margin-top:6px"></div>';
   document.body.appendChild(box);
@@ -1440,7 +1441,7 @@ window.addEventListener('mouseup',e=>{
     if(inPort&&inPort.dataset.in){addEdge(from,inPort.dataset.in,port);}
     else{
       const over=el&&(el===canvas||el===world||el.closest('#canvas'));
-      if(over){const w=worldPoint(e.clientX,e.clientY);openAddHere(from,port,w.x,w.y);}
+      if(over){const w=worldPoint(e.clientX,e.clientY);openAddHere(from,port,w.x,w.y,e.clientX,e.clientY);}
     }
   }
   S.panDrag=null;
