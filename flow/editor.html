@@ -938,6 +938,17 @@ whatsapp:'محتاج حساب Meta Business: توكن دائم ومعرّف ال
 sheets:'محتاج حساب Google متوصل. معرّف الشيت هو الجزء الطويل في رابط الشيت بين /d/ و /edit.',
 email:'بيبعت عن طريق مزوّد إيميل API (مش Gmail مباشرة). لو محتاج Gmail استخدم «إرسال إيميل (SMTP)».',
 telegram:'توكن البوت من BotFather، و chat_id بياخده من الرسائل الواصلة أو من @userinfobot.'};
+function placesSummary(o){
+  if(!o||typeof o!=='object') return '';
+  if(o.error) return `<div class="hint" style="color:#feb2b2">${esc(String(o.error))}</div>`;
+  const rows=Array.isArray(o.rows)?o.rows:[];
+  const st=(k,v)=>`<span style="display:inline-block;margin:2px 10px 2px 0">${k}: <b>${esc(String(v))}</b></span>`;
+  let h=`<div class="hint">${st('المنطقة',o.place||o.area||'—')}${st('النطاق',o.radius?(Math.round(o.radius/100)/10)+' كم':'—')}${st('المصدر',o.source||'—')}${st('الصفوف',rows.length)}${st('اتفحص',o.scanned||0)}</div>`;
+  h+=`<div class="hint">اتستبعد — عندهم موقع ${esc(String(o.skipped_has_site||0))} · عندهم صفحة ${esc(String(o.skipped_social||0))} · رقم مش صالح ${esc(String(o.skipped_bad_phone||0))} · مش نشاط تجاري ${esc(String(o.skipped_not_business||0))} · مكرر ${esc(String(o.skipped_already_sent||0))}</div>`;
+  if(rows.length) h+=`<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px"><tr style="color:#9fb0c6"><td>#</td><td>الاسم</td><td>التليفون</td><td>النوع</td></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name||'')}</td><td style="direction:ltr;text-align:left">${esc(r.phone||'')}</td><td>${esc(r.kind||'')}</td></tr>`).join('')}</table>`;
+  else h+=`<div class="hint" style="color:#fbd38d">مفيش صفوف في النتيجة — جرّب منطقة تانية أو نطاق أوسع.</div>`;
+  return h;
+}
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
@@ -1006,7 +1017,7 @@ function renderProps(){
     const cp2=credProblem(n);
     const credLine=cp2?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">⚠ ${esc(cp2.text)}<div style="color:#e2c98a;margin-top:4px">${esc(cp2.where)}</div></div>`:'';
     const probs=(lr&&lr.output&&Array.isArray(lr.output.problems)&&lr.output.problems.length)?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">آخر تشغيل: النود دي ما بعتتش حاجة.<div style="margin-top:4px">${esc(lr.output.problems.join(' · '))}</div></div>`:'';
-    const io=lr?`<h2 style="margin-top:14px">البيانات</h2><label>الداخل (input)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:260px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre>`:'';
+    const io=lr?`<h2 style="margin-top:14px">البيانات</h2>${n.type==='places'?placesSummary(lr.output):''}<details style="margin-top:8px"><summary style="cursor:pointer;color:#9fb0c6;font-size:12px">JSON خام</summary><label>الداخل (input)</label><pre style="max-height:160px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre></details>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${schLine}${credLine}${probs}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
     const tb=document.createElement('div'); tb.style.cssText='display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap';
     const mkBtn=(t,fn,css)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='padding:5px 10px;font-size:12px;'+(css||'');b.textContent=t;b.onclick=fn;return b;};
@@ -1545,7 +1556,10 @@ async function openWf(id){
     const jj=await rr.json();
     if(!jj.ok){toast('مش قادر أفتحه');return false;}
     S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
-    applyGraph(jj.graph||{});const nm=$('#wfname'); if(nm)nm.value=jj.name||''; render(); toast('اتفتح: '+(jj.name||''));
+    applyGraph(jj.graph||{});
+    const lr=jj.last_run;
+    if(lr&&Array.isArray(lr.results)) for(const st of lr.results){ const nn=nodeById(st.id); if(nn){ nn.status=st.status; S.lastRun[st.id]={input:st.input,output:st.output,ms:st.ms}; } }
+    const nm=$('#wfname'); if(nm)nm.value=jj.name||''; render(); toast('اتفتح: '+(jj.name||''));
     return true;
   }catch(e){ toast('مش قادر أوصل للخادم'); return false; }
 }
