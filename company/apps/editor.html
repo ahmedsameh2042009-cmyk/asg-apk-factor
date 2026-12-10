@@ -121,6 +121,16 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="image"><span class="dot" style="background:#f6ad55"></span>Image</div>
     <div class="pitem" data-type="gif"><span class="dot" style="background:#f687b3"></span>سلايدشو صور (GIF — مش فيديو)</div>
     <div class="pitem" data-type="rss"><span class="dot" style="background:#dd6b20"></span>فيد RSS / Atom</div>
+    <div class="pitem" data-type="weather"><span class="dot" style="background:#63b3ed"></span>الطقس (open-meteo)</div>
+    <div class="pitem" data-type="fx"><span class="dot" style="background:#68d391"></span>أسعار العملات</div>
+    <div class="pitem" data-type="translate"><span class="dot" style="background:#b794f4"></span>ترجمة</div>
+    <div class="pitem" data-type="tts"><span class="dot" style="background:#f6ad55"></span>نص لصوت (إنجليزي/إسباني)</div>
+    <div class="pitem" data-type="htmlread"><span class="dot" style="background:#4fd1c5"></span>قراءة صفحة ويب</div>
+    <div class="pitem" data-type="qrcode"><span class="dot" style="background:#a0aec0"></span>كود QR</div>
+    <div class="pitem" data-type="csvjson"><span class="dot" style="background:#ecc94b"></span>CSV ↔ JSON</div>
+    <div class="pitem" data-type="hash"><span class="dot" style="background:#9f7aea"></span>تشفير / Hash</div>
+    <div class="pitem" data-type="imgresize"><span class="dot" style="background:#f687b3"></span>تصغير / تحويل صورة</div>
+    <div class="pitem" data-type="wiki"><span class="dot" style="background:#cbd5e0"></span>ويكيبيديا</div>
     <div class="pitem" data-type="code"><span class="dot" style="background:#4a5568"></span>كود JavaScript</div>
     <div class="pitem" data-type="subworkflow"><span class="dot" style="background:#805ad5"></span>تشغيل سير عمل تاني</div>
     <div class="pitem" data-type="respond"><span class="dot" style="background:#38a169"></span>رد على الويب هوك</div>
@@ -188,6 +198,16 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  image:{kind:'Image',label:'توليد صورة',color:'#f6ad55',cfg:{cred:'',model:'@cf/black-forest-labs/flux-1-schnell',prompt:''}},
  gif:{kind:'GIF',label:'سلايدشو صور (GIF)',color:'#f687b3',cfg:{images:'',field:'',width:'480',delay:'1200',dry:true}},
  rss:{kind:'RSS',label:'فيد RSS / Atom',color:'#dd6b20',cfg:{url:'',limit:'5',dry:true}},
+ weather:{kind:'Weather',label:'الطقس',color:'#63b3ed',cfg:{place:'القاهرة',lat:'',lon:'',days:'0',dry:true}},
+ fx:{kind:'FX',label:'أسعار العملات',color:'#68d391',cfg:{from:'USD',to:'EGP',amount:'1',dry:true}},
+ translate:{kind:'Translate',label:'ترجمة',color:'#b794f4',cfg:{text:'',to:'English',dry:true}},
+ tts:{kind:'TTS',label:'نص لصوت',color:'#f6ad55',cfg:{text:'',lang:'en',model:'@cf/deepgram/aura-1',dry:true}},
+ htmlread:{kind:'Read Page',label:'قراءة صفحة ويب',color:'#4fd1c5',cfg:{url:'',mode:'text',selector:'',limit:'10',dry:true}},
+ qrcode:{kind:'QR',label:'كود QR',color:'#a0aec0',cfg:{data:'',size:'300',dry:true}},
+ csvjson:{kind:'CSV/JSON',label:'CSV ↔ JSON',color:'#ecc94b',cfg:{action:'to_json',data:'',sep:',',dry:true}},
+ hash:{kind:'Hash',label:'تشفير / Hash',color:'#9f7aea',cfg:{action:'sha256',value:'',dry:true}},
+ imgresize:{kind:'Image Resize',label:'تصغير صورة',color:'#f687b3',cfg:{url:'',w:'600',format:'png',dry:true}},
+ wiki:{kind:'Wikipedia',label:'ويكيبيديا',color:'#cbd5e0',cfg:{query:'',lang:'ar',dry:true}},
  code:{kind:'Code',label:'كود JavaScript',color:'#4a5568',cfg:{code:'return { doubled: (Number(input.x)||0) * 2 };'}},
  subworkflow:{kind:'Sub-workflow',label:'تشغيل سير عمل تاني',color:'#805ad5',cfg:{workflow:'',payload:''}},
  respond:{kind:'Respond',label:'رد على الويب هوك',color:'#38a169',cfg:{status:'200',content_type:'application/json',body:''}},
@@ -285,6 +305,16 @@ function summary(n){
   if(n.type==='ai')return `AI · ${c.model||'gemini-3.5-flash'}`;
   if(n.type==='image')return `صورة · ${(c.model||'flux-1-schnell').replace('@cf/','')}`;
   if(n.type==='gif')return `GIF · ${c.width||'480'}px · ${c.delay||'1200'}ms`;
+  if(n.type==='weather')return 'طقس · ' + (c.place||'?');
+  if(n.type==='fx')return (c.amount||'1')+' '+String(c.from||'USD')+' → '+String(c.to||'EGP');
+  if(n.type==='translate')return 'ترجمة → ' + (c.to||'English');
+  if(n.type==='tts')return 'صوت · ' + (c.lang||'en');
+  if(n.type==='htmlread')return 'صفحة · ' + String(c.url||'').replace(/^https?:\/\//,'').slice(0,24);
+  if(n.type==='qrcode')return 'QR · ' + String(c.data||'').slice(0,20);
+  if(n.type==='csvjson')return c.action==='to_json'?'CSV → JSON':'JSON → CSV';
+  if(n.type==='hash')return c.action||'sha256';
+  if(n.type==='imgresize')return 'صورة · ' + (c.w||'600') + 'px ' + (c.format||'png');
+  if(n.type==='wiki')return 'ويكيبيديا · ' + (c.query||'?');
   if(n.type==='rss')return 'فيد · ' + String(c.url||'').replace(/^https?:\/\//,'').slice(0,26);
   if(n.type==='code')return 'كود · ' + String(c.code||'').replace(/\s+/g,' ').slice(0,26);
   if(n.type==='subworkflow'){const w=WFS.find(x=>String(x.id)===String(c.workflow));return `بينده: ${w?w.name:'؟'}`;}
@@ -415,6 +445,65 @@ function familyFields(n){
       <label>وصف الصورة (يقبل {{field}})</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
       <label><input type="checkbox" data-k="translate" ${c.translate===false?'':'checked'}> ترجم الوصف للإنجليزي الأول (الموديل ده بيفهم إنجليزي أحسن)</label>
       <div class="hint">بيرجّع رابط صورة حقيقية على السيرفر + الموديل اللي عملها. لو المزوّد رفض، التشغيل بيقف برسالته.</div>`;
+  }
+  if(n.type==='weather'){
+    return inp('place','اسم المدينة (عربي أو إنجليزي)',c.place)
+      +inp('lat','أو خط العرض (اختياري)',c.lat)+inp('lon','أو خط الطول (اختياري)',c.lon)
+      +inp('days','توقعات كام يوم قدام (0-7)',c.days||'0')
+      +'<div class="hint">بيجيب الطقس الحالي ومن open-meteo من غير أي مفتاح، ويرجّع درجة الحرارة والرطوبة والريح والوصف بالعربي، ولو طلبت أيام بيرجّع كمان العظمى والصغرى لكل يوم. لو المكان مش موجود، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='fx'){
+    return inp('from','من عملة (كود زي USD)',c.from)+inp('to','لعملة (كود زي EGP)',c.to)+inp('amount','المبلغ',c.amount||'1')
+      +'<div class="hint">أسعار لحظية من open.er-api من غير مفتاح، ويرجّع السعر والنتيجة وتاريخ آخر تحديث. لو كود العملة غلط، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='translate'){
+    return area('text','النص المطلوب ترجمته (يقبل {{field}})',c.text)
+      +inp('to','للغة (English / العربية / French ...)',c.to||'English')
+      +'<div class="hint">بيستخدم موديل Gemini الموجود على السيرفر. بيرجّع الترجمة واسم الموديل. لو الموديل رفض، التشغيل بيقف برسالته.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='tts'){
+    return area('text','النص (يقبل {{field}})',c.text)
+      +`<label>اللغة</label><select data-k="lang"><option value="en" ${(c.lang||'en')==='en'?'selected':''}>إنجليزي</option><option value="es" ${c.lang==='es'?'selected':''}>إسباني</option></select>`
+      +inp('model','الموديل (aura-1 / aura-2-en / aura-2-es)',c.model||'@cf/deepgram/aura-1')
+      +'<div class="hint">بيرجّع ملف MP3 حقيقي على التخزين. مفيش موديل صوت عربي مجاني على Cloudflare — لو اخترت عربي النود بتقف وتقول كده بدل ما تطلع صوت إنجليزي وتسميه عربي.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='htmlread'){
+    let f=inp('url','رابط الصفحة',c.url)+selF('mode','هات إيه من الصفحة',['text','links','pick'],c.mode||'text');
+    if((c.mode||'text')==='pick')f+=inp('selector','اسم العنصر أو الكلاس (h2 أو .title)',c.selector);
+    f+=inp('limit','أقصى عدد عناصر',c.limit||'10');
+    return f+'<div class="hint">text = نص الصفحة كله من غير وسوم · links = اللينكات · pick = كل العناصر اللي بنفس الاسم أو الكلاس. لو الصفحة رفضت أو مفيش عناصر مطابقة، النود بتقف وتقول كده.</div>'+dryBox(c);
+  }
+  if(n.type==='qrcode'){
+    return inp('data','النص أو الرابط',c.data)+inp('size','المقاس بالبكسل (80-800)',c.size||'300')
+      +'<div class="hint">بيرجّع صورة PNG حقيقية على التخزين. الصورة بتتعمل عن طريق خدمة مجانية api.qrserver.com — مكتوب ده في نتيجة النود.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='csvjson'){
+    const act=c.action||'to_json';
+    let f=selF('action','الاتجاه',['to_json','to_csv'],act)+inp('sep','الفاصل',c.sep||',');
+    if(act==='to_json')f+=area('data','نص CSV (سيبه فاضي ياخده من النود اللي قبله)',c.data);
+    return f+'<div class="hint">CSV → JSON بيرجّع items وcount وcolumns. JSON → CSV بياخد items من اللي قبله ويرجّع نص CSV جاهز.</div>'+dryBox(c);
+  }
+  if(n.type==='hash'){
+    return selF('action','العملية',['sha256','sha512','sha1','sha384','b64_encode','b64_decode','hex_encode','hex_decode'],c.action||'sha256')
+      +inp('value','النص (سيبه فاضي ياخده من اللي قبله)',c.value)
+      +'<div class="hint">sha256/512/1/384 = بصمة، b64 = Base64، hex = تحويل لست عشري. النتيجة في hash.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='imgresize'){
+    return inp('url','رابط الصورة',c.url)+inp('w','العرض المطلوب بالبكسل (16-2000)',c.w||'600')
+      +selF('format','الصيغة',['png','jpg','webp'],c.format||'png')
+      +'<div class="hint">بيرجّع صورة جديدة على التخزين بالمقاس والصيغة المطلوبة. التصغير بيتم عن طريق خدمة مجانية wsrv.nl — مكتوب ده في نتيجة النود.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='wiki'){
+    return inp('query','كلمة البحث',c.query)+inp('lang','لغة ويكيبيديا (ar / en ...)',c.lang||'ar')
+      +'<div class="hint">بيدوّر في ويكيبيديا ويرجّع أول نتيجة: العنوان والملخص والرابط والصورة لو موجودة. من غير أي مفتاح.</div>'
+      +dryBox(c);
   }
   if(n.type==='rss'){
     return inp('url','رابط الفيد (RSS أو Atom)',c.url)
