@@ -533,7 +533,7 @@ function familyFields(n){
     return credSelect(c,CRED_NEED.email_send)
       +inp('user','بريد المرسل (name@gmail.com)',c.user)
       +inp('host','سيرفر SMTP',c.host||'smtp.gmail.com')+inp('port','المنفذ',c.port||'465')
-      +inp('to','إلى',c.to)+inp('subject','الموضوع',c.subject)+area('body','النص',c.body)
+      +inp('to','إلى',c.to)+inp('subject','الموضوع',c.subject)+area('body','النص',(String(c.body||'').trim()?c.body:(c.text||'')))
       +inp('reply_to','رد على رسالة (Message-ID من نود القراءة)',c.reply_to)
       +'<div class="hint">لو حطيت Message-ID، الرسالة بتتبعت كرد على نفس المحادثة (In-Reply-To + References).</div>'
       +dryBox(c);
@@ -1080,7 +1080,7 @@ function credProblem(n){
   if(!name) return {short:'محتاج '+need.label,text:'محتاج '+need.label+' — مفيش اعتماد مختار',where:'افتح النود واختار بيانات الاعتماد، أو ضيف اعتماد جديد من زر «بيانات الاعتماد».'};
   const c=CREDS.find(x=>x.name===name);
   if(!c) return {short:'الاعتماد «'+name+'» مش موجود',text:'الاعتماد «'+name+'» مش موجود في المخزن',where:'الاعتماد اتمسح أو اتغير اسمه. اختار اعتماد تاني من النود أو ضيفه من جديد.'};
-  if(!need.svc.includes(String(c.service||''))) return {short:'الاعتماد المختار مش '+need.label,text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف اعتماد '+need.label+' من زر «بيانات الاعتماد».'};
+  if(!need.svc.includes(String(c.service||''))) return {short:'الاعتماد المختار مش '+need.label,text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف '+need.label+' من زر «بيانات الاعتماد».'};
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
