@@ -193,7 +193,8 @@ function viewOverview(){
   return `<div class="sec"><h2>مواقع اتبنت</h2><span class="line"></span></div><div class="card flat"><div style="padding:6px 14px">`+
     Object.entries(byPrompt).map(([k,list])=>{
       const [newest,...older]=list;
-      return `<div class="row" style="align-items:flex-start"><span class="g" style="white-space:normal">${esc(k.slice(0,110))}
+      const label=(k===newest.slug)?'موقع من غير اسم':k;
+      return `<div class="row" style="align-items:flex-start"><span class="g" style="white-space:normal">${esc(String(label).slice(0,110))}
         ${older.length?`<div class="tiny muted" style="margin-top:4px">${list.length} نسخ — <a href="#" data-toggle="old-${esc(newest.slug)}">شوف الأقدم</a></div>`:''}
         <div class="tiny muted" style="margin-top:4px">اتبنا ${new Date(newest.created_at).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Cairo'})} · ${new Date(newest.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'})} · كريم ← مازن ← يوسف · ${esc(newest.slug)}</div>
         <div id="old-${esc(newest.slug)}" style="display:none" class="tiny muted">${older.map(o=>`<a href="${esc(o.url||(FN+"/site/"+o.slug))}" target="_blank" style="margin-inline-end:10px">نسخة ${esc(o.slug)}</a>`).join('')}</div></span>
