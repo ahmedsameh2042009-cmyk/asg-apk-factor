@@ -93,6 +93,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="load">فتح</button>
   <button class="btn" id="clear">مسح الكل</button>
   <button class="btn" id="hist">سجل التشغيل</button>
+  <button class="btn" id="back_shell" title="رجوع لمكتب الشركة">← مكتب الشركة</button>
   <button class="btn" id="keys" title="الاختصارات">؟</button>
   <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
   <button class="btn" id="undo">↶ تراجع</button>
@@ -1307,6 +1308,7 @@ function showKeys(){
   box.onclick=e=>{if(e.target===box)box.remove();};
   document.querySelector('#keysclose').onclick=()=>box.remove();
 }
+const _backBtn=$('#back_shell'); if(_backBtn)_backBtn.onclick=()=>{location.href='../index.html'+(KEY?'#k='+encodeURIComponent(KEY):'');};
 const _keysBtn=$('#keys'); if(_keysBtn)_keysBtn.onclick=showKeys;
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
