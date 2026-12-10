@@ -72,6 +72,10 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #empty .card{background:#151c28;border:1px dashed #33405a;border-radius:14px;padding:22px 26px;max-width:430px;text-align:center;font-size:12.5px;line-height:2;color:#c7d2e0}
 #empty .card b{color:#e8eef7;font-size:14px}
 #palq{width:100%;box-sizing:border-box;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:7px 9px;font:inherit;font-size:12px;margin:0 0 8px}
+#errbar{position:fixed;top:106px;inset-inline:12px;z-index:50;display:none;background:#3b1c1c;border:1px solid #f56565;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fed7d7;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#errbar .et{font-weight:700;margin-bottom:4px}
+#errbar .em{color:#feb2b2;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#errbar .ea{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .hint{font-size:10.5px;line-height:1.7;color:#7b8aa3;margin-top:10px;padding:0 4px;white-space:normal;overflow-wrap:anywhere;direction:rtl}
 </style>
 </head>
@@ -95,6 +99,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <input id="desc" placeholder="مثال: لما يوصل عميل جديد من الفورم، اسأل API بتاع العملاء، ولو الرصيد أكبر من 1000 ضيفه لقائمة VIP">
   <button class="btn" id="gen">ابنِ بالوصف</button>
 </div>
+<div id="errbar"></div>
 <div id="wrap">
   <div id="palette">
     <h2>إضافة نود</h2>
@@ -317,7 +322,7 @@ function renderNodes(){
     const el=document.createElement('div');
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
-    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':'';
+    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':'';
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
@@ -924,7 +929,7 @@ function runLog(){
   const ids=Object.keys(S.lastRun);
   const rows=S.nodes.map(n=>{
     const r=S.lastRun[n.id];
-    const st=n.status==='skipped'?'اتخطى':(r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—');
+    const st=n.status==='notrun'?'مشتغلتش':n.status==='skipped'?'اتخطى':(r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—');
     const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':n.status==='skipped'?'#9aa7bd':'#7b8aa3';
     return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #232c3d;font-size:12px">
       <span style="width:7px;height:7px;border-radius:2px;background:${NODES[n.type].color}"></span>
@@ -963,18 +968,35 @@ function dryBox(c){
   return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون إرسال (dry run)</label>
   <div class="hint">${on?'النود مش بتبعت حاجة فعلًا دلوقتي — بتوريك اللي كانت هتبعته.':'مفعّل: النود بتضرب الخدمة فعلًا.'}</div>`;
 }
+function showErr(title,msg,nodeId){
+  const bar=$('#errbar'); if(!bar)return;
+  bar.style.display='block';
+  bar.innerHTML=`<div class="et">${esc(title)}</div><div class="em">${esc(msg)}</div><div class="ea">${nodeId?'<button class="btn" id="errsel">افتح النود</button>':''}<button class="btn" id="errclose">شيل التنبيه</button></div>`;
+  const sb=$('#errsel'); if(sb)sb.onclick=()=>{S.sel=nodeId;render();};
+  const cb=$('#errclose'); if(cb)cb.onclick=hideErr;
+}
+function hideErr(){ const b=$('#errbar'); if(b){b.style.display='none';b.innerHTML='';} }
 async function serverRun(){
+  hideErr();
   S.lastRun={};S.nodes.forEach(n=>n.status='');
   const trig=S.nodes.find(n=>n.type==='trigger');
   if(!trig){toast('محتاج نود Trigger الأول');return;}
   S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';});render();
   try{
     const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,id:S.wfId||null})});
-    if(!r.ok){const t=await r.text();toast('الخادم رفض التشغيل ('+r.status+')');S.nodes.forEach(n=>n.status='');render();console.error(t);return;}
+    if(!r.ok){const t=await r.text();S.nodes.forEach(n=>n.status='');render();showErr('الخادم رفض التشغيل (HTTP '+r.status+')',String(t).slice(0,300));console.error(t);return;}
     const j=await r.json();
-    if(j.error){toast(j.error);S.nodes.forEach(n=>n.status='');render();return;}
+    if(j.error){S.nodes.forEach(n=>n.status='');render();showErr('التشغيل مرفوض',String(j.error).slice(0,300));return;}
     for(const step of j.results){const n=nodeById(step.id);if(!n)continue;n.status=step.status;S.lastRun[n.id]={input:step.input,output:step.output,ms:step.ms};render();await new Promise(z=>setTimeout(z,180));}
-    toast(j.ok?'خلص التشغيل — كل النود اشتغلت فعليًا':'التشغيل وقف عند نود فشلت');
+    const doneIds=new Set((j.results||[]).map(x=>x.id));
+    S.nodes.forEach(n=>{if(!doneIds.has(n.id)&&n.status!=='skipped')n.status='notrun';});
+    const failed=(j.results||[]).filter(x=>x.status==='failed');
+    if(failed.length){
+      const f=failed[0]; const nn=nodeById(f.id)||{};
+      showErr('التشغيل وقف عند «'+(nn.name||f.type||'نود')+'»',String((f.output&&f.output.error)||'النود فشلت من غير رسالة').slice(0,400),f.id);
+      toast('التشغيل وقف — السبب في التنبيه فوق');
+    } else { hideErr(); toast('خلص التشغيل — كل النود اشتغلت فعليًا'); }
+    render();
   }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
 }
 $('#gen').onclick=async()=>{
