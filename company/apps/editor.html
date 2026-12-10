@@ -1102,6 +1102,11 @@ window.addEventListener('keydown',e=>{
     else if(S.selEdge){snap();S.edges=S.edges.filter(x=>x.id!==S.selEdge);S.selEdge=null;render();}
   }
 });
+document.querySelectorAll('.pitem').forEach(it=>{
+  const n=NODES[it.dataset.type]; if(!n) return;
+  const dot=it.querySelector('.dot');
+  it.innerHTML=(dot?dot.outerHTML:'')+'<span>'+n.label+'</span> <span style="color:#6d7c93;font-size:10px">'+n.kind+'</span>';
+});
 const _palq=$('#palq');
 if(_palq)_palq.oninput=()=>{
   const q=_palq.value.trim().toLowerCase();let shown=0;
