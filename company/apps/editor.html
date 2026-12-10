@@ -267,6 +267,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  imgresize:{kind:'Image Resize',label:'تصغير صورة',color:'#f687b3',cfg:{url:'',w:'600',format:'png',dry:false}},
  wiki:{kind:'Wikipedia',label:'ويكيبيديا',color:'#cbd5e0',cfg:{query:'',lang:'ar',dry:false}},
  prayer:{kind:'Prayer',label:'مواقيت الصلاة',color:'#68d391',cfg:{city:'القاهرة',country:'Egypt',method:'5',dry:false}},
+ places:{kind:'Places (OSM)',label:'أماكن بلا موقع',color:'#4fd1c5',cfg:{area:'القاهرة',category:'any',radius:'2500',max:'15',lat:'',lon:''}},
  air:{kind:'Air',label:'جودة الهواء',color:'#9ae6b4',cfg:{place:'القاهرة',lat:'',lon:'',dry:false}},
  units:{kind:'Units',label:'تحويل وحدات',color:'#e2e8f0',cfg:{value:'',from:'km',to:'mi',dry:false}},
  unfurl:{kind:'Unfurl',label:'معاينة رابط',color:'#fbb6ce',cfg:{url:'',dry:false}},
@@ -983,6 +984,17 @@ function renderProps(){
     if(n.type==='limit')fields=`<label>count</label><input id="f_count" value="${esc(c.count||'10')}">`;
     if(n.type==='date')fields=`<label>timezone</label><input id="f_tz" value="${esc(c.tz||'Africa/Cairo')}">`;
     if(n.type==='text')fields=`<label>action</label><select id="f_action">${['replace','split','upper','lower','trim'].map(o=>`<option ${c.action===o?'selected':''}>${o}</option>`).join('')}</select><label>field (empty = text)</label><input id="f_field" value="${esc(c.field||'')}"><label>from / separator</label><input id="f_from" value="${esc(c.from||'')}"><label>to</label><input id="f_to" value="${esc(c.to||'')}">`;
+    if(n.type==='places'){
+      const catOpts=[['any','أي نشاط'],['shops','محلات'],['restaurants','مطاعم وكافيهات'],['clinics','عيادات وأطباء'],['pharmacies','صيدليات'],['workshops','ورش وصيانة'],['gyms','جيم وأندية']]
+        .map(([v,t])=>`<option value="${v}" ${String(c.category||'any')===v?'selected':''}>${t}</option>`).join('');
+      fields=`<label>المنطقة أو المدينة</label><input id="f_area" value="${esc(c.area||'القاهرة')}" placeholder="اكتب اسم مدينة أو حي">
+      <label>نوع النشاط</label><select id="f_category">${catOpts}</select>
+      <label>نصف القطر (متر)</label><input id="f_radius" value="${esc(c.radius||'2500')}" style="direction:ltr;text-align:left">
+      <label>أقصى عدد نتايج</label><input id="f_max" value="${esc(c.max||'15')}" style="direction:ltr;text-align:left">
+      <div class="hint">بيرجّع الأماكن اللي عندها تليفون ومفيش لها موقع. لو عايز تثبّت نقطة معينة بدل اسم المنطقة، حط الإحداثيات تحت (اختياري).</div>
+      <label>خط العرض (اختياري)</label><input id="f_lat" value="${esc(c.lat||'')}" style="direction:ltr;text-align:left" placeholder="30.0444">
+      <label>خط الطول (اختياري)</label><input id="f_lon" value="${esc(c.lon||'')}" style="direction:ltr;text-align:left" placeholder="31.2357">`;
+    }
     if(n.type==='switch')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     if(n.type==='math')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['+','-','*','/','%'].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}"><label>store in</label><input id="f_target" value="${esc(c.target||'result')}">`;
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
@@ -1086,7 +1098,7 @@ function renderProps(){
     if(acsel)acsel.addEventListener('change',()=>{const nd=nodeById(S.sel);if(!nd)return;const cc=CREDS.find(x=>x.name===acsel.value);if(cc&&cc.addr&&(!nd.config.user||/^(name|user|you|example|test)@/i.test(String(nd.config.user)))){nd.config.user=cc.addr;render();}});
     const tgsel=$('#f_tgcred');if(tgsel)tgsel.onchange=()=>{const nd=nodeById(S.sel);if(nd){nd.config=nd.config||{};nd.config.cred=tgsel.value;render();}};
     const bind=(id,key,cast)=>{const el=$('#'+id);if(!el)return;el.oninput=el.onchange=()=>{n.config[key]=cast?cast(el.value):el.value;renderNodes();};};
-    bind('f_payload','payload');bind('f_muser','user');bind('f_mhost','host');bind('f_mfolder','folder');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');
+    bind('f_payload','payload');bind('f_muser','user');bind('f_mhost','host');bind('f_mfolder','folder');bind('f_method','method');bind('f_url','url');bind('f_field','field');bind('f_op','op');bind('f_value','value');bind('f_action','action');bind('f_headers','headers');bind('f_body','body');bind('f_ms','ms');bind('f_path','path');bind('f_text','text');bind('f_target','target');bind('f_dir','dir');bind('f_count','count');bind('f_tz','tz');bind('f_from','from');bind('f_to','to');bind('f_area','area');bind('f_category','category');bind('f_radius','radius');bind('f_max','max');bind('f_lat','lat');bind('f_lon','lon');
     const mm=$('#f_method');if(mm)mm.addEventListener('change',()=>render());
     return;
   }
@@ -1630,7 +1642,7 @@ const GROUPS=[['البداية والتحكم',['trigger','condition','switch','
 ['شغل على البيانات',['transform','extract','template','math','sort','dedupe','limit','merge','loop','waitfor','code','subworkflow','respond']],
 ['نص وتاريخ',['text','textops','date','dateops','convert','data','table','csvjson','hash','random']],
 ['ويب وروابط',['http','webhook_out','htmlread','unfurl','rss','dns','qrcode','iplookup']],
-['عربي ومعلومات',['prayer','holidays','wiki','crypto','fx','units','weather','air']],
+['عربي ومعلومات',['prayer','places','holidays','wiki','crypto','fx','units','weather','air']],
 ['صور وصوت ونماذج',['image','imgresize','gif','tts','ai','translate']],
 ['ملفات',['fileread','filewrite']],
 ['منصات ومفاتيح',['telegram','whatsapp','sheets','email','email_read','email_send']]];
