@@ -79,6 +79,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #errbar .em{color:#feb2b2;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 #errbar .ea{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .pitem{display:flex;align-items:center;gap:7px}
+.palgrp{font-size:10px;color:#6d7c93;margin:10px 2px 3px;letter-spacing:.2px}
 .hint{font-size:10.5px;line-height:1.7;color:#7b8aa3;margin-top:10px;padding:0 4px;white-space:normal;overflow-wrap:anywhere;direction:rtl}
 </style>
 </head>
@@ -823,7 +824,9 @@ function renderProps(){
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="m_set" style="padding:6px 10px">شغّل مراقبة الإيميل</button><button class="btn" id="m_off" style="padding:6px 10px">وقف</button></div>
         <div id="m_out" class="hint" style="margin-top:6px"></div>
         <div class="hint">بيتفحص الصندوق كل دقيقة. أول ما توصل رسالة جديدة السير بيشتغل، والموضوع والمرسل والنص بيوصلوا للبداية كـ {{subject}} و{{from}} و{{text}}. مش بيعلّم الرسالة مقروءة، والرسايل اللي عدّت مش هتشغّله تاني. لو السيرفر رفض الدخول، التشغيل بيقف بكلامه هو.</div>`;
-      fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="4">${esc(c.payload||'')}</textarea>${hook}${sch}${em}${tg}`;
+      const acc=(t,body)=>`<details style="margin-top:10px;border:1px solid #232c3d;border-radius:8px;padding:6px 8px"><summary style="cursor:pointer;font-size:12px;color:#9fb0c6">${t}</summary>${body}</details>`;
+      fields=`<label>payload (JSON)</label><textarea id="f_payload" rows="4">${esc(c.payload||'')}</textarea>`
+        +acc('تشغيل من رابط ويب هوك',hook)+acc('جدول تشغيل تلقائي',sch)+acc('تشغيل عند وصول إيميل جديد',em)+acc('بوت تليجرام',tg);
     }
     if(n.type==='http')fields=`<label>method</label><select id="f_method">${['GET','POST','PUT','PATCH','DELETE'].map(m=>`<option ${c.method===m?'selected':''}>${m}</option>`).join('')}</select><label>url</label><input id="f_url" value="${esc(c.url||'')}"><label>headers (JSON)</label><textarea id="f_headers" rows="2" placeholder='{"authorization":"Bearer ..."}'>${esc(typeof c.headers==='string'?c.headers:(c.headers?JSON.stringify(c.headers):''))}</textarea>${(c.method&&c.method!=='GET')?`<label>body (JSON)</label><textarea id="f_body" rows="3">${esc(c.body||'')}</textarea>`:''}`;
     if(n.type==='condition')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['>','<','==','!='].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
@@ -1154,6 +1157,29 @@ document.querySelectorAll('.pitem').forEach(it=>{
   it.innerHTML=(dot?dot.outerHTML:'')+'<span>'+n.label+'</span>';
   it.title=n.label+' · '+n.kind;
 });
+const GROUPS=[['البداية والتحكم',['trigger','condition','switch','filter','delay','stop']],
+['شغل على البيانات',['transform','extract','template','math','sort','dedupe','limit','merge','loop','waitfor','code','subworkflow','respond']],
+['نص وتاريخ',['text','textops','date','dateops','convert','data','table','csvjson','hash','random']],
+['ويب وروابط',['http','webhook_out','htmlread','unfurl','rss','dns','qrcode','iplookup']],
+['عربي ومعلومات',['prayer','holidays','wiki','crypto','fx','units','weather','air']],
+['صور وصوت ونماذج',['image','imgresize','gif','tts','ai','translate']],
+['ملفات',['fileread','filewrite']],
+['منصات ومفاتيح',['telegram','whatsapp','sheets','email','email_read','email_send']]];
+(function groupPalette(){
+  const pal=document.getElementById('palette'); if(!pal) return;
+  const byType={}; document.querySelectorAll('.pitem').forEach(it=>{byType[it.dataset.type]=it;});
+  const used=new Set();
+  const hint=pal.querySelector('.hint');
+  const mk=t=>{const d=document.createElement('div');d.className='palgrp';d.textContent=t;return d;};
+  for(const [name,types] of GROUPS){
+    const items=types.map(t=>byType[t]).filter(Boolean);
+    if(!items.length) continue;
+    pal.insertBefore(mk(name),hint);
+    items.forEach(it=>{pal.insertBefore(it,hint);used.add(it.dataset.type);});
+  }
+  const rest=Object.keys(byType).filter(t=>!used.has(t));
+  if(rest.length){ pal.insertBefore(mk('كمان'),hint); rest.forEach(t=>pal.insertBefore(byType[t],hint)); }
+})();
 const _palq=$('#palq');
 if(_palq)_palq.oninput=()=>{
   const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'');
@@ -1165,6 +1191,11 @@ if(_palq)_palq.oninput=()=>{
     it.style.display=hit?'':'none'; if(hit)shown++;
   });
   const pe=$('#palempty'); if(pe)pe.style.display=shown?'none':'block';
+  document.querySelectorAll('.palgrp').forEach(h=>{
+    let sib=h.nextElementSibling, any=false;
+    while(sib&&!sib.classList.contains('palgrp')){ if(sib.classList.contains('pitem')&&sib.style.display!=='none') any=true; sib=sib.nextElementSibling; }
+    h.style.display=any?'':'none';
+  });
 };
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
