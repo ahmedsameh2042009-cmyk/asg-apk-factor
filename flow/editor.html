@@ -116,6 +116,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="clear">مسح الكل</button>
   <button class="btn" id="hist">سجل التشغيل</button>
   <button class="btn" id="leadsbtn" title="كل العملاء اللي الأتمتة بعتتهم لك">العملاء اللي وصلوك</button>
+  <button class="btn" id="storebtn" title="البيانات اللي نودات التخزين حفظتها">البيانات المخزنة</button>
   <button class="btn" id="back_shell" title="رجوع لمكتب الشركة">← مكتب الشركة</button>
   <button class="btn" id="keys" title="الاختصارات">؟</button>
   <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
@@ -1277,6 +1278,74 @@ function credProblem(n){
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
+
+async function showStore(){
+  const old=document.querySelector('#storemodal'); if(old)old.remove();
+  const box=document.createElement('div'); box.id='storemodal';
+  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.innerHTML='<div style="background:#141a26;border:1px solid #2d3748;border-radius:14px;padding:16px;width:920px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column">'
+    +'<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:14px">البيانات المخزنة</b><span id="stcount" style="font-size:12px;color:#9fb0c6"></span><span style="flex:1"></span><button class="btn" id="st_close" style="padding:4px 10px;font-size:12px">✕</button></div>'
+    +'<div id="stcols" style="margin-bottom:8px;font-size:12px;color:#cbd5e0;min-height:22px">بجيب القائمة…</div>'
+    +'<input id="stsearch" placeholder="دوّر في الصفوف…" style="width:100%;background:#0d131b;border:1px solid #2b3548;border-radius:9px;color:#e8e2d6;padding:8px 11px;font:inherit;font-size:12.5px;margin-bottom:8px">'
+    +'<div id="strows" style="overflow:auto;font-size:12.5px"></div></div>';
+  document.body.appendChild(box);
+  const close=()=>box.remove();
+  box.querySelector('#st_close').onclick=close;
+  box.onclick=e=>{if(e.target===box)close();};
+  let cols=[]; let rows=[]; let cur='';
+  const drawRows=(q)=>{
+    const list=box.querySelector('#strows');
+    if(!cur){ list.innerHTML='<div class="hint">اختار مجموعة من فوق عشان تشوف اللي فيها.</div>'; return; }
+    if(!rows.length){ list.innerHTML='<div class="hint" style="color:#fbd38d">المجموعة «'+esc(cur)+'» فاضية.</div>'; return; }
+    const f=String(q||'').trim().toLowerCase();
+    const shown=f?rows.filter(r=>JSON.stringify(r).toLowerCase().includes(f)):rows;
+    if(!shown.length){ list.innerHTML='<div class="hint">مفيش صف مطابق لـ «'+esc(q)+'».</div>'; return; }
+    const keys=[]; shown.forEach(r=>Object.keys(r).forEach(k=>{ if(k!=='_id'&&k!=='_at'&&!keys.includes(k)) keys.push(k); })); const head=keys.slice(0,8);
+    list.innerHTML='<style>#strows td{padding:5px 7px;vertical-align:top;border-top:1px solid #232c3b}#strows a{color:#63b3ed}</style>'
+      +'<table style="width:100%;border-collapse:collapse"><tr style="color:#9fb0c6;text-align:right"><td style="padding:4px 6px">#</td>'+head.map(k=>'<td>'+esc(k)+'</td>').join('')+'<td>الحفظ</td><td></td></tr>'
+      +shown.map((r,i)=>'<tr><td style="padding:4px 6px">'+(i+1)+'</td>'+head.map(k=>{const v=r[k]; const t=(v&&typeof v==='object')?JSON.stringify(v):String(v==null?'—':v); return '<td>'+esc(t.length>60?t.slice(0,60)+'…':t)+'</td>';}).join('')+'<td style="font-size:11px;color:#9fb0c6">'+esc(r._at?new Date(r._at).toLocaleString('ar-EG'):'—')+'</td><td><button class="btn" data-stdel="'+esc(String(r._id||''))+'" style="padding:2px 8px;font-size:11px">حذف</button></td></tr>').join('')+'</table>';
+  };
+  const drawCols=()=>{
+    const w=box.querySelector('#stcols');
+    box.querySelector('#stcount').textContent=cols.length?('· '+cols.length+' مجموعة'):'';
+    if(!cols.length){ w.innerHTML='<span style="color:#fbd38d">لسه مفيش بيانات متخزنة. أول سير عمل فيه نود «تخزين» هيبدأ يحفظ هنا.</span>'; return; }
+    w.innerHTML=cols.map(c=>'<button class="btn" data-stcol="'+esc(c.coll)+'" style="margin:2px 6px 2px 0;padding:3px 10px;font-size:12px'+(c.coll===cur?';border-color:#2c7a7b;color:#9ae6b4':'')+'">'+esc(c.coll)+' · '+esc(String(c.n))+'</button>').join('');
+    w.querySelectorAll('[data-stcol]').forEach(b=>b.onclick=async()=>{ cur=b.getAttribute('data-stcol'); drawCols(); await loadRows(); });
+  };
+  const loadRows=async()=>{
+    box.querySelector('#strows').innerHTML='<div class="hint">بجيب الصفوف…</div>';
+    try{
+      const r=await fetch(FN+'/api/store/list?coll='+encodeURIComponent(cur)+'&limit=200',{headers:H()});
+      const j=await r.json();
+      if(!j.ok){ box.querySelector('#strows').innerHTML='<div style="color:#feb2b2">'+esc(j.error||'مش قادر أجيب البيانات')+'</div>'; return; }
+      rows=j.rows||[]; drawRows(box.querySelector('#stsearch').value);
+    }catch(_){ box.querySelector('#strows').innerHTML='<div style="color:#feb2b2">مش قادر أوصل للسيرفر — جرّب تاني.</div>'; }
+  };
+  box.querySelector('#stsearch').oninput=e=>drawRows(e.target.value);
+  box.querySelector('#strows').addEventListener('click', async (ev)=>{
+    const b=ev.target.closest('[data-stdel]'); if(!b) return;
+    const id=b.getAttribute('data-stdel'); if(!id) return;
+    if(!confirm('تحذف الصف ده من «'+cur+'»؟ مش هينفع ترجّعه.')) return;
+    b.disabled=true; b.textContent='…';
+    try{
+      const r=await fetch(FN+'/api/store/del',{method:'POST',headers:H(),body:JSON.stringify({id})});
+      const j=await r.json();
+      if(!j.ok){ b.textContent='مش اتحذف'; b.style.color='#feb2b2'; b.disabled=false; return; }
+      const c=cols.find(x=>x.coll===cur); if(c&&c.n>0) c.n--;
+      drawCols(); await loadRows(); toast('الصف اتحذف');
+    }catch(_){ b.textContent='مش اتحذف'; b.style.color='#feb2b2'; b.disabled=false; }
+  });
+  try{
+    const r=await fetch(FN+'/api/store/cols',{headers:H()});
+    const j=await r.json();
+    if(!j.ok){ box.querySelector('#stcols').innerHTML='<div style="color:#feb2b2">'+esc(j.error||'مش قادر أجيب القائمة')+'</div>'; return; }
+    cols=j.cols||[];
+    if(cols.length){ cur=cols[0].coll; }
+    drawCols();
+    if(cur) await loadRows(); else drawRows('');
+  }catch(_){ box.querySelector('#stcols').innerHTML='<div style="color:#feb2b2">مش قادر أوصل للسيرفر — جرّب تاني.</div>'; }
+}
+
 async function showLeads(){
   const old=document.querySelector('#leadsmodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='leadsmodal';
@@ -1823,6 +1892,7 @@ if(_backBtn){
 const _keysBtn=$('#keys'); if(_keysBtn)_keysBtn.onclick=showKeys;
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
 const _leadsBtn=$('#leadsbtn'); if(_leadsBtn)_leadsBtn.onclick=showLeads;
+const _storeBtn=$('#storebtn'); if(_storeBtn)_storeBtn.onclick=showStore;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 const _redoBtn=$('#redo'); if(_redoBtn)_redoBtn.onclick=redo;
 bindCredModal();
