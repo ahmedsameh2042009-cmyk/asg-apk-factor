@@ -1110,8 +1110,10 @@ function trigCron(n){
 }
 function scheduleProblem(n){
   if(n.type!=='trigger') return null;
+  const src=String((n.config&&n.config.source)||'');
+  if(src && src!=='schedule') return null;
   const t=trigCron(n);
-  if(!t.cron) return S.cronOn?null:{short:'مفيش جدولة — بيشتغل يدوي بس',text:'النود دي مفيهاش جدول تشغيل، وسير العمل مش مجدول، فهو مش هيشتغل لوحده.',where:'حط في «بيانات البداية» حقل cron (مثال 0 7 * * *) و timezone، وبعدها شغّل الجدولة.'};
+  if(!t.cron) return (S.cronOn||!S.wfId)?null:{short:'مفيش جدولة — بيشتغل يدوي بس',text:'النود دي مفيهاش جدول تشغيل، وسير العمل مش مجدول، فهو مش هيشتغل لوحده.',where:'حط في «بيانات البداية» حقل cron (مثال 0 7 * * *) و timezone، وبعدها شغّل الجدولة.'};
   if(!S.cronOn) return {short:'الجدولة مقفولة — مش هيشتغل لوحده',text:'الـ payload فيه جدول ('+t.cron+') بس الجدولة في سير العمل مقفولة، فمفيش تشغيل تلقائي هيحصل.',where:'اضغط «شغّل الجدولة دي» تحت، أو افتح لوحة سجل التشغيل وحط الجدول هناك.',cron:t.cron,tz:t.tz};
   if(S.cron&&String(S.cron)!==t.cron) return {short:'الجدولة الشغالة مختلفة عن النود',text:'الجدولة الشغالة ('+S.cron+') مختلفة عن اللي مكتوب في النود ('+t.cron+').',where:'وحّد الاتنين: شغّل الجدولة من الـ payload أو عدّل الـ payload.'};
   return null;
