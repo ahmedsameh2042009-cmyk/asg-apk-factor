@@ -951,6 +951,14 @@ function placesSummary(o){
   else h+=`<div class="hint" style="color:#fbd38d">مفيش صفوف في النتيجة. ${o.scanned?('اتفحص '+esc(String(o.scanned))+' مكان عليهم رقم، وكلهم اتستبعدوا بالأسباب اللي فوق.'):'المصدر ردّ بس مفيش ولا مكان متعلّم عليه رقم في النطاق ده.'} جرّب منطقة تانية أو نطاق أوسع.</div>`;
   return h;
 }
+function mailSummary(o){
+  if(!o||typeof o!=='object') return '';
+  if(o.error) return `<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.75"><b>ما اتبعتش.</b> السبب اللي رجع: <span style="direction:ltr;display:inline-block">${esc(String(o.error))}</span></div>`;
+  if(o.dry_run) return `<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75"><b>تجربة.</b> مفيش إيميل اتبعت.${o.would_send&&o.would_send.to?(' كان المفروض يروح لـ '+esc(String(o.would_send.to))):''}</div>`;
+  if(o.sent===true) return `<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#13302b;border:1px solid #2a9d8f;color:#c6f6e5;font-size:12px;line-height:1.75"><b>اتبعت فعلاً.</b> إلى ${esc(String(o.to||'—'))}${o.count!==undefined?(' · الصفوف في الرسالة: '+esc(String(o.count))):''}${o.email_message_id?('<div style="direction:ltr;text-align:left;font-size:11px;color:#9ae6b4;margin-top:3px">'+esc(String(o.email_message_id))+'</div>'):''}</div>`;
+  if(o.sent===false) return `<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75"><b>ما اتبعتش.</b> ${esc(String(o.skipped_reason||'التشغيل خلص من غير إرسال، ومفيش سبب مكتوب.'))}</div>`;
+  return `<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px">مفيش تأكيد إرسال في نتيجة التشغيل دي.</div>`;
+}
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
@@ -1019,7 +1027,7 @@ function renderProps(){
     const cp2=credProblem(n);
     const credLine=cp2?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">⚠ ${esc(cp2.text)}<div style="color:#e2c98a;margin-top:4px">${esc(cp2.where)}</div></div>`:'';
     const probs=(lr&&lr.output&&Array.isArray(lr.output.problems)&&lr.output.problems.length)?`<div style="margin-top:10px;padding:9px 11px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:12px;line-height:1.75">آخر تشغيل: النود دي ما بعتتش حاجة.<div style="margin-top:4px">${esc(lr.output.problems.join(' · '))}</div></div>`:'';
-    const io=lr?`<h2 style="margin-top:14px">البيانات</h2>${n.type==='places'?placesSummary(lr.output):''}<details style="margin-top:8px"><summary style="cursor:pointer;color:#9fb0c6;font-size:12px">JSON خام</summary><label>الداخل (input)</label><pre style="max-height:160px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre></details>`:'';
+    const io=lr?`<h2 style="margin-top:14px">البيانات</h2>${n.type==='places'?placesSummary(lr.output):(n.type==='email_send'?mailSummary(lr.output):'')}<details style="margin-top:8px"><summary style="cursor:pointer;color:#9fb0c6;font-size:12px">JSON خام</summary><label>الداخل (input)</label><pre style="max-height:160px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre></details>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${schLine}${credLine}${probs}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
     const tb=document.createElement('div'); tb.style.cssText='display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap';
     const mkBtn=(t,fn,css)=>{const b=document.createElement('button');b.className='btn';b.style.cssText='padding:5px 10px;font-size:12px;'+(css||'');b.textContent=t;b.onclick=fn;return b;};
