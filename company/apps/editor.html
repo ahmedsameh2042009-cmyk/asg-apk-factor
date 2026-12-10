@@ -1125,10 +1125,10 @@ function credPanel(){
 function bindCredModal(){
   const b=$('#credbtn'); if(b)b.onclick=openCreds;
   const c=$('#mclose'); if(c)c.onclick=()=>$('#modal').classList.remove('on');
-  const drawer=(id,other)=>{ const el=$(id),o=$(other); if(!el)return;
-    el.addEventListener('click',(e)=>{ e.stopPropagation(); const on=!el.classList.contains('open');
-      if(o)o.classList.remove('open'); el.classList.toggle('open',on); }); };
-  drawer('#m_nav','#props'); drawer('#m_props','#palette');
+  const drawer=(btnSel,panelSel,otherSel)=>{ const b=$(btnSel),p=$(panelSel),o=$(otherSel); if(!b||!p)return;
+    b.addEventListener('click',(e)=>{ e.stopPropagation(); const on=!p.classList.contains('open');
+      if(o)o.classList.remove('open'); p.classList.toggle('open',on); }); };
+  drawer('#m_nav','#palette','#props'); drawer('#m_props','#props','#palette');
   const cv=$('#canvas'); if(cv)cv.addEventListener('pointerdown',()=>{ const p=$('#palette'),q=$('#props'); if(p)p.classList.remove('open'); if(q)q.classList.remove('open'); });
   const svc=$('#cm_service');
   if(svc){ svc.onchange=()=>{ const w=$('#cm_addr_wrap'); if(w)w.style.display=(svc.value==='email')?'block':'none';
