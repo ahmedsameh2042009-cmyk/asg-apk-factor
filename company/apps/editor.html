@@ -17,7 +17,22 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .btn{background:#243044;color:var(--sand);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .btn:hover{border-color:var(--teal)}
 .btn.primary{background:#1f6f66;border-color:#2b8f83}
-#wrap{display:flex;height:calc(100vh - 106px)}
+#wrap{display:flex;height:calc(100vh - 106px);position:relative}
+#m_nav,#m_props{display:none}
+@media (max-width:860px){
+  #bar{gap:6px;padding:0 8px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  #bar::-webkit-scrollbar{display:none}
+  #genrow{gap:6px;padding:0 8px}
+  #genrow input{font-size:12px}
+  #wrap{height:calc(100vh - 158px)}
+  #palette,#props{position:absolute;top:0;bottom:0;z-index:60;width:88vw;max-width:340px;box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5);display:none}
+  #palette.open,#props.open{display:block}
+  #palette{inset-inline-start:0}
+  #props{inset-inline-end:0;width:92vw}
+  #m_nav,#m_props{display:inline-flex}
+  #canvas{width:100%}
+  .node{max-width:78vw}
+}
 #palette{width:192px;background:var(--panel);border-inline-start:1px solid var(--line);padding:10px;flex:none;overflow-y:auto}
 #palette h2{font-size:12px;color:#9aa7bd;margin:6px 4px 8px}
 .pitem{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#1e2637;font-size:12.5px;flex:none}
@@ -98,6 +113,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="clear">مسح الكل</button>
   <button class="btn" id="hist">سجل التشغيل</button>
   <button class="btn" id="back_shell" title="رجوع لمكتب الشركة">← مكتب الشركة</button>
+  <button class="btn" id="m_nav" title="النودات">☰ النودات</button>
+  <button class="btn" id="m_props" title="الخصائص">⚙ الخصائص</button>
   <button class="btn" id="keys" title="الاختصارات">؟</button>
   <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
   <button class="btn" id="undo">↶ تراجع</button>
@@ -1108,6 +1125,11 @@ function credPanel(){
 function bindCredModal(){
   const b=$('#credbtn'); if(b)b.onclick=openCreds;
   const c=$('#mclose'); if(c)c.onclick=()=>$('#modal').classList.remove('on');
+  const drawer=(id,other)=>{ const el=$(id),o=$(other); if(!el)return;
+    el.addEventListener('click',(e)=>{ e.stopPropagation(); const on=!el.classList.contains('open');
+      if(o)o.classList.remove('open'); el.classList.toggle('open',on); }); };
+  drawer('#m_nav','#props'); drawer('#m_props','#palette');
+  const cv=$('#canvas'); if(cv)cv.addEventListener('pointerdown',()=>{ const p=$('#palette'),q=$('#props'); if(p)p.classList.remove('open'); if(q)q.classList.remove('open'); });
   const svc=$('#cm_service');
   if(svc){ svc.onchange=()=>{ const w=$('#cm_addr_wrap'); if(w)w.style.display=(svc.value==='email')?'block':'none';
     const l=$('#cm_secret_lbl'); if(l)l.textContent=(svc.value==='email')?'كلمة سر التطبيق / مفتاح SMTP':'المفتاح / التوكن'; };
