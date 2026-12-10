@@ -761,7 +761,7 @@ email:'بيبعت إيميل بمزود API. محتاج مفتاح من المز
 email_read:'بيقرأ صندوق Gmail بـ IMAP. محتاج كلمة مرور التطبيقات.',
 email_send:'بيبعت إيميل من Gmail بـ SMTP. محتاج كلمة مرور التطبيقات.',
 whatsapp:'بيبعت رسالة واتساب عن طريق Meta Cloud API. محتاج توكن ومعرّف رقم.'};
-const LBL={'field':'الحقل (field)','op':'المقارنة (op)','value':'القيمة (value)','count':'العدد (count)','wait (ms)':'المدة بالمللي ثانية','path (a.b.c)':'المسار (path)','text (use {{field}})':'النص (استخدم {{حقل}})','dir':'الترتيب (dir)','timezone':'التوقيت (timezone)','action':'العملية (action)','from / separator':'من / الفاصل','to':'إلى (to)','store in':'يتخزن في (target)','payload (JSON)':'بيانات البداية (JSON)','method':'الطريقة (method)','url':'الرابط (url)','headers (JSON)':'الهيدرز (JSON)','body (JSON)':'جسم الطلب (JSON)','field (empty = text)':'الحقل (فاضي = النص)','field (JSON text)':'الحقل اللي فيه نص JSON','a=path,b=path':'a=مسار,b=مسار','key=value per line':'key=value كل واحد في سطر','from':'من (from)','other field':'الحقل التاني','text':'النص (text)'};
+const LBL={'field':'الحقل (field)','op':'المقارنة (op)','value':'القيمة (value)','count':'العدد (count)','wait (ms)':'المدة بالمللي ثانية','path (a.b.c)':'المسار (path)','text (use {{field}})':'النص (استخدم {{حقل}})','dir':'الترتيب (dir)','timezone':'التوقيت (timezone)','action':'العملية (action)','from / separator':'من / الفاصل','to':'إلى (to)','store in':'يتخزن في (target)','payload (JSON)':'بيانات البداية (JSON)','method':'الطريقة (method)','url':'الرابط (url)','headers (JSON)':'الهيدرز (JSON)','body (JSON)':'جسم الطلب (JSON)','field (empty = text)':'الحقل (فاضي = النص)','field (JSON text)':'الحقل اللي فيه نص JSON','a=path,b=path':'a=مسار,b=مسار','key=value per line':'key=value كل واحد في سطر','from':'من (from)','other field':'الحقل التاني','text':'النص (text)','text field':'الحقل اللي فيه النص','separator':'الفاصل (separator)','pattern (regex)':'النمط (regex)','pattern':'النمط (pattern)','amount':'المقدار (amount)','unit':'الوحدة (unit)','date field':'حقل التاريخ','first field':'الحقل الأول','second field':'الحقل التاني','group by field':'التجميع على حقل','replace with':'يتبدّل بـ','photo URL':'رابط الصورة','format':'الصيغة (format)','service':'الخدمة','encode':'الترميز'};
 function arLabels(h){
   const parts=String(h).split('<label>'); let out=parts[0];
   for(let i=1;i<parts.length;i++){
@@ -788,7 +788,18 @@ image:'الوصف العربي بيتحوّل إنجليزي قبل التولي
 email_read:'كلمة مرور التطبيقات مش كلمة سر الحساب. اقرأ آخر رسالة، أو آخر عدد رسايل.',
 email_send:'كلمة مرور التطبيقات مش كلمة سر الحساب. لو المستلم ردّ، حط Message-ID القديم في الرد عشان يبقى نفس المحادثة.',
 loop:'بيلف على قائمة (اسم الحقل) ويعمل القالب لكل عنصر: {{index}} و {{item.اسم_الحقل}}.',
-waitfor:'بيسأل الرابط كل مدة لحد ما الشرط يتحقق. لو الوقت خلص، بيوقف ويقول كده.'};
+waitfor:'بيسأل الرابط كل مدة لحد ما الشرط يتحقق. لو الوقت خلص، بيوقف ويقول كده.',
+delay:'المدة بالمللي ثانية: 1000 = ثانية واحدة.',
+sort:'بيرتب القائمة على الحقل اللي تختاره، تصاعدي أو تنازلي.',
+dedupe:'بيشيل العناصر المتكررة على أساس الحقل. أول عنصر بيتساب.',
+limit:'بياخد أول عدد من العناصر ويسيب الباقي.',
+text:'العملية بتشتغل على النص اللي في الحقل، ولو الحقل فاضي بتشتغل على النص الداخل نفسه.',
+textops:'regex_match بيرجّع اللي طابق النمط، regex_replace بيستبدله، والباقي تقسيم وحشو وقص.',
+date:'التوقيت بيحدد التاريخ الحالي بأي ساعة. سيبها Africa/Cairo لو مش متأكد.',
+dateops:'add بيزوّد مدة على التاريخ، diff بيحسب الفرق بين تاريخين، format بيغيّر الشكل.',
+convert:'base64 و hex و URL encode وتشفير النصوص. الحقل فاضي = النص الداخل.',
+data:'parse بيحوّل نص JSON لكائن، build بيجمع حقول، set بيغيّر قيم، aggregate بيجمع أرقام (sum/count/avg).',
+table:'csv_parse بيحوّل نص CSV لقائمة كائنات، csv_build بيعمل CSV من قائمة. الفاصل الافتراضي فاصلة.'};
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
