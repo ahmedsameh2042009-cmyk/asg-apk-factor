@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوكسر — ملابس في القاهرة والإسكندرية</title>
+<meta name="description" content="بوكسر: ملابس في ستة فروع بالقاهرة والإسكندرية. شوف اللوك بوك، اعرف أقرب فرع، واطلب على واتساب.">
+<meta property="og:title" content="بوكسر — ملابس في القاهرة والإسكندرية">
+<meta property="og:description" content="ستة فروع، لوك بوك، وطلب على واتساب.">
+<meta property="og:image" content="img/hero.jpg">
+<meta name="theme-color" content="#14100d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="head" id="head">
+  <a class="brand" href="#top" aria-label="بوكسر">
+    <span class="brand-ar">بوكسر</span>
+    <span class="brand-lat">BOXER</span>
+  </a>
+  <nav class="nav">
+    <a href="#lookbook">اللوك بوك</a>
+    <a href="#branches">الفروع</a>
+    <a href="#order">اطلب</a>
+  </nav>
+  <a class="head-tel" href="tel:+201275844925" dir="ltr">0127 584 4925</a>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-media" id="heroMedia">
+      <img src="img/hero.jpg" alt="لوك من بوكسر" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-grain"></div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-top reveal">
+        <span class="eyebrow">ملابس · القاهرة والإسكندرية</span>
+        <span class="eyebrow eyebrow-dim">ستة فروع</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line reveal">اللوك اللي</span>
+        <span class="line line-out reveal">بيشبهك</span>
+      </h1>
+
+      <div class="hero-foot">
+        <p class="hero-sub reveal">بوكسر — ستة فروع في القاهرة والإسكندرية، وطلب مباشر على واتساب.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-solid" id="heroWa" href="#" target="_blank" rel="noopener">
+            <span>اطلب على واتساب</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4.4-2.7 10 10 0 0 1-2-3.1c-.2-.6-.2-1.1 0-1.6.2-.4.7-1 1-1.1.2-.1.5-.1.7 0l.9 1.7c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.3.6 1 1.5 1.7 2 .6.4 1 .6 1.2.6.2 0 .4-.1.5-.2l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .1 0 .6-.2 1Z"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#lookbook">شوف اللوك بوك</a>
+        </div>
+      </div>
+
+      <div class="hero-meta reveal">
+        <span>جسر السويس ١١٦أ — الزيتون</span>
+        <span class="scroll-hint">انزل <i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="band" aria-hidden="true">
+    <div class="band-track">
+      <span>بوكسر</span><i>✦</i><span>جسر السويس</span><i>✦</i><span>العطارين</span><i>✦</i><span>جليم</span><i>✦</i><span>كفر عبده</span><i>✦</i><span>عزبة فارون</span><i>✦</i><span>سيدي بشر</span><i>✦</i>
+      <span>بوكسر</span><i>✦</i><span>جسر السويس</span><i>✦</i><span>العطارين</span><i>✦</i><span>جليم</span><i>✦</i><span>كفر عبده</span><i>✦</i><span>عزبة فارون</span><i>✦</i><span>سيدي بشر</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- ============ LOOKBOOK ============ -->
+  <section class="lookbook" id="lookbook">
+    <div class="sec-head">
+      <span class="sec-label">٠١ / اللوك بوك</span>
+      <h2 class="sec-title reveal">لوكات<br><span class="thin">الشهر</span></h2>
+      <p class="sec-note reveal">صور توضيحية — بتتغير بصور المنتجات الحقيقية.</p>
+    </div>
+
+    <div class="look-grid">
+      <figure class="look l1 reveal">
+        <div class="look-img"><img src="img/look-1.jpg" alt="لوك أسود كامل" loading="lazy"></div>
+        <figcaption><span class="num">٠١</span><span class="cap">أسود كامل</span></figcaption>
+      </figure>
+
+      <figure class="look l2 reveal">
+        <div class="look-img"><img src="img/look-2.jpg" alt="لوك حركة" loading="lazy"></div>
+        <figcaption><span class="num">٠٢</span><span class="cap">حركة</span></figcaption>
+      </figure>
+
+      <figure class="look l3 reveal">
+        <div class="look-img"><img src="img/look-3.jpg" alt="لوك دنيم" loading="lazy"></div>
+        <figcaption><span class="num">٠٣</span><span class="cap">دنيم</span></figcaption>
+      </figure>
+
+      <figure class="look l4 reveal">
+        <div class="look-img"><img src="img/look-4.jpg" alt="لوك أبيض" loading="lazy"></div>
+        <figcaption><span class="num">٠٤</span><span class="cap">أبيض</span></figcaption>
+      </figure>
+
+      <figure class="look l5 reveal">
+        <div class="look-img"><img src="img/look-5.jpg" alt="لوك رسمي" loading="lazy"></div>
+        <figcaption><span class="num">٠٥</span><span class="cap">رسمي</span></figcaption>
+      </figure>
+
+      <figure class="look l6 reveal">
+        <div class="look-img"><img src="img/look-6.jpg" alt="لوك خارجي" loading="lazy"></div>
+        <figcaption><span class="num">٠٦</span><span class="cap">خارجي</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ MOVING GALLERY ============ -->
+  <section class="gallery" aria-label="صور من داخل الفروع">
+    <div class="gal-row" data-dir="1">
+      <div class="gal-track">
+        <img src="img/gal-1.jpg" alt="" loading="lazy">
+        <img src="img/gal-2.jpg" alt="" loading="lazy">
+        <img src="img/gal-3.jpg" alt="" loading="lazy">
+        <img src="img/gal-4.jpg" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="gal-row" data-dir="-1">
+      <div class="gal-track">
+        <img src="img/gal-5.jpg" alt="" loading="lazy">
+        <img src="img/gal-6.jpg" alt="" loading="lazy">
+        <img src="img/gal-7.jpg" alt="" loading="lazy">
+        <img src="img/gal-8.jpg" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BRANCHES ============ -->
+  <section class="branches" id="branches">
+    <div class="sec-head sec-head-wide">
+      <span class="sec-label">٠٢ / الفروع</span>
+      <h2 class="sec-title reveal">ستة فروع<br><span class="thin">مدينتين</span></h2>
+    </div>
+
+    <div class="branch-wrap">
+
+      <div class="branch-lists">
+        <div class="branch-group">
+          <h3 class="group-title reveal">القاهرة <span class="count">٠١</span></h3>
+          <a class="branch-row reveal" data-city="cairo" data-i="0" href="https://www.google.com/maps/search/?api=1&query=30.0958948,31.311179" target="_blank" rel="noopener">
+            <span class="b-idx">٠١</span>
+            <span class="b-main">
+              <span class="b-name">جسر السويس</span>
+              <span class="b-area">١١٦أ — الزيتون، القاهرة</span>
+            </span>
+            <span class="b-tel" dir="ltr">0127 584 4925</span>
+            <span class="b-go">↗</span>
+          </a>
+        </div>
+
+        <div class="branch-group">
+          <h3 class="group-title reveal">الإسكندرية <span class="count">٠٥</span></h3>
+
+          <a class="branch-row reveal" data-city="alex" data-i="0" href="https://www.google.com/maps/search/?api=1&query=31.2220208,29.9809073" target="_blank" rel="noopener">
+            <span class="b-idx">٠٢</span>
+            <span class="b-main"><span class="b-name">العطارين</span><span class="b-area">العطارين، الإسكندرية</span></span>
+            <span class="b-go">↗</span>
+          </a>
+
+          <a class="branch-row reveal" data-city="alex" data-i="1" href="https://www.google.com/maps/search/?api=1&query=31.2396273,29.9602764" target="_blank" rel="noopener">
+            <span class="b-idx">٠٣</span>
+            <span class="b-main"><span class="b-name">جليم</span><span class="b-area">جليم، الإسكندرية</span></span>
+            <span class="b-go">↗</span>
+          </a>
+
+          <a class="branch-row reveal" data-city="alex" data-i="2" href="https://www.google.com/maps/search/?api=1&query=31.2245908,29.9551207" target="_blank" rel="noopener">
+            <span class="b-idx">٠٤</span>
+            <span class="b-main"><span class="b-name">كفر عبده</span><span class="b-area">كفر عبده، الإسكندرية</span></span>
+            <span class="b-go">↗</span>
+          </a>
+
+          <a class="branch-row reveal" data-city="alex" data-i="3" href="https://www.google.com/maps/search/?api=1&query=31.2495732,30.0140944" target="_blank" rel="noopener">
+            <span class="b-idx">٠٥</span>
+            <span class="b-main"><span class="b-name">عزبة فارون</span><span class="b-area">عزبة فارون، الإسكندرية</span></span>
+            <span class="b-go">↗</span>
+          </a>
+
+          <a class="branch-row reveal" data-city="alex" data-i="4" href="https://www.google.com/maps/search/?api=1&query=31.2555336,29.9832" target="_blank" rel="noopener">
+            <span class="b-idx">٠٦</span>
+            <span class="b-main"><span class="b-name">سيدي بشر</span><span class="b-area">سيدي بشر، الإسكندرية</span></span>
+            <span class="b-go">↗</span>
+          </a>
+        </div>
+
+        <p class="branch-note reveal">العلامات على الخريطة على مستوى المنطقة. أرقام فروع الإسكندرية ومواعيد العمل تتضاف من صاحب المحل.</p>
+      </div>
+
+      <div class="branch-map-col">
+        <div class="map-tabs" role="tablist">
+          <button class="tab is-on" data-city="alex" role="tab">الإسكندرية</button>
+          <button class="tab" data-city="cairo" role="tab">القاهرة</button>
+        </div>
+        <div id="map" class="map" aria-label="خريطة الفروع"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ ORDER ============ -->
+  <section class="order" id="order">
+    <div class="order-inner">
+      <span class="sec-label light">٠٣ / اطلب</span>
+      <h2 class="order-title reveal">اطلب على<br><span class="line-out light">واتساب</span></h2>
+      <p class="order-sub reveal">ابعتلنا اللي محتاجه، ومن أي فرع تحب.</p>
+      <a class="order-btn" id="orderWa" href="#" target="_blank" rel="noopener">
+        <span class="ob-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4.4-2.7 10 10 0 0 1-2-3.1c-.2-.6-.2-1.1 0-1.6.2-.4.7-1 1-1.1.2-.1.5-.1.7 0l.9 1.7c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.3.6 1 1.5 1.7 2 .6.4 1 .6 1.2.6.2 0 .4-.1.5-.2l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .1 0 .6-.2 1Z"/></svg>
+        </span>
+        <span class="ob-text" dir="ltr">0127 584 4925</span>
+        <span class="ob-arrow">↖</span>
+      </a>
+    </div>
+    <div class="order-strip" aria-hidden="true">
+      <img src="img/texture.jpg" alt="">
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <span class="brand-ar foot-brand">بوكسر</span>
+    <a href="tel:+201275844925" dir="ltr">0127 584 4925</a>
+  </div>
+  <div class="foot-mid">
+    <span>جسر السويس ١١٦أ — الزيتون، القاهرة</span>
+    <span>العطارين · جليم · كفر عبده · عزبة فارون · سيدي بشر</span>
+  </div>
+  <div class="foot-bot">
+    <span>نسخة تجريبية أُعدت لعرض الفكرة — البيانات والصور قابلة للتعديل.</span>
+    <span>الصور: Pixabay</span>
+  </div>
+</footer>
+
+<a class="wa-float" id="floatWa" href="#" target="_blank" rel="noopener" aria-label="اطلب على واتساب">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1a12 12 0 0 1-4.4-2.7 10 10 0 0 1-2-3.1c-.2-.6-.2-1.1 0-1.6.2-.4.7-1 1-1.1.2-.1.5-.1.7 0l.9 1.7c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.3.6 1 1.5 1.7 2 .6.4 1 .6 1.2.6.2 0 .4-.1.5-.2l.6-.6c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .1 0 .6-.2 1Z"/></svg>
+</a>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
