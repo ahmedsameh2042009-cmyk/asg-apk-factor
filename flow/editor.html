@@ -290,7 +290,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  email_read:{kind:'Email Read',label:'قراءة إيميل (IMAP)',color:'#d6bcfa',cfg:{cred:'',user:'',host:'imap.gmail.com',port:'993',folder:'INBOX',from:'',subject:'',days:'0',limit:'3',unread:false}},
  email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#b794f4',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:false}},
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
-const S={nodes:[],edges:[],sel:null,selIds:[],selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
+const S={nodes:[],edges:[],sel:null,selIds:[],selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},lastRunError:null,wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 let UNDO=[]; let REDO=[]; let CLIP=null;
 const curGraph=()=>JSON.stringify({nodes:S.nodes,edges:S.edges});
@@ -311,6 +311,7 @@ async function runFrom(id){
     const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,from:id,seed,id:S.wfId||null})});
     const j=await r.json();
     if(j.error){toast(j.error);S.nodes.forEach(x=>x.status='');render();return;}
+    S.lastRunError=j.ok?null:String(j.error||((j.results||[]).find(x=>x.status==='failed')||{}).output?.error||'');
     for(const step of j.results){const nn=nodeById(step.id);if(!nn)continue;nn.status=step.status;S.lastRun[nn.id]={input:step.input,output:step.output,ms:step.ms};}
     render(); toast(j.ok?'خلص التشغيل من النود المختارة':'التشغيل وقف عند نود فشلت');
   }catch(e){toast('مش قادر أوصل للخادم');}
@@ -1171,7 +1172,8 @@ function runLog(){
   }).join('');
   const nDone=S.nodes.filter(n=>n.status==='done').length, nFail=S.nodes.filter(n=>n.status==='failed').length, nSkip=S.nodes.filter(n=>n.status==='skipped').length, nNot=S.nodes.filter(n=>n.status==='notrun'||n.status==='orphan').length;
   const sum=[nDone?nDone+' نجحت':'',nFail?nFail+' فشلت':'',nSkip?nSkip+' اتخطت':'',nNot?nNot+' ماوصلتش':'',(!nDone&&!nFail&&!nSkip&&!nNot)?ids.length+' نود اشتغلت':''].filter(Boolean).join(' · ');
-  const head=ids.length?`<div style="font-size:11px;color:${nFail?'#feb2b2':'#9aa7bd'};margin-bottom:8px">آخر تشغيل: ${sum}${nFail?' — دوس على النود الحمرا تشوف سبب الفشل بكلام الخدمة.':''}</div>`:`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">لسه مفيش تشغيل. اضغط تشغيل، وبعدين دوس على أي نود تشوف الداتا اللي دخلت وخرجت منها.</div>`;
+  const graphErr=(S.lastRunError&&!nFail)?`<div style="margin:6px 0 8px;padding:8px 10px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.7">آخر تشغيل وقف: ${esc(String(S.lastRunError).slice(0,300))}</div>`:'';
+  const head=graphErr+(ids.length?`<div style="font-size:11px;color:${nFail?'#feb2b2':'#9aa7bd'};margin-bottom:8px">آخر تشغيل: ${sum}${nFail?' — دوس على النود الحمرا تشوف سبب الفشل بكلام الخدمة.':''}</div>`:`<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">لسه مفيش تشغيل. اضغط تشغيل، وبعدين دوس على أي نود تشوف الداتا اللي دخلت وخرجت منها.</div>`);
   return head+`<div style="font-size:11px;color:#7b8aa3;margin:10px 0 4px">النود في الجراف (${S.nodes.length})</div>`+rows+credPanel();
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -1525,7 +1527,7 @@ $('#load').onclick=async()=>{
       const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
       const jj=await rr.json();
       if(!jj.ok){toast('مش قادر أفتحه');return;}
-      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
+      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
       applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';render();toast('اتفتح: '+(jj.name||''));
     });
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
