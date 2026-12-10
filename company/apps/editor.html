@@ -1121,7 +1121,8 @@ $('#load').onclick=async()=>{
       if(d<60){ const n=Math.round(d); return n===1?'من دقيقة':n===2?'من دقيقتين':n<=10?('من '+n+' دقايق'):('من '+n+' دقيقة'); }
       if(d<1440){ const n=Math.round(d/60); return n===1?'من ساعة':n===2?'من ساعتين':n<=10?('من '+n+' ساعات'):('من '+n+' ساعة'); }
       const n=Math.round(d/1440); return n===1?'من يوم':n===2?'من يومين':n<=10?('من '+n+' أيام'):('من '+n+' يوم'); };
-    box.innerHTML='<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">اختار سير عمل تفتحه — أو امسح اللي مش محتاجه</div>'+items.map(it=>`<div class="wfrow" data-id="${it.id}" data-name="${esc(it.name)}" style="display:flex;gap:8px;align-items:center;padding:9px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px"><span style="flex:1;overflow:hidden"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.name)}</span><span style="display:block;font-size:10px;color:#6d7c93;margin-top:2px">آخر تشغيل: ${esc(ago(it.last_run_at))}${String(it.id)===String(S.wfId)?' · مفتوح دلوقتي':''}</span></span><button class="btn wfdel" data-id="${it.id}" data-name="${esc(it.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
+    box.innerHTML='<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><div style="flex:1;font-size:11px;color:#9aa7bd;line-height:1.7">اختار سير عمل تفتحه — أو امسح اللي مش محتاجه</div><button class="btn" id="wf_close" title="رجوع" style="padding:2px 8px;font-size:12px">✕</button></div>'+items.map(it=>`<div class="wfrow" data-id="${it.id}" data-name="${esc(it.name)}" style="display:flex;gap:8px;align-items:center;padding:9px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px"><span style="flex:1;overflow:hidden"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.name)}</span><span style="display:block;font-size:10px;color:#6d7c93;margin-top:2px">آخر تشغيل: ${esc(ago(it.last_run_at))}${String(it.id)===String(S.wfId)?' · مفتوح دلوقتي':''}</span></span><button class="btn wfdel" data-id="${it.id}" data-name="${esc(it.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
+    const wc=$('#wf_close'); if(wc)wc.onclick=()=>{S.sel=null;S.selEdge=null;render();};
     box.querySelectorAll('.wfdel').forEach(btn=>btn.onclick=async e=>{
       e.stopPropagation();
       if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='متأكد؟';setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent='حذف';}},4000);return;}
@@ -1139,6 +1140,9 @@ $('#load').onclick=async()=>{
     });
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#wf_close')){e.preventDefault();S.sel=null;S.selEdge=null;render();}
+});
 function applyGraph(g){
   snap();
   S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
