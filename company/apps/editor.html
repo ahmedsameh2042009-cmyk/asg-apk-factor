@@ -291,7 +291,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  email_read:{kind:'Email Read',label:'قراءة إيميل (IMAP)',color:'#d6bcfa',cfg:{cred:'',user:'',host:'imap.gmail.com',port:'993',folder:'INBOX',from:'',subject:'',days:'0',limit:'3',unread:false}},
  email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#b794f4',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:false}},
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
-const S={nodes:[],edges:[],sel:null,selIds:[],selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},lastRunError:null,wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
+const S={nodes:[],edges:[],sel:null,selIds:[],selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},lastRunError:null,wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null,retryN:0};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 let UNDO=[]; let REDO=[]; let CLIP=null;
 const curGraph=()=>JSON.stringify({nodes:S.nodes,edges:S.edges});
@@ -1381,6 +1381,7 @@ function schedBoxHTML(n){
     +'</div>'
     +'<div id="sch_out" class="hint" style="margin-top:6px"></div>'
     +'<div class="hint" style="margin-top:4px">'+(S.cronOn?('شغال: '+esc(schedLabel())+' · التشغيل الجاي: '+(S.nextRunAt?esc(new Date(S.nextRunAt).toLocaleString('ar-EG')):'—')):'مفيش جدولة شغالة دلوقتي')+'</div>'
+    +(S.retryN>0?('<div class="hint" style="margin-top:4px;padding:7px 9px;border-radius:8px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d">التشغيل الجاي ده معاد تلقائيًا (محاولة '+esc(String(S.retryN))+' من 2) بعد ما مصدر البيانات وقع أو رجّع بيانات قليلة. لو نجح، الجدول العادي بيكمل لوحده من غير ما تعمل حاجة.</div>'):'')
     +legacy
     +'</div>';
 }
@@ -1565,7 +1566,7 @@ async function openWf(id){
     const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(id),{headers:H()});
     const jj=await rr.json();
     if(!jj.ok){toast('مش قادر أفتحه');return false;}
-    S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
+    S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;S.retryN=Number(jj.retry_n||0);
     applyGraph(jj.graph||{});
     const lr=jj.last_run;
     if(lr&&Array.isArray(lr.results)) for(const st of lr.results){ const nn=nodeById(st.id); if(nn){ nn.status=st.status; S.lastRun[st.id]={input:st.input,output:st.output,ms:st.ms}; } }
