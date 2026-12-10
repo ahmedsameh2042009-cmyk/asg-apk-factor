@@ -1020,6 +1020,7 @@ async function serverRun(){
     for(const step of j.results){const n=nodeById(step.id);if(!n)continue;n.status=step.status;S.lastRun[n.id]={input:step.input,output:step.output,ms:step.ms};render();await new Promise(z=>setTimeout(z,180));}
     const doneIds=new Set((j.results||[]).map(x=>x.id));
     S.nodes.forEach(n=>{if(!doneIds.has(n.id)&&n.status!=='skipped')n.status='notrun';});
+    orphans.forEach(n=>{if(n.status!=='failed')n.status='orphan';});
     const failed=(j.results||[]).filter(x=>x.status==='failed');
     const orphansLeft=S.nodes.filter(n=>n.status==='orphan');
     if(failed.length){
