@@ -944,9 +944,11 @@ function placesSummary(o){
   const rows=Array.isArray(o.rows)?o.rows:[];
   const st=(k,v)=>`<span style="display:inline-block;margin:2px 10px 2px 0">${k}: <b>${esc(String(v))}</b></span>`;
   let h=`<div class="hint">${st('المنطقة',o.place||o.area||'—')}${st('النطاق',o.radius?(Math.round(o.radius/100)/10)+' كم':'—')}${st('المصدر',o.source||'—')}${st('الصفوف',rows.length)}${st('اتفحص',o.scanned||0)}</div>`;
+  if(o.cycle&&o.cycle.total) h+=`<div class="hint">دورة المحافظات: محافظة ${esc(String(o.cycle.index))} من ${esc(String(o.cycle.total))}${o.cycle.next?' · الجاي بكره: '+esc(String(o.cycle.next)):''}</div>`;
+  if(o.source_down) return h+`<div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.75"><b>الخطوة اللي وقفت:</b> قراءة الأماكن من خريطة OpenStreetMap.<br><b>السبب:</b> المصدر مردش خالص في التشغيل ده، فمفيش صفوف اتحسبت والمحافظة ماستهلكتش وهتتعاد في الدور.<br><b>اللي تعمله:</b> لو كررها يومين ورا بعض، قولّي وأنا أغيّر مصدر البيانات.${Array.isArray(o.source_tries)&&o.source_tries.length?'<div style="margin-top:6px;font-size:11px;color:#feb2b2;direction:ltr;text-align:left">'+esc(o.source_tries.join(' · '))+'</div>':''}</div>`;
   h+=`<div class="hint">اتستبعد — عندهم موقع ${esc(String(o.skipped_has_site||0))} · عندهم صفحة ${esc(String(o.skipped_social||0))} · رقم مش صالح ${esc(String(o.skipped_bad_phone||0))} · مش نشاط تجاري ${esc(String(o.skipped_not_business||0))} · مكرر ${esc(String(o.skipped_already_sent||0))}</div>`;
   if(rows.length) h+=`<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px"><tr style="color:#9fb0c6"><td>#</td><td>الاسم</td><td>التليفون</td><td>النوع</td></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name||'')}</td><td style="direction:ltr;text-align:left">${esc(r.phone||'')}</td><td>${esc(r.kind||'')}</td></tr>`).join('')}</table>`;
-  else h+=`<div class="hint" style="color:#fbd38d">مفيش صفوف في النتيجة — جرّب منطقة تانية أو نطاق أوسع.</div>`;
+  else h+=`<div class="hint" style="color:#fbd38d">مفيش صفوف في النتيجة. ${o.scanned?('اتفحص '+esc(String(o.scanned))+' مكان عليهم رقم، وكلهم اتستبعدوا بالأسباب اللي فوق.'):'المصدر ردّ بس مفيش ولا مكان متعلّم عليه رقم في النطاق ده.'} جرّب منطقة تانية أو نطاق أوسع.</div>`;
   return h;
 }
 function renderProps(){
