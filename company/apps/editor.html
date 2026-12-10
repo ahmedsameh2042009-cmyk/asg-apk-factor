@@ -1096,7 +1096,10 @@ $('#gen').onclick=async()=>{
     const ids=new Set(S.nodes.map(n=>n.id));
     S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
     S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.lastRun={};render();fitView();
-    genOut('اتبنى: '+S.nodes.length+' نود'+(g.title?(' — '+g.title):'')+(unknown?(' · فيه '+unknown+' نود جاية بنوع مش موجود وسمّيتها «نود مش معروفة» — شيلها أو بدّلها من اليمين'):'')+'. راجع الإعدادات في كل نود بعدين شغّل.',unknown?'bad':null);
+    let nameNote='';
+    const nmEl=$('#wfname');
+    if(nmEl&&!String(nmEl.value||'').trim()&&g.title){nmEl.value=String(g.title).slice(0,60);nameNote=' وحطيت اسم مقترح في خانة الاسم فوق — دوس «حفظ» عشان يبقى ليه سجل ورابط تشغيل.';}
+    genOut('اتبنى: '+S.nodes.length+' نود'+(g.title?(' — '+g.title):'')+(unknown?(' · فيه '+unknown+' نود جاية بنوع مش موجود وسمّيتها «نود مش معروفة» — شيلها أو بدّلها من اليمين'):'')+'. راجع الإعدادات في كل نود بعدين شغّل.'+nameNote,unknown?'bad':null);
   }catch(e){
     if(e&&e.name==='AbortError')genOut('الموديل ما ردّش في ١٠٠ ثانية، فالبنا وقف. اللي تعمله: جرّب تاني بعد شوية، أو ابنيه بإيدك من «إضافة نود» — كل نود لوحدها شغالة ومش محتاجة موديل.','bad');
     else genOut('مش قادر أوصل للخادم — البناء ما اتنفذش. اللي تعمله: اتأكد إن النت شغال وجرّب تاني، أو ابنيه بإيدك من «إضافة نود».','bad');
@@ -1112,14 +1115,18 @@ $('#run').onclick=()=>{
 $('#save').onclick=async()=>{
   const nm=($('#wfname').value||'').trim();
   if(!KEY){localStorage.setItem('wf_graph',JSON.stringify({nodes:S.nodes,edges:S.edges}));toast('اتحفظ في المتصفح');return;}
-  if(!nm){toast('اكتب اسم لسير العمل الأول');return;}
+  if(!nm){
+    const el=$('#wfname'); if(el){el.style.borderColor='#f56565';el.style.boxShadow='0 0 0 2px rgba(245,101,101,.35)';el.focus();setTimeout(()=>{el.style.borderColor='';el.style.boxShadow='';},2500);}
+    genOut('الحفظ ما حصلش: خانة الاسم فوق فاضية. اكتب اسم للسير عمل (مثال: «طقس القاهرة على تليجرام») ودوس «حفظ» تاني — الاسم هو اللي بيديك سجل تشغيل ورابط ويب هوك وجدول تلقائي.','bad');
+    return;}
   const btn=$('#save');btn.disabled=true;
   try{
     const r=await fetch(FN+'/api/wf/save',{method:'POST',headers:H(),body:JSON.stringify({name:nm,nodes:S.nodes,edges:S.edges})});
     const j=await r.json();
     if(j.ok){S.wfToken=j.token||null;S.wfId=j.id||null;S.dirty=false;S.savedSnap=JSON.stringify({n:S.nodes.map(n=>({i:n.id,t:n.type,m:n.name,x:n.x,y:n.y,c:n.config})),e:S.edges.map(e=>({f:e.from,t:e.to,p:e.port||'out'}))});render();}
-    toast(j.ok?'اتحفظ على السيرفر: '+nm:('مش قادر أحفظ: '+(j.error||r.status)));
-  }catch(e){toast('مش قادر أوصل للخادم');}
+    if(j.ok){genOut('اتحفظ على السيرفر: «'+nm+'».','ok');toast('اتحفظ: '+nm);}
+    else genOut('الحفظ وقف على الخادم: '+(j.error||('HTTP '+r.status))+'. اللي تعمله: جرّب «حفظ» تاني، ولو رجّع نفس الكلام ابعتلي الرسالة دي زي ما هي.','bad');
+  }catch(e){genOut('مش قادر أوصل للخادم فالحفظ ما حصلش. اللي تعمله: اتأكد إن النت شغال وجرّب «حفظ» تاني.','bad');}
   finally{btn.disabled=false;}
 };
 $('#load').onclick=async()=>{
