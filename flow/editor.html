@@ -1535,15 +1535,19 @@ $('#load').onclick=async()=>{
       if(jj.ok){ if(String(S.wfId)===String(btn.dataset.id)){S.wfId=null;S.wfToken=null;} btn.closest('.wfrow').remove(); toast('اتمسح: '+(btn.dataset.name||'')); }
       else toast('مش قادر أمسحه');
     });
-    box.querySelectorAll('.wfrow').forEach(row=>row.onclick=async()=>{
-      const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
-      const jj=await rr.json();
-      if(!jj.ok){toast('مش قادر أفتحه');return;}
-      S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
-      applyGraph(jj.graph||{});$('#wfname').value=jj.name||'';render();toast('اتفتح: '+(jj.name||''));
-    });
+    box.querySelectorAll('.wfrow').forEach(row=>row.onclick=()=>openWf(row.dataset.id));
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
+async function openWf(id){
+  try{
+    const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(id),{headers:H()});
+    const jj=await rr.json();
+    if(!jj.ok){toast('مش قادر أفتحه');return false;}
+    S.wfToken=jj.token||null;S.wfId=jj.id||null;S.lastRunAt=jj.last_run_at||null;S.lastRunError=(jj.last_run&&jj.last_run.error)||null;S.cron=jj.cron||null;S.cronOn=!!jj.cron_on;S.tz=jj.tz||'Africa/Cairo';S.nextRunAt=jj.next_run_at||null;
+    applyGraph(jj.graph||{});const nm=$('#wfname'); if(nm)nm.value=jj.name||''; render(); toast('اتفتح: '+(jj.name||''));
+    return true;
+  }catch(e){ toast('مش قادر أوصل للخادم'); return false; }
+}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#modal')&&$('#modal').classList.contains('on')){e.preventDefault();$('#modal').classList.remove('on');return;}
   if(e.key==='Escape'&&$('#wf_close')){e.preventDefault();S.sel=null;S.selIds=[];S.selEdge=null;render();}
@@ -1721,7 +1725,11 @@ const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 const _redoBtn=$('#redo'); if(_redoBtn)_redoBtn.onclick=redo;
 bindCredModal();
-loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
+loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();
+  // Deep link: #k=<key>&wf=<id> opens that workflow straight away.
+  const qwf=(new URLSearchParams(location.hash.slice(1))).get('wf');
+  if(qwf && AUTHED()){ openWf(qwf).then(ok=>{ if(ok) setTimeout(fitView,60); }); }
+});
 (function seed(){
   if(S.nodes.length){render();return;}
   const t=addNode('trigger',100,120);const w=addNode('weather',400,120);const tp=addNode('template',700,120);
