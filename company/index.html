@@ -108,6 +108,17 @@ try { const m = location.hash.match(/k=([A-Za-z0-9]+)/); const v = location.hash
 let STATE = null;
 const $ = (s, r=document) => r.querySelector(s);
 const esc = (s) => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot'}[c]));
+let _flashT;
+function flash(msg,bad){
+  let el=document.getElementById('flash');
+  if(!el){el=document.createElement('div');el.id='flash';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:9999;padding:10px 16px;border-radius:10px;font-size:13px;max-width:80vw;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(el);}
+  el.textContent=msg;
+  el.style.background=bad?'#3b1c1c':'#1c2f22';
+  el.style.color=bad?'#fed7d7':'#c6f6d5';
+  el.style.border='1px solid '+(bad?'#f56565':'#48bb78');
+  el.style.display='block';
+  clearTimeout(_flashT); _flashT=setTimeout(()=>{el.style.display='none';},6000);
+}
 const EMPC = {karim:'#2a9d8f',mazen:'#e9a23b',yousef:'#8fdccf',nour:'#d9623b',salma:'#e9c98b',ramy:'#2a9d8f',instinct:'#e9a23b'};
 const NAME = {karim:'كريم',mazen:'مازن',yousef:'يوسف',nour:'نور',salma:'سلمى',ramy:'رامي',instinct:'Instinct',ahmed:'أحمد',system:'—'};
 const nm = (id) => NAME[id] || id;
@@ -303,16 +314,19 @@ function viewReview(){
           </div>`:`<div class="tiny muted">${esc(r.decision_note||'')} ${r.decided_at?('· '+new Date(r.decided_at).toLocaleString('ar-EG')):''}</div>`}
       </div></div>`;
   }).join(''):'<div class="empty">مفيش حاجة تحت المراجعة دلوقتي</div>'}
-  <div class="sec"><h2>صندوق الإيميل</h2><span class="line"></span></div>
+  <div class="sec"><h2>صندوق الإيميل</h2><span class="line"></span><span class="sub">الموافقة هنا معناها إن الصيغة تمام — الإرسال بيتم من بريدك انت، التطبيق مش بيبعت لوحده</span></div>
   <div class="card flat"><div style="padding:6px 14px">
     ${outbox.length?outbox.map(o=>`<div class="row"><span class="g">${esc(o.subject||'(بدون عنوان)')} — ${esc(o.to_addr||'')}</span>
       <span class="tag ${o.status==='approved'?'ok':'warn'}">${o.status==='approved'?'موافَق عليه':'مسودة'}</span>
-      ${o.status!=='approved'?`<button class="btn sm" data-ok="${o.id}">وافق على الإرسال</button>`:''}</div>`).join(''):'<div class="empty">مفيش إيميلات</div>'}
+      ${o.status!=='approved'?`<button class="btn sm" data-ok="${o.id}">وافق على الصيغة</button>`:''}</div>`).join(''):'<div class="empty">مفيش إيميلات</div>'}
   </div></div>`;
   document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.approve; const note=$('#note-'+id)?.value||'';
-    b.disabled=true; await api('/api/review/'+id,{method:'POST',body:JSON.stringify({decision:'approve',note,title:(STATE.reviews.find(r=>String(r.id)===id)||{}).title})});
-    await loadState(); viewReview();
+    b.disabled=true;
+    try{
+      await api('/api/review/'+id,{method:'POST',body:JSON.stringify({decision:'approve',note,title:(STATE.reviews.find(r=>String(r.id)===id)||{}).title})});
+      await loadState(); viewReview(); flash('اتسجلت الموافقة.');
+    }catch(e){ b.disabled=false; flash('الموافقة ما اتسجلتش: '+String(e.message||e).slice(0,120), true); }
   });
   document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{
     const id=b.dataset.reject; const note=$('#note-'+id)?.value||'';
@@ -320,8 +334,12 @@ function viewReview(){
     await loadState(); viewReview();
   });
   document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{
-    b.disabled=true; await api('/api/outbox/'+b.dataset.ok,{method:'POST',body:'{}'});
-    await loadState(); viewReview();
+    b.disabled=true;
+    try{
+      const r=await api('/api/outbox/'+b.dataset.ok,{method:'POST',body:'{}'});
+      await loadState(); viewReview();
+      flash(r&&r.note?String(r.note):'الموافقة اتسجلت — الإرسال الفعلي من بريدك انت.');
+    }catch(e){ b.disabled=false; flash('الموافقة ما اتسجلتش: '+String(e.message||e).slice(0,120), true); }
   });
 }
 
