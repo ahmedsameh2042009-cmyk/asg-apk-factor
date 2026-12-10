@@ -1292,8 +1292,21 @@ async function showLeads(){
     if(!rows.length){ list.innerHTML='<div class="hint" style="color:#fbd38d">لسه مفيش عملاء في السجل. أول تشغيل بيطلع صفوف ويبعتهم هتلاقيهم هنا.</div>'; return; }
     if(!shown.length){ list.innerHTML='<div class="hint">مفيش حاجة مطابقة لـ «'+esc(f)+'».</div>'; return; }
     list.innerHTML='<style>#llist td{padding:5px 7px;vertical-align:top}#llist a{white-space:nowrap}</style><table style="width:100%;border-collapse:collapse"><tr style="color:#9fb0c6;text-align:right"><td style="padding:4px 6px">#</td><td>الاسم</td><td>التليفون</td><td>النوع</td><td>المنطقة</td><td>المواعيد</td><td>اتبعت</td><td>الخريطة</td><td>تواصل</td></tr>'
-      +shown.map((r,i)=>{ const d=r.sent_at?new Date(r.sent_at).toLocaleDateString('ar-EG'):'—'; const mp=r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):''); return '<tr style="border-top:1px solid #232c3b"><td style="padding:4px 6px">'+(i+1)+'</td><td><b>'+esc(r.name||'—')+'</b></td><td style="direction:ltr;text-align:left">'+esc(r.phone||'')+'</td><td>'+esc(r.kind||'—')+'</td><td>'+esc(r.area||'—')+'</td><td style="font-size:11px;color:#cbd5e0">'+esc(r.hours||'—')+'</td><td style="font-size:11px">'+esc(d)+'</td><td>'+(mp?'<a href="'+esc(mp)+'" target="_blank" style="color:#63b3ed">افتح</a>':'—')+'</td><td style="white-space:nowrap">'+(()=>{ const ph=String(r.phone||'').replace(/[^0-9]/g,''); if(!ph) return '—'; const intl=ph.startsWith('20')?ph:('20'+ph.replace(/^0/,'')); const wa=/^01[0125]/.test(ph)?'<a href="https://wa.me/'+intl+'" target="_blank" style="color:#68d391;margin-inline-end:6px">واتساب</a>':''; return wa+'<a href="tel:+'+intl+'" style="color:#63b3ed">اتصال</a>'; })()+'</td></tr>'; }).join('')+'</table>';
+      +shown.map((r,i)=>{ const d=r.sent_at?new Date(r.sent_at).toLocaleDateString('ar-EG'):'—'; const mp=r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):''); return '<tr style="border-top:1px solid #232c3b"><td style="padding:4px 6px">'+(i+1)+'</td><td><b>'+esc(r.name||'—')+'</b></td><td style="direction:ltr;text-align:left">'+esc(r.phone||'')+'</td><td>'+esc(r.kind||'—')+'</td><td>'+esc(r.area||'—')+'</td><td style="font-size:11px;color:#cbd5e0">'+esc(r.hours||'—')+'</td><td style="font-size:11px">'+esc(d)+'</td><td>'+(mp?'<a href="'+esc(mp)+'" target="_blank" style="color:#63b3ed">افتح</a>':'—')+'</td><td style="white-space:nowrap">'+(()=>{ const ph=String(r.phone||'').replace(/[^0-9]/g,''); if(!ph) return '—'; const intl=ph.startsWith('20')?ph:('20'+ph.replace(/^0/,'')); const wa=/^01[0125]/.test(ph)?'<a href="https://wa.me/'+intl+'" target="_blank" style="color:#68d391;margin-inline-end:6px">واتساب</a>':''; const conf=/^01[0125]/.test(ph)?(r.wa==='on'?'<span style="color:#68d391;margin-inline-end:6px">متأكد ✓</span>':'<button data-waconf="'+esc(ph)+'" style="background:#16283a;border:1px solid #2f855a;color:#9ae6b4;border-radius:7px;padding:1px 7px;font-size:11px;cursor:pointer;margin-inline-end:6px">اتأكدت</button>'):''; return wa+conf+'<a href="tel:+'+intl+'" style="color:#63b3ed">اتصال</a>'; })()+'</td></tr>'; }).join('')+'</table>';
   };
+  box.querySelector('#llist').addEventListener('click', async (ev)=>{
+    const b=ev.target.closest('[data-waconf]'); if(!b) return;
+    const ph=b.getAttribute('data-waconf'); if(!ph) return;
+    b.disabled=true; b.textContent='بسجّل…';
+    try{
+      const r=await fetch(FN+'/api/wa/confirm',{method:'POST',headers:H(),body:JSON.stringify({phone:ph,on:true})});
+      const j=await r.json();
+      if(!j.ok){ b.textContent='مش اتسجل'; b.style.color='#feb2b2'; b.disabled=false; return; }
+      const row=rows.find(x=>String(x.phone||'').replace(/[^0-9]/g,'')===ph); if(row) row.wa='on';
+      b.outerHTML='<span style="color:#68d391;margin-inline-end:6px">متأكد ✓</span>';
+      toast('اتسجل: الرقم ده متأكد ومش هيتفحص تاني');
+    }catch(_){ b.textContent='مش اتسجل'; b.style.color='#feb2b2'; b.disabled=false; }
+  });
   box.querySelector('#lsearch').oninput=e=>draw(e.target.value);
   box.querySelector('#lcsv').onclick=()=>{
     const head=['name','phone','kind','area','address','hours','sent_at','maps'];
