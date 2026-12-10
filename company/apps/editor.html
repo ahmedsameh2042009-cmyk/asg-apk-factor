@@ -1107,8 +1107,9 @@ function bindCredModal(){
   const b=$('#credbtn'); if(b)b.onclick=openCreds;
   const c=$('#mclose'); if(c)c.onclick=()=>$('#modal').classList.remove('on');
   const svc=$('#cm_service');
-  if(svc)svc.onchange=()=>{ const w=$('#cm_addr_wrap'); if(w)w.style.display=(svc.value==='email')?'block':'none';
+  if(svc){ svc.onchange=()=>{ const w=$('#cm_addr_wrap'); if(w)w.style.display=(svc.value==='email')?'block':'none';
     const l=$('#cm_secret_lbl'); if(l)l.textContent=(svc.value==='email')?'كلمة سر التطبيق / مفتاح SMTP':'المفتاح / التوكن'; };
+    svc.onchange(); }
   const s=$('#cm_save'); if(s)s.onclick=async()=>{
     const name=$('#cm_name').value.trim(), service=$('#cm_service').value, secret=$('#cm_secret').value;
     const addr=($('#cm_addr')?$('#cm_addr').value.trim():'');
