@@ -761,7 +761,7 @@ email:'بيبعت إيميل بمزود API. محتاج مفتاح من المز
 email_read:'بيقرأ صندوق Gmail بـ IMAP. محتاج كلمة مرور التطبيقات.',
 email_send:'بيبعت إيميل من Gmail بـ SMTP. محتاج كلمة مرور التطبيقات.',
 whatsapp:'بيبعت رسالة واتساب عن طريق Meta Cloud API. محتاج توكن ومعرّف رقم.'};
-const LBL={'field':'الحقل (field)','op':'المقارنة (op)','value':'القيمة (value)','count':'العدد (count)','wait (ms)':'المدة بالمللي ثانية','path (a.b.c)':'المسار (path)','text (use {{field}})':'النص (استخدم {{حقل}})','dir':'الترتيب (dir)','timezone':'التوقيت (timezone)','action':'العملية (action)','from / separator':'من / الفاصل','to':'إلى (to)','store in':'يتخزن في (target)','payload (JSON)':'بيانات البداية (JSON)','method':'الطريقة (method)','url':'الرابط (url)','headers (JSON)':'الهيدرز (JSON)','body (JSON)':'جسم الطلب (JSON)','field (empty = text)':'الحقل (فاضي = النص)','field (JSON text)':'الحقل اللي فيه نص JSON','a=path,b=path':'a=مسار,b=مسار','key=value per line':'key=value كل واحد في سطر','from':'من (from)','other field':'الحقل التاني','text':'النص (text)','text field':'الحقل اللي فيه النص','separator':'الفاصل (separator)','pattern (regex)':'النمط (regex)','pattern':'النمط (pattern)','amount':'المقدار (amount)','unit':'الوحدة (unit)','date field':'حقل التاريخ','first field':'الحقل الأول','second field':'الحقل التاني','group by field':'التجميع على حقل','replace with':'يتبدّل بـ','photo URL':'رابط الصورة','format':'الصيغة (format)','service':'الخدمة','encode':'الترميز'};
+const LBL={'field':'الحقل (field)','op':'المقارنة (op)','value':'القيمة (value)','count':'العدد (count)','wait (ms)':'المدة بالمللي ثانية','path (a.b.c)':'المسار (path)','text (use {{field}})':'النص (استخدم {{حقل}})','dir':'الترتيب (dir)','timezone':'التوقيت (timezone)','action':'العملية (action)','from / separator':'من / الفاصل','to':'إلى (to)','store in':'يتخزن في (target)','payload (JSON)':'بيانات البداية (JSON)','method':'الطريقة (method)','url':'الرابط (url)','headers (JSON)':'الهيدرز (JSON)','body (JSON)':'جسم الطلب (JSON)','field (empty = text)':'الحقل (فاضي = النص)','field (JSON text)':'الحقل اللي فيه نص JSON','a=path,b=path':'a=مسار,b=مسار','key=value per line':'key=value كل واحد في سطر','from':'من (from)','other field':'الحقل التاني','text':'النص (text)','text field':'الحقل اللي فيه النص','separator':'الفاصل (separator)','pattern (regex)':'النمط (regex)','pattern':'النمط (pattern)','amount':'المقدار (amount)','unit':'الوحدة (unit)','date field':'حقل التاريخ','first field':'الحقل الأول','second field':'الحقل التاني','group by field':'التجميع على حقل','replace with':'يتبدّل بـ','photo URL':'رابط الصورة','format':'الصيغة (format)','service':'الخدمة','encode':'الترميز','phone number id':'معرّف رقم واتساب (Phone number ID)','to (with country code)':'رقم المستلم بكود الدولة (to)','spreadsheet id':'معرّف الشيت (Spreadsheet ID)','provider':'المزوّد (provider)','subject':'الموضوع (subject)','body (HTML)':'النص (HTML)'};
 function arLabels(h){
   const parts=String(h).split('<label>'); let out=parts[0];
   for(let i=1;i<parts.length;i++){
@@ -799,7 +799,11 @@ date:'التوقيت بيحدد التاريخ الحالي بأي ساعة. س�
 dateops:'add بيزوّد مدة على التاريخ، diff بيحسب الفرق بين تاريخين، format بيغيّر الشكل.',
 convert:'base64 و hex و URL encode وتشفير النصوص. الحقل فاضي = النص الداخل.',
 data:'parse بيحوّل نص JSON لكائن، build بيجمع حقول، set بيغيّر قيم، aggregate بيجمع أرقام (sum/count/avg).',
-table:'csv_parse بيحوّل نص CSV لقائمة كائنات، csv_build بيعمل CSV من قائمة. الفاصل الافتراضي فاصلة.'};
+table:'csv_parse بيحوّل نص CSV لقائمة كائنات، csv_build بيعمل CSV من قائمة. الفاصل الافتراضي فاصلة.',
+whatsapp:'محتاج حساب Meta Business: توكن دائم ومعرّف الرقم من هناك، ومستلم بكود الدولة. من غيرهم النود بتوقف وتقول كده.',
+sheets:'محتاج حساب Google متوصل. معرّف الشيت هو الجزء الطويل في رابط الشيت بين /d/ و /edit.',
+email:'بيبعت عن طريق مزوّد إيميل API (مش Gmail مباشرة). لو محتاج Gmail استخدم «إرسال إيميل (SMTP)».',
+telegram:'توكن البوت من BotFather، و chat_id بياخده من الرسائل الواصلة أو من @userinfobot.'};
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
