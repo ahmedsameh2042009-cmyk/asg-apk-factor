@@ -814,7 +814,8 @@ function renderProps(){
     if(fam!==null)fields=fam;
     else if(n.type==='trigger'){
       const hook=S.wfToken?`<label>رابط التشغيل الخارجي (Webhook)</label>
-        <div style="display:flex;gap:6px;align-items:center"><input id="f_hook" readonly value="${esc(FN+'/api/wf/hook/'+S.wfToken)}" style="flex:1;direction:ltr"><button class="btn" id="copy_hook" style="padding:6px 10px">نسخ</button></div>
+        <div style="display:flex;gap:6px;align-items:center"><input id="f_hook" readonly value="${esc(FN+'/api/wf/hook/'+S.wfToken)}" style="flex:1;direction:ltr"><button class="btn" id="copy_hook" style="padding:6px 10px">نسخ</button><button class="btn" id="test_hook" style="padding:6px 10px">جرّب الرابط</button></div>
+        <div id="hook_out" class="hint"></div>
         <div class="hint" style="margin-top:6px">أي POST على الرابط ده بيشغّل سير العمل ده، والبيانات اللي تيجي فيه بتبقى بيانات البداية.</div>
         ${S.lastRunAt?`<div class="hint">آخر تشغيل خارجي: ${esc(new Date(S.lastRunAt).toLocaleString('ar-EG'))}</div>`:''}
         <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="rot_hook" style="padding:6px 10px">تجديد التوكن</button><button class="btn" id="rev_hook" style="padding:6px 10px">إلغاء الرابط</button></div>
@@ -865,6 +866,24 @@ function renderProps(){
     const rb=$('#rot_hook');if(rb)rb.onclick=async()=>{if(!S.wfId)return;const r=await fetch(FN+'/api/wf/token',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,action:'rotate'})});const j=await r.json();if(j.ok){S.wfToken=j.token;render();toast('اتجدد التوكن — القديم بطل شغال');}else toast('مش قادر أجدد');};
     const vb=$('#rev_hook');if(vb)vb.onclick=async()=>{if(!S.wfId)return;const r=await fetch(FN+'/api/wf/token',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,action:'revoke'})});const j=await r.json();if(j.ok){S.wfToken=null;render();toast('الرابط اتلغى');}else toast('مش قادر ألغي');};
     const cp=$('#copy_hook');if(cp)cp.onclick=()=>{const v=$('#f_hook').value;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ رابط التشغيل');};
+    const th=$('#test_hook');
+    if(th)th.onclick=async()=>{
+      const ho=$('#hook_out'); const url=$('#f_hook').value; const raw=($('#f_payload')&&$('#f_payload').value)||'{}';
+      if(ho)ho.innerHTML='<span style="color:#9fb0c6">بجرّب…</span>';
+      let body={}; try{ body=JSON.parse(raw||'{}'); }catch(e){ if(ho)ho.innerHTML='<span style="color:#feb2b2">الـ payload مش JSON سليم — صلّحه الأول.</span>'; return; }
+      try{
+        const t0=Date.now();
+        const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+        const txt=await r.text(); const ms=Date.now()-t0;
+        let j={}; try{ j=JSON.parse(txt); }catch(e){}
+        const steps=(j.results||[]).length;
+        const failed=(j.results||[]).filter(x=>x.status==='failed')[0];
+        if(ho)ho.innerHTML = failed
+          ? `<span style="color:#feb2b2">الرابط وصل، والتشغيل وقف عند نود: ${esc(String((failed.output&&failed.output.error)||'من غير رسالة').slice(0,180))}</span>`
+          : `<span style="color:#c6f6d5">الرابط شغال: ${steps} نود اشتغلوا في ${ms}ms · HTTP ${r.status}</span>`;
+        toast(failed?'الرابط شغال بس فيه نود فشلت':'الرابط شغال');
+      }catch(e){ if(ho)ho.innerHTML='<span style="color:#feb2b2">مش قادر أوصل للرابط: '+esc(String(e.message||e).slice(0,120))+'</span>'; }
+    };
     const tgo=$('#tg_out');
     const tgCall=async(path,extra)=>{
       const cred=$('#f_tgcred')?$('#f_tgcred').value:'';
