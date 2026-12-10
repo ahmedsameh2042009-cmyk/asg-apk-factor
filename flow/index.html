@@ -225,6 +225,13 @@ $('#do_signup').onclick=async()=>{
     else msg(j.error||'مش قادر أعمل الحساب','bad');
   }catch(e){ msg('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
 };
+
+// #login and #account both land on the account card (the editor redirects here with #login)
+(function(){
+  const go=()=>{ const h=(location.hash||'').replace('#',''); if(h==='login'||h==='account'){ const el=document.getElementById('account'); if(el) el.scrollIntoView({block:'start'}); } };
+  if(document.readyState!=='loading') go(); else document.addEventListener('DOMContentLoaded',go);
+  window.addEventListener('hashchange',go);
+})();
 </script>
 </body>
 </html>
