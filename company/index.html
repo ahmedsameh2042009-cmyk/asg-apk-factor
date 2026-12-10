@@ -261,7 +261,10 @@ async function loadWfCards(){
     if(lr.ok) return '<span style="color:#68d391">آخر تشغيل نجح</span>';
     return '<span style="color:#fc8181">آخر تشغيل وقف</span>'+(lr.error?' — '+esc(String(lr.error).slice(0,90)):'');
   };
-  box.innerHTML=(r.items||[]).map(w=>{
+  const all=r.items||[];
+  const on=all.filter(w=>w.cron_on);
+  const off=all.filter(w=>!w.cron_on);
+  const card=(w)=>{
     const retry=Number(w.retry_n||0);
     return '<div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap">'
       +'<span style="flex:1;min-width:200px"><b>'+esc(w.name||'')+'</b>'
@@ -269,7 +272,9 @@ async function loadWfCards(){
       +'<div class="tiny" style="margin-top:2px">'+lastRun(w)+(retry>0?' <span style="color:#f6ad55">· فيه إعادة معادّة تلقائيًا ('+retry+' من 2)</span>':'')+'</div></span>'
       +'<a class="btn ghost sm" href="apps/editor.html#k='+encodeURIComponent(KEY)+'&wf='+encodeURIComponent(w.id)+'">افتح</a>'
       +'</div>';
-  }).join('');
+  };
+  box.innerHTML=(on.length?on.map(card).join(''):'<div class="tiny muted" style="padding:4px 0">مفيش أتمتة مجدولة دلوقتي — اللي تحت بيشتغل لما تدوس تشغيل بس.</div>')
+    +(off.length?('<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:#cbd5e0">باقي سير العمل ('+off.length+') — مش مجدول</summary>'+off.map(card).join('')+'</details>'):'');
 }
 function viewOverview(){
   const m = STATE.employees.find(e=>e.id==='instinct');
