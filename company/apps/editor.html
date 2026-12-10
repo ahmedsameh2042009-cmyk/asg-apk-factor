@@ -76,6 +76,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #errbar .et{font-weight:700;margin-bottom:4px}
 #errbar .em{color:#feb2b2;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 #errbar .ea{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pitem{display:flex;align-items:center;gap:6px}
+.pitem .kind2{color:#6d7c93;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px;direction:ltr;text-align:end}
 .hint{font-size:10.5px;line-height:1.7;color:#7b8aa3;margin-top:10px;padding:0 4px;white-space:normal;overflow-wrap:anywhere;direction:rtl}
 </style>
 </head>
@@ -1105,7 +1107,7 @@ window.addEventListener('keydown',e=>{
 document.querySelectorAll('.pitem').forEach(it=>{
   const n=NODES[it.dataset.type]; if(!n) return;
   const dot=it.querySelector('.dot');
-  it.innerHTML=(dot?dot.outerHTML:'')+'<span>'+n.label+'</span> <span style="color:#6d7c93;font-size:10px">'+n.kind+'</span>';
+  it.innerHTML=(dot?dot.outerHTML:'')+'<span style="flex:1">'+n.label+'</span><span class="kind2">'+n.kind+'</span>';
 });
 const _palq=$('#palq');
 if(_palq)_palq.oninput=()=>{
