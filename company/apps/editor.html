@@ -1101,7 +1101,7 @@ function bindCredDeletes(scope){
 function openCreds(){ $('#modal').classList.add('on'); $('#cm_result').innerHTML=''; renderCredList(); $('#cm_name').focus(); }
 function credPanel(){
   if(!AUTHED())return '';
-  const rows=CREDS.map(c=>`<div style="display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px solid #232c3d"><span style="flex:1">${esc(c.name)}</span><span style="color:#7b8aa3">${esc(c.service)}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:2px 7px;font-size:10px">حذف</button></div>`).join('');
+  const rows=CREDS.map(c=>`<div style="display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px solid #232c3d"><span style="flex:1">${esc(c.name)}</span><span style="color:#7b8aa3">${esc(svcLabel(c.service))}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:2px 7px;font-size:10px">حذف</button></div>`).join('');
   return `<div style="font-size:11px;color:#7b8aa3;margin:14px 0 4px">بيانات الاعتماد (${CREDS.length})</div>${rows||'<div class="hint">مفيش بيانات اعتماد محفوظة.</div>'}
   <button class="btn" id="cr_open" style="margin-top:8px;width:100%">أضف بيانات اعتماد</button>`;
 }
