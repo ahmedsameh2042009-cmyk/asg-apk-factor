@@ -266,7 +266,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  sheets:{kind:'Sheets',label:'جوجل شيت',color:'#9ae6b4',cfg:{action:'read',sheet_id:'',range:'Sheet1',api_key:''}},
  email:{kind:'Email',label:'إيميل (API)',color:'#fbb6ce',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
  email_read:{kind:'Email Read',label:'قراءة إيميل (IMAP)',color:'#d6bcfa',cfg:{cred:'',user:'',host:'imap.gmail.com',port:'993',folder:'INBOX',from:'',subject:'',days:'0',limit:'3',unread:false}},
- email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#b794f4',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:true}},
+ email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#b794f4',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:false}},
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
@@ -341,7 +341,7 @@ function renderNodes(){
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
     const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':n.status==='orphan'?'مش موصولة':'';
     const cp=credProblem(n); const sp=scheduleProblem(n); if(cp||sp) el.classList.add('needscred');
-    const dryOn=isSendNode(n.type)&&(n.config||{}).dry!==false;
+    const dryOn=isSendNode(n.type)&&(n.config||{}).dry===true;
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       ${(cp||sp||dryOn)?`<div class="nbadges">${cp?`<div class="credwarn" title="${esc(cp.text+' — '+cp.where)}">⚠ ${esc(cp.short)}</div>`:''}${sp?`<div class="credwarn" title="${esc(sp.text+' — '+sp.where)}">⚠ ${esc(sp.short)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت</div>':''}</div>`:''}
@@ -499,7 +499,7 @@ function familyFields(n){
   if(n.type==='telegram'){
     const a=c.action||'send_message';
     let f=selF('action','action',['send_message','send_photo','get_updates','get_me'],a);
-    f+=credSelect(c);
+    f+=credSelect(c,CRED_NEED.telegram);
     if(a!=='get_updates'&&a!=='get_me')f+=inp('chat_id','chat id (أو {{chat_id}} ياخده من اللي بيوصل)',c.chat_id);
     if(a==='send_message')f+=area('text','text — يقبل {{field}} من اللي داخل',c.text);
     if(a==='send_photo')f+=inp('photo','photo URL',c.photo)+inp('text','caption',c.text);
@@ -538,7 +538,7 @@ function familyFields(n){
       +'<div class="hint">لو حطيت Message-ID، الرسالة بتتبعت كرد على نفس المحادثة (In-Reply-To + References).</div>'
       +dryBox(c);
   }
-  if(n.type==='whatsapp')return credSelect(c)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
+  if(n.type==='whatsapp')return credSelect(c,CRED_NEED.whatsapp)+inp('phone_id','phone number id',c.phone_id)+inp('to','to (with country code)',c.to)+area('text','text',c.text)+dryBox(c);
   if(n.type==='image'){
     const opts=CREDS.filter(x=>x.service==='other'||x.service==='cloudflare').map(x=>x.name);
     return `<label>بيانات الاعتماد (Cloudflare: account id | api token)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— المفتاح المدمج في السيرفر —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>
@@ -1119,7 +1119,7 @@ function scheduleProblem(n){
   return null;
 }
 function dryBox(c){
-  const on=c.dry!==false;
+  const on=c.dry===true;
   return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون تنفيذ حقيقي (dry run)</label>
   <div class="hint">${on?'التجربة مفعّلة: مفيش أي حاجة بتتبعت ومفيش رسالة بتوصل. النود بتوريك بس اللي كانت هتعمله. شيل العلامة عشان تتنفّذ فعلًا.':'النود بتضرب الخدمة فعلًا — الرسالة بتتبعت بجد.'}</div>`;
 }
