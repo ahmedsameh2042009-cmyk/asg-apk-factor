@@ -114,6 +114,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="load">فتح</button>
   <button class="btn" id="clear">مسح الكل</button>
   <button class="btn" id="hist">سجل التشغيل</button>
+  <button class="btn" id="leadsbtn" title="كل العملاء اللي الأتمتة بعتتهم لك">العملاء اللي وصلوك</button>
   <button class="btn" id="back_shell" title="رجوع لمكتب الشركة">← مكتب الشركة</button>
   <button class="btn" id="keys" title="الاختصارات">؟</button>
   <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
@@ -1267,6 +1268,40 @@ function credProblem(n){
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
+async function showLeads(){
+  const old=document.querySelector('#leadsmodal'); if(old)old.remove();
+  const box=document.createElement('div'); box.id='leadsmodal';
+  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.innerHTML='<div style="background:#141a26;border:1px solid #2d3748;border-radius:14px;padding:16px;width:900px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column">'
+    +'<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:14px">العملاء اللي وصلوك</b><span id="lcount" style="font-size:12px;color:#9fb0c6"></span><span style="flex:1"></span><button class="btn" id="lm_close" style="padding:4px 10px;font-size:12px">✕</button></div>'
+    +'<div id="lareas" style="font-size:12px;color:#cbd5e0;margin-bottom:8px"></div>'
+    +'<input id="lsearch" placeholder="دوّر بالاسم أو التليفون أو المنطقة…" style="width:100%;background:#0d131b;border:1px solid #2b3548;border-radius:9px;color:#e8e2d6;padding:8px 11px;font:inherit;font-size:12.5px;margin-bottom:8px">'
+    +'<div id="llist" style="overflow:auto;font-size:12.5px">بجيب القائمة…</div></div>';
+  document.body.appendChild(box);
+  const close=()=>box.remove();
+  box.querySelector('#lm_close').onclick=close;
+  box.onclick=e=>{if(e.target===box)close();};
+  let rows=[];
+  const draw=(q)=>{
+    const list=box.querySelector('#llist');
+    const f=(q||'').trim();
+    const shown=f?rows.filter(r=>((r.name||'')+' '+(r.phone||'')+' '+(r.area||'')).toLowerCase().includes(f.toLowerCase())):rows;
+    if(!rows.length){ list.innerHTML='<div class="hint" style="color:#fbd38d">لسه مفيش عملاء في السجل. أول تشغيل بيطلع صفوف ويبعتهم هتلاقيهم هنا.</div>'; return; }
+    if(!shown.length){ list.innerHTML='<div class="hint">مفيش حاجة مطابقة لـ «'+esc(f)+'».</div>'; return; }
+    list.innerHTML='<table style="width:100%;border-collapse:collapse"><tr style="color:#9fb0c6;text-align:right"><td style="padding:4px 6px">#</td><td>الاسم</td><td>التليفون</td><td>النوع</td><td>المنطقة</td><td>المواعيد</td><td>اتبعت</td><td>الخريطة</td></tr>'
+      +shown.map((r,i)=>{ const d=r.sent_at?new Date(r.sent_at).toLocaleDateString('ar-EG'):'—'; const mp=r.maps||(r.lat&&r.lon?('https://www.google.com/maps/search/?api=1&query='+r.lat+','+r.lon):''); return '<tr style="border-top:1px solid #232c3b"><td style="padding:4px 6px">'+(i+1)+'</td><td><b>'+esc(r.name||'—')+'</b></td><td style="direction:ltr;text-align:left">'+esc(r.phone||'')+'</td><td>'+esc(r.kind||'—')+'</td><td>'+esc(r.area||'—')+'</td><td style="font-size:11px;color:#cbd5e0">'+esc(r.hours||'—')+'</td><td style="font-size:11px">'+esc(d)+'</td><td>'+(mp?'<a href="'+esc(mp)+'" target="_blank" style="color:#63b3ed">افتح</a>':'—')+'</td></tr>'; }).join('')+'</table>';
+  };
+  box.querySelector('#lsearch').oninput=e=>draw(e.target.value);
+  try{
+    const r=await fetch(FN+'/api/leads/list',{headers:H()});
+    const j=await r.json();
+    if(!j.ok){ box.querySelector('#llist').innerHTML='<div style="color:#feb2b2">'+esc(j.error||'مش قادر أجيب القائمة')+'</div>'; return; }
+    rows=j.rows||[];
+    box.querySelector('#lcount').textContent=rows.length?('· '+rows.length+' عميل'):'';
+    box.querySelector('#lareas').innerHTML=(j.areas||[]).slice(0,10).map(a=>'<span style="display:inline-block;margin:2px 8px 2px 0;padding:2px 9px;border:1px solid #2b3548;border-radius:999px">'+esc(a.area)+' · '+esc(String(a.n))+'</span>').join('');
+    draw('');
+  }catch(_){ box.querySelector('#llist').innerHTML='<div style="color:#feb2b2">مش قادر أوصل للسيرفر — جرّب تاني.</div>'; }
+}
 function openBuilder(){
   const old=document.querySelector('#buildmodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='buildmodal';
@@ -1748,6 +1783,7 @@ if(_backBtn){
 }
 const _keysBtn=$('#keys'); if(_keysBtn)_keysBtn.onclick=showKeys;
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
+const _leadsBtn=$('#leadsbtn'); if(_leadsBtn)_leadsBtn.onclick=showLeads;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 const _redoBtn=$('#redo'); if(_redoBtn)_redoBtn.onclick=redo;
 bindCredModal();
