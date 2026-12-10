@@ -73,6 +73,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 #empty .card b{color:#e8eef7;font-size:14px}
 #palq{width:100%;box-sizing:border-box;background:#141a26;border:1px solid var(--line);border-radius:8px;color:var(--sand);padding:7px 9px;font:inherit;font-size:12px;margin:0 0 8px}
 #errbar{position:fixed;top:106px;inset-inline:12px;z-index:50;display:none;background:#3b1c1c;border:1px solid #f56565;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fed7d7;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#errbar.warn{background:#3a2f16;border-color:#d69e2e;color:#fefcbf}
+#errbar.warn .em{color:#faf089}
 #errbar .et{font-weight:700;margin-bottom:4px}
 #errbar .em{color:#feb2b2;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 #errbar .ea{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -326,7 +328,7 @@ function renderNodes(){
     const el=document.createElement('div');
     el.className='node'+(S.sel===n.id?' sel':'')+(n.status?' '+n.status:'');
     el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
-    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':'';
+    const st=n.status==='running'?'…':n.status==='done'?'✓':n.status==='failed'?'✕':n.status==='skipped'?'تخطي':n.status==='notrun'?'مشتغلتش':n.status==='orphan'?'مش موصولة':'';
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
       <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
@@ -769,6 +771,23 @@ function arLabels(h){
   }
   return out;
 }
+const FHINT={
+trigger:'payload = البيانات اللي التشغيل بيبدأ بيها. تحت بتلاقي رابط الويب هوك والجدول التلقائي ومراقبة الإيميل.',
+http:'الرد بيرجع في نفس البيانات الداخلة، فالنود اللي بعدها تقدر تقرأ أي مفتاح منه (مثال: {{title}}).',
+condition:'الحقل = اسم المفتاح في البيانات. لو البيانات رقم واحد سيب الحقل فاضي. لو الشرط مش متحقق، اللي بعد النود دي بيتخطى.',
+filter:'زي الشرط بالظبط: لو مش متحقق، الفرع اللي بعدها بيتقفل والنود بتتعلّم «اتخطى».',
+switch:'بيفتح مخرجين: true لما الشرط يتحقق، و false لما لأ. وصّل كل مخرج في طريقه.',
+transform:'add بيضيف حقل أو يغيّر قيمته، remove بيشيل الحقل. باقي البيانات بتفضل زي ما هي.',
+extract:'المسار بالنقط: user.name أو items.0.id. بيرجّع قيمة واحدة بس.',
+template:'{{اسم_الحقل}} بيتبدّل بقيمته. أي حقل مش موجود بيتساب زي ما هو.',
+math:'القيمة بتتحوّل لرقم، والناتج بيتخزن في الحقل اللي تكتبه في «يتخزن في».',
+code:'input فيه البيانات الداخلة. return بيرجّع الكائن اللي هيكمّل للنود اللي بعدها.',
+ai:'system = تعليمات ثابتة، prompt = الطلب. لازم مفتاح في بيانات الاعتماد.',
+image:'الوصف العربي بيتحوّل إنجليزي قبل التوليد لأن الموديل مايفهمش عربي.',
+email_read:'كلمة مرور التطبيقات مش كلمة سر الحساب. اقرأ آخر رسالة، أو آخر عدد رسايل.',
+email_send:'كلمة مرور التطبيقات مش كلمة سر الحساب. لو المستلم ردّ، حط Message-ID القديم في الرد عشان يبقى نفس المحادثة.',
+loop:'بيلف على قائمة (اسم الحقل) ويعمل القالب لكل عنصر: {{index}} و {{item.اسم_الحقل}}.',
+waitfor:'بيسأل الرابط كل مدة لحد ما الشرط يتحقق. لو الوقت خلص، بيوقف ويقول كده.'};
 function renderProps(){
   const box=$('#pbody');
   if(S.sel){
@@ -821,7 +840,7 @@ function renderProps(){
     if(n.type==='math')fields=`<label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>op</label><select id="f_op">${['+','-','*','/','%'].map(o=>`<option ${c.op===o?'selected':''}>${o}</option>`).join('')}</select><label>value</label><input id="f_value" value="${esc(c.value||'')}"><label>store in</label><input id="f_target" value="${esc(c.target||'result')}">`;
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
-    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${arLabels(fields)}${io}`;
+    box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
     if(n.type!=='trigger'){ const rb2=document.createElement('button'); rb2.className='btn'; rb2.style.marginTop='10px'; rb2.textContent='▶ شغّل من هنا'; rb2.onclick=()=>runFrom(n.id); box.appendChild(rb2); }
     box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;const bool=el.dataset.bool==='1';
       el.oninput=el.onchange=()=>{n.config[k]=bool?el.checked:el.value;renderNodes();if(el.tagName==='SELECT'||bool)render();};});
@@ -933,8 +952,8 @@ function runLog(){
   const ids=Object.keys(S.lastRun);
   const rows=S.nodes.map(n=>{
     const r=S.lastRun[n.id];
-    const st=n.status==='notrun'?'مشتغلتش':n.status==='skipped'?'اتخطى':(r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—');
-    const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':n.status==='skipped'?'#9aa7bd':'#7b8aa3';
+    const st=n.status==='orphan'?'مش موصولة':n.status==='notrun'?'مشتغلتش':n.status==='skipped'?'اتخطى':(r?(n.status==='failed'?'فشلت':(r.ms!=null?r.ms+'ms':'تم')):'—');
+    const col=n.status==='failed'?'#f56565':n.status==='done'?'#48bb78':n.status==='skipped'?'#9aa7bd':n.status==='orphan'?'#d69e2e':'#7b8aa3';
     return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #232c3d;font-size:12px">
       <span style="width:7px;height:7px;border-radius:2px;background:${NODES[n.type].color}"></span>
       <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.name}</span>
@@ -979,13 +998,20 @@ function showErr(title,msg,nodeId){
   const sb=$('#errsel'); if(sb)sb.onclick=()=>{S.sel=nodeId;render();};
   const cb=$('#errclose'); if(cb)cb.onclick=hideErr;
 }
-function hideErr(){ const b=$('#errbar'); if(b){b.style.display='none';b.innerHTML='';} }
+function showWarn(title,msg){
+  showErr(title,msg,'');
+  const bar=$('#errbar'); if(bar) bar.classList.add('warn');
+}
+function hideErr(){ const b=$('#errbar'); if(b){b.style.display='none';b.innerHTML='';b.classList.remove('warn');} }
 async function serverRun(){
   hideErr();
   S.lastRun={};S.nodes.forEach(n=>n.status='');
   const trig=S.nodes.find(n=>n.type==='trigger');
   if(!trig){toast('محتاج نود Trigger الأول');return;}
-  S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';});render();
+  const reach=new Set([trig.id]);let grew=true;
+  while(grew){grew=false;for(const e of S.edges){if(reach.has(e.from)&&!reach.has(e.to)){reach.add(e.to);grew=true;}}}
+  const orphans=S.nodes.filter(n=>!reach.has(n.id));
+  S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';else if(!reach.has(n.id))n.status='orphan';});render();
   try{
     const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,id:S.wfId||null})});
     if(!r.ok){const t=await r.text();S.nodes.forEach(n=>n.status='');render();showErr('الخادم رفض التشغيل (HTTP '+r.status+')',String(t).slice(0,300));console.error(t);return;}
@@ -995,10 +1021,15 @@ async function serverRun(){
     const doneIds=new Set((j.results||[]).map(x=>x.id));
     S.nodes.forEach(n=>{if(!doneIds.has(n.id)&&n.status!=='skipped')n.status='notrun';});
     const failed=(j.results||[]).filter(x=>x.status==='failed');
+    const orphansLeft=S.nodes.filter(n=>n.status==='orphan');
     if(failed.length){
       const f=failed[0]; const nn=nodeById(f.id)||{};
       showErr('التشغيل وقف عند «'+(nn.name||f.type||'نود')+'»',String((f.output&&f.output.error)||'النود فشلت من غير رسالة').slice(0,400),f.id);
       toast('التشغيل وقف — السبب في التنبيه فوق');
+    } else if(orphansLeft.length){
+      const names=orphansLeft.slice(0,4).map(n=>'«'+(n.name||n.type)+'»').join('، ')+(orphansLeft.length>4?' وغيرها':'');
+      showWarn('فيه '+orphansLeft.length+' نود مش موصولة بالبداية فمشتغلتش: '+names,'وصّل كل نود باللي قبلها من نقطة الخروج لنقطة الدخول، وبعدها شغّل تاني.');
+      toast('التشغيل خلص — بس فيه نود مش موصولة');
     } else { hideErr(); toast('خلص التشغيل — كل النود اشتغلت فعليًا'); }
     render();
   }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
