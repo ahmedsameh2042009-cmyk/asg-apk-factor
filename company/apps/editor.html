@@ -1147,7 +1147,7 @@ loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
   const t=addNode('trigger',100,120);const w=addNode('weather',400,120);const tp=addNode('template',700,120);
   w.config.dry=false; tp.config.text='حالة الجو دلوقتي: {{text}}';
   S.edges=[{id:'e1',from:t.id,to:w.id},{id:'e2',from:w.id,to:tp.id}];
-  S.sel=null;S.lastRun={};render();setTimeout(fitView,30);
+  S.sel=null;S.lastRun={};S.dirty=false;render();setTimeout(fitView,30);
 })();
 </script>
 </body>
