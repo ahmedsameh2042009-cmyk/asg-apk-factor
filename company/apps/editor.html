@@ -105,6 +105,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <input id="desc" placeholder="مثال: لما يوصل عميل جديد من الفورم، اسأل API بتاع العملاء، ولو الرصيد أكبر من 1000 ضيفه لقائمة VIP">
   <button class="btn" id="gen">ابنِ بالوصف</button>
 </div>
+<div id="gen_out" style="display:none;font-size:12px;line-height:1.7;padding:6px 10px;margin:0 0 6px;border-radius:8px"></div>
 <div id="errbar"></div>
 <div id="wrap">
   <div id="palette">
@@ -1072,21 +1073,24 @@ async function serverRun(){
     render();
   }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
 }
+const genOut=(msg,tone)=>{const o=$('#gen_out');if(!o)return;if(!msg){o.style.display='none';o.textContent='';return;}o.style.display='block';o.textContent=msg;o.style.background=tone==='bad'?'#3b1c1c':'#1c2f22';o.style.border='1px solid '+(tone==='bad'?'#f56565':'#48bb78');o.style.color=tone==='bad'?'#fed7d7':'#c6f6d5';};
 $('#gen').onclick=async()=>{
-  const d=$('#desc').value.trim(); if(!d){toast('اكتب وصف الأول');return;}
-  const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…';
+  const d=$('#desc').value.trim();
+  if(!d){genOut('اكتب وصف الأول — جملة واحدة كفاية، زي «لما يوصل عميل جديد، لو الرصيد أكبر من ١٠٠٠ ضيفه لقائمة VIP».','bad');$('#desc').focus();return;}
+  const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…'; genOut('بقرأ الوصف وبركّب النود… لو أخد وقت، استنى شوية — البناء بيحصل على السيرفر.',null);
   try{
     const r=await fetch(FN+'/api/wf/gen',{method:'POST',headers:H(),body:JSON.stringify({desc:d})});
     const j=await r.json();
-    if(!j.ok){toast('مش قادر أبني: '+(j.error||r.status));return;}
-    const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){toast('الوصف مرجّعش نود');return;}
+    if(!j.ok){genOut('البناء وقف عند الموديل: '+(j.error||('HTTP '+r.status))+'. اللي تعمله: بسّط الوصف (٣–٦ خطوات بالترتيب)، أو ابنيه بإيدك من «إضافة نود» على اليمين — كل نود لوحدها شغالة.','bad');toast('مش قادر أبني');return;}
+    const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){genOut('الوصف مرجّعش أي نود. جرّب توصف خطوات صريحة: «هات الطقس، حوّله لنص، ابعته على تليجرام».','bad');return;}
     snap();
-    S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].label:'تحويل',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
+    const unknown=ns.filter(n=>!NODES[n.type]).length;
+    S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].label:'نود مش معروفة',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
     const ids=new Set(S.nodes.map(n=>n.id));
     S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
     S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.lastRun={};render();fitView();
-    toast('اتبنى من الوصف: '+S.nodes.length+' نود'+(g.title?' — '+g.title:''));
-  }catch(e){toast('الموديل مش متاح دلوقتي');console.error(e);}
+    genOut('اتبنى: '+S.nodes.length+' نود'+(g.title?(' — '+g.title):'')+(unknown?(' · فيه '+unknown+' نود جاية بنوع مش موجود وسمّيتها «نود مش معروفة» — شيلها أو بدّلها من اليمين'):'')+'. راجع الإعدادات في كل نود بعدين شغّل.',unknown?'bad':null);
+  }catch(e){genOut('مش قادر أوصل للخادم — البناء ما اتنفذش. اللي تعمله: اتأكد إن النت شغال وجرّب تاني، أو ابنيه بإيدك من «إضافة نود».','bad');console.error(e);}
   finally{btn.disabled=false;btn.textContent='ابنِ بالوصف';}
 };
 $('#run').onclick=()=>{
