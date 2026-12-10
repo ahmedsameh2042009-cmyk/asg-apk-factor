@@ -193,6 +193,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <h2 style="font-size:14px">أضف بيانات اعتماد</h2>
   <label>الاسم (اللي هتشاور عليه في النود)</label><input id="cm_name" placeholder="مثال: تليجرام الأساسي">
   <label>الخدمة</label><select id="cm_service">
+    <option value="email">بريد — إرسال إيميل (SMTP)</option>
     <option value="telegram">Telegram — بوت</option>
     <option value="discord">Discord — ويب هوك</option>
     <option value="slack">Slack — ويب هوك</option>
@@ -203,7 +204,11 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <option value="whatsapp">WhatsApp — Meta</option>
     <option value="other">حاجة تانية</option>
   </select>
-  <label>المفتاح / التوكن</label><input id="cm_secret" type="password" placeholder="الصق المفتاح هنا">
+  <div id="cm_addr_wrap" style="display:none">
+    <label>عنوان الإرسال (الإيميل اللي هيبعت منه)</label><input id="cm_addr" placeholder="name@gmail.com">
+    <div class="hint">لو Gmail: فعّل التحقق بخطوتين واعمل «App Password» وحطها تحت في خانة المفتاح. السيرفر والمنفذ (smtp.gmail.com:465) بيتكتبوا لوحدهم في نود الإرسال.</div>
+  </div>
+  <label id="cm_secret_lbl">المفتاح / التوكن</label><input id="cm_secret" type="password" placeholder="الصق المفتاح هنا">
   <div class="row"><button class="btn primary" id="cm_save">حفظ المفتاح</button><span style="font-size:11px;color:#7b8aa3;align-self:center">مش بيظهر تاني بعد الحفظ.</span></div>
   <div id="cm_result"></div>
 </div></div>
@@ -1101,16 +1106,22 @@ function credPanel(){
 function bindCredModal(){
   const b=$('#credbtn'); if(b)b.onclick=openCreds;
   const c=$('#mclose'); if(c)c.onclick=()=>$('#modal').classList.remove('on');
+  const svc=$('#cm_service');
+  if(svc)svc.onchange=()=>{ const w=$('#cm_addr_wrap'); if(w)w.style.display=(svc.value==='email')?'block':'none';
+    const l=$('#cm_secret_lbl'); if(l)l.textContent=(svc.value==='email')?'كلمة سر التطبيق / مفتاح SMTP':'المفتاح / التوكن'; };
   const s=$('#cm_save'); if(s)s.onclick=async()=>{
     const name=$('#cm_name').value.trim(), service=$('#cm_service').value, secret=$('#cm_secret').value;
+    const addr=($('#cm_addr')?$('#cm_addr').value.trim():'');
     const out=$('#cm_result');
     if(!name||!secret){ out.innerHTML='<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">اكتب الاسم والمفتاح الأول.</div>'; return; }
+    if(service==='email'&&!addr){ out.innerHTML='<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">اكتب عنوان الإرسال — ده الإيميل اللي الرسايل هتطلع منه.</div>'; return; }
+    if(service==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){ out.innerHTML='<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">عنوان الإرسال مش شكله إيميل صح.</div>'; return; }
     s.disabled=true;
     try{
-      const r=await fetch(FN+'/api/cred/set',{method:'POST',headers:H(),body:JSON.stringify({name,service,secret})});
+      const r=await fetch(FN+'/api/cred/set',{method:'POST',headers:H(),body:JSON.stringify({name,service,secret,addr})});
       const j=await r.json();
       if(j.ok){
-        $('#cm_secret').value=''; $('#cm_name').value='';
+        $('#cm_secret').value=''; $('#cm_name').value=''; if($('#cm_addr'))$('#cm_addr').value='';
         await loadCreds(); renderCredList(); render();
         out.innerHTML=`<div class="okline">اتحفظ «${esc(name)}» للخدمة ${esc(service)}. النود دلوقتي تقدر تشاور عليه من قائمة بيانات الاعتماد.</div>`;
       } else { out.innerHTML=`<div class="okline" style="background:#3b1c1c;border-color:#f56565;color:#fed7d7">مش اتحفظ: ${esc(j.error||('HTTP '+r.status))}</div>`; }
