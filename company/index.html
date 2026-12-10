@@ -161,7 +161,39 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if(b){ location.hash = b.dataset.go; return; }
   const t = e.target.closest('[data-toggle]');
   if(t){ e.preventDefault(); const el=document.getElementById(t.dataset.toggle); if(el) el.style.display = el.style.display==='none'?'block':'none'; }
+  const pb = e.target.closest('[data-pub]');
+  if(pb){ e.preventDefault(); publishSite(pb.dataset.pub, pb); }
 });
+
+/* ------------------------- publishing a site ---------------------------- */
+async function publishSite(slug, btn){
+  const st = document.getElementById('pub-'+slug);
+  const say = (t) => { if(st) st.textContent = t; };
+  if(btn){ btn.disabled = true; btn.textContent = 'بيبعت…'; }
+  say('بيبعت الكود على GitHub…');
+  let r;
+  try { r = await api('/api/site/publish', { method:'POST', body: JSON.stringify({ slug }) }); }
+  catch(err){ say('الرفع ما كمّلش: '+err.message+' — اضغط «انشر» تاني.'); if(btn){ btn.disabled=false; btn.textContent='انشر'; } return; }
+  if(btn){ btn.disabled = false; btn.textContent = 'انشر'; }
+  if(!r.ok){ say('الرفع فشل: '+(r.error||'السبب مش معروف')+' — مفيش حاجة اتنشرت.'); return; }
+  say('اترفع على GitHub ✓ — بيتنشر على Pages دلوقتي (٦–٧ دقايق). هتأكد لوحدي وأقولك.');
+  verifySite(slug, say, Date.now());
+}
+async function verifySite(slug, say, started){
+  let s = null;
+  try { s = await api('/api/site/live?slug='+encodeURIComponent(slug)); } catch(err){ s = null; }
+  const mins = Math.round((Date.now()-started)/60000);
+  if(s && s.ok && s.live){
+    say('اللينك شغال ✓ — فتحته دلوقتي وردّ '+s.http+' وفيه عنوان الموقع. اضغط «افتح آخر نسخة».');
+    return;
+  }
+  if(Date.now()-started > 12*60000){
+    say('لسه بيتنشر بعد '+mins+' دقيقة (آخر رد من GitHub: '+((s&&s.http)||'مفيش')+'). مفيش حاجة بايظة — افتح اللينك بعد شوية، ولو فضل مش فاتح اضغط «انشر» تاني.');
+    return;
+  }
+  say('بيتنشر… عدّى '+mins+' دقيقة (آخر رد: '+((s&&s.http)||'مفيش')+').');
+  setTimeout(()=>verifySite(slug, say, started), 20000);
+}
 
 /* ------------------------------- overview ------------------------------- */
 function empCard(e){
@@ -209,7 +241,11 @@ function viewOverview(){
         ${older.length?`<div class="tiny muted" style="margin-top:4px">${list.length} نسخ — <a href="#" data-toggle="old-${esc(newest.slug)}">شوف الأقدم</a></div>`:''}
         <div class="tiny muted" style="margin-top:4px">اتبنا ${new Date(newest.created_at).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Africa/Cairo'})} · ${new Date(newest.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'})} · كريم ← مازن ← يوسف · ${esc(newest.slug)}</div>
         <div id="old-${esc(newest.slug)}" style="display:none" class="tiny muted">${older.map(o=>`<a href="${esc(o.url||(FN+"/site/"+o.slug))}" target="_blank" style="margin-inline-end:10px">نسخة ${esc(o.slug)}</a>`).join('')}</div></span>
-        <a class="tag ok" href="${esc(newest.url||(FN+"/site/"+newest.slug))}" target="_blank">افتح آخر نسخة</a></div>`;
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+          <a class="tag ok" href="${esc(newest.url||(FN+"/site/"+newest.slug))}" target="_blank">افتح آخر نسخة</a>
+          <button class="btn ghost sm" data-pub="${esc(newest.slug)}">انشر</button>
+        </div>
+        <div class="tiny muted" id="pub-${esc(newest.slug)}" style="text-align:end;margin-top:4px"></div></div>`;
     }).join('')+`</div></div>`;})():''}${archHTML}`;
 }
 
@@ -370,7 +406,9 @@ function viewBuild(){
         $('#st').textContent='';
         $('#steps').innerHTML = (t.steps||[]).map(s=>`<div class="step ${s.ok?'ok':'bad'}">${nm(s.emp)}: ${s.ok?'تمام':'وقف'} ${s.ms?('· '+(s.ms/1000).toFixed(1)+' ث'):''} ${s.notes?('· '+esc(String(s.notes).slice(0,140))):''} ${(s.fixes||[]).length?('· صلّح: '+esc(s.fixes.join(' | ').slice(0,160))):''}</div>`).join('');
         if(t.status==='done'){
-          $('#steps').insertAdjacentHTML('beforeend', `<div class="step ok">الموقع جاهز: <a href="${esc(t.result)}" target="_blank">${esc(t.result)}</a></div>
+          const slug = String(t.result||'').split('/').pop().replace(/\.html$/,'');
+          $('#steps').insertAdjacentHTML('beforeend', `<div class="step ok">الكود اترفع على GitHub: <a href="${esc(t.result)}" target="_blank">${esc(t.result)}</a></div>
+          <div class="step" id="buildup">GitHub Pages بياخد ٦–٧ دقايق لحد ما اللينك يفتح للناس — مش جاهز دلوقتي. <button class="btn ghost sm" id="buildup_btn" data-pub="${esc(slug)}">اتأكد إن اللينك فتح</button></div>
           <div class="step">راح قسم المراجعة عشان توافق أو ترفض.</div>`);
           $('#go').disabled=false;
         } else {
