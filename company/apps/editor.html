@@ -867,6 +867,13 @@ function renderProps(){
     const failLine=(n.status==='failed'&&lr)?`<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#3b1c1c;border:1px solid #f56565;color:#fed7d7;font-size:12px;line-height:1.7">النود دي فشلت في آخر تشغيل. السبب اللي رجع من الخدمة: <span style="direction:ltr;display:inline-block">${esc(String((lr.output&&lr.output.error)||'من غير رسالة').slice(0,300))}</span></div>`:'';
     const io=lr?`<h2 style="margin-top:14px">البيانات</h2><label>الداخل (input)</label><pre style="max-height:200px;overflow:auto">${esc(JSON.stringify(lr.input,null,2))}</pre><label>الخارج (output)</label><pre style="max-height:260px;overflow:auto">${esc(JSON.stringify(lr.output,null,2))}</pre>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div><div class="hint" style="margin:0 0 10px;color:#9fb0c6">${DESC[n.type]||'نود بتشتغل على البيانات الداخلة وبتكمّلها.'}</div>${failLine}${arLabels(fields)}${FHINT[n.type]?'<div class="hint">'+FHINT[n.type]+'</div>':''}${io}`;
+    const KEYED=['telegram','whatsapp','sheets','email','email_read','email_send'];
+    if(KEYED.includes(n.type)){
+      const cbtn=document.createElement('button'); cbtn.className='btn'; cbtn.style.marginTop='10px'; cbtn.style.width='100%';
+      cbtn.textContent=CREDS.length?'+ ضيف بيانات اعتماد تانية':'+ ضيف بيانات اعتماد (مطلوبة للنود دي)';
+      cbtn.onclick=openCreds; box.appendChild(cbtn);
+      if(!CREDS.length){const w=document.createElement('div');w.className='hint';w.style.color='#f6ad55';w.textContent='النود دي مش هتشتغل قبل ما تضيف المفتاح بتاعها هنا.';box.appendChild(w);}
+    }
     if(n.type!=='trigger'){ const rb2=document.createElement('button'); rb2.className='btn'; rb2.style.marginTop='10px'; rb2.textContent='▶ شغّل من هنا'; rb2.onclick=()=>runFrom(n.id); box.appendChild(rb2); }
     box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;const bool=el.dataset.bool==='1';
       el.oninput=el.onchange=()=>{n.config[k]=bool?el.checked:el.value;renderNodes();if(el.tagName==='SELECT'||bool)render();};});
