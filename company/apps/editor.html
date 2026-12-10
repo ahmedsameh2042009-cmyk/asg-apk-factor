@@ -1007,6 +1007,7 @@ $('#gen').onclick=async()=>{
     const j=await r.json();
     if(!j.ok){toast('مش قادر أبني: '+(j.error||r.status));return;}
     const g=j.graph||{}; const ns=Array.isArray(g.nodes)?g.nodes:[]; if(!ns.length){toast('الوصف مرجّعش نود');return;}
+    snap();
     S.nodes=ns.map((n,i)=>({id:String(n.id||('n'+(i+1))),type:NODES[n.type]?n.type:'transform',name:NODES[n.type]?NODES[n.type].label:'تحويل',x:Number(n.x)||(120+i*300),y:Number(n.y)||120,config:Object.assign({},NODES[NODES[n.type]?n.type:'transform'].cfg,n.config||{})}));
     const ids=new Set(S.nodes.map(n=>n.id));
     S.edges=(Array.isArray(g.edges)?g.edges:[]).filter(e=>ids.has(String(e.from))&&ids.has(String(e.to))).map((e,i)=>({id:'e'+(i+1),from:String(e.from),to:String(e.to)}));
@@ -1053,11 +1054,12 @@ $('#load').onclick=async()=>{
   }catch(e){box.innerHTML='<div class="hint">مش قادر أوصل للخادم.</div>';}
 };
 function applyGraph(g){
+  snap();
   S.nodes=(g.nodes||[]).map((n,i)=>{const o=Object.assign({},n);if(!o.name&&NODES[o.type])o.name=NODES[o.type].label;if(!o.config&&NODES[o.type])o.config=Object.assign({},NODES[o.type].cfg||{});if(typeof o.x!=='number'||!isFinite(o.x))o.x=80+i*280;if(typeof o.y!=='number'||!isFinite(o.y))o.y=80;return o;});
   S.edges=(g.edges||[]).map(e=>Object.assign({},e));
   S.seq=S.nodes.length+S.edges.length+5;S.sel=null;S.selEdge=null;S.lastRun={};render();fitView();
 }
-$('#clear').onclick=()=>{S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};render();toast('اتمسح');};
+$('#clear').onclick=()=>{if(!S.nodes.length&&!S.edges.length){toast('الكانفس فاضي أصلاً');return;}snap();S.nodes=[];S.edges=[];S.sel=null;S.lastRun={};hideErr();render();toast('اتمسح — ترجع بـ Ctrl+Z أو زرار تراجع');};
 $('#zi').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
 $('#zo').onclick=()=>{S.zoom=Math.max(0.4,S.zoom-0.1);world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();};
 document.querySelectorAll('.pitem').forEach(it=>it.onclick=()=>{
