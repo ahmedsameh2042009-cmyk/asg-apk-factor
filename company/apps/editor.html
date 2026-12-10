@@ -96,6 +96,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="keys" title="الاختصارات">؟</button>
   <span id="dirty" style="display:none;font-size:11px;color:#f6ad55;white-space:nowrap">● فيه تغييرات مش محفوظة</span>
   <button class="btn" id="undo">↶ تراجع</button>
+  <button class="btn" id="redo" title="رجّع اللي تراجعت عنه">↷ رجّع</button>
   <span style="flex:1"></span>
   
   <button class="btn" id="zo">−</button><span id="zl" style="font-size:12px;min-width:42px;text-align:center">100%</span><button class="btn" id="zi">+</button>
@@ -264,9 +265,11 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
-let UNDO=[]; let CLIP=null;
-function snap(){ S.dirty=true; UNDO.push(JSON.stringify({nodes:S.nodes,edges:S.edges})); if(UNDO.length>25)UNDO.shift(); }
-function undo(){ if(!UNDO.length){toast('مفيش حاجة أتراجع عنها');return;} const g=JSON.parse(UNDO.pop()); S.nodes=g.nodes; S.edges=g.edges; S.sel=null; S.selEdge=null; render(); toast('رجعت خطوة لورا'); }
+let UNDO=[]; let REDO=[]; let CLIP=null;
+const curGraph=()=>JSON.stringify({nodes:S.nodes,edges:S.edges});
+function snap(){ S.dirty=true; UNDO.push(curGraph()); if(UNDO.length>25)UNDO.shift(); REDO.length=0; }
+function undo(){ if(!UNDO.length){toast('مفيش حاجة أتراجع عنها');return;} REDO.push(curGraph()); if(REDO.length>25)REDO.shift(); const g=JSON.parse(UNDO.pop()); S.nodes=g.nodes; S.edges=g.edges; S.sel=null; S.selEdge=null; render(); toast('رجعت خطوة لورا — تقدر ترجّعها بـ Ctrl+Y'); }
+function redo(){ if(!REDO.length){toast('مفيش حاجة ترجّعها');return;} UNDO.push(curGraph()); const g=JSON.parse(REDO.pop()); S.nodes=g.nodes; S.edges=g.edges; S.sel=null; S.selEdge=null; render(); toast('رجّعت الخطوة'); }
 function copySel(){ const n=nodeById(S.sel); if(!n){toast('اختار نود الأول');return;} CLIP=JSON.parse(JSON.stringify(n)); toast('اتنقلت: '+(n.name||n.type)); }
 function pasteClip(){ if(!CLIP){toast('مفيش نود منقولة — اضغط Ctrl+C على نود');return;} snap(); const nn=JSON.parse(JSON.stringify(CLIP)); nn.id=uid('n'); nn.x=(nn.x||0)+40; nn.y=(nn.y||0)+40; nn.status=''; S.nodes.push(nn); S.sel=nn.id; S.selEdge=null; render(); toast('اتلزقت نود جديدة'); }
 function dupSel(){ const n=nodeById(S.sel); if(!n){toast('اختار نود الأول');return;} CLIP=JSON.parse(JSON.stringify(n)); pasteClip(); }
@@ -1226,6 +1229,8 @@ window.addEventListener('keydown',e=>{
   const tg=e.target||{};
   const typing=tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable;
   if(typing)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&e.shiftKey){e.preventDefault();redo();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){e.preventDefault();copySel();return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){e.preventDefault();pasteClip();return;}
@@ -1285,7 +1290,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.
 // seed a small graph so the canvas is not empty on first open
 function showKeys(){
   const old=document.querySelector('#keysmodal'); if(old)old.remove();
-  const rows=[['Ctrl + Z','تراجع عن آخر خطوة'],['Ctrl + C','نسخ النود المختارة'],['Ctrl + V','لزق نود منسوخة'],['Ctrl + D','تكرار النود المختارة'],['Delete','حذف النود أو الوصلة المختارة'],['دبل كليك على الكانفس','إضافة نود بداية'],['سحب من النقطة اليمين للنقطة الشمال','توصيل نودين'],['عجلة الماوس','تكبير وتصغير'],['سحب الكانفس','تحريك الشاشة']];
+  const rows=[['Ctrl + Z','تراجع عن آخر خطوة'],['Ctrl + Y','ترجّع اللي تراجعت عنه'],['Ctrl + C','نسخ النود المختارة'],['Ctrl + V','لزق نود منسوخة'],['Ctrl + D','تكرار النود المختارة'],['Delete','حذف النود أو الوصلة المختارة'],['دبل كليك على الكانفس','إضافة نود بداية'],['سحب من النقطة اليمين للنقطة الشمال','توصيل نودين'],['عجلة الماوس','تكبير وتصغير'],['سحب الكانفس','تحريك الشاشة']];
   const box=document.createElement('div'); box.id='keysmodal';
   box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.72);display:flex;align-items:center;justify-content:center;z-index:60';
   box.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;width:460px;max-width:94vw;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>الاختصارات</b><button class="btn" id="keysclose">إغلاق</button></div>'
@@ -1298,6 +1303,7 @@ function showKeys(){
 const _keysBtn=$('#keys'); if(_keysBtn)_keysBtn.onclick=showKeys;
 const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
 const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
+const _redoBtn=$('#redo'); if(_redoBtn)_redoBtn.onclick=redo;
 bindCredModal();
 loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
 (function seed(){
