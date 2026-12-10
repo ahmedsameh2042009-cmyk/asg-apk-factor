@@ -36,8 +36,9 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
 .node.done{border-color:var(--green)}
 .node.failed{border-color:var(--red)}
 .node.needscred{border-color:#d69e2e;box-shadow:0 0 0 2px #d69e2e33}
-.credwarn{margin-top:6px;padding:4px 7px;border-radius:6px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:10.5px;line-height:1.5}
-.drywarn{margin-top:6px;padding:4px 7px;border-radius:6px;background:#1a2436;border:1px solid #4a7bb7;color:#bee3f8;font-size:10.5px;line-height:1.5}
+.credwarn{padding:4px 7px;border-radius:6px;background:#2a2213;border:1px solid #d69e2e;color:#fbd38d;font-size:10.5px;line-height:1.5}
+.drywarn{padding:4px 7px;border-radius:6px;background:#1a2436;border:1px solid #4a7bb7;color:#bee3f8;font-size:10.5px;line-height:1.5}
+.nbadges{display:flex;flex-direction:column;gap:4px;padding:0 10px 9px;direction:rtl;text-align:right}
 .node.skipped{opacity:.5;border-style:dashed}
 .node header{display:flex;align-items:center;gap:7px;height:38px;padding:0 10px;cursor:move;border-bottom:1px solid var(--line);overflow:hidden}
 .node header b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -342,7 +343,8 @@ function renderNodes(){
     const cp=credProblem(n); if(cp) el.classList.add('needscred');
     const dryOn=isSendNode(n.type)&&(n.config||{}).dry!==false;
     el.innerHTML=`<header><span class="dot" style="width:9px;height:9px;border-radius:3px;background:${NODES[n.type].color}"></span><b>${esc(n.name||(NODES[n.type]&&NODES[n.type].label)||n.type)}</b><span style="margin-inline-start:auto;font-size:11px;color:#9aa7bd">${st}</span><button class="x" title="حذف">✕</button></header>
-      <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div>${cp?`<div class="credwarn" title="${esc(cp.where)}">⚠ ${esc(cp.text)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت حاجة</div>':''}</div>
+      <div class="body"><span class="kind">${NODES[n.type].kind}</span><div style="margin-top:5px">${summary(n)}</div></div>
+      ${(cp||dryOn)?`<div class="nbadges">${cp?`<div class="credwarn" title="${esc(cp.text+' — '+cp.where)}">⚠ ${esc(cp.short)}</div>`:''}${dryOn?'<div class="drywarn">تجربة: مش هيبعت</div>':''}</div>`:''}
       <div class="port in" data-in="${n.id}" title="مدخل"></div>
       ${n.type==='switch'
         ? `<div class="port out ptrue" data-out="${n.id}" data-port="true" title="نعم"></div><div class="port out pfalse" data-out="${n.id}" data-port="false" title="لا"></div>`
@@ -1075,10 +1077,10 @@ const CRED_NEED={
 function credProblem(n){
   const need=CRED_NEED[n.type]; if(!need) return null;
   const name=String((n.config&&n.config.cred)||'').trim();
-  if(!name) return {text:'محتاج '+need.label+' — مفيش اعتماد مختار',where:'افتح النود واختار بيانات الاعتماد، أو ضيف اعتماد جديد من زر «بيانات الاعتماد».'};
+  if(!name) return {short:'محتاج '+need.label,text:'محتاج '+need.label+' — مفيش اعتماد مختار',where:'افتح النود واختار بيانات الاعتماد، أو ضيف اعتماد جديد من زر «بيانات الاعتماد».'};
   const c=CREDS.find(x=>x.name===name);
-  if(!c) return {text:'الاعتماد «'+name+'» مش موجود في المخزن',where:'الاعتماد اتمسح أو اتغير اسمه. اختار اعتماد تاني من النود أو ضيفه من جديد.'};
-  if(!need.svc.includes(String(c.service||''))) return {text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف اعتماد '+need.label+' من زر «بيانات الاعتماد».'};
+  if(!c) return {short:'الاعتماد «'+name+'» مش موجود',text:'الاعتماد «'+name+'» مش موجود في المخزن',where:'الاعتماد اتمسح أو اتغير اسمه. اختار اعتماد تاني من النود أو ضيفه من جديد.'};
+  if(!need.svc.includes(String(c.service||''))) return {short:'الاعتماد المختار مش '+need.label,text:'الاعتماد «'+name+'» نوعه '+c.service+' — النود دي محتاجة '+need.label,where:'اختار اعتماد من النوع الصح، أو ضيف اعتماد '+need.label+' من زر «بيانات الاعتماد».'};
   return null;
 }
 function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t); }
