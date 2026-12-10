@@ -97,11 +97,13 @@ textarea:focus,input:focus{outline:none;border-color:var(--saf)}
   <button class="chip" data-go="#/team">غرف الموظفين</button>
   <button class="chip" data-go="#/review">قسم المراجعة</button>
   <button class="chip" data-go="#/build">ابني موقع</button>
+  <button class="chip" id="nav_editor">محرر سير العمل</button>
 </nav>
 <main id="app"></main>
 <script>
 const FN = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 let KEY = localStorage.getItem('asg_key') || '';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nav_editor');if(!b)return;const kk=KEY||localStorage.getItem('asg_key')||'';location.href='apps/editor.html'+(kk?'#k='+encodeURIComponent(kk):'');});
 try { const m = location.hash.match(/k=([A-Za-z0-9]+)/); const v = location.hash.match(/v=(\w+)/); if (m) { KEY = m[1]; localStorage.setItem('asg_key', KEY); const r=(location.hash.match(/#\/([a-z]+)\/?([\w-]*)/)||[]); history.replaceState(null,'',location.pathname + (r[1] ? '#/'+r[1]+(r[2]?'/'+r[2]:'') : '#/overview')); } } catch(e) {}
 let STATE = null;
 const $ = (s, r=document) => r.querySelector(s);
