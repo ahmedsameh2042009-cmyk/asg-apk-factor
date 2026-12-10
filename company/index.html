@@ -409,7 +409,7 @@ function viewBuild(){
         if(t.status==='done'){
           const slug = String(t.result||'').split('/').pop().replace(/\.html$/,'');
           $('#steps').insertAdjacentHTML('beforeend', `<div class="step ok">الكود اترفع على GitHub: <a href="${esc(t.result)}" target="_blank">${esc(t.result)}</a></div>
-          <div class="step" id="buildup">GitHub Pages بياخد من دقيقة لعشر دقايق (حسب GitHub) لحد ما اللينك يفتح للناس — مش جاهز دلوقتي. <button class="btn ghost sm" id="buildup_btn" data-pub="${esc(slug)}">اتأكد إن اللينك فتح</button></div>
+          <div class="step" id="buildup">GitHub Pages بياخد من دقيقة لعشر دقايق (حسب GitHub) لحد ما اللينك يفتح للناس — مش جاهز دلوقتي. <button class="btn ghost sm" id="buildup_btn" data-pub="${esc(slug)}">انشر وتأكد إن اللينك فتح</button></div>
           <div class="step">راح قسم المراجعة عشان توافق أو ترفض.</div>`);
           $('#go').disabled=false;
         } else {
