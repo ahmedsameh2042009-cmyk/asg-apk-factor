@@ -1075,10 +1075,12 @@ function renderProps(){
   if(S.selEdge){box.innerHTML='<div class="hint">وصلة مختارة. اضغط Delete لحذفها.</div>';return;}
   box.innerHTML=runLog();bindCredPanel();
 }
+const SVC_AR={email:'بريد (SMTP)',smtp:'بريد (SMTP)',gmail:'بريد جوجل',telegram:'تليجرام',discord:'ديسكورد',slack:'سلاك',google:'جوجل',sheets:'جوجل شيتس',gemini:'جيميناي',resend:'Resend',brevo:'Brevo',whatsapp:'واتساب',other:'حاجة تانية'};
+function svcLabel(v){ return SVC_AR[String(v||'').toLowerCase()] || String(v||''); }
 function renderCredList(){
   const box=$('#credList'); if(!box)return;
   if(!CREDS.length){ box.innerHTML='<div class="hint" style="margin:0">لسه مفيش بيانات اعتماد محفوظة.</div>'; return; }
-  box.innerHTML=CREDS.map(c=>`<div class="credrow"><span style="flex:1">${esc(c.name)}</span><span class="svc">${esc(c.service)}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
+  box.innerHTML=CREDS.map(c=>`<div class="credrow"><span style="flex:1">${esc(c.name)}</span><span class="svc">${esc(svcLabel(c.service))}</span><button class="btn" data-delcred="${esc(c.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
   bindCredDeletes(box);
 }
 function bindCredDeletes(scope){
@@ -1180,7 +1182,7 @@ async function loadWfs(){ if(!AUTHED())return; try{ const r=await fetch(FN+'/api
 async function loadCreds(){ if(!AUTHED())return; try{ const r=await fetch(FN+'/api/cred/list',{headers:H()}); const j=await r.json(); CREDS=j.items||[]; }catch(e){CREDS=[];} }
 function credSelect(c,need){
   const ok=(x)=>!need||need.svc.includes(String(x.service||''));
-  const o=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)} (${esc(x.service)})${ok(x)?'':' — نوعه مش مناسب'}</option>`).join('');
+  const o=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)} (${esc(svcLabel(x.service))})${ok(x)?'':' — نوعه مش مناسب'}</option>`).join('');
   return `<label>بيانات الاعتماد</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— اختار —</option>${o}</select>
   <div class="hint">المفاتيح متخزنة على السيرفر. النود بتشاور على الاسم بس، والمفتاح عمره ما بيرجع للمتصفح.</div>`;
 }
