@@ -1047,7 +1047,15 @@ $('#load').onclick=async()=>{
     const j=await r.json();
     const items=(j.items||[]);
     if(!items.length){box.innerHTML='<div class="hint">مفيش سير عمل محفوظ على السيرفر لسه.</div>';return;}
-    box.innerHTML='<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">اختار سير عمل تفتحه</div>'+items.map(it=>`<div class="wfrow" data-id="${it.id}" data-name="${esc(it.name)}" style="padding:9px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px">${esc(it.name)}</div>`).join('');
+    box.innerHTML='<div style="font-size:11px;color:#9aa7bd;margin-bottom:8px">اختار سير عمل تفتحه — أو امسح اللي مش محتاجه</div>'+items.map(it=>`<div class="wfrow" data-id="${it.id}" data-name="${esc(it.name)}" style="display:flex;gap:8px;align-items:center;padding:9px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.name)}</span><button class="btn wfdel" data-id="${it.id}" data-name="${esc(it.name)}" style="padding:3px 9px;font-size:11px">حذف</button></div>`).join('');
+    box.querySelectorAll('.wfdel').forEach(btn=>btn.onclick=async e=>{
+      e.stopPropagation();
+      if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='متأكد؟';setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent='حذف';}},4000);return;}
+      const rr=await fetch(FN+'/api/wf/delete',{method:'POST',headers:H(),body:JSON.stringify({id:Number(btn.dataset.id)})});
+      const jj=await rr.json().catch(()=>({}));
+      if(jj.ok){ if(String(S.wfId)===String(btn.dataset.id)){S.wfId=null;S.wfToken=null;} btn.closest('.wfrow').remove(); toast('اتمسح: '+(btn.dataset.name||'')); }
+      else toast('مش قادر أمسحه');
+    });
     box.querySelectorAll('.wfrow').forEach(row=>row.onclick=async()=>{
       const rr=await fetch(FN+'/api/wf/get?id='+encodeURIComponent(row.dataset.id),{headers:H()});
       const jj=await rr.json();
