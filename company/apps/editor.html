@@ -879,7 +879,11 @@ function renderProps(){
         const t0=Date.now();
         const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
         const txt=await r.text(); const ms=Date.now()-t0;
-        let j={}; try{ j=JSON.parse(txt); }catch(e){}
+        let j=null; try{ j=JSON.parse(txt); }catch(e){}
+        if(!r.ok || !j || !Array.isArray(j.results)){
+          if(ho)ho.innerHTML='<span style="color:#feb2b2">الرابط ردّ بحاجة مش متوقعة (HTTP '+r.status+'): '+esc(String(txt||'من غير نص').slice(0,160))+' — اللي تعمله: اتأكد إن سير العمل محفوظ وإن التوكن لسه شغال، وبعدها جرّب تاني.</span>';
+          toast('الرابط مش راجع نتيجة مفهومة'); return;
+        }
         const steps=(j.results||[]).length;
         const failed=(j.results||[]).filter(x=>x.status==='failed')[0];
         if(ho)ho.innerHTML = failed
