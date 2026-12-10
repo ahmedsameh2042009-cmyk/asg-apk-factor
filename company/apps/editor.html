@@ -1073,12 +1073,14 @@ async function serverRun(){
     render();
   }catch(e){toast('مش قادر أوصل للخادم');console.error(e);}
 }
-const genOut=(msg,tone)=>{const o=$('#gen_out');if(!o)return;if(!msg){o.style.display='none';o.textContent='';return;}o.style.display='block';o.textContent=msg;o.style.background=tone==='bad'?'#3b1c1c':'#1c2f22';o.style.border='1px solid '+(tone==='bad'?'#f56565':'#48bb78');o.style.color=tone==='bad'?'#fed7d7':'#c6f6d5';};
+const genOut=(msg,tone)=>{const o=$('#gen_out');if(!o)return;if(!msg){o.style.display='none';o.textContent='';return;}o.style.display='block';o.textContent=msg;
+  const c=tone==='bad'?['#3b1c1c','#f56565','#fed7d7']:tone==='wait'?['#2a2a1a','#d69e2e','#fefcbf']:['#1c2f22','#48bb78','#c6f6d5'];
+  o.style.background=c[0];o.style.border='1px solid '+c[1];o.style.color=c[2];};
 $('#gen').onclick=async()=>{
   const d=$('#desc').value.trim();
   if(!d){genOut('اكتب وصف الأول — جملة واحدة كفاية، زي «لما يوصل عميل جديد، لو الرصيد أكبر من ١٠٠٠ ضيفه لقائمة VIP».','bad');$('#desc').focus();return;}
   const btn=$('#gen'); btn.disabled=true; btn.textContent='بيبني…';
-  const t0=Date.now(); const tick=()=>genOut('بقرأ الوصف وبركّب النود… '+Math.round((Date.now()-t0)/1000)+' ثانية. لو عدّت ١٠٠ ثانية البناء بيوقف ويقولك السبب — مش هيفضل واقف من غير كلام.',null);
+  const t0=Date.now(); const tick=()=>genOut('بقرأ الوصف وبركّب النود… '+Math.round((Date.now()-t0)/1000)+' ثانية. لو عدّت ١٠٠ ثانية البناء بيوقف ويقولك السبب — مش هيفضل واقف من غير كلام.','wait');
   tick(); const tk=setInterval(tick,1000);
   const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),100000);
   try{
