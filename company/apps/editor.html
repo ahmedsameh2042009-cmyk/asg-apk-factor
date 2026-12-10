@@ -988,6 +988,7 @@ function renderProps(){
       const catOpts=[['any','أي نشاط'],['shops','محلات'],['restaurants','مطاعم وكافيهات'],['clinics','عيادات وأطباء'],['pharmacies','صيدليات'],['workshops','ورش وصيانة'],['gyms','جيم وأندية']]
         .map(([v,t])=>`<option value="${v}" ${String(c.category||'any')===v?'selected':''}>${t}</option>`).join('');
       fields=`<label>المنطقة أو المدينة</label><input id="f_area" value="${esc(c.area||'القاهرة')}" placeholder="اكتب اسم مدينة أو حي">
+      <div class="hint">عايز تدوّر على أكتر من منطقة؟ اكتبهم بينهم | وكل تشغيل هياخد واحدة بالتبديل — مثال: القاهرة|المعادي|الزقازيق</div>
       <label>نوع النشاط</label><select id="f_category">${catOpts}</select>
       <label>نصف القطر (متر)</label><input id="f_radius" value="${esc(c.radius||'2500')}" style="direction:ltr;text-align:left">
       <label>أقصى عدد نتايج</label><input id="f_max" value="${esc(c.max||'15')}" style="direction:ltr;text-align:left">
