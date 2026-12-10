@@ -988,8 +988,8 @@ function credSelect(c){
 }
 function dryBox(c){
   const on=c.dry!==false;
-  return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون إرسال (dry run)</label>
-  <div class="hint">${on?'النود مش بتبعت حاجة فعلًا دلوقتي — بتوريك اللي كانت هتبعته.':'مفعّل: النود بتضرب الخدمة فعلًا.'}</div>`;
+  return `<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-k="dry" data-bool="1" ${on?'checked':''} style="width:auto">تجربة بدون تنفيذ حقيقي (dry run)</label>
+  <div class="hint">${on?'التجربة مفعّلة: النود مش بتنفّذ فعلًا، بتوريك بس اللي كانت هتعمله. شيل العلامة عشان تجيب بيانات حقيقية.':'النود بتضرب الخدمة فعلًا وترجّع بيانات حقيقية.'}</div>`;
 }
 function showErr(title,msg,nodeId){
   const bar=$('#errbar'); if(!bar)return;
