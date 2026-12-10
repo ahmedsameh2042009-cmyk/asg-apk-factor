@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASG Flow — اربط خطواتك وخليها تشتغل لوحدها</title>
+<meta name="description" content="ASG Flow: تبني مسار من نودات عربية، تشغّله بضغطة، وتخليه يشتغل في معاده لوحده — من غير ما تفتح حاجة.">
+<style>
+:root{--bg:#0f141d;--panel:#161d29;--panel2:#1b2432;--line:#26303f;--sand:#e8e2d6;--dim:#9aa7bd;--teal:#4fd1c5;--amber:#f6ad55;--green:#48bb78}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--sand);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:20;background:rgba(15,20,29,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--teal)}
+.logo small{font-weight:400;font-size:11px;color:var(--dim);letter-spacing:2px;direction:ltr}
+nav .sp{flex:1}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--sand);padding:9px 16px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:#3a475c}
+.btn.primary{background:var(--teal);color:#08211f;border-color:var(--teal);font-weight:700}
+.btn.primary:hover{background:#3fc0b5}
+.hero{padding:64px 0 40px}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.25;margin:0 0 16px;font-weight:800;letter-spacing:-.3px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{font-size:clamp(15px,1.7vw,18px);color:#c3ccd9;margin:0 0 26px;max-width:660px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hero .note{font-size:12.5px;color:var(--dim)}
+.shot{margin-top:34px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1017;box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:12px;color:var(--dim);padding:9px 13px;border-top:1px solid var(--line)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 10px;font-weight:800}
+.lead{color:#b9c4d2;margin:0 0 28px;max-width:640px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step b{display:block;font-size:14px;margin-bottom:6px}
+.step span{font-size:13.5px;color:#b9c4d2}
+.num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:#12332f;color:var(--teal);align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:#c3ccd9}
+ul.clean li:last-child{border:0}
+ul.clean b{color:var(--sand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px;font-size:13px;color:#c3ccd9}
+.authwrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media(max-width:820px){.authwrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:9px;border-radius:9px;border:1px solid var(--line);cursor:pointer;font-size:14px;background:var(--panel2);color:var(--dim)}
+.tab.on{background:#12332f;border-color:#1f5a53;color:var(--teal);font-weight:700}
+label{display:block;font-size:12.5px;color:var(--dim);margin:12px 0 5px}
+input{width:100%;background:#0d131b;border:1px solid var(--line);border-radius:9px;color:var(--sand);padding:10px 12px;font:inherit;font-size:14px}
+input:focus{outline:none;border-color:var(--teal)}
+.formbtn{width:100%;margin-top:16px;padding:11px;font-size:15px}
+.msg{margin-top:12px;font-size:13px;min-height:20px}
+.msg.bad{color:#feb2b2}
+.msg.ok{color:#c6f6d5}
+.hintline{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:12.5px}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="logo"><i></i>ASG Flow <small>ASG FLOW</small></span>
+  <span class="sp"></span>
+  <a class="btn" href="#account">دخول</a>
+  <a class="btn primary" href="#account">ابدأ</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1>اربط خطواتك مرة واحدة،<br>وخليها تشتغل <em>لوحدها</em>.</h1>
+  <p>ASG Flow منصة أتمتة عربية: تبني المسار من نودات جاهزة (بداية، طلب بيانات، شرط، قالب، إرسال)، تجرّبه وتشوف بيانات كل نود، وتخليه يشتغل في معاده من غير ما تفتح حاجة.</p>
+  <div class="cta">
+    <a class="btn primary" href="#account">اعمل حساب وابدأ</a>
+    <a class="btn" href="#how">إزاي بتشتغل؟</a>
+  </div>
+  <div class="note">الحسابات هنا بدعوة دلوقتي. لو معاك كود دعوة، ابدأ من تحت.</div>
+
+  <figure class="shot">
+    <img src="shots/canvas.png" alt="محرر ASG Flow وفيه مسار من ثلاث نودات موصولة ببعض">
+    <figcaption>المحرر الحقيقي: نودات موصولة، وكل نود بتوريك اللي دخلها واللي طلع منها.</figcaption>
+  </figure>
+</div></header>
+
+<section id="how"><div class="wrap">
+  <h2>إزاي بتشتغل</h2>
+  <p class="lead">ثلاث خطوات، ومن غير أي كود.</p>
+  <div class="steps">
+    <div class="step"><span class="num">١</span><b>ابدأ بنود البداية</b><span>حدّد بيانات البداية، أو خليها تبدأ من رابط ويب هوك، أو من إيميل جديد.</span></div>
+    <div class="step"><span class="num">٢</span><b>ضيف اللي بعدها ووصّل</b><span>اسحب النود من القائمة أو اسحب سلك من المخرج وكانفس فاضي — القائمة بتفتح وتختار منها بالبحث.</span></div>
+    <div class="step"><span class="num">٣</span><b>شغّلها أو جدولها</b><span>تشغيل بضغطة، أو جدولة: كل يوم في وقت تحدده، أيام محددة، أو كل ساعة. مفيش cron تكتبه بإيدك.</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>الجدولة من غير ما تفتح حاجة</h2>
+    <p class="lead">تختار «كل يوم الساعة ٧:٢٠» وتوقيت المكان، والتطبيق بيكتب الجدول بنفسه ويوريك التشغيل الجاي بالعربي.</p>
+    <ul class="clean">
+      <li><b>بيشتغل على السيرفر:</b> مش محتاج تاب مفتوح ولا لابتوب صاحي.</li>
+      <li><b>وقت واضح:</b> «كل يوم الساعة 07:20 بتوقيت Africa/Cairo» بدل رموز.</li>
+      <li><b>تحكم كامل:</b> تشغّل الجدولة أو توقفها بزرار واحد.</li>
+    </ul>
+  </div>
+  <figure class="shot" style="margin:0">
+    <img src="shots/schedule.png" alt="لوحة الجدولة داخل نود البداية: كل يوم في وقت محدد 07:20 بتوقيت Africa/Cairo">
+    <figcaption>لوحة الجدولة زي ما هي في المحرر.</figcaption>
+  </figure>
+</div></section>
+
+<section><div class="wrap two">
+  <figure class="shot" style="margin:0">
+    <img src="shots/add-node.png" alt="قائمة إضافة نود على الكانفس مع بحث">
+    <figcaption>اسحب سلك على الكانفس الفاضي، واختار النود من بحث.</figcaption>
+  </figure>
+  <div>
+    <h2>نودات جاهزة تغطي الشغل اليومي</h2>
+    <p class="lead">٥٩ نود: بيانات وطلبات، نص وتواريخ، مواقيت صلاة وأسعار عملات، صور وصوت، إيميل وتليجرام وشيتس، وملفات.</p>
+    <div class="chips">
+      <span class="chip">طلب HTTP</span><span class="chip">شرط</span><span class="chip">قالب نص</span><span class="chip">مواقيت الصلاة</span><span class="chip">أسعار العملات</span><span class="chip">ترجمة</span><span class="chip">إرسال إيميل</span><span class="chip">قراءة إيميل</span><span class="chip">تليجرام</span><span class="chip">جوجل شيت</span><span class="chip">كود JavaScript</span><span class="chip">ملفات</span><span class="chip">حلقة تكرار</span><span class="chip">انتظار شرط</span>
+    </div>
+  </div>
+</div></section>
+
+<section id="account"><div class="wrap">
+  <h2>ادخل، أو اعمل حساب</h2>
+  <p class="lead">الحساب بيفتحلك المحرر بكل النودات، وكل سير عمل وكل مفتاح بيفضل في حسابك لوحده.</p>
+  <div class="authwrap">
+    <div class="card">
+      <div class="tabs">
+        <div class="tab on" id="tab_login">دخول</div>
+        <div class="tab" id="tab_signup">حساب جديد</div>
+      </div>
+      <div id="f_login">
+        <label>الإيميل</label><input id="l_email" type="email" autocomplete="username" placeholder="name@example.com">
+        <label>كلمة السر</label><input id="l_pass" type="password" autocomplete="current-password" placeholder="••••••••">
+        <button class="btn primary formbtn" id="do_login">دخول</button>
+      </div>
+      <div id="f_signup" style="display:none">
+        <label>الإيميل</label><input id="s_email" type="email" autocomplete="username" placeholder="name@example.com">
+        <label>كلمة السر (٨ حروف على الأقل)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="••••••••">
+        <div id="invite_box"><label>كود الدعوة</label><input id="s_invite" placeholder="كود الدعوة" autocomplete="off"></div>
+        <button class="btn primary formbtn" id="do_signup">اعمل الحساب</button>
+      </div>
+      <div class="msg" id="auth_msg"></div>
+      <div class="hintline" id="mode_line"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">اللي بيفضل في حسابك</b>
+      <ul class="clean" style="margin-top:8px">
+        <li>سير العمل بتاعك — محدش تاني بيشوفه أو يعدله.</li>
+        <li>مفاتيح الخدمات بتاعتك، مخزنة على السيرفر ومش بترجع للمتصفح تاني.</li>
+        <li>سجل التشغيل والجدولة.</li>
+      </ul>
+      <div class="hintline">النشر على استضافة باسمك لسه مش متاح للحسابات العامة، والزرار موجود في المحرر ومقفول بسبب واضح.</div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="logo" style="font-size:14px"><i></i>ASG Flow</span>
+  <span class="sp"></span>
+  <span>منصة أتمتة عربية — تشغيل حقيقي، مش عرض.</span>
+</div></footer>
+
+<script>
+const FN='__FN__';
+const $=q=>document.querySelector(q);
+const msg=(t,cls)=>{const m=$('#auth_msg');m.textContent=t;m.className='msg '+(cls||'');};
+let MODE='invite';
+const go=()=>{location.href='editor.html';};
+function showTab(which){
+  const login=which==='login';
+  $('#tab_login').classList.toggle('on',login);
+  $('#tab_signup').classList.toggle('on',!login);
+  $('#f_login').style.display=login?'':'none';
+  $('#f_signup').style.display=login?'none':'';
+  msg('');
+}
+$('#tab_login').onclick=()=>showTab('login');
+$('#tab_signup').onclick=()=>showTab('signup');
+(async()=>{
+  try{
+    const r=await fetch(FN+'/api/auth/mode'); const j=await r.json();
+    MODE=j.mode||'invite';
+  }catch(e){ MODE='invite'; }
+  if(MODE==='open'){ $('#invite_box').style.display='none'; $('#mode_line').textContent='التسجيل مفتوح دلوقتي — اعمل حسابك على طول.'; }
+  else { $('#mode_line').textContent='التسجيل بدعوة دلوقتي: محتاج كود دعوة عشان تعمل حساب.'; }
+  const tok=localStorage.getItem('flow_token');
+  if(tok){
+    try{
+      const r=await fetch(FN+'/api/auth/me',{headers:{authorization:'Bearer '+tok}});
+      const j=await r.json();
+      if(j&&j.ok){ msg('انت داخل بالفعل — '+j.email,'ok'); const b=document.createElement('button'); b.className='btn primary formbtn'; b.textContent='افتح المحرر'; b.onclick=go; $('#f_login').appendChild(b); }
+    }catch(e){}
+  }
+})();
+$('#do_login').onclick=async()=>{
+  const email=($('#l_email').value||'').trim(), pass=$('#l_pass').value||'';
+  if(!email||!pass){ msg('اكتب الإيميل وكلمة السر','bad'); return; }
+  msg('بدخل…');
+  try{
+    const r=await fetch(FN+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const j=await r.json();
+    if(j.ok&&j.token){ localStorage.setItem('flow_token',j.token); msg('تمام — بفتح المحرر…','ok'); go(); }
+    else msg(j.error||'مش قادر أدخل','bad');
+  }catch(e){ msg('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
+};
+$('#do_signup').onclick=async()=>{
+  const email=($('#s_email').value||'').trim(), pass=$('#s_pass').value||'', invite=($('#s_invite')||{}).value||'';
+  if(!email||!pass){ msg('اكتب الإيميل وكلمة السر','bad'); return; }
+  if(pass.length<8){ msg('كلمة السر لازم ٨ حروف على الأقل','bad'); return; }
+  msg('بعمل الحساب…');
+  try{
+    const r=await fetch(FN+'/api/auth/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass,invite:invite.trim()})});
+    const j=await r.json();
+    if(j.ok&&j.token){ localStorage.setItem('flow_token',j.token); msg('اتعمل الحساب — بفتح المحرر…','ok'); go(); }
+    else msg(j.error||'مش قادر أعمل الحساب','bad');
+  }catch(e){ msg('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
+};
+</script>
+</body>
+</html>
