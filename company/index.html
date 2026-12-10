@@ -163,7 +163,34 @@ document.addEventListener('click', e => {
   if(t){ e.preventDefault(); const el=document.getElementById(t.dataset.toggle); if(el) el.style.display = el.style.display==='none'?'block':'none'; }
   const pb = e.target.closest('[data-pub]');
   if(pb){ e.preventDefault(); publishSite(pb.dataset.pub, pb); }
+  const lb = e.target.closest('[data-leads]');
+  if(lb){ e.preventDefault(); toggleLeads(lb.dataset.leads); }
 });
+
+/* --------------------- requests that came from a site ------------------- */
+async function toggleLeads(slug){
+  const box = document.getElementById('leads-'+slug);
+  if(!box) return;
+  if(box.style.display !== 'none'){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<div class="tiny muted">بيسأل على الطلبات…</div>';
+  let r;
+  try { r = await api('/api/site/leads?slug='+encodeURIComponent(slug)); }
+  catch(err){ box.innerHTML = '<div class="tiny muted">الطلب ما رجعش: '+esc(err.message)+' — اضغط «الطلبات» تاني.</div>'; return; }
+  if(!r.ok){ box.innerHTML = '<div class="tiny muted">ما قدرتش أجيب الطلبات: '+esc(r.error||'السبب مش معروف')+'</div>'; return; }
+  if(!r.leads.length){
+    box.innerHTML = '<div class="tiny muted">مفيش طلبات وصلت من الموقع ده لسه. الفورم بيرسل هنا أول ما حد يبعته.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="tiny muted" style="margin-bottom:4px">'+r.count+' طلب وصلوا من الفورم:</div>' + r.leads.map(l=>{
+    const d = new Date(l.created_at);
+    const when = d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',timeZone:'Africa/Cairo'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Cairo'});
+    return `<div style="border-top:1px solid var(--line);padding:7px 0">
+      <div class="tiny">${esc(l.name||'(من غير اسم)')}${l.email?' · '+esc(l.email):''} <span class="muted">· ${when}</span></div>
+      ${l.message?`<div class="tiny muted" style="margin-top:2px;white-space:pre-wrap">${esc(l.message)}</div>`:''}
+    </div>`;
+  }).join('');
+}
 
 /* ------------------------- publishing a site ---------------------------- */
 async function publishSite(slug, btn){
@@ -244,9 +271,11 @@ function viewOverview(){
         <div id="old-${esc(newest.slug)}" style="display:none" class="tiny muted">${older.map(o=>`<a href="${esc(o.url||(FN+"/site/"+o.slug))}" target="_blank" style="margin-inline-end:10px">نسخة ${esc(o.slug)}</a>`).join('')}</div></span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">
           <a class="tag ok" href="${esc(newest.url||(FN+"/site/"+newest.slug))}" target="_blank">افتح آخر نسخة</a>
+          <button class="btn ghost sm" data-leads="${esc(newest.slug)}">الطلبات${newest.leads?` (${newest.leads})`:''}</button>
           <button class="btn ghost sm" data-pub="${esc(newest.slug)}">انشر</button>
         </div>
-        <div class="tiny muted" id="pub-${esc(newest.slug)}" style="text-align:end;margin-top:4px"></div></div>`;
+        <div class="tiny muted" id="pub-${esc(newest.slug)}" style="text-align:end;margin-top:4px"></div></div>
+        <div id="leads-${esc(newest.slug)}" style="display:none;padding:0 0 10px"></div>`;
     }).join('')+`</div></div>`;})():''}${archHTML}`;
 }
 
