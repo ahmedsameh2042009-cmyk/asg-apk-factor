@@ -80,6 +80,8 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
   <button class="btn" id="save">حفظ</button>
   <button class="btn" id="load">فتح</button>
   <button class="btn" id="clear">مسح الكل</button>
+  <button class="btn" id="hist">سجل التشغيل</button>
+  <button class="btn" id="undo">↶ تراجع</button>
   <span style="flex:1"></span>
   
   <button class="btn" id="zo">−</button><span id="zl" style="font-size:12px;min-width:42px;text-align:center">100%</span><button class="btn" id="zi">+</button>
@@ -131,6 +133,10 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="hash"><span class="dot" style="background:#9f7aea"></span>تشفير / Hash</div>
     <div class="pitem" data-type="imgresize"><span class="dot" style="background:#f687b3"></span>تصغير / تحويل صورة</div>
     <div class="pitem" data-type="wiki"><span class="dot" style="background:#cbd5e0"></span>ويكيبيديا</div>
+    <div class="pitem" data-type="iplookup"><span class="dot" style="background:#90cdf4"></span>معلومات IP / مكان</div>
+    <div class="pitem" data-type="holidays"><span class="dot" style="background:#faf089"></span>الأعياد الرسمية</div>
+    <div class="pitem" data-type="crypto"><span class="dot" style="background:#f6e05e"></span>أسعار الكريبتو</div>
+    <div class="pitem" data-type="dns"><span class="dot" style="background:#a3bffa"></span>فحص DNS</div>
     <div class="pitem" data-type="code"><span class="dot" style="background:#4a5568"></span>كود JavaScript</div>
     <div class="pitem" data-type="subworkflow"><span class="dot" style="background:#805ad5"></span>تشغيل سير عمل تاني</div>
     <div class="pitem" data-type="respond"><span class="dot" style="background:#38a169"></span>رد على الويب هوك</div>
@@ -208,6 +214,10 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  hash:{kind:'Hash',label:'تشفير / Hash',color:'#9f7aea',cfg:{action:'sha256',value:'',dry:true}},
  imgresize:{kind:'Image Resize',label:'تصغير صورة',color:'#f687b3',cfg:{url:'',w:'600',format:'png',dry:true}},
  wiki:{kind:'Wikipedia',label:'ويكيبيديا',color:'#cbd5e0',cfg:{query:'',lang:'ar',dry:true}},
+ iplookup:{kind:'IP Lookup',label:'معلومات IP',color:'#90cdf4',cfg:{ip:'',dry:true}},
+ holidays:{kind:'Holidays',label:'الأعياد الرسمية',color:'#faf089',cfg:{country:'EG',year:'2026',dry:true}},
+ crypto:{kind:'Crypto',label:'أسعار الكريبتو',color:'#f6e05e',cfg:{ids:'bitcoin',vs:'usd',dry:true}},
+ dns:{kind:'DNS',label:'فحص DNS',color:'#a3bffa',cfg:{name:'',type:'A',dry:true}},
  code:{kind:'Code',label:'كود JavaScript',color:'#4a5568',cfg:{code:'return { doubled: (Number(input.x)||0) * 2 };'}},
  subworkflow:{kind:'Sub-workflow',label:'تشغيل سير عمل تاني',color:'#805ad5',cfg:{workflow:'',payload:''}},
  respond:{kind:'Respond',label:'رد على الويب هوك',color:'#38a169',cfg:{status:'200',content_type:'application/json',body:''}},
@@ -225,11 +235,51 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#68d391',cfg:{token:'',phone_id:'',to:'',text:''}}};
 const S={nodes:[],edges:[],sel:null,selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
+let UNDO=[]; let CLIP=null;
+function snap(){ UNDO.push(JSON.stringify({nodes:S.nodes,edges:S.edges})); if(UNDO.length>25)UNDO.shift(); }
+function undo(){ if(!UNDO.length){toast('مفيش حاجة أتراجع عنها');return;} const g=JSON.parse(UNDO.pop()); S.nodes=g.nodes; S.edges=g.edges; S.sel=null; S.selEdge=null; render(); toast('رجعت خطوة لورا'); }
+function copySel(){ const n=nodeById(S.sel); if(!n){toast('اختار نود الأول');return;} CLIP=JSON.parse(JSON.stringify(n)); toast('اتنقلت: '+(n.name||n.type)); }
+function pasteClip(){ if(!CLIP){toast('مفيش نود منقولة — اضغط Ctrl+C على نود');return;} snap(); const nn=JSON.parse(JSON.stringify(CLIP)); nn.id=uid('n'); nn.x=(nn.x||0)+40; nn.y=(nn.y||0)+40; nn.status=''; S.nodes.push(nn); S.sel=nn.id; S.selEdge=null; render(); toast('اتلزقت نود جديدة'); }
+function dupSel(){ const n=nodeById(S.sel); if(!n){toast('اختار نود الأول');return;} CLIP=JSON.parse(JSON.stringify(n)); pasteClip(); }
+async function runFrom(id){
+  const n=nodeById(id); if(!n)return;
+  const trig=S.nodes.find(x=>x.type==='trigger');
+  let seed={};
+  try{ seed=JSON.parse(String(trig&&trig.config&&trig.config.payload||'{}')); }catch(e){ seed={}; }
+  S.lastRun={}; S.nodes.forEach(x=>x.status=''); n.status='running'; render();
+  try{
+    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,from:id,seed,id:S.wfId||null})});
+    const j=await r.json();
+    if(j.error){toast(j.error);S.nodes.forEach(x=>x.status='');render();return;}
+    for(const step of j.results){const nn=nodeById(step.id);if(!nn)continue;nn.status=step.status;S.lastRun[nn.id]={input:step.input,output:step.output,ms:step.ms};}
+    render(); toast(j.ok?'خلص التشغيل من النود المختارة':'التشغيل وقف عند نود فشلت');
+  }catch(e){toast('مش قادر أوصل للخادم');}
+}
+async function showHistory(){
+  const old=document.querySelector('#histmodal'); if(old)old.remove();
+  const box=document.createElement('div'); box.id='histmodal';
+  box.style.cssText='position:fixed;top:8%;left:20%;right:20%;bottom:8%;background:#141a26;border:1px solid #2d3748;border-radius:14px;padding:16px;z-index:9999;overflow:auto;direction:rtl;box-shadow:0 20px 60px rgba(0,0,0,.6)';
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>سجل التشغيل</b><button class="btn" id="histclose">إغلاق</button></div><div id="histlist" style="font-size:12px">بجيب السجل…</div>';
+  document.body.appendChild(box);
+  document.querySelector('#histclose').onclick=()=>box.remove();
+  const list=document.querySelector('#histlist');
+  if(!S.wfId){ list.innerHTML='<div class="hint">احفظ سير العمل الأول عشان يبقى ليه سجل.</div>'; return; }
+  try{
+    const r=await fetch(FN+'/api/wf/history?id='+encodeURIComponent(S.wfId),{headers:H()});
+    const j=await r.json();
+    const runs=j.runs||[];
+    list.innerHTML=runs.length?runs.map(x=>`<div style="border:1px solid #2d3748;border-radius:10px;padding:9px 10px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="width:9px;height:9px;border-radius:50%;background:${x.ok?'#48bb78':'#f56565'}"></span>
+      <b>${new Date(x.at).toLocaleString('ar-EG')}</b><span class="hint" style="margin:0">${esc(x.source||'يدوي')} · ${x.steps||0} نود${x.ms?(' · '+x.ms+'ms'):''}</span></div>
+      ${x.error?`<div class="hint" style="color:#feb2b2;margin-top:6px">${esc(String(x.error).slice(0,220))}</div>`:''}
+    </div>`).join(''):'<div class="hint">مفيش تشغيلات مسجلة لسه.</div>';
+  }catch(e){ list.innerHTML='<div class="hint">مش قادر أجيب السجل.</div>'; }
+}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
 function uid(p){return p+(S.seq++);}
-function addNode(type,x,y){const n={id:uid('n'),type,name:NODES[type].label,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
-function delNode(id){S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.from!==id&&e.to!==id);if(S.sel===id)S.sel=null;render();}
-function addEdge(from,to,port){if(from===to)return;if(S.edges.some(e=>e.from===from&&e.to===to&&(e.port||'out')===(port||'out')))return;S.edges.push({id:uid('e'),from,to,port:port||'out'});render();toast('تم توصيل النودين');}
+function addNode(type,x,y){snap();const n={id:uid('n'),type,name:NODES[type].label,x:Math.round(x),y:Math.round(y),config:JSON.parse(JSON.stringify(NODES[type].cfg))};S.nodes.push(n);S.sel=n.id;render();return n;}
+function delNode(id){snap();S.nodes=S.nodes.filter(n=>n.id!==id);S.edges=S.edges.filter(e=>e.from!==id&&e.to!==id);if(S.sel===id)S.sel=null;render();}
+function addEdge(from,to,port){if(from===to)return;snap();if(S.edges.some(e=>e.from===from&&e.to===to&&(e.port||'out')===(port||'out')))return;S.edges.push({id:uid('e'),from,to,port:port||'out'});render();toast('تم توصيل النودين');}
 function nodeById(id){return S.nodes.find(n=>n.id===id);}
 function portPos(n,side,port){const w=212;let dy=19;if(side==='out'&&n.type==='switch')dy=(port==='false'?62:16);return {x:n.x+(side==='out'?w:0),y:n.y+dy};}
 function fitView(){
@@ -315,6 +365,10 @@ function summary(n){
   if(n.type==='hash')return c.action||'sha256';
   if(n.type==='imgresize')return 'صورة · ' + (c.w||'600') + 'px ' + (c.format||'png');
   if(n.type==='wiki')return 'ويكيبيديا · ' + (c.query||'?');
+  if(n.type==='iplookup')return 'IP · ' + (c.ip||'السيرفر');
+  if(n.type==='holidays')return 'أعياد ' + (c.country||'EG') + ' ' + (c.year||'');
+  if(n.type==='crypto')return (c.ids||'bitcoin') + ' → ' + String(c.vs||'usd').toUpperCase();
+  if(n.type==='dns')return 'DNS ' + (c.type||'A') + ' ' + (c.name||'?');
   if(n.type==='rss')return 'فيد · ' + String(c.url||'').replace(/^https?:\/\//,'').slice(0,26);
   if(n.type==='code')return 'كود · ' + String(c.code||'').replace(/\s+/g,' ').slice(0,26);
   if(n.type==='subworkflow'){const w=WFS.find(x=>String(x.id)===String(c.workflow));return `بينده: ${w?w.name:'؟'}`;}
@@ -505,6 +559,27 @@ function familyFields(n){
       +'<div class="hint">بيدوّر في ويكيبيديا ويرجّع أول نتيجة: العنوان والملخص والرابط والصورة لو موجودة. من غير أي مفتاح.</div>'
       +dryBox(c);
   }
+  if(n.type==='iplookup'){
+    return inp('ip','عنوان IP (سيبه فاضي = IP السيرفر)',c.ip)
+      +'<div class="hint">بيرجّع المدينة والدولة والمنطقة الزمنية والمنظمة لصاحب الـIP من ipapi.co من غير مفتاح. سيبه فاضي هيرجّع مكان سيرفر التشغيل نفسه، مش مكان المستخدم.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='holidays'){
+    return inp('country','كود الدولة (EG, SA, US ...)',c.country||'EG')+inp('year','السنة',c.year||'2026')
+      +'<div class="hint">بيجيب الأعياد الرسمية بالعربي من nager.at من غير مفتاح، ويرجّع أقرب عيد جاي كمان. لو كود الدولة غلط الخدمة بترفض والنود بتقف.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='crypto'){
+    return inp('ids','اسم العملة (bitcoin / ethereum / solana)',c.ids||'bitcoin')+inp('vs','مقابل عملة (usd / egp / eur)',c.vs||'usd')
+      +'<div class="hint">أسعار لحظية من coingecko من غير مفتاح، ويرجّع السعر ووقت آخر تحديث. لو اسم العملة غلط، النود بتقف وتقول كده.</div>'
+      +dryBox(c);
+  }
+  if(n.type==='dns'){
+    return inp('name','اسم الدومين (example.com)',c.name)
+      +selF('type','نوع السجل',['A','AAAA','CNAME','MX','TXT','NS'],c.type||'A')
+      +'<div class="hint">بيسأل dns.google من غير مفتاح ويرجّع السجلات وقيمها. لو الدومين مش موجود بيقف ويقول كود الخطأ.</div>'
+      +dryBox(c);
+  }
   if(n.type==='rss'){
     return inp('url','رابط الفيد (RSS أو Atom)',c.url)
       +inp('limit','أقصى عدد عناصر (30 كحد أقصى)',c.limit||'5')
@@ -615,6 +690,7 @@ function renderProps(){
     if(n.type==='transform')fields=`<label>action</label><select id="f_action"><option ${c.action==='add'?'selected':''}>add</option><option ${c.action==='remove'?'selected':''}>remove</option></select><label>field</label><input id="f_field" value="${esc(c.field||'')}"><label>value</label><input id="f_value" value="${esc(c.value||'')}">`;
     const io=S.lastRun[n.id]?`<h2 style="margin-top:14px">البيانات</h2><label>input</label><pre>${esc(JSON.stringify(S.lastRun[n.id].input,null,2))}</pre><label>output</label><pre>${esc(JSON.stringify(S.lastRun[n.id].output,null,2))}</pre>`:'';
     box.innerHTML=`<div style="font-size:12px;color:#9aa7bd;margin-bottom:6px">${NODES[n.type].label} · ${NODES[n.type].kind}</div>${fields}${io}`;
+    if(n.type!=='trigger'){ const rb2=document.createElement('button'); rb2.className='btn'; rb2.style.marginTop='10px'; rb2.textContent='▶ شغّل من هنا'; rb2.onclick=()=>runFrom(n.id); box.appendChild(rb2); }
     box.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;const bool=el.dataset.bool==='1';
       el.oninput=el.onchange=()=>{n.config[k]=bool?el.checked:el.value;renderNodes();if(el.tagName==='SELECT'||bool)render();};});
     const rb=$('#rot_hook');if(rb)rb.onclick=async()=>{if(!S.wfId)return;const r=await fetch(FN+'/api/wf/token',{method:'POST',headers:H(),body:JSON.stringify({id:S.wfId,action:'rotate'})});const j=await r.json();if(j.ok){S.wfToken=j.token;render();toast('اتجدد التوكن — القديم بطل شغال');}else toast('مش قادر أجدد');};
@@ -770,7 +846,7 @@ async function serverRun(){
   if(!trig){toast('محتاج نود Trigger الأول');return;}
   S.nodes.forEach(n=>{if(n.type==='trigger')n.status='running';});render();
   try{
-    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges})});
+    const r=await fetch(FN+'/api/wf/run',{method:'POST',headers:H(),body:JSON.stringify({nodes:S.nodes,edges:S.edges,id:S.wfId||null})});
     if(!r.ok){const t=await r.text();toast('الخادم رفض التشغيل ('+r.status+')');S.nodes.forEach(n=>n.status='');render();console.error(t);return;}
     const j=await r.json();
     if(j.error){toast(j.error);S.nodes.forEach(n=>n.status='');render();return;}
@@ -867,13 +943,22 @@ window.addEventListener('mouseup',e=>{
   S.panDrag=null;
 });
 window.addEventListener('keydown',e=>{
+  const tg=e.target||{};
+  const typing=tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable;
+  if(typing)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){e.preventDefault();copySel();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){e.preventDefault();pasteClip();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return;}
   if(e.key==='Delete'||e.key==='Backspace'){
     if(S.sel)delNode(S.sel);
-    else if(S.selEdge){S.edges=S.edges.filter(x=>x.id!==S.selEdge);S.selEdge=null;render();}
+    else if(S.selEdge){snap();S.edges=S.edges.filter(x=>x.id!==S.selEdge);S.selEdge=null;render();}
   }
 });
 canvas.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(0.4,Math.min(1.6,S.zoom+(e.deltaY<0?0.08:-0.08)));world.style.transform=`translate(${S.pan.x}px,${S.pan.y}px) scale(${S.zoom})`;render();},{passive:false});
 // seed a small graph so the canvas is not empty on first open
+const _histBtn=$('#hist'); if(_histBtn)_histBtn.onclick=showHistory;
+const _undoBtn=$('#undo'); if(_undoBtn)_undoBtn.onclick=undo;
 bindCredModal();
 loadCreds().then(()=>loadWfs()).then(()=>{render();renderCredList();});
 (function seed(){
