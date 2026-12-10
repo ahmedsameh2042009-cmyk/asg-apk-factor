@@ -205,7 +205,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <option value="other">حاجة تانية</option>
   </select>
   <div id="cm_addr_wrap" style="display:none">
-    <label>عنوان الإرسال (الإيميل اللي هيبعت منه)</label><input id="cm_addr" placeholder="name@gmail.com">
+    <label>عنوان الإرسال (الإيميل اللي هيبعت منه)</label><input id="cm_addr" placeholder="اكتب بريدك هنا" style="direction:ltr">
     <div class="hint">لو Gmail: فعّل التحقق بخطوتين واعمل «App Password» وحطها تحت في خانة المفتاح. السيرفر والمنفذ (smtp.gmail.com:465) بيتكتبوا لوحدهم في نود الإرسال.</div>
   </div>
   <label id="cm_secret_lbl">المفتاح / التوكن</label><input id="cm_secret" type="password" placeholder="الصق المفتاح هنا">
@@ -623,7 +623,7 @@ function familyFields(n){
   if(n.type==='email_read'){
     const un=c.unread===true||c.unread==='true';
     return credSelect(c)
-      +inp('user','بريد المرسل (name@gmail.com)',c.user)
+      +inp('user','بريد المرسل — الإيميل اللي الرسايل هتطلع منه',c.user)
       +inp('host','سيرفر IMAP',c.host||'imap.gmail.com')+inp('port','المنفذ',c.port||'993')
       +inp('folder','الفولدر',c.folder||'INBOX')
       +inp('from','المرسل فيه (اختياري)',c.from)+inp('subject','الموضوع فيه (اختياري)',c.subject)
@@ -633,7 +633,7 @@ function familyFields(n){
   }
   if(n.type==='email_send'){
     return credSelect(c,CRED_NEED.email_send)
-      +inp('user','بريد المرسل (name@gmail.com)',c.user)
+      +inp('user','بريد المرسل — الإيميل اللي الرسايل هتطلع منه',c.user)
       +inp('host','سيرفر SMTP',c.host||'smtp.gmail.com')+inp('port','المنفذ',c.port||'465')
       +inp('to','إلى',c.to)+inp('subject','الموضوع',c.subject)+area('body','النص',(String(c.body||'').trim()?c.body:(c.text||'')))
       +inp('reply_to','رد على رسالة (Message-ID من نود القراءة)',c.reply_to)
@@ -945,7 +945,7 @@ function renderProps(){
       const mopts=CREDS.map(x=>`<option value="${esc(x.name)}" ${c.cred===x.name?'selected':''}>${esc(x.name)}</option>`).join('');
       const em=`<label style="margin-top:10px">تشغيل عند وصول إيميل جديد (IMAP)</label>
         <select id="f_mcred"><option value="" ${!c.cred?'selected':''}>— بيانات الاعتماد (كلمة مرور التطبيقات) —</option>${mopts}</select>
-        <input id="f_muser" placeholder="name@gmail.com" value="${esc(c.user||'')}" style="margin-top:6px;direction:ltr">
+        <input id="f_muser" placeholder="اكتب بريدك هنا" value="${esc(c.user||'')}" style="margin-top:6px;direction:ltr">
         <div style="display:flex;gap:6px;margin-top:6px"><input id="f_mhost" value="${esc(c.host||'imap.gmail.com')}" style="direction:ltr"><input id="f_mfolder" value="${esc(c.folder||'INBOX')}" style="direction:ltr;width:110px"></div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="m_set" style="padding:6px 10px">شغّل مراقبة الإيميل</button><button class="btn" id="m_off" style="padding:6px 10px">وقف</button></div>
         <div id="m_out" class="hint" style="margin-top:6px"></div>
