@@ -38,6 +38,8 @@ button{font-family:inherit}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;background:#000}
 .top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#000;border-bottom:1px solid var(--line)}
 .top .name{font-weight:600;font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo{width:28px;height:28px;flex:none;border-radius:9px;background:#6d4726;color:#fdf6ec;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
 .menu{display:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:6px 10px;font-size:18px;line-height:1;cursor:pointer}
 .back{color:var(--dim);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--panel2)}
 .chat{flex:1;overflow-y:auto;padding:18px 14px 8px}
@@ -88,7 +90,7 @@ textarea::placeholder{color:#7d7870}
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <div class="brand"><span class="dot"></span> Savanot</div>
+      <div class="brand"><span class="logo" style="width:24px;height:24px;border-radius:8px"><img id="logo2" alt="" style="display:none"><span id="logoFallback2">S</span></span> Savanot</div>
       <button class="newchat" id="newchat">محادثة جديدة</button>
     </header>
     <div class="list" id="list"></div>
@@ -98,6 +100,7 @@ textarea::placeholder{color:#7d7870}
   <main class="main">
     <div class="top">
       <button class="menu" id="menu">☰</button>
+      <div class="logo" id="logoBox" title="مكان اللوجو"><img id="logo" alt="" style="display:none"><span id="logoFallback">S</span></div>
       <div class="name" id="topname">Savanot</div>
       <span class="pill" id="topstate" style="display:none"></span>
       <a class="back" href="../index.html">مكتب الشركة</a>
