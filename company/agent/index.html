@@ -189,7 +189,11 @@ let cur=null, timer=null, runs=[], showSteps=false;
 // رسايل الدخول كلها بالعربي وبتقول له يعمل إيه — مفيش نص إنجليزي بيوصل للمستخدم.
 function authErr(j,kind){
   const raw=String((j&&(j.msg||j.error_description||j.error||j.message))||'').toLowerCase();
-  if(/rate limit|too many|security purposes|exceeded/.test(raw)) return kind==='code' ? 'جرّبنا كتير في وقت قصير. استنى دقيقة وجرّب تاني، أو استخدم آخر كود وصلك.' : 'بعتنالك كذا كود في وقت قصير. استنى دقيقة وجرّب تاني.';
+  if(/rate limit|too many|security purposes|exceeded/.test(raw)){
+    const sec=(raw.match(/(\d{1,3})\s*second/)||[])[1];
+    const wait=sec?('استنى '+sec+' ثانية'):'استنى دقيقة';
+    return kind==='code' ? (wait+' وجرّب تاني، أو استخدم آخر كود وصلك.') : ('بعتنالك كذا كود في وقت قصير. '+wait+' وجرّب تاني.');
+  }
   if(/expired|invalid.*token|token.*invalid/.test(raw)) return 'الكود ده مش صح أو وقته خلص. اطلب كود جديد.';
   if(/invalid.*email|email.*invalid|unable to validate/.test(raw)) return 'الإيميل ده مش مقبول. راجع كتابته.';
   if(/signup.*disabled|not allowed/.test(raw)) return 'التسجيل مقفول دلوقتي. جرّب بعد شوية.';
