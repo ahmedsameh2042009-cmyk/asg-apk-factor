@@ -162,7 +162,7 @@ function stepsBubble(steps){
 }
 
 function render(run,steps){
-  $('#empty').style.display='none';
+  const em=$('#empty'); if(em) em.style.display='none';
   $('#topname').textContent=run.task;
   const st=$('#topstate'); st.style.display=''; st.className='pill '+(CLS[run.status]||''); st.textContent=ST[run.status]||run.status;
   let html=meBubble(run.task,d2(run.created_at)+' · '+t(run.created_at));
