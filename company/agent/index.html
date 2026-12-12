@@ -3,82 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Savanot — وكيل ينفذ مهامك</title>
+<meta name="theme-color" content="#f5f4f0">
+<title>Savanot</title>
 <style>
-:root{--bg:#0b0f17;--panel:#121826;--line:#232c3d;--txt:#e6edf7;--dim:#8b98ad;--acc:#2f855a;--acc2:#276749;--warn:#b7791f;--bad:#c53030;--blue:#2b6cb0}
+:root{
+  --bg:#f5f4f0; --panel:#ffffff; --line:#e2e0d9; --ink:#1c1f1d; --dim:#6f7570;
+  --brand:#1f4b47; --brand2:#2c6b64; --soft:#eef1ee; --warn:#8a5a12; --warnbg:#fdf5e6; --bad:#8f2f2f;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
-a{color:#63b3ed;text-decoration:none}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 14px;background:rgba(11,15,23,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
-header h1{font-size:16px;margin:0;flex:1}
-.wrap{padding:14px;max-width:720px;margin:0 auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
-textarea,input{width:100%;background:#0e1420;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;font-family:inherit}
-textarea{min-height:92px;resize:vertical}
-button{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600}
-button:disabled{opacity:.55}
-button.ghost{background:#1b2434;color:var(--txt);border:1px solid var(--line);font-weight:500}
-button.bad{background:var(--bad)}
-.row{display:flex;gap:8px;align-items:center}
-.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
-.chip.run{background:#1c2a3f;color:#90cdf4;border-color:#2b4a6f}
-.chip.done{background:#1c3327;color:#9ae6b4;border-color:#2f5f45}
-.chip.fail{background:#3a1d1d;color:#feb2b2;border-color:#6b2b2b}
-.chip.wait{background:#3a2f14;color:#fbd38d;border-color:#6b551f}
-.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #1e2634}
-.step:last-child{border-bottom:0}
-.step .ic{flex:none;width:22px;text-align:center;opacity:.9}
-.step .tx{flex:1;word-break:break-word}
-.step .tm{flex:none;font-size:11px;color:#5d6a7e}
-.step img{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line);display:block}
-.approve{border:1px solid #6b551f;background:#2a2210;border-radius:12px;padding:12px;margin-top:10px}
-.hist{display:flex;flex-direction:column;gap:8px}
-.hitem{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0e1420}
-.hitem .t{flex:1;min-width:0}
-.hitem .t b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hint{font-size:12.5px;color:var(--dim)}
-.err{color:#feb2b2}
-.hide{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+.app{display:flex;height:100dvh;overflow:hidden}
+
+/* ---------- الشريط الجانبي ---------- */
+.side{width:280px;flex:none;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;order:2}
+.side header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--brand);letter-spacing:.2px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--brand2)}
+.newchat{margin-top:10px;width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer}
+.newchat:hover{background:#e6eae6}
+.list{flex:1;overflow-y:auto;padding:8px}
+.item{padding:10px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.item:hover{background:var(--soft)}
+.item.on{background:var(--soft)}
+.item .t{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .d{font-size:11.5px;color:var(--dim)}
+.pill{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.run{color:#1f4b47;border-color:#b9cdc9;background:#eaf1ef}
+.pill.done{color:#2f6b3f;border-color:#bcd8c2;background:#edf6ef}
+.pill.wait{color:var(--warn);border-color:#e6d3a8;background:var(--warnbg)}
+.pill.stop{color:var(--bad);border-color:#e3c3c3;background:#fbeeee}
+
+/* ---------- الشات ---------- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .name{font-weight:600;font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{display:none;border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:6px 10px;font-size:18px;line-height:1;cursor:pointer}
+.back{color:var(--dim);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.chat{flex:1;overflow-y:auto;padding:18px 14px 8px;scroll-behavior:smooth}
+.thread{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;align-items:flex-end}
+.msg .who{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.msg.me{justify-content:flex-start;flex-direction:row-reverse}
+.msg.me .who{background:var(--brand);color:#fff}
+.msg.bot .who{background:#dfe4df;color:#3a4a45}
+.bubble{max-width:min(78%,620px);padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bubble .meta{font-size:11.5px;color:var(--dim);margin-top:4px}
+.msg.me .bubble .meta{color:#cfe0dc}
+.bubble .tag{display:inline-block;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-inline-end:6px}
+.bubble a{color:var(--brand2);word-break:break-all}
+.msg.me .bubble a{color:#dff0ec}
+.bubble img{display:block;max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+.think{color:var(--dim);font-size:14px}
+.act{border:1px solid #e6d3a8;background:var(--warnbg);border-radius:12px;padding:12px;margin-top:6px}
+.act .btns{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.ok{background:var(--brand);color:#fff}
+.btn.no{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.empty{max-width:520px;margin:8vh auto;text-align:center;color:var(--dim)}
+.empty h2{color:var(--ink);font-size:20px;margin:0 0 6px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.sugg button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+
+/* ---------- خانة الكتابة ---------- */
+.composer{border-top:1px solid var(--line);background:var(--panel);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.cwrap{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px}
+textarea{flex:1;border:0;background:transparent;resize:none;font-family:inherit;font-size:16px;line-height:1.6;color:var(--ink);max-height:140px;min-height:26px;outline:none;padding:4px 6px}
+.send{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.5}
+.hintline{max-width:760px;margin:6px auto 0;font-size:11.5px;color:var(--dim);text-align:center}
+
+@media (max-width:820px){
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:84vw;max-width:320px;z-index:30;transform:translateX(100%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  body.ltr .side{transform:none}
+  .menu{display:block}
+  .scrim{position:fixed;inset:0;background:rgba(20,24,22,.35);z-index:20;display:none}
+  body.ltr .scrim{display:block}
+  .bubble{max-width:88%}
+}
 </style>
 </head>
 <body>
-<header>
-  <a class="ghost" href="../index.html" style="padding:6px 10px;border-radius:8px;background:#1b2434;border:1px solid var(--line);color:var(--txt);font-size:13px">← مكتب الشركة</a>
-  <h1>Savanot</h1>
-</header>
+<div class="app">
+  <aside class="side" id="side">
+    <header>
+      <div class="brand"><span class="dot"></span> Savanot</div>
+      <button class="newchat" id="newchat">محادثة جديدة</button>
+    </header>
+    <div class="list" id="list"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
-<div class="wrap">
-  <div class="card">
-    <label for="task">اكتب المهمة اللي عايزها بالعربي</label>
-    <textarea id="task" placeholder="مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button id="go">شغّل المهمة</button>
-      <button id="refresh" class="ghost">تحديث</button>
+  <main class="main">
+    <div class="top">
+      <button class="menu" id="menu">☰</button>
+      <div class="name" id="topname">Savanot</div>
+      <span class="pill" id="topstate" style="display:none"></span>
+      <a class="back" href="../index.html">مكتب الشركة</a>
     </div>
-    <div id="msg" class="hint" style="margin-top:8px"></div>
-  </div>
 
-  <div class="card hide" id="runcard">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <div id="rtask" style="font-weight:600"></div>
-      <span id="rstatus" class="chip"></span>
-    </div>
-    <div id="approve" class="approve hide">
-      <div style="margin-bottom:8px">الوكيل مستني موافقتك قبل فعل خارجي (إرسال أو تقديم). مفيش دفع في النسخة دي.</div>
-      <div class="row">
-        <button id="yes">موافق، كمّل</button>
-        <button id="no" class="ghost">ارفض</button>
+    <div class="chat" id="chat">
+      <div class="thread" id="thread">
+        <div class="empty" id="empty">
+          <h2>اكتب المهمة وأنا أنفذها</h2>
+          <div>مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ</div>
+          <div class="sugg">
+            <button data-t="هاتلي سعر الدولار مقابل الجنيه النهارده">سعر الدولار النهارده</button>
+            <button data-t="افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ">3 وظايف ريموت للمبتدئين</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div id="steps" style="margin-top:8px"></div>
-    <div id="result" class="hint" style="margin-top:10px"></div>
-  </div>
 
-  <div class="card">
-    <div style="font-weight:600;margin-bottom:8px">آخر التشغيلات</div>
-    <div class="hist" id="hist"><div class="hint">لسه مفيش تشغيل.</div></div>
-  </div>
+    <div class="composer">
+      <div class="cwrap">
+        <textarea id="inp" rows="1" placeholder="اكتب مهمتك هنا…"></textarea>
+        <button class="send" id="send">إرسال</button>
+      </div>
+      <div class="hintline">أي فعل خارجي (إرسال، تقديم، دفع) بيوقف لحد ما توافق. مفيش دفع في النسخة دي.</div>
+    </div>
+  </main>
 </div>
 
 <script>
@@ -88,40 +134,65 @@ if(KEY) localStorage.setItem('asg_key',KEY);
 const H={'content-type':'application/json','x-key':KEY};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let cur=null, timer=null;
-const ICON={say:'💬',plan:'🧭',open:'🌐',find:'🔎',shot:'📸',approve:'✋',result:'✅',error:'⛔',stop:'⏹'};
+const TAG={say:'ملاحظة',plan:'الخطة',open:'فتح',find:'نتيجة',shot:'صورة',approve:'موافقة',result:'الخلاصة',error:'مشكلة',stop:'توقف'};
 const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني موافقتك',done:'خلص',failed:'وقف بمشكلة',stopped:'اتوقف'};
-const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'fail',stopped:'fail'};
+const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'stop',stopped:'stop'};
+let cur=null, timer=null, runs=[];
 
-function paintSteps(steps){
-  const box=$('#steps');
-  if(!steps.length){box.innerHTML='<div class="hint">لسه مفيش خطوات.</div>';return;}
-  box.innerHTML=steps.map(s=>{
-    const t=s.created_at?new Date(s.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-    const ic=ICON[s.kind]||'•';
-    return `<div class="step"><div class="ic">${ic}</div><div class="tx">${esc(s.text)}${s.url?`<div class="hint" style="direction:ltr;text-align:left;word-break:break-all">${esc(s.url)}</div>`:''}${s.shot?`<a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة الخطوة" loading="lazy"></a>`:''}</div><div class="tm">${t}</div></div>`;
-  }).join('');
+function t(iso){ if(!iso) return ''; const d=new Date(iso); return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
+function d2(iso){ if(!iso) return ''; return new Date(iso).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}); }
+
+function renderList(){
+  const box=$('#list');
+  if(!runs.length){ box.innerHTML='<div class="item"><div class="t" style="color:#6f7570">لسه مفيش محادثات</div></div>'; return; }
+  box.innerHTML=runs.map(r=>`<div class="item ${String(r.id)===String(cur)?'on':''}" data-id="${r.id}">
+      <div class="t"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.task)}</div><div class="d">${d2(r.created_at)}</div></div>
+      <span class="pill ${CLS[r.status]||''}">${ST[r.status]||r.status}</span>
+    </div>`).join('');
+  box.querySelectorAll('.item[data-id]').forEach(el=>el.onclick=()=>{ closeSide(); openRun(el.dataset.id); });
 }
 
-function paintRun(run,steps){
-  $('#runcard').classList.remove('hide');
-  $('#rtask').textContent=run.task||'';
-  const st=$('#rstatus'); st.textContent=ST[run.status]||run.status; st.className='chip '+(CLS[run.status]||'');
-  $('#approve').classList.toggle('hide',run.status!=='waiting_approval');
-  paintSteps(steps||[]);
-  $('#result').innerHTML=run.result?('<b>النتيجة:</b> '+esc(run.result)):(run.error?('<span class="err">'+esc(run.error)+'</span>'):'');
+function bubbleMe(text,when){
+  return `<div class="msg me"><div class="who">أنت</div><div class="bubble">${esc(text)}<div class="meta">${when||''}</div></div></div>`;
 }
+function bubbleBot(kind,text,when,url,shot){
+  const tag=TAG[kind]||'';
+  return `<div class="msg bot"><div class="who">S</div><div class="bubble">${tag?`<span class="tag">${esc(tag)}</span>`:''}${esc(text)}${url?`<div class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></div>`:''}${shot?`<a href="${esc(shot)}" target="_blank" rel="noopener"><img src="${esc(shot)}" alt="صورة من الشاشة" loading="lazy"></a>`:''}<div class="meta">${when||''}</div></div></div>`;
+}
+
+function render(run,steps){
+  $('#empty').style.display='none';
+  $('#topname').textContent=run.task;
+  const st=$('#topstate'); st.style.display=''; st.className='pill '+(CLS[run.status]||''); st.textContent=ST[run.status]||run.status;
+  let html=bubbleMe(run.task,d2(run.created_at)+' · '+t(run.created_at));
+  for(const s of steps){ html+=bubbleBot(s.kind,s.text,t(s.created_at),s.url,s.shot); }
+  if(run.status==='waiting_approval'){
+    const last=[...steps].reverse().find(s=>s.kind==='approve')||{};
+    html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">موافقة</span>محتاج موافقتك قبل الفعل الخارجي.
+      <div class="act"><div>${esc(last.text||'الوكيل مستني موافقتك قبل ما ينفذ فعل خارجي.')}</div>
+      <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div></div>`;
+  }
+  if(run.result){ html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">النتيجة</span>${esc(run.result)}<div class="meta">${t(run.ended_at)}</div></div></div>`; }
+  if(run.error && run.status!=='done'){ html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">توقف</span>${esc(run.error)}<div class="meta">${t(run.ended_at)}</div></div></div>`; }
+  $('#thread').innerHTML=html;
+  const yes=$('#b_yes'), no=$('#b_no');
+  if(yes) yes.onclick=()=>approve(true);
+  if(no) no.onclick=()=>approve(false);
+  scrollBottom();
+}
+function scrollBottom(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
 
 async function openRun(id){
-  cur=id;
+  cur=id; renderList();
   try{
     const r=await fetch(FN+'/api/agent/state?id='+encodeURIComponent(id),{headers:H});
     const j=await r.json();
-    if(!j.ok){$('#msg').innerHTML='<span class="err">'+esc(j.error||'مش قادر أقرأ التشغيل')+'</span>';return;}
-    paintRun(j.run,j.steps);
-    if(['queued','running','waiting_approval'].includes(j.run.status)){ if(!timer) timer=setInterval(()=>openRun(id),2500); }
-    else { clearInterval(timer); timer=null; loadList(); }
-  }catch(e){ $('#msg').innerHTML='<span class="err">الشبكة مش راجعة — جرّب «تحديث»</span>'; }
+    if(!j.ok) return;
+    render(j.run,j.steps||[]);
+    const live=['queued','running','waiting_approval'].includes(j.run.status);
+    if(live){ if(!timer) timer=setInterval(()=>openRun(id),2500); }
+    else { if(timer){clearInterval(timer);timer=null;} loadList(); }
+  }catch(e){}
 }
 
 async function loadList(){
@@ -129,39 +200,60 @@ async function loadList(){
     const r=await fetch(FN+'/api/agent/list',{headers:H});
     const j=await r.json();
     if(!j.ok) return;
-    const box=$('#hist');
-    if(!j.runs.length){box.innerHTML='<div class="hint">لسه مفيش تشغيل.</div>';return;}
-    box.innerHTML=j.runs.map(x=>`<div class="hitem" data-id="${x.id}"><div class="t"><b>${esc(x.task)}</b><div class="hint">${new Date(x.created_at).toLocaleString('ar-EG')}</div></div><span class="chip ${CLS[x.status]||''}">${ST[x.status]||x.status}</span></div>`).join('');
-    box.querySelectorAll('.hitem').forEach(el=>el.onclick=()=>openRun(el.dataset.id));
+    runs=j.runs||[];
+    renderList();
   }catch(e){}
 }
 
-$('#go').onclick=async()=>{
-  const task=$('#task').value.trim();
-  if(task.length<4){ $('#msg').textContent='اكتب المهمة الأول.'; return; }
-  $('#go').disabled=true; $('#msg').textContent='بسجّل المهمة وبجهّز الخطة…';
+async function newChat(){
+  cur=null; if(timer){clearInterval(timer);timer=null;}
+  $('#thread').innerHTML='<div class="empty" id="empty"><h2>اكتب المهمة وأنا أنفذها</h2><div>مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ</div></div>';
+  $('#topname').textContent='Savanot'; $('#topstate').style.display='none';
+  bindSugg(); renderList(); $('#inp').focus();
+}
+
+async function send(){
+  const task=$('#inp').value.trim();
+  if(task.length<4){ $('#inp').focus(); return; }
+  $('#inp').value=''; $('#inp').style.height='auto';
+  $('#send').disabled=true;
+  // رسالة المستخدم تظهر فورًا، وبعدها الحالة الحقيقية
+  $('#empty')&&($('#empty').style.display='none');
+  $('#thread').insertAdjacentHTML('beforeend',bubbleMe(task,t(new Date().toISOString())));
+  $('#thread').insertAdjacentHTML('beforeend',`<div class="msg bot" id="pending"><div class="who">S</div><div class="bubble think">بستلم المهمة…</div></div>`);
+  scrollBottom();
   try{
     const r=await fetch(FN+'/api/agent/new',{method:'POST',headers:H,body:JSON.stringify({task})});
     const j=await r.json();
-    if(!j.ok){ $('#msg').innerHTML='<span class="err">'+esc(j.error||'مش قادر أبدأ')+'</span>'; return; }
-    $('#msg').textContent='اتسجلت. الوكيل هيبدأ يكتب خطواته هنا.';
-    await openRun(j.id);
-    loadList();
-  }catch(e){ $('#msg').innerHTML='<span class="err">الشبكة قطعت — جرّب تاني</span>'; }
-  finally{ $('#go').disabled=false; }
-};
+    $('#pending')&&$('#pending').remove();
+    if(!j.ok){ $('#thread').insertAdjacentHTML('beforeend',bubbleBot('error',j.error||'مش قادر أبدأ')); return; }
+    await openRun(j.id); loadList();
+  }catch(e){
+    $('#pending')&&$('#pending').remove();
+    $('#thread').insertAdjacentHTML('beforeend',bubbleBot('error','الشبكة قطعت — جرّب تاني'));
+  } finally { $('#send').disabled=false; }
+}
 
 async function approve(on){
   if(!cur) return;
-  await fetch(FN+'/api/agent/approve',{method:'POST',headers:H,body:JSON.stringify({id:cur,on})});
+  try{ await fetch(FN+'/api/agent/approve',{method:'POST',headers:H,body:JSON.stringify({id:cur,on})}); }catch(e){}
   openRun(cur);
 }
-$('#yes').onclick=()=>approve(true);
-$('#no').onclick=()=>approve(false);
-$('#refresh').onclick=()=>{ if(cur) openRun(cur); loadList(); };
 
-window.addEventListener('load',()=>{loadList();setTimeout(loadList,900);});
-loadList();
+function bindSugg(){ document.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{ $('#inp').value=b.dataset.t; send(); }); }
+function closeSide(){ document.body.classList.remove('ltr'); }
+
+$('#send').onclick=send;
+$('#inp').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
+$('#inp').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; });
+$('#menu').onclick=()=>document.body.classList.toggle('ltr');
+$('#scrim').onclick=closeSide;
+$('#newchat').onclick=()=>{ closeSide(); newChat(); };
+window.addEventListener('load',async()=>{
+  bindSugg();
+  await loadList();
+  if(runs.length){ openRun(runs[0].id); } else { newChat(); }
+});
 </script>
 </body>
 </html>
