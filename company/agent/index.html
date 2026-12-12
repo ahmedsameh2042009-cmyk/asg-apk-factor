@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الوكيل — ASG</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--line:#232c3d;--txt:#e6edf7;--dim:#8b98ad;--acc:#2f855a;--acc2:#276749;--warn:#b7791f;--bad:#c53030;--blue:#2b6cb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:#63b3ed;text-decoration:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 14px;background:rgba(11,15,23,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header h1{font-size:16px;margin:0;flex:1}
+.wrap{padding:14px;max-width:720px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+textarea,input{width:100%;background:#0e1420;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;font-family:inherit}
+textarea{min-height:92px;resize:vertical}
+button{font-family:inherit;font-size:15px;border:0;border-radius:10px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.55}
+button.ghost{background:#1b2434;color:var(--txt);border:1px solid var(--line);font-weight:500}
+button.bad{background:var(--bad)}
+.row{display:flex;gap:8px;align-items:center}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.chip.run{background:#1c2a3f;color:#90cdf4;border-color:#2b4a6f}
+.chip.done{background:#1c3327;color:#9ae6b4;border-color:#2f5f45}
+.chip.fail{background:#3a1d1d;color:#feb2b2;border-color:#6b2b2b}
+.chip.wait{background:#3a2f14;color:#fbd38d;border-color:#6b551f}
+.step{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #1e2634}
+.step:last-child{border-bottom:0}
+.step .ic{flex:none;width:22px;text-align:center;opacity:.9}
+.step .tx{flex:1;word-break:break-word}
+.step .tm{flex:none;font-size:11px;color:#5d6a7e}
+.step img{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line);display:block}
+.approve{border:1px solid #6b551f;background:#2a2210;border-radius:12px;padding:12px;margin-top:10px}
+.hist{display:flex;flex-direction:column;gap:8px}
+.hitem{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0e1420}
+.hitem .t{flex:1;min-width:0}
+.hitem .t b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--dim)}
+.err{color:#feb2b2}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="ghost" href="../index.html" style="padding:6px 10px;border-radius:8px;background:#1b2434;border:1px solid var(--line);color:var(--txt);font-size:13px">← مكتب الشركة</a>
+  <h1>الوكيل</h1>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <label for="task">اكتب المهمة بالعربي</label>
+    <textarea id="task" placeholder="مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="go">شغّل المهمة</button>
+      <button id="refresh" class="ghost">تحديث</button>
+    </div>
+    <div id="msg" class="hint" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card hide" id="runcard">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div id="rtask" style="font-weight:600"></div>
+      <span id="rstatus" class="chip"></span>
+    </div>
+    <div id="approve" class="approve hide">
+      <div style="margin-bottom:8px">الوكيل مستني موافقتك قبل فعل خارجي (إرسال أو تقديم). مفيش دفع في النسخة دي.</div>
+      <div class="row">
+        <button id="yes">موافق، كمّل</button>
+        <button id="no" class="ghost">ارفض</button>
+      </div>
+    </div>
+    <div id="steps" style="margin-top:8px"></div>
+    <div id="result" class="hint" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:8px">آخر التشغيلات</div>
+    <div class="hist" id="hist"><div class="hint">لسه مفيش تشغيل.</div></div>
+  </div>
+</div>
+
+<script>
+const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
+const KEY=(location.hash.match(/k=([^&]+)/)||[])[1]||localStorage.getItem('asg_key')||'';
+if(KEY) localStorage.setItem('asg_key',KEY);
+const H={'content-type':'application/json','x-key':KEY};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null, timer=null;
+const ICON={say:'💬',plan:'🧭',open:'🌐',find:'🔎',shot:'📸',approve:'✋',result:'✅',error:'⛔',stop:'⏹'};
+const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني موافقتك',done:'خلص',failed:'وقف بمشكلة',stopped:'اتوقف'};
+const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'fail',stopped:'fail'};
+
+function paintSteps(steps){
+  const box=$('#steps');
+  if(!steps.length){box.innerHTML='<div class="hint">لسه مفيش خطوات.</div>';return;}
+  box.innerHTML=steps.map(s=>{
+    const t=s.created_at?new Date(s.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+    const ic=ICON[s.kind]||'•';
+    return `<div class="step"><div class="ic">${ic}</div><div class="tx">${esc(s.text)}${s.url?`<div class="hint" style="direction:ltr;text-align:left;word-break:break-all">${esc(s.url)}</div>`:''}${s.shot?`<a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة الخطوة" loading="lazy"></a>`:''}</div><div class="tm">${t}</div></div>`;
+  }).join('');
+}
+
+function paintRun(run,steps){
+  $('#runcard').classList.remove('hide');
+  $('#rtask').textContent=run.task||'';
+  const st=$('#rstatus'); st.textContent=ST[run.status]||run.status; st.className='chip '+(CLS[run.status]||'');
+  $('#approve').classList.toggle('hide',run.status!=='waiting_approval');
+  paintSteps(steps||[]);
+  $('#result').innerHTML=run.result?('<b>النتيجة:</b> '+esc(run.result)):(run.error?('<span class="err">'+esc(run.error)+'</span>'):'');
+}
+
+async function openRun(id){
+  cur=id;
+  try{
+    const r=await fetch(FN+'/api/agent/state?id='+encodeURIComponent(id),{headers:H});
+    const j=await r.json();
+    if(!j.ok){$('#msg').innerHTML='<span class="err">'+esc(j.error||'مش قادر أقرأ التشغيل')+'</span>';return;}
+    paintRun(j.run,j.steps);
+    if(['queued','running','waiting_approval'].includes(j.run.status)){ if(!timer) timer=setInterval(()=>openRun(id),2500); }
+    else { clearInterval(timer); timer=null; loadList(); }
+  }catch(e){ $('#msg').innerHTML='<span class="err">الشبكة مش راجعة — جرّب «تحديث»</span>'; }
+}
+
+async function loadList(){
+  try{
+    const r=await fetch(FN+'/api/agent/list',{headers:H});
+    const j=await r.json();
+    if(!j.ok) return;
+    const box=$('#hist');
+    if(!j.runs.length){box.innerHTML='<div class="hint">لسه مفيش تشغيل.</div>';return;}
+    box.innerHTML=j.runs.map(x=>`<div class="hitem" data-id="${x.id}"><div class="t"><b>${esc(x.task)}</b><div class="hint">${new Date(x.created_at).toLocaleString('ar-EG')}</div></div><span class="chip ${CLS[x.status]||''}">${ST[x.status]||x.status}</span></div>`).join('');
+    box.querySelectorAll('.hitem').forEach(el=>el.onclick=()=>openRun(el.dataset.id));
+  }catch(e){}
+}
+
+$('#go').onclick=async()=>{
+  const task=$('#task').value.trim();
+  if(task.length<4){ $('#msg').textContent='اكتب المهمة الأول.'; return; }
+  $('#go').disabled=true; $('#msg').textContent='بسجّل المهمة وبجهّز الخطة…';
+  try{
+    const r=await fetch(FN+'/api/agent/new',{method:'POST',headers:H,body:JSON.stringify({task})});
+    const j=await r.json();
+    if(!j.ok){ $('#msg').innerHTML='<span class="err">'+esc(j.error||'مش قادر أبدأ')+'</span>'; return; }
+    $('#msg').textContent='اتسجلت. الوكيل هيبدأ يكتب خطواته هنا.';
+    await openRun(j.id);
+    loadList();
+  }catch(e){ $('#msg').innerHTML='<span class="err">الشبكة قطعت — جرّب تاني</span>'; }
+  finally{ $('#go').disabled=false; }
+};
+
+async function approve(on){
+  if(!cur) return;
+  await fetch(FN+'/api/agent/approve',{method:'POST',headers:H,body:JSON.stringify({id:cur,on})});
+  openRun(cur);
+}
+$('#yes').onclick=()=>approve(true);
+$('#no').onclick=()=>approve(false);
+$('#refresh').onclick=()=>{ if(cur) openRun(cur); loadList(); };
+
+loadList();
+</script>
+</body>
+</html>
