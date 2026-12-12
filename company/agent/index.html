@@ -194,6 +194,7 @@ function render(run,steps){
 function scrollBottom(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
 
 async function openRun(id){
+  if(timer && String(cur)!==String(id)){ clearInterval(timer); timer=null; }
   cur=id; renderList();
   try{
     const r=await fetch(FN+'/api/agent/state?id='+encodeURIComponent(id),{headers:H});
