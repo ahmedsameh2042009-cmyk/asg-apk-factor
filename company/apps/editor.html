@@ -166,6 +166,7 @@ body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:var(--bg);colo
     <div class="pitem" data-type="store"><span class="dot" style="background:#2c7a7b"></span>تخزين (قاعدة بيانات المصنع)</div>
     <div class="pitem" data-type="ai"><span class="dot" style="background:#b794f4"></span>AI</div>
     <div class="pitem" data-type="image"><span class="dot" style="background:#f6ad55"></span>Image</div>
+    <div class="pitem" data-type="ocr"><span class="dot" style="background:#dd6b20"></span>قراءة صورة (OCR)</div>
     <div class="pitem" data-type="gif"><span class="dot" style="background:#f687b3"></span>سلايدشو صور (GIF — مش فيديو)</div>
     <div class="pitem" data-type="rss"><span class="dot" style="background:#dd6b20"></span>فيد RSS / Atom</div>
     <div class="pitem" data-type="weather"><span class="dot" style="background:#63b3ed"></span>الطقس (open-meteo)</div>
@@ -258,6 +259,7 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#48bb78',cfg:{pay
  stop:{kind:'Stop',label:'إيقاف',color:'#a0aec0',cfg:{}},
  ai:{kind:'AI',label:'نموذج لغوي',color:'#b794f4',cfg:{cred:'',model:'gemini-3.5-flash',system:'',prompt:'',max_tokens:'800'}},
  image:{kind:'Image',label:'توليد صورة',color:'#f6ad55',cfg:{cred:'',model:'@cf/black-forest-labs/flux-1-schnell',prompt:''}},
+ ocr:{kind:'OCR',label:'قراءة صورة (OCR)',color:'#dd6b20',cfg:{url:'',cred:'',lang:'ara',engine:'2',dry:false}},
  gif:{kind:'GIF',label:'سلايدشو صور (GIF)',color:'#f687b3',cfg:{images:'',field:'',width:'480',delay:'1200',dry:false}},
  rss:{kind:'RSS',label:'فيد RSS / Atom',color:'#dd6b20',cfg:{url:'',limit:'5',dry:false}},
  weather:{kind:'Weather',label:'الطقس',color:'#63b3ed',cfg:{place:'القاهرة',lat:'',lon:'',days:'0',dry:false}},
@@ -516,6 +518,7 @@ function summary(n){
   if(n.type==='template')return (c.text||'').slice(0,46);
   if(n.type==='math')return `${c.target||'result'} = ${c.field} ${c.op} ${c.value}`;
   if(n.type==='switch')return `${c.field} ${c.op} ${c.value} ?`;
+  if(n.type==='ocr')return 'OCR · '+(c.lang||'ara')+' · '+(c.url?'رابط':'مفيش صورة');
   if(n.type==='store'){ const a=c.action||'append'; if(a==='get'||a==='set'||a==='del') return a+' · '+(c.key||'(مفتاح فاضي)'); if(a==='list') return 'list · '+(c.coll||'rows'); return 'append · '+(c.coll||'rows'); }
   if(n.type==='sort')return `sort by ${c.field} ${c.dir||'asc'}`;
   if(n.type==='dedupe')return `unique ${c.field||'items'}`;
@@ -837,6 +840,15 @@ function familyFields(n){
       <label>أقصى توكنز في الرد</label><input data-k="max_tokens" value="${esc(c.max_tokens||'800')}">
       <div class="hint">بيرجّع نص + اسم الموديل + عدد التوكنز. لو الموديل رفض، التشغيل بيقف على النود دي برسالة المزود.</div>`;
   }
+  if(n.type==='ocr'){
+    const opts=CREDS.map(x=>x.name);
+    return inp('url','رابط صورة الإيصال (يقبل {{field}}) — رابط مباشر يبدأ بـ http',c.url)
+      +`<label>بيانات الاعتماد (مفتاح OCR.space)</label><select data-k="cred"><option value="" ${!c.cred?'selected':''}>— اختار —</option>${opts.map(nm=>`<option value="${esc(nm)}" ${c.cred===nm?'selected':''}>${esc(nm)}</option>`).join('')}</select>`
+      +selF('lang','لغة النص في الصورة',['ara','eng','ara+eng','fre','ger'],c.lang||'ara')
+      +selF('engine','محرك القراءة (2 هو الأدق للنصوص المطبوعة)',['2','1','3','5'],c.engine||'2')
+      +'<div class="hint">بيقرا الصورة بخدمة OCR.space ويرجّع النص كامل، ومعاه اللي أي إيصال محتاجه: التاجر، التاريخ، الإجمالي، البنود، والعملة. أي حقل مش مقروء بيبقى فاضي — مش بنخترع قيمة. محتاج مفتاح OCR.space في «بيانات الاعتماد».</div>'
+      +dryBox(c);
+  }
   if(n.type==='merge'){
     const m=c.mode||'objects';
     let f=selF('mode','طريقة الدمج',['objects','concat','text'],m);
@@ -884,6 +896,7 @@ fileread:'بيقرأ نص من أي رابط على النت (أول ٢٠ كيل
 filewrite:'بيحفظ نص كملف على التخزين ويرجّع الرابط.',
 stop:'بيوقف السير هنا. لو كتبت رسالة، بتظهر كسبب التوقف.',
 ai:'بيسأل موديل لغوي ويرجّع الرد. محتاج مفتاح في بيانات الاعتماد.',
+ocr:'بيقرا نص من صورة إيصال أو فاتورة (OCR.space) ويرجّع النص كامل + التاجر والتاريخ والإجمالي والبنود. محتاج مفتاح في بيانات الاعتماد.',
 image:'بيولّد صورة من وصف نصي. محتاج مفتاح Cloudflare، والوصف العربي بيتحوّل إنجليزي قبل التوليد.',
 gif:'سلايدشو GIF من صور. مش فيديو ومش ذكاء اصطناعي، ومفيش كتابة على الصور.',
 rss:'بيقرأ آخر عناصر فيد RSS أو Atom من أي موقع.',
