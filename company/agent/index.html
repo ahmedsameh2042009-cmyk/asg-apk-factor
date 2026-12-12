@@ -133,46 +133,58 @@ if(KEY) localStorage.setItem('asg_key',KEY);
 const H={'content-type':'application/json','x-key':KEY};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TAG={say:'ملاحظة',plan:'الخطة',open:'فتح',find:'نتيجة',shot:'صورة',approve:'موافقة',result:'الخلاصة',error:'مشكلة',stop:'توقف'};
-const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني موافقتك',done:'خلص',failed:'وقف بمشكلة',stopped:'اتوقف'};
+const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني ردك',done:'خلص',failed:'وقف',stopped:'اتوقف'};
 const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'stop',stopped:'stop'};
-let cur=null, timer=null, runs=[];
+const SHOW=new Set(['reply','ask']);
+let cur=null, timer=null, runs=[], showSteps=false;
 
-function t(iso){ if(!iso) return ''; const d=new Date(iso); return d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
-function d2(iso){ if(!iso) return ''; return new Date(iso).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}); }
+const t=x=>x?new Date(x).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+const d2=x=>x?new Date(x).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
 
 function renderList(){
   const box=$('#list');
-  if(!runs.length){ box.innerHTML='<div class="item"><div class="t" style="color:#6f7570">لسه مفيش محادثات</div></div>'; return; }
+  if(!runs.length){ box.innerHTML='<div class="item"><div class="t" style="color:#8e8a83">لسه مفيش محادثات</div></div>'; return; }
   box.innerHTML=runs.map(r=>`<div class="item ${String(r.id)===String(cur)?'on':''}" data-id="${r.id}">
       <div class="t"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.task)}</div><div class="d">${d2(r.created_at)}</div></div>
       <span class="pill ${CLS[r.status]||''}">${ST[r.status]||r.status}</span>
     </div>`).join('');
-  box.querySelectorAll('.item[data-id]').forEach(el=>el.onclick=()=>{ closeSide(); openRun(el.dataset.id); });
+  box.querySelectorAll('.item[data-id]').forEach(el=>el.onclick=()=>{ closeSide(); showSteps=false; openRun(el.dataset.id); });
 }
 
-function bubbleMe(text,when){
-  return `<div class="msg me"><div class="who">أنت</div><div class="bubble">${esc(text)}<div class="meta">${when||''}</div></div></div>`;
-}
-function bubbleBot(kind,text,when,url,shot){
-  const tag=TAG[kind]||'';
-  return `<div class="msg bot"><div class="who">S</div><div class="bubble">${tag?`<span class="tag">${esc(tag)}</span>`:''}${esc(text)}${url?`<div class="meta"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></div>`:''}${shot?`<a href="${esc(shot)}" target="_blank" rel="noopener"><img src="${esc(shot)}" alt="صورة من الشاشة" loading="lazy"></a>`:''}<div class="meta">${when||''}</div></div></div>`;
+function meBubble(text,when){ return `<div class="msg me"><div class="bubble">${esc(text)}<div class="meta">${when||''}</div></div></div>`; }
+function botBubble(html,when){ return `<div class="msg bot"><div class="bubble">${html}<div class="meta">${when||''}</div></div></div>`; }
+function stepsBubble(steps){
+  const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
+    const line=esc(s.text)+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+(s.shot?`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`:'');
+    return `<div style="padding:6px 0;border-bottom:1px dashed #e6e1d8">${line}<div class="meta">${t(s.created_at)}</div></div>`;
+  }).join('');
+  return botBubble('<div style="color:#6d665e;font-size:13px;margin-bottom:6px">الخطوات اللي مشيت فيها</div>'+rows);
 }
 
 function render(run,steps){
   $('#empty').style.display='none';
   $('#topname').textContent=run.task;
   const st=$('#topstate'); st.style.display=''; st.className='pill '+(CLS[run.status]||''); st.textContent=ST[run.status]||run.status;
-  let html=bubbleMe(run.task,d2(run.created_at)+' · '+t(run.created_at));
-  for(const s of steps){ html+=bubbleBot(s.kind,s.text,t(s.created_at),s.url,s.shot); }
-  if(run.status==='waiting_approval'){
-    const last=[...steps].reverse().find(s=>s.kind==='approve')||{};
-    html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">موافقة</span>محتاج موافقتك قبل الفعل الخارجي.
-      <div class="act"><div>${esc(last.text||'الوكيل مستني موافقتك قبل ما ينفذ فعل خارجي.')}</div>
-      <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div></div>`;
+  let html=meBubble(run.task,d2(run.created_at)+' · '+t(run.created_at));
+  const shown=steps.filter(s=>SHOW.has(s.kind));
+  for(const s of shown){
+    if(s.kind==='ask' && run.status==='waiting_approval'){
+      html+=`<div class="msg bot"><div class="bubble">${esc(s.text).replace(/\n/g,'<br>')}
+        <div class="btns" style="display:flex;gap:8px;margin-top:10px"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div>
+        <div class="meta">${t(s.created_at)}</div></div></div>`;
+    } else {
+      html+=botBubble(esc(s.text).replace(/\n/g,'<br>'),t(s.created_at));
+    }
   }
-  if(run.result){ html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">النتيجة</span>${esc(run.result)}<div class="meta">${t(run.ended_at)}</div></div></div>`; }
-  if(run.error && run.status!=='done'){ html+=`<div class="msg bot"><div class="who">S</div><div class="bubble"><span class="tag">توقف</span>${esc(run.error)}<div class="meta">${t(run.ended_at)}</div></div></div>`; }
+  if(run.status==='waiting_approval' && !shown.some(s=>s.kind==='ask')){
+    html+=`<div class="msg bot"><div class="bubble">محتاج موافقتك قبل الفعل الخارجي.
+      <div class="btns" style="display:flex;gap:8px;margin-top:10px"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
+  }
+  if(showSteps) html+=stepsBubble(steps);
+  if(!shown.length && !showSteps && (run.status==='queued'||run.status==='running')){
+    html+=`<div class="msg bot" id="typing"><div class="bubble think">…</div></div>`;
+  }
+  if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>',t(run.ended_at)); }
   $('#thread').innerHTML=html;
   const yes=$('#b_yes'), no=$('#b_no');
   if(yes) yes.onclick=()=>approve(true);
@@ -199,37 +211,37 @@ async function loadList(){
     const r=await fetch(FN+'/api/agent/list',{headers:H});
     const j=await r.json();
     if(!j.ok) return;
-    runs=j.runs||[];
-    renderList();
-  }catch(e){}
+    runs=j.runs||[]; renderList();
+  }catch(e){ $('#list').innerHTML='<div class="item"><div class="t" style="color:#d97a7a">مش قادر أجيب المحادثات</div></div>'; }
 }
 
-async function newChat(){
-  cur=null; if(timer){clearInterval(timer);timer=null;}
-  $('#thread').innerHTML='<div class="empty" id="empty"><h2>اكتب المهمة وأنا أنفذها</h2><div>مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ</div></div>';
+function newChat(){
+  cur=null; showSteps=false; if(timer){clearInterval(timer);timer=null;}
+  $('#thread').innerHTML='<div class="empty" id="empty"><h2>اكتب اللي محتاجه</h2><div>مثال: افتح لينكد إن وهاتلي أول 3 وظايف ريموت تنفع لواحد مبتدئ</div></div>';
   $('#topname').textContent='Savanot'; $('#topstate').style.display='none';
   bindSugg(); renderList(); $('#inp').focus();
 }
 
 async function send(){
   const task=$('#inp').value.trim();
-  if(task.length<4){ $('#inp').focus(); return; }
+  if(task.length<2){ $('#inp').focus(); return; }
   $('#inp').value=''; $('#inp').style.height='auto';
+  if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
   $('#send').disabled=true;
-  // رسالة المستخدم تظهر فورًا، وبعدها الحالة الحقيقية
-  $('#empty')&&($('#empty').style.display='none');
-  $('#thread').insertAdjacentHTML('beforeend',bubbleMe(task,t(new Date().toISOString())));
-  $('#thread').insertAdjacentHTML('beforeend',`<div class="msg bot" id="pending"><div class="who">S</div><div class="bubble think">بستلم المهمة…</div></div>`);
+  const empty=$('#empty'); if(empty) empty.style.display='none';
+  $('#thread').insertAdjacentHTML('beforeend',meBubble(task,t(new Date().toISOString())));
+  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">…</div></div>');
   scrollBottom();
   try{
     const r=await fetch(FN+'/api/agent/new',{method:'POST',headers:H,body:JSON.stringify({task})});
     const j=await r.json();
-    $('#pending')&&$('#pending').remove();
-    if(!j.ok){ $('#thread').insertAdjacentHTML('beforeend',bubbleBot('error',j.error||'مش قادر أبدأ')); return; }
+    const p=$('#pending'); if(p) p.remove();
+    if(!j.ok){ $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
+    showSteps=false;
     await openRun(j.id); loadList();
   }catch(e){
-    $('#pending')&&$('#pending').remove();
-    $('#thread').insertAdjacentHTML('beforeend',bubbleBot('error','الشبكة قطعت — جرّب تاني'));
+    const p=$('#pending'); if(p) p.remove();
+    $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
   } finally { $('#send').disabled=false; }
 }
 
@@ -248,11 +260,7 @@ $('#inp').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.s
 $('#menu').onclick=()=>document.body.classList.toggle('ltr');
 $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
-window.addEventListener('load',async()=>{
-  bindSugg();
-  await loadList();
-  if(runs.length){ openRun(runs[0].id); } else { newChat(); }
-});
+window.addEventListener('load',async()=>{ bindSugg(); await loadList(); if(runs.length){ openRun(runs[0].id); } else { newChat(); } });
 </script>
 </body>
 </html>
