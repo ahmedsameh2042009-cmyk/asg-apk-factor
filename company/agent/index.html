@@ -152,7 +152,13 @@ function renderList(){
 }
 
 function meBubble(text){ return `<div class="msg me"><div class="bubble">${esc(text)}</div></div>`; }
-function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function linkLabel(u){
+  if(/\.xlsx(\?|$)/i.test(u)) return 'تحميل Excel';
+  if(/\/api\/agent\/report/.test(u)) return 'تقرير للطباعة PDF';
+  if(/\.png(\?|$)/i.test(u)) return 'صورة';
+  return '';
+}
+function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>{ const l=linkLabel(u); return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`; }); }
 function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
