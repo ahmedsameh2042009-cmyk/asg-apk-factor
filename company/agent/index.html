@@ -145,6 +145,7 @@ textarea::placeholder{color:#7d7870}
       <button class="menu" id="menu">☰</button>
       <div class="logo" id="logoBox" title="Savanot"><img id="logo" src="favicon.png" width="34" height="34" alt="Savanot" onerror="this.style.visibility='hidden'"></div>
       <div class="name" id="topname">Savanot</div>
+      <button id="logout" title="خروج" style="margin-inline-start:auto;background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">خروج</button>
     </div>
 
     <div class="chat" id="chat">
@@ -174,10 +175,10 @@ textarea::placeholder{color:#7d7870}
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
+// الدخول بحساب بس. المفتاح اللي في اللينك القديم مات، ومفيش أي طريق حوالين شاشة الدخول.
 const SESS=localStorage.getItem('sv_sess')||'';
-const KEY=SESS?'':((location.hash.match(/k=([^&]+)/)||[])[1]||localStorage.getItem('asg_key')||'');
-if(KEY) localStorage.setItem('asg_key',KEY);
-const H={'content-type':'application/json',...(KEY?{'x-key':KEY}:{...(SESS?{'authorization':'Bearer '+SESS}:{})})};
+try{ localStorage.removeItem('asg_key'); }catch(e){}
+const H={'content-type':'application/json',...(SESS?{'authorization':'Bearer '+SESS}:{})};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني ردك',done:'خلص',failed:'وقف',stopped:'اتوقف'};
@@ -205,7 +206,16 @@ function authErr(j,kind){
 const authBox=$('#auth');
 function showAuth(on){ if(authBox) authBox.style.display=on?'flex':'none'; }
 function authMsg(id,t){ const e=$(id); if(e) e.textContent=t||''; }
-if(!KEY && !SESS){ showAuth(true); }
+showAuth(true);
+async function sessionOk(){
+  if(!SESS) return false;
+  try{ const r=await fetch(FN+'/api/auth/me',{headers:H}); const j=await r.json().catch(()=>({})); return !!j.ok; }catch(e){ return false; }
+}
+function doLogout(){
+  try{ fetch(FN+'/api/auth/logout',{method:'POST',headers:H}); }catch(e){}
+  try{ localStorage.removeItem('sv_sess'); }catch(e){}
+  location.reload();
+}
 if($('#a_send')) $('#a_send').onclick=async()=>{
   const email=($('#a_email').value||'').trim(), phone=($('#a_phone').value||'').replace(/[^\d+]/g,'');
   authMsg('#a_m1','');
@@ -335,7 +345,13 @@ function render(run,steps){
   }
   if(showSteps) html+=stepsBubble(steps);
   if(!showSteps && (run.status==='queued'||run.status==='running')){
-    html+=`<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>`;
+    const born=new Date(run.created_at||Date.now()).getTime();
+    const waited=(Date.now()-born)/1000;
+    if(waited>45){
+      html+=`<div class="msg bot"><div class="bubble" style="color:#8a8378">شغال عليها… لو وقفت هقولك السبب على طول.</div></div>`;
+    } else {
+      html+=`<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>`;
+    }
   }
   if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>'); }
   $('#thread').innerHTML=html;
@@ -397,7 +413,18 @@ async function send(){
     const r=await fetch(FN+'/api/agent/new',{method:'POST',headers:H,body:JSON.stringify({task})});
     const j=await r.json();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
+    // كلام عادي: رد بشري قصير على طول، من غير أي محادثة جديدة
+    if(j.chat){
+      const p=$('#pending'); if(p) p.remove();
+      $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.text||'أهلاً بيك.').replace(/\n/g,'<br>')));
+      scrollBottom(); return;
+    }
     showSteps=false;
+    if(j.reused){
+      const p=$('#pending'); if(p) p.remove();
+      $('#thread').insertAdjacentHTML('beforeend',botBubble('دي نفس المهمة اللي عملتها قبل كده — دي المحادثة بتاعتها.'));
+      await openRun(j.id); loadList(); return;
+    }
     await streamSay(j.id,'ack','',t0);
     loadList();
     openRun(j.id);
@@ -448,7 +475,12 @@ $('#inp').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.s
 $('#menu').onclick=()=>document.body.classList.toggle('ltr');
 $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
-window.addEventListener('load',async()=>{ bindSugg(); await loadList(); if(runs.length){ openRun(runs[0].id); } else { newChat(); } });
+window.addEventListener('load',async()=>{
+  if($('#logout')) $('#logout').onclick=doLogout;
+  const ok=await sessionOk();
+  if(!ok){ showAuth(true); return; }
+  showAuth(false); bindSugg(); await loadList(); if(runs.length){ openRun(runs[0].id); } else { newChat(); }
+});
 </script>
 </body>
 </html>
