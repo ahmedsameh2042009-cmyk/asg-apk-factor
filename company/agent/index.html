@@ -215,7 +215,7 @@ async function printReport(fid){
 function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
-    const sm=String(s.shot||'').match(/shot-file\?f=(\d+)/);
+    const sm=String(s.shot||'').match(/shot-file\?f=([A-Za-z0-9]+)/);
     const img=s.shot?(sm?`<br><img data-f="${sm[1]}" alt="صورة" loading="lazy" style="max-width:100%;border-radius:12px;margin-top:6px">`:`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`):'';
     const line=esc(String(s.text||'').replace(/<[^>]*>/g,''))+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+img;
     return `<div style="padding:5px 0">${line}</div>`;
