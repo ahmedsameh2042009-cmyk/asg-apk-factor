@@ -160,6 +160,7 @@ $('#yes').onclick=()=>approve(true);
 $('#no').onclick=()=>approve(false);
 $('#refresh').onclick=()=>{ if(cur) openRun(cur); loadList(); };
 
+window.addEventListener('load',()=>{loadList();setTimeout(loadList,900);});
 loadList();
 </script>
 </body>
