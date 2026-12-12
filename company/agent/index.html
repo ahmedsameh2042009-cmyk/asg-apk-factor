@@ -60,6 +60,10 @@ button{font-family:inherit}
 .msg.me .bubble a{color:#ffe9c9}
 .bubble img{display:block;max-width:100%;border-radius:10px;margin-top:8px;border:1px solid #ddd8cf}
 .think{color:#6d665e;font-size:14px}
+.dots{display:inline-flex;gap:4px;align-items:center;height:18px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#8e8a83;display:block;animation:bl 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .act{border:1px solid #4a3a18;background:var(--warnbg);border-radius:12px;padding:12px;margin-top:6px;color:#f0e2c6}
 .act .btns{display:flex;gap:8px;margin-top:10px}
 .btn{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}
@@ -186,8 +190,8 @@ function render(run,steps){
       <div class="btns" style="display:flex;gap:8px;margin-top:10px"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
   }
   if(showSteps) html+=stepsBubble(steps);
-  if(!shown.length && !showSteps && (run.status==='queued'||run.status==='running')){
-    html+=`<div class="msg bot" id="typing"><div class="bubble think">…</div></div>`;
+  if(!showSteps && (run.status==='queued'||run.status==='running')){
+    html+=`<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>`;
   }
   if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>',t(run.ended_at)); }
   $('#thread').innerHTML=html;
@@ -207,7 +211,7 @@ async function openRun(id){
     if(!j.ok) return;
     render(j.run,j.steps||[]);
     const live=['queued','running','waiting_approval'].includes(j.run.status);
-    if(live){ if(!timer) timer=setInterval(()=>openRun(id),2500); }
+    if(live){ if(!timer && !streaming) timer=setInterval(()=>openRun(id),1500); }
     else { if(timer){clearInterval(timer);timer=null;} loadList(); }
   }catch(e){}
 }
@@ -234,21 +238,49 @@ async function send(){
   $('#inp').value=''; $('#inp').style.height='auto';
   if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
   $('#send').disabled=true;
+  const t0=performance.now();
   const empty=$('#empty'); if(empty) empty.style.display='none';
   $('#thread').insertAdjacentHTML('beforeend',meBubble(task,t(new Date().toISOString())));
-  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">…</div></div>');
+  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
     const r=await fetch(FN+'/api/agent/new',{method:'POST',headers:H,body:JSON.stringify({task})});
     const j=await r.json();
-    const p=$('#pending'); if(p) p.remove();
-    if(!j.ok){ $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
+    if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     showSteps=false;
-    await openRun(j.id); loadList();
+    await streamSay(j.id,'ack','',t0);
+    loadList();
+    openRun(j.id);
   }catch(e){
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
   } finally { $('#send').disabled=false; }
+}
+
+let streaming=false;
+async function streamSay(id,mode,facts,t0){
+  const p=$('#pending'); const el=p?p.querySelector('.bubble'):null;
+  if(!el) return;
+  if(timer){clearInterval(timer);timer=null;}
+  streaming=true; let acc='', first=0;
+  try{
+    const r=await fetch(FN+'/api/agent/compose',{method:'POST',headers:Object.assign({'content-type':'application/json'},H),body:JSON.stringify({id:id,mode:mode,facts:facts||'',stream:'1'})});
+    if(!r.body) throw new Error('no stream');
+    const rd=r.body.getReader(); const dec=new TextDecoder(); let buf='';
+    while(true){
+      const rr=await rd.read(); if(rr.done) break;
+      buf+=dec.decode(rr.value,{stream:true});
+      const parts=buf.split('\n\n'); buf=parts.pop()||'';
+      for(const part of parts){
+        const line=part.split('\n').find(x=>x.indexOf('data:')===0); if(!line) continue;
+        let jj=null; try{jj=JSON.parse(line.slice(5).trim());}catch(e){continue;}
+        if(jj.t){ if(!first){ first=performance.now(); console.log('TTFT_client_ms='+Math.round(first-t0)); } acc+=jj.t; el.className='bubble'; el.textContent=acc; scrollBottom(); }
+        if(jj.done){ if(jj.text){ acc=jj.text; el.textContent=acc; } console.log('TTFT_server_ms='+jj.msFirst+' total_ms='+jj.msTotal+' by='+jj.by); }
+        if(jj.error){ if(!acc) el.textContent='مش قادر أكتب الرد دلوقتي'; }
+      }
+    }
+  }catch(e){ if(!acc) el.textContent='مش قادر أكتب الرد دلوقتي'; }
+  streaming=false;
 }
 
 async function approve(on){
