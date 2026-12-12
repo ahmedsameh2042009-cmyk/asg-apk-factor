@@ -172,9 +172,23 @@ function linkLabel(u){
 function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>{
   const rm=u.match(/\/api\/agent\/report-data\?f=(\d+)/);
   if(rm) return `<a href="#" onclick="printReport(${rm[1]});return false">نسخة للطباعة PDF</a>`;
+  const dm=u.match(/\/api\/agent\/download\?f=(\d+)/);
+  if(dm) return `<a href="#" onclick="downloadFile(${dm[1]});return false">تحميل Excel</a>`;
   const l=linkLabel(u);
   return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
 }); }
+async function downloadFile(fid){
+  try{
+    const r=await fetch(FN+'/api/agent/download?f='+fid,{headers:H});
+    if(!r.ok){ alert('الملف مش موجود'); return; }
+    const bl=await r.blob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(bl);
+    a.download='savanot.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(e){ alert('مش قادر أنزّل الملف'); }
+}
 async function printReport(fid){
   try{
     const r=await fetch(FN+'/api/agent/report-data?f='+fid,{headers:H});
