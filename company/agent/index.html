@@ -152,7 +152,8 @@ function renderList(){
 }
 
 function meBubble(text){ return `<div class="msg me"><div class="bubble">${esc(text)}</div></div>`; }
-function botBubble(html){ return `<div class="msg bot"><div class="bubble">${html}</div></div>`; }
+function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
     const line=esc(s.text)+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+(s.shot?`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`:'');
