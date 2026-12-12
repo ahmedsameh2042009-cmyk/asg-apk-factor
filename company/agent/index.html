@@ -185,6 +185,19 @@ const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed
 const SHOW=new Set(['reply','ask']);
 let cur=null, timer=null, runs=[], showSteps=false;
 // ---- الدخول: إيميل + موبايل + كود على الإيميل ----
+
+// رسايل الدخول كلها بالعربي وبتقول له يعمل إيه — مفيش نص إنجليزي بيوصل للمستخدم.
+function authErr(j,kind){
+  const raw=String((j&&(j.msg||j.error_description||j.error||j.message))||'').toLowerCase();
+  if(/rate limit|too many|security purposes|exceeded/.test(raw)) return kind==='code' ? 'جرّبنا كتير في وقت قصير. استنى دقيقة وجرّب تاني، أو استخدم آخر كود وصلك.' : 'بعتنالك كذا كود في وقت قصير. استنى دقيقة وجرّب تاني.';
+  if(/expired|invalid.*token|token.*invalid/.test(raw)) return 'الكود ده مش صح أو وقته خلص. اطلب كود جديد.';
+  if(/invalid.*email|email.*invalid|unable to validate/.test(raw)) return 'الإيميل ده مش مقبول. راجع كتابته.';
+  if(/signup.*disabled|not allowed/.test(raw)) return 'التسجيل مقفول دلوقتي. جرّب بعد شوية.';
+  if(/already registered/.test(raw)) return 'الإيميل ده متسجل قبل كده — اطلب كود الدخول.';
+  if(/network|fetch/.test(raw)) return 'النت قطع. راجع الاتصال وجرّب تاني.';
+  return kind==='code' ? 'الكود مش مظبوط. راجع الأرقام وجرّب تاني.' : 'مش قادر أبعت الكود دلوقتي. جرّب تاني بعد لحظة.';
+}
+
 const authBox=$('#auth');
 function showAuth(on){ if(authBox) authBox.style.display=on?'flex':'none'; }
 function authMsg(id,t){ const e=$(id); if(e) e.textContent=t||''; }
@@ -197,7 +210,7 @@ if($('#a_send')) $('#a_send').onclick=async()=>{
   $('#a_send').disabled=true;
   try{
     const r=await fetch(SUPA+'/auth/v1/otp',{method:'POST',headers:{'content-type':'application/json',apikey:ANON},body:JSON.stringify({email,create_user:true})});
-    if(!r.ok){ const j=await r.json().catch(()=>({})); authMsg('#a_m1', (j.msg||j.error_description||'مش قادر أبعت الكود دلوقتي')); $('#a_send').disabled=false; return; }
+    if(!r.ok){ const j=await r.json().catch(()=>({})); authMsg('#a_m1', authErr(j)); $('#a_send').disabled=false; return; }
     $('#a_to').textContent=email;
     $('#st1').style.display='none'; $('#st2').style.display='block';
     localStorage.setItem('sv_email',email); localStorage.setItem('sv_phone',phone);
@@ -214,7 +227,7 @@ if($('#a_ok')) $('#a_ok').onclick=async()=>{
   try{
     const v=await fetch(SUPA+'/auth/v1/verify',{method:'POST',headers:{'content-type':'application/json',apikey:ANON},body:JSON.stringify({type:'email',email,token:code})});
     const vj=await v.json().catch(()=>({}));
-    if(!v.ok||!vj.access_token){ authMsg('#a_m2', vj.msg||vj.error_description||'الكود مش صح'); $('#a_ok').disabled=false; return; }
+    if(!v.ok||!vj.access_token){ authMsg('#a_m2', authErr(vj,'code')); $('#a_ok').disabled=false; return; }
     const s2=await fetch(FN+'/api/auth/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,phone,access_token:vj.access_token})});
     const sj=await s2.json().catch(()=>({}));
     if(!sj.ok){ authMsg('#a_m2', sj.error||'مش قادر أفتح جلستك'); $('#a_ok').disabled=false; return; }
