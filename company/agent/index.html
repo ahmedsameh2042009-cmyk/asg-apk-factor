@@ -182,7 +182,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني ردك',done:'خلص',failed:'وقف',stopped:'اتوقف'};
 const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'stop',stopped:'stop'};
-const SHOW=new Set(['reply','ask']);
+const SHOW=new Set(['reply','ask','shot']);
 let cur=null, timer=null, runs=[], showSteps=false;
 // ---- الدخول: إيميل + موبايل + كود على الإيميل ----
 
@@ -322,6 +322,9 @@ function render(run,steps){
     if(s.kind==='ask' && run.status==='waiting_approval'){
       html+=`<div class="msg bot"><div class="bubble">${esc(s.text).replace(/\n/g,'<br>')}
         <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
+    } else if(s.kind==='shot' && s.shot){
+      const sm2=String(s.shot).match(/shot-file\?f=([A-Za-z0-9]+)/);
+      html+=`<div class="msg bot"><div class="bubble">${s.text?esc(s.text).replace(/\n/g,'<br>')+'<br>':''}<img data-f="${sm2?sm2[1]:''}" alt="صورة" style="max-width:100%;border-radius:14px;margin-top:6px"></div></div>`;
     } else {
       html+=botBubble(esc(s.text).replace(/\n/g,'<br>'));
     }
