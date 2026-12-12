@@ -205,7 +205,9 @@ async function printReport(fid){
 function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
-    const line=esc(s.text)+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+(s.shot?`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`:'');
+    const sm=String(s.shot||'').match(/shot-file\?f=(\d+)/);
+    const img=s.shot?(sm?`<br><img data-f="${sm[1]}" alt="صورة" loading="lazy" style="max-width:100%;border-radius:12px;margin-top:6px">`:`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`):'';
+    const line=esc(s.text)+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+img;
     return `<div style="padding:5px 0">${line}</div>`;
   }).join('');
   return botBubble('<div style="color:#6d665e;font-size:13px;margin-bottom:6px">الخطوات اللي مشيت فيها</div>'+rows);
@@ -237,9 +239,15 @@ function render(run,steps){
   const yes=$('#b_yes'), no=$('#b_no');
   if(yes) yes.onclick=()=>approve(true);
   if(no) no.onclick=()=>approve(false);
-  scrollBottom();
+  loadShots(); scrollBottom();
 }
 function scrollBottom(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
+async function loadShots(){
+  for(const im of document.querySelectorAll('img[data-f]')){
+    const fid=im.dataset.f; delete im.dataset.f;
+    try{ const r=await fetch(FN+'/api/agent/shot-file?f='+fid,{headers:H}); if(!r.ok) continue; const b=await r.blob(); im.src=URL.createObjectURL(b); }catch(e){}
+  }
+}
 
 async function openRun(id){
   if(timer && String(cur)!==String(id)){ clearInterval(timer); timer=null; }
