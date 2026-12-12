@@ -169,14 +169,21 @@ function linkLabel(u){
   if(/\.png(\?|$)/i.test(u)) return 'صورة';
   return '';
 }
-function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>{
-  const rm=u.match(/\/api\/agent\/report-data\?f=(\d+)/);
-  if(rm) return `<a href="#" onclick="printReport(${rm[1]});return false">نسخة للطباعة PDF</a>`;
-  const dm=u.match(/\/api\/agent\/download\?f=(\d+)/);
-  if(dm) return `<a href="#" onclick="downloadFile(${dm[1]});return false">تحميل Excel</a>`;
-  const l=linkLabel(u);
-  return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
-}); }
+function linkify(h){
+  // بنقسّم على اللينكات الجاهزة الأول عشان مايلفّهاش تاني جوه href
+  const parts=String(h).split(/(<a\s[^>]*>[\s\S]*?<\/a>)/i);
+  return parts.map((p,i)=>{
+    if(i%2) return p;
+    return p.replace(/(https?:\/\/[^\s<"]+)/g,(m,u)=>{
+      const rm=u.match(/\/api\/agent\/report-data\?f=(\d+)/);
+      if(rm) return `<a href="#" onclick="printReport(${rm[1]});return false">نسخة للطباعة PDF</a>`;
+      const dm=u.match(/\/api\/agent\/download\?f=(\d+)/);
+      if(dm) return `<a href="#" onclick="downloadFile(${dm[1]});return false">تحميل Excel</a>`;
+      const l=linkLabel(u);
+      return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
+    });
+  }).join('');
+}
 async function downloadFile(fid){
   try{
     const r=await fetch(FN+'/api/agent/download?f='+fid,{headers:H});
