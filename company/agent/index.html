@@ -158,7 +158,32 @@ function linkLabel(u){
   if(/\.png(\?|$)/i.test(u)) return 'صورة';
   return '';
 }
-function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>{ const l=linkLabel(u); return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`; }); }
+function linkify(h){ return String(h).replace(/(https?:\/\/[^\s<]+)/g,(m,u)=>{
+  const rm=u.match(/\/api\/agent\/report-data\?f=(\d+)/);
+  if(rm) return `<a href="#" onclick="printReport(${rm[1]});return false">نسخة للطباعة PDF</a>`;
+  const l=linkLabel(u);
+  return l?`<a href="${u}" target="_blank" rel="noopener">${l}</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
+}); }
+async function printReport(fid){
+  try{
+    const r=await fetch(FN+'/api/agent/report-data?f='+fid,{headers:H});
+    const j=await r.json();
+    if(!j.ok){ alert(j.error||'التقرير مش موجود'); return; }
+    const head=(j.rows[0]||[]).map(c=>'<th>'+esc(c)+'</th>').join('');
+    const body=(j.rows.slice(1)||[]).map(r=>'<tr>'+(r||[]).map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+    const w=window.open('','_blank');
+    if(!w){ alert('المتصفح منع فتح صفحة الطباعة'); return; }
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(j.title||'تقرير')+'</title><style>'
+      +'body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;margin:0;padding:20px;color:#111}'
+      +'h1{font-size:19px;margin:0 0 4px}.sub{color:#666;font-size:12px;margin-bottom:14px}'
+      +'table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e6e6e6;vertical-align:top}'
+      +'th{background:#f6f4f0}.btn{background:#8a5a33;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;margin-bottom:12px;font-family:inherit}'
+      +'@media print{.btn{display:none}body{padding:0}}</style></head><body>'
+      +'<button class="btn" onclick="window.print()">حفظ PDF</button><h1>'+esc(j.title||'تقرير')+'</h1><div class="sub">'+esc(j.when||'')+' — Savanot</div>'
+      +'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></body></html>');
+    w.document.close();
+  }catch(e){ alert('مش قادر أفتح التقرير'); }
+}
 function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
