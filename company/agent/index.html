@@ -207,7 +207,7 @@ function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
     const sm=String(s.shot||'').match(/shot-file\?f=(\d+)/);
     const img=s.shot?(sm?`<br><img data-f="${sm[1]}" alt="صورة" loading="lazy" style="max-width:100%;border-radius:12px;margin-top:6px">`:`<br><a href="${esc(s.shot)}" target="_blank" rel="noopener"><img src="${esc(s.shot)}" alt="صورة" loading="lazy"></a>`):'';
-    const line=esc(s.text)+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+img;
+    const line=esc(String(s.text||'').replace(/<[^>]*>/g,''))+(s.url?` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>`:'')+img;
     return `<div style="padding:5px 0">${line}</div>`;
   }).join('');
   return botBubble('<div style="color:#6d665e;font-size:13px;margin-bottom:6px">الخطوات اللي مشيت فيها</div>'+rows);
