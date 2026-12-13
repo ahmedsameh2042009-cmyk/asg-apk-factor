@@ -430,7 +430,7 @@ async function openRun(id){
     if(!j.ok) return;
     render(j.run,j.steps||[]);
     const live=['queued','running','waiting_approval'].includes(j.run.status)||runs.some(x=>['queued','running','waiting_approval'].includes(x.status)&&(!x.chat_id||String(x.chat_id)===String(id)));
-    if(live) ensurePoll(); else if(timer){ clearInterval(timer); timer=null; }
+    if(live) ensurePoll();
   }catch(e){}
 }
 function ensurePoll(){
