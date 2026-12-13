@@ -430,11 +430,12 @@ async function openRun(id){
   }catch(e){}
 }
 function ensurePoll(){
-  if(timer||streaming) return;
+  if(timer) return;
   timer=setInterval(async()=>{
     if(!cur){ clearInterval(timer); timer=null; return; }
-    await loadList();
-    await openRun(cur);
+    try{ await loadList(); await openRun(cur); }catch(e){}
+    const anyLive=(runs||[]).some(x=>['queued','running','waiting_approval'].includes(x.status));
+    if(!anyLive){ clearInterval(timer); timer=null; }
   },2500);
 }
 
@@ -488,6 +489,7 @@ async function send(){
     // مفيش كلام دلوقتي: الشغل يمشي في الخلفية، والنتيجة بترجع في المحادثة لوحدها.
     await loadList();
     await openRun(j.chat_id||j.id);
+    ensurePoll();
   }catch(e){
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
