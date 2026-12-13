@@ -49,6 +49,8 @@ button{font-family:inherit}
 .menu{display:none;border:0;background:var(--panel2);color:var(--ink);border-radius:11px;padding:6px 10px;font-size:17px;line-height:1;cursor:pointer}
 .chat{flex:1;overflow-y:auto;padding:10px 12px 6px}
 .thread{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.msg{animation:pop .18s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .msg{display:flex}
 .msg.bot{justify-content:flex-end}
 .msg.me{justify-content:flex-start}
@@ -244,7 +246,7 @@ textarea::placeholder{color:#7d7870}
 
 
 <script>
-const BUILD='202612131201'; // بيتحط وقت النشر
+const BUILD='202612131218'; // بيتحط وقت النشر
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
@@ -455,6 +457,12 @@ function render(run,steps){
       html+='<div class="msg bot"><div class="bubble">محتاج موافقتك قبل الفعل ده.<div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">لأ</button></div></div></div>';
     }
   }
+  // رسايله اللي لسه السيرفر ماستلمهاش بتفضل تحت، ومابتختفيش.
+  try{
+    const seen=(steps||[]).filter(x=>x.kind==='me').map(x=>String(x.text||'').trim());
+    pendingMine=pendingMine.filter(t=>!seen.includes(String(t).trim()));
+    html += pendingMine.map(t=>meBubble(t)).join('');
+  }catch(e){}
   $('#thread').innerHTML=html;
   document.querySelectorAll('[data-wcode]').forEach(b=>{ b.onclick=async()=>{ const code=b.getAttribute('data-wcode'); const act=b.getAttribute('data-wact')||'approve'; try{ await fetch(FN+'/api/agent/worker/approve',{method:'POST',headers:H,body:JSON.stringify({code,action:act})}); }catch(e){} await loadList(); if(cur) openRun(cur); }; });
   const yes=$('#b_yes'), no=$('#b_no');
@@ -523,15 +531,18 @@ async function send(imgArg, fileArg){
   if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
   const t0=performance.now();
   const empty=$('#empty'); if(empty) empty.style.display='none';
-  $('#thread').insertAdjacentHTML('beforeend',meBubble(task||(file?file.name:'صورة')));
+  const mineText=(task||(file?file.name:'صورة'));
+  pendingMine.push(mineText);
+  $('#thread').insertAdjacentHTML('beforeend',meBubble(mineText));
   if(file) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:8px 12px"><span style="opacity:.8">📎</span> '+esc(file.name)+'</div></div>');
   if(img) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:6px"><img src="'+img+'" alt="صورتك" style="max-width:220px;border-radius:12px;display:block"></div></div>');
-  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="acknow"><div class="bubble">استلمتها، بدأت فيها دلوقتي.</div></div>');
+
   scrollBottom();
   try{
-    const body={text:task}; if(img) body.image=img; if(file){ body.file=file.data; body.name=file.name; } const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
+    const body={text:task}; if(img) body.image=img; if(file){ body.file=file.data; body.name=file.name; } const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur;
+    const pollId=(async()=>{ for(let i=0;i<10;i++){ await new Promise(r=>setTimeout(r,700)); try{ if(cur) await openRun(cur); }catch(e){} } })();
+    const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
     const j=await r.json();
-    const ack0=$('#acknow'); if(ack0) ack0.remove();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
     if(j.chat){
@@ -552,13 +563,13 @@ async function send(imgArg, fileArg){
     await openRun(j.chat_id||j.id);
     ensurePoll();
   }catch(e){
-    const ack1=$('#acknow'); if(ack1) ack1.remove();
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
   } finally { }
 }
 
 let streaming=false;
+let pendingMine=[]; // رسايل المستخدم اللي لسه مجتش من السيرفر
 async function streamSay(id,mode,facts,t0){
   const p=$('#pending'); const el=p?p.querySelector('.bubble'):null;
   if(!el) return;
