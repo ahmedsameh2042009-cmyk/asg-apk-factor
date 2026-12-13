@@ -171,6 +171,7 @@ textarea::placeholder{color:#7d7870}
       <button class="menu" id="menu">☰</button>
       <div class="logo" id="logoBox" title="Savanot"><img id="logo" src="favicon.png" width="34" height="34" alt="Savanot" onerror="this.style.visibility='hidden'"></div>
       <div class="name" id="topname">Savanot</div>
+      <button id="wrevoke" title="افصل عامل التنفيذ" style="background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">افصل عامل التنفيذ</button>
       <button id="logout" title="خروج" style="margin-inline-start:auto;background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">خروج</button>
     </div>
 
@@ -233,7 +234,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني ردك',done:'خلص',failed:'وقف',stopped:'اتوقف'};
 const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'stop',stopped:'stop'};
-const SHOW=new Set(['reply','ask','shot','me','file']);
+const SHOW=new Set(['reply','ask','shot','me','file','worker']);
 let cur=null, timer=null, runs=[], showSteps=false;
 // ---- الدخول: إيميل + موبايل + كود على الإيميل ----
 
@@ -397,6 +398,10 @@ function render(run,steps){
         <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
     } else if(s.kind==='me'){
       html+=meBubble(s.text);
+    } else if(s.kind==='worker'){
+      const code=(String(s.text||'').match(/(\d{4})/)||[])[1]||'';
+      html+=`<div class="msg bot"><div class="bubble">${esc(s.text).replace(/\n/g,'<br>')}
+        <div class="btns"><button class="btn ok" data-wcode="${code}" data-wact="approve">موافق</button><button class="btn no" data-wcode="${code}" data-wact="reject">ارفض</button></div></div></div>`;
     } else if(s.kind==='file'){
       const href=String(s.shot||'');
       html+=`<div class="msg bot"><div class="bubble">📎 <a href="${esc(href)}" target="_blank" rel="noopener" style="color:#c8843f">${esc(s.text||'الملف')}</a></div></div>`;
@@ -435,6 +440,7 @@ function render(run,steps){
     }
   }
   $('#thread').innerHTML=html;
+  document.querySelectorAll('[data-wcode]').forEach(b=>{ b.onclick=async()=>{ const code=b.getAttribute('data-wcode'); const act=b.getAttribute('data-wact')||'approve'; try{ await fetch(FN+'/api/agent/worker/approve',{method:'POST',headers:H,body:JSON.stringify({code,action:act})}); }catch(e){} await loadList(); if(cur) openRun(cur); }; });
   const yes=$('#b_yes'), no=$('#b_no');
   if(yes) yes.onclick=()=>approve(true,apId);
   if(no) no.onclick=()=>approve(false,apId);
@@ -615,6 +621,7 @@ $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
+  if($('#wrevoke')) $('#wrevoke').onclick=async()=>{ try{ const r=await fetch(FN+'/api/agent/worker/revoke',{method:'POST',headers:H,body:'{}'}); const j=await r.json(); alert(j.revoked?('اتفصل عامل التنفيذ ('+j.revoked+')'):'مفيش عامل متوصل'); }catch(e){ alert('مش قادر أفصل دلوقتي'); } };
   if($('#a_name')){ try{ const nm=localStorage.getItem('sv_name')||''; if(nm) $('#a_name').value=nm; }catch(e){} }
   if(SESS){ showAuth(false); }
   const st=await sessionOk();
