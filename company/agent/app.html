@@ -238,11 +238,13 @@ textarea::placeholder{color:#7d7870}
         </span>
       </label>
       <button class="sh-opt" id="srevoke"><span class="sh-ic">⏻</span><span>افصل عامل التنفيذ</span></button>
+      <div id="verline" style="color:#6f6a63;font-size:11px;text-align:center;padding:6px 0 2px">النسخة: —</div>
       <button class="sh-cancel" id="scancel">إغلاق</button>
     </div>
 
 
 <script>
+const BUILD='202612131201'; // بيتحط وقت النشر
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
@@ -636,6 +638,19 @@ $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
+  // لو السيرفر على نسخة أحدث: نعمل ريفريش واحد صامت.
+  (async function versionGuard(){
+    try{
+      const v=$('#verline'); if(v) v.textContent='النسخة: '+(BUILD||'dev');
+      const r=await fetch(FN+'/api/agent/build',{headers:{'cache':'no-store'}});
+      const j=await r.json();
+      const srv=String(j.build||'');
+      if(srv && BUILD && srv!==BUILD && !sessionStorage.getItem('sv_reloaded_'+srv)){
+        sessionStorage.setItem('sv_reloaded_'+srv,'1');
+        location.replace('app.html?t='+Date.now()+'&v='+encodeURIComponent(srv));
+      }
+    }catch(e){}
+  })();
   async function loadConsent(){ try{ const r=await fetch(FN+'/api/agent/consent',{headers:H}); const j=await r.json(); const b=$('#consentbox'); if(b) b.checked=!!j.on; const l=$('#consentlogin'); if(l) l.checked=!!j.on; const b2=$('#consentbox2'); if(b2) b2.checked=!!j.on; }catch(e){} }
   async function setConsent(on){ try{ await fetch(FN+'/api/agent/consent',{method:'POST',headers:H,body:JSON.stringify({on:!!on})}); }catch(e){} await loadConsent(); }
   // ---- إشعارات: تسجيل السويسر وركر والاشتراك ----
