@@ -451,9 +451,13 @@ async function loadList(){
   }catch(e){ $('#list').innerHTML='<div class="item"><div class="t" style="color:#d97a7a">مش قادر أجيب المحادثات</div></div>'; }
 }
 
-function newChat(){
-  const chatRun=runs.find(r=>r.kind==='chat');
-  if(chatRun){ openRun(chatRun.id); closeSide(); return; }
+async function newChat(){
+  closeSide(); showSteps=false;
+  try{
+    const r=await fetch(FN+'/api/agent/new-chat',{method:'POST',headers:H,body:'{}'});
+    const j=await r.json();
+    if(j.ok){ await loadList(); await openRun(j.id); const i=$('#inp'); if(i) i.focus(); return; }
+  }catch(e){}
   cur=null; showSteps=false; if(timer){clearInterval(timer);timer=null;}
   $('#thread').innerHTML='<div class="empty" id="empty"><h2>اتكلم معايا عادي</h2><div>اسألني أي حاجة، أو قوللي عايز تعمل إيه وأنا أعمله معاك.</div></div>';
   $('#topname').textContent='Savanot';
@@ -474,7 +478,7 @@ async function send(imgArg){
   $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
-    const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(img?{text:task,image:img}:{text:task})});
+    const body={text:task}; if(img) body.image=img; const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
     const j=await r.json();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
