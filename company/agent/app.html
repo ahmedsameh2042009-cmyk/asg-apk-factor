@@ -135,6 +135,16 @@ textarea::placeholder{color:#7d7870}
 </style>
 </head>
 <body>
+<div id="secretscreen" class="auth" style="display:none">
+  <div class="card">
+    <div class="hero"><h1>مفتاح</h1><p id="sk_name">—</p></div>
+    <label>الصق المفتاح هنا</label>
+    <input id="sk_val" type="password" autocomplete="off" spellcheck="false" placeholder="••••••••">
+    <button class="btn" id="sk_save">احفظ المفتاح</button>
+    <div class="msg" id="sk_msg"></div>
+    <p style="color:#7d766c;font-size:11.5px;line-height:1.7;margin-top:10px">اللينك ده بيفتح مرة واحدة وبينتهي بعد ٣٠ دقيقة. المفتاح بيتحفظ على السيرفر ومابيظهرش في أي رسالة ولا في الشات.</p>
+  </div>
+</div>
 <div id="auth" class="auth" style="display:none">
   <div class="card">
     <div class="hero">
@@ -246,7 +256,7 @@ textarea::placeholder{color:#7d7870}
 
 
 <script>
-const BUILD='202612131220'; // بيتحط وقت النشر
+const BUILD='202612131226'; // بيتحط وقت النشر
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
@@ -649,6 +659,28 @@ $('#menu').onclick=()=>document.body.classList.toggle('ltr');
 $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
+  // صفحة إدخال مفتاح: ?k=<code>
+  try{
+    const kc=new URLSearchParams(location.search).get('k');
+    if(kc){
+      const r=await fetch(FN+'/api/cred/link?code='+encodeURIComponent(kc));
+      const j=await r.json();
+      const box=document.getElementById('secretscreen'); box.style.display='flex';
+      const nm=document.getElementById('sk_name'); nm.textContent = j.ok? ('المطلوب: '+(j.name||'')) : (j.error||'اللينك مش صالح');
+      if(j.ok){
+        document.getElementById('sk_save').onclick=async()=>{
+          const v=document.getElementById('sk_val').value.trim();
+          const m=document.getElementById('sk_msg');
+          const rr=await fetch(FN+'/api/cred/link/fill',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:kc,value:v})});
+          const jj=await rr.json();
+          m.textContent = jj.ok? 'تم الحفظ — اقفل الصفحة وارجع للتطبيق.' : (jj.error||'مش قادر أحفظ');
+          if(jj.ok) document.getElementById('sk_val').value='';
+        };
+      }
+      return;
+    }
+  }catch(e){}
+
   if($('#logout')) $('#logout').onclick=doLogout;
   // لو السيرفر على نسخة أحدث: نعمل ريفريش واحد صامت.
   (async function versionGuard(){
