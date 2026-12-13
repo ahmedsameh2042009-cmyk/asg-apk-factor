@@ -173,6 +173,7 @@ textarea::placeholder{color:#7d7870}
   <main class="main">
     <div class="top">
       <button class="menu" id="menu">☰</button>
+      <button id="gear" title="الإعدادات" aria-label="الإعدادات" style="background:transparent;border:0;color:#c8843f;font-size:19px;padding:4px 8px;cursor:pointer">⚙</button>
       <div class="logo" id="logoBox" title="Savanot"><img id="logo" src="favicon.png" width="34" height="34" alt="Savanot" onerror="this.style.visibility='hidden'"></div>
       <div class="name" id="topname">Savanot</div>
       <div id="consentrow" style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-top:1px solid #1f1a16">
@@ -221,6 +222,18 @@ textarea::placeholder{color:#7d7870}
       <button class="sh-opt" data-pick="fvid"><span class="sh-ic">🎬</span><span>فيديو</span></button>
       <button class="sh-opt" data-pick="fany"><span class="sh-ic">📎</span><span>أي ملف تاني</span></button>
       <button class="sh-cancel" id="acancel">إلغاء</button>
+    </div>
+    <div class="sheetscrim" id="sscrim"></div>
+    <div class="sheet" id="ssheet" role="dialog" aria-label="الإعدادات">
+      <div class="sh-title">الإعدادات</div>
+      <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 4px 14px;font-size:13px;line-height:1.7;color:#d9d0c4">
+        <input type="checkbox" id="consentbox2" style="margin-top:4px;accent-color:#c8843f">
+        <span>الموافقة على استخدام الإيميل في تسجيلات الدخول وأداء المهام
+          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
+        </span>
+      </label>
+      <button class="sh-opt" id="srevoke"><span class="sh-ic">⏻</span><span>افصل عامل التنفيذ</span></button>
+      <button class="sh-cancel" id="scancel">إغلاق</button>
     </div>
   </main>
 </div>
@@ -632,9 +645,16 @@ $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
-  async function loadConsent(){ try{ const r=await fetch(FN+'/api/agent/consent',{headers:H}); const j=await r.json(); const b=$('#consentbox'); if(b) b.checked=!!j.on; const l=$('#consentlogin'); if(l) l.checked=!!j.on; }catch(e){} }
+  async function loadConsent(){ try{ const r=await fetch(FN+'/api/agent/consent',{headers:H}); const j=await r.json(); const b=$('#consentbox'); if(b) b.checked=!!j.on; const l=$('#consentlogin'); if(l) l.checked=!!j.on; const b2=$('#consentbox2'); if(b2) b2.checked=!!j.on; }catch(e){} }
   async function setConsent(on){ try{ await fetch(FN+'/api/agent/consent',{method:'POST',headers:H,body:JSON.stringify({on:!!on})}); }catch(e){} await loadConsent(); }
   if($('#consentbox')) $('#consentbox').onchange=e=>setConsent(e.target.checked);
+  if($('#consentbox2')) $('#consentbox2').onchange=e=>setConsent(e.target.checked);
+  const openS=()=>{ $('#sscrim').style.display='block'; $('#ssheet').classList.add('on'); };
+  const closeS=()=>{ $('#sscrim').style.display='none'; $('#ssheet').classList.remove('on'); };
+  if($('#gear')) $('#gear').onclick=openS;
+  if($('#scancel')) $('#scancel').onclick=closeS;
+  if($('#sscrim')) $('#sscrim').onclick=closeS;
+  if($('#srevoke')) $('#srevoke').onclick=async()=>{ try{ const r=await fetch(FN+'/api/agent/worker/revoke',{method:'POST',headers:H,body:'{}'}); const j=await r.json(); alert(j.revoked?('اتفصل عامل التنفيذ ('+j.revoked+')'):'مفيش عامل متوصل'); }catch(e){ alert('مش قادر أفصل دلوقتي'); } };
   if($('#consentlogin')) $('#consentlogin').onchange=e=>setConsent(e.target.checked);
   if(SESS) loadConsent();
   if($('#wrevoke')) $('#wrevoke').onclick=async()=>{ try{ const r=await fetch(FN+'/api/agent/worker/revoke',{method:'POST',headers:H,body:'{}'}); const j=await r.json(); alert(j.revoked?('اتفصل عامل التنفيذ ('+j.revoked+')'):'مفيش عامل متوصل'); }catch(e){ alert('مش قادر أفصل دلوقتي'); } };
