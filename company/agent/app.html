@@ -246,7 +246,7 @@ textarea::placeholder{color:#7d7870}
 
 
 <script>
-const BUILD='202612131218'; // بيتحط وقت النشر
+const BUILD='202612131220'; // بيتحط وقت النشر
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
@@ -407,7 +407,8 @@ async function printReport(fid){
     $('#pvclose').onclick=()=>{ $('#printview').style.display='none'; };
   }catch(e){ alert('مش قادر أفتح التقرير'); }
 }
-function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(html)}</div></div>`; }
+function rtlNum(t){ return String(t).replace(/([٠-٩0-9])\)/g, '$1)\u200F'); }
+function botBubble(html){ return `<div class="msg bot"><div class="bubble">${linkify(rtlNum(html))}</div></div>`; }
 function stepsBubble(steps){
   const rows=steps.filter(s=>!SHOW.has(s.kind)).map(s=>{
     const sm=String(s.shot||'').match(/shot-file\?f=([A-Za-z0-9]+)/);
