@@ -232,6 +232,12 @@ textarea::placeholder{color:#7d7870}
           <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
         </span>
       </label>
+      <label style="display:flex;gap:10px;align-items:flex-start;padding:6px 4px 12px;font-size:13px;line-height:1.7;color:#d9d0c4">
+        <input type="checkbox" id="pushbox" style="margin-top:4px;accent-color:#c8843f">
+        <span>إشعارات الموبايل
+          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">لما مهمة تخلص أو تحتاج موافقتك، يوصلك إشعار على تليفونك حتى لو التطبيق مقفول.</span>
+        </span>
+      </label>
       <button class="sh-opt" id="srevoke"><span class="sh-ic">⏻</span><span>افصل عامل التنفيذ</span></button>
       <button class="sh-cancel" id="scancel">إغلاق</button>
     </div>
@@ -647,6 +653,30 @@ window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
   async function loadConsent(){ try{ const r=await fetch(FN+'/api/agent/consent',{headers:H}); const j=await r.json(); const b=$('#consentbox'); if(b) b.checked=!!j.on; const l=$('#consentlogin'); if(l) l.checked=!!j.on; const b2=$('#consentbox2'); if(b2) b2.checked=!!j.on; }catch(e){} }
   async function setConsent(on){ try{ await fetch(FN+'/api/agent/consent',{method:'POST',headers:H,body:JSON.stringify({on:!!on})}); }catch(e){} await loadConsent(); }
+  // ---- إشعارات: تسجيل السويسر وركر والاشتراك ----
+  const PUSH={ on:false };
+  async function idbSet(k,v){ return new Promise((res)=>{ const r=indexedDB.open('savanot',1); r.onupgradeneeded=()=>{ r.result.createObjectStore('kv'); }; r.onsuccess=()=>{ const d=r.result; const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(true); }; r.onerror=()=>res(false); }); }
+  async function pushOn(){
+    try{
+      if(!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('المتصفح ده مش بيدعم الإشعارات. لو فاتح من لينك، افتح التطبيق من الأيقونة على الشاشة.'); return false; }
+      const reg = await navigator.serviceWorker.register('sw.js');
+      const perm = await Notification.requestPermission();
+      if(perm!=='granted'){ alert('لازم توافق على الإشعارات من إعدادات المتصفح.'); return false; }
+      const kj = await (await fetch(FN+'/api/agent/push/key',{headers:H})).json();
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: (function(b){ const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; })(kj.key) });
+      const r = await fetch(FN+'/api/agent/push/subscribe',{method:'POST',headers:H,body:JSON.stringify({subscription:sub, device: (localStorage.getItem('sv_dev')||'')})});
+      const j = await r.json();
+      if(j.device){ localStorage.setItem('sv_dev', j.device); await idbSet('device', j.device); }
+      PUSH.on=true; return true;
+    }catch(e){ alert('مش قادر أشغّل الإشعارات: '+e.message); return false; }
+  }
+  async function pushOff(){ try{ await fetch(FN+'/api/agent/push/off',{method:'POST',headers:H,body:'{}'}); }catch(e){} PUSH.on=false; }
+  if($('#pushbox')){
+    try{ const dev=localStorage.getItem('sv_dev'); if(dev){ await idbSet('device',dev); $('#pushbox').checked = Notification.permission==='granted'; } }catch(e){}
+    $('#pushbox').onchange=async e=>{ if(e.target.checked){ const ok=await pushOn(); if(!ok) e.target.checked=false; } else { await pushOff(); } };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev=>{ if(ev.data && ev.data.openChat){ openRun(ev.data.openChat); } });
+  }
   if($('#consentbox')) $('#consentbox').onchange=e=>setConsent(e.target.checked);
   if($('#consentbox2')) $('#consentbox2').onchange=e=>setConsent(e.target.checked);
   const openS=()=>{ $('#sscrim').style.display='block'; $('#ssheet').classList.add('on'); };
@@ -664,6 +694,7 @@ window.addEventListener('load',async()=>{
   if(!st.ok){ showAuth(true); if(st.why==='expired'){ try{localStorage.removeItem('sv_sess');document.cookie='sv_sess=;path=/;max-age=0';}catch(e){} } return; }
   showAuth(false); bindSugg(); await loadList();
   ensurePoll();
+  try{ const cq=Number(new URLSearchParams(location.search).get('c')||0); if(cq){ openRun(cq); return; } }catch(e){}
   const chatRun=runs.find(r=>r.kind==='chat');
   if(chatRun){ openRun(chatRun.id); } else if(runs.length){ openRun(runs[0].id); } else { newChat(); }
 });
