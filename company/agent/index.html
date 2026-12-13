@@ -14,8 +14,8 @@
 // بنجيب رقم النسخة الأول (ملف صغير من غير كاش) وبعدها بنفتح ملف النسخة نفسه.
 fetch('build.json?t=' + Date.now(), { cache: 'no-store' })
   .then(function(r){ return r.json(); })
-  .then(function(j){ location.replace((j && j.file ? j.file : 'app.html') + '?t=' + Date.now()); })
-  .catch(function(){ location.replace('app.html?t=' + Date.now()); });
+  .then(function(j){ location.replace((j && j.file ? j.file : 'app.html') + '?t=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '')); })
+  .catch(function(){ location.replace('app.html?t=' + Date.now() + (location.search ? '&' + location.search.slice(1) : '')); });
 </script>
 </head><body>
 <div>لحظة…</div>
