@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     FrameLayout root = new FrameLayout(this);
     web = new WebView(this);
     WebSettings s = web.getSettings();
-    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setLoadWithOverviewMode(true);
+    s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true); s.setLoadWithOverviewMode(true);
     s.setUseWideViewPort(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false);
     CookieManager.getInstance().setAcceptCookie(true);
     if (BuildConfig.PULL_REFRESH) {
@@ -65,6 +65,11 @@ public class MainActivity extends Activity {
   }
   @Override protected void onActivityResult(int rq, int rs, Intent d) {
     if (rq == 7 && chooser != null) { chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(rs, d)); chooser = null; }
+  }
+  @Override protected void onPause() {
+    super.onPause();
+    // الجلسة تفضل محفوظة: نثبّت الكوكيز على القرص قبل ما التطبيق يروح للخلفية.
+    try { CookieManager.getInstance().flush(); } catch (Exception e) {}
   }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 }
