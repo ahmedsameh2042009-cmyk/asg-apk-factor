@@ -295,8 +295,9 @@ const d2=x=>x?new Date(x).toLocaleDateString('ar-EG',{day:'numeric',month:'short
 
 function renderList(){
   const box=$('#list');
-  if(!runs.length){ box.innerHTML='<div class="item"><div class="t" style="color:#8e8a83">لسه مفيش محادثات</div></div>'; return; }
-  box.innerHTML=runs.map(r=>`<div class="item ${String(r.id)===String(cur)?'on':''}" data-id="${r.id}">
+  const chats=(runs||[]).filter(r=>r.kind==='chat');
+  if(!chats.length){ box.innerHTML='<div class="item"><div class="t" style="color:#8e8a83">لسه مفيش محادثات</div></div>'; return; }
+  box.innerHTML=chats.map(r=>`<div class="item ${String(r.id)===String(cur)?'on':''}" data-id="${r.id}">
       <div class="t"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.task)}</div><div class="d">${d2(r.created_at)}</div></div>
       <span class="sdot ${CLS[r.status]||''}" title=""></span>
     </div>`).join('');
@@ -395,7 +396,7 @@ function render(run,steps){
     }
   }
   if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>'); }
-  const liveTask=runs.find(x=>x.kind!=='chat'&&['queued','running','waiting_approval'].includes(x.status));
+  const liveTask=runs.find(x=>x.kind!=='chat'&&['queued','running','waiting_approval'].includes(x.status)&&(!x.chat_id||String(x.chat_id)===String(run.id)));
   let apId=isChat?(liveTask?liveTask.id:0):run.id;
   if(isChat && liveTask){
     if(liveTask.status==='waiting_approval'){
@@ -428,7 +429,7 @@ async function openRun(id){
     const j=await r.json();
     if(!j.ok) return;
     render(j.run,j.steps||[]);
-    const live=['queued','running','waiting_approval'].includes(j.run.status)||runs.some(x=>['queued','running','waiting_approval'].includes(x.status));
+    const live=['queued','running','waiting_approval'].includes(j.run.status)||runs.some(x=>['queued','running','waiting_approval'].includes(x.status)&&(!x.chat_id||String(x.chat_id)===String(id)));
     if(live) ensurePoll(); else if(timer){ clearInterval(timer); timer=null; }
   }catch(e){}
 }
