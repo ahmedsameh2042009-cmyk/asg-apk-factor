@@ -392,10 +392,22 @@ function render(run,steps){
     }
   }
   if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>'); }
+  const liveTask=runs.find(x=>x.kind!=='chat'&&['queued','running','waiting_approval'].includes(x.status));
+  let apId=isChat?(liveTask?liveTask.id:0):run.id;
+  if(isChat && liveTask){
+    if(liveTask.status==='waiting_approval'){
+      html+='<div class="msg bot"><div class="bubble">محتاج موافقتك قبل الفعل ده.<div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">لأ</button></div></div></div>';
+    } else {
+      const bornT=new Date(liveTask.created_at||Date.now()).getTime();
+      html+= (Date.now()-bornT)/1000>45
+        ? '<div class="msg bot"><div class="bubble" style="color:#8a8378">شغال عليها… لو وقفت هقولك السبب على طول.</div></div>'
+        : '<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>';
+    }
+  }
   $('#thread').innerHTML=html;
   const yes=$('#b_yes'), no=$('#b_no');
-  if(yes) yes.onclick=()=>approve(true);
-  if(no) no.onclick=()=>approve(false);
+  if(yes) yes.onclick=()=>approve(true,apId);
+  if(no) no.onclick=()=>approve(false,apId);
   loadShots(); scrollBottom();
 }
 function scrollBottom(){ const c=$('#chat'); c.scrollTop=c.scrollHeight; }
@@ -407,17 +419,23 @@ async function loadShots(){
 }
 
 async function openRun(id){
-  if(timer && String(cur)!==String(id)){ clearInterval(timer); timer=null; }
   cur=id; renderList();
   try{
     const r=await fetch(FN+'/api/agent/state?id='+encodeURIComponent(id),{headers:H});
     const j=await r.json();
     if(!j.ok) return;
     render(j.run,j.steps||[]);
-    const live=['queued','running','waiting_approval'].includes(j.run.status);
-    if(live){ if(!timer && !streaming) timer=setInterval(()=>openRun(id),1500); }
-    else { if(timer){clearInterval(timer);timer=null;} loadList(); }
+    const live=['queued','running','waiting_approval'].includes(j.run.status)||runs.some(x=>['queued','running','waiting_approval'].includes(x.status));
+    if(live) ensurePoll(); else if(timer){ clearInterval(timer); timer=null; }
   }catch(e){}
+}
+function ensurePoll(){
+  if(timer||streaming) return;
+  timer=setInterval(async()=>{
+    if(!cur){ clearInterval(timer); timer=null; return; }
+    await loadList();
+    await openRun(cur);
+  },2500);
 }
 
 async function loadList(){
@@ -456,18 +474,20 @@ async function send(){
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
     if(j.chat){
       const p=$('#pending'); if(p) p.remove();
-      $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.text||'أهلاً بيك.').replace(/\n/g,'<br>')));
-      scrollBottom(); if(j.id){ cur=j.id; } return;
+      const curRun=runs.find(r=>String(r.id)===String(cur));
+      if(j.id && (!curRun || curRun.kind==='chat')){ await openRun(j.id); }
+      else { $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.text||'أهلاً بيك.').replace(/\n/g,'<br>'))); scrollBottom(); }
+      return;
     }
     showSteps=false;
+    const p0=$('#pending'); if(p0) p0.remove();
     if(j.reused){
-      const p=$('#pending'); if(p) p.remove();
-      $('#thread').insertAdjacentHTML('beforeend',botBubble('دي نفس المهمة اللي عملتها قبل كده — دي المحادثة بتاعتها.'));
-      await openRun(j.id); loadList(); return;
+      $('#thread').insertAdjacentHTML('beforeend',botBubble('عملت الطلب ده قبل كده — دي محادثته.'));
+      await loadList(); await openRun(j.id); return;
     }
-    await streamSay(j.id,'ack','',t0);
-    loadList();
-    openRun(j.id);
+    // مفيش كلام دلوقتي: الشغل يمشي في الخلفية، والنتيجة بترجع في المحادثة لوحدها.
+    await loadList();
+    await openRun(j.chat_id||j.id);
   }catch(e){
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
@@ -500,10 +520,10 @@ async function streamSay(id,mode,facts,t0){
   streaming=false;
 }
 
-async function approve(on){
-  if(!cur) return;
-  try{ await fetch(FN+'/api/agent/approve',{method:'POST',headers:H,body:JSON.stringify({id:cur,on})}); }catch(e){}
-  openRun(cur);
+async function approve(on,id){
+  const rid=id||cur; if(!rid) return;
+  try{ await fetch(FN+'/api/agent/approve',{method:'POST',headers:H,body:JSON.stringify({id:rid,on})}); }catch(e){}
+  await loadList(); openRun(cur);
 }
 
 function bindSugg(){ document.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{ $('#inp').value=b.dataset.t; send(); }); }
