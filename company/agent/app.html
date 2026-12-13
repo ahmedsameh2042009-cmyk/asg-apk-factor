@@ -76,6 +76,15 @@ textarea{flex:1;border:0;background:transparent;resize:none;font-family:inherit;
 textarea::placeholder{color:#7d7870}
 .send{border:0;background:var(--brand2);color:#fff;border-radius:18px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
 .attach{border:1px solid #2a231c;background:#17130f;color:#c8843f;border-radius:18px;width:40px;height:40px;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
+.attach{font-size:22px;line-height:34px;font-weight:400}
+.sheetscrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:60}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#141110;border-top:1px solid #2a231c;border-radius:18px 18px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:none;transform:translateY(100%);transition:transform .18s ease}
+.sheet.on{display:block;transform:translateY(0)}
+.sh-title{color:#8a8378;font-size:13px;padding:6px 4px 10px;text-align:center}
+.sh-opt{display:flex;align-items:center;gap:12px;width:100%;background:#1b1613;border:1px solid #2a231c;color:#efe7db;border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;margin-bottom:8px;cursor:pointer;text-align:right}
+.sh-opt:active{background:#241d18}
+.sh-ic{font-size:19px;line-height:1}
+.sh-cancel{width:100%;background:transparent;border:0;color:#8a8378;padding:10px;font-size:14px;font-family:inherit;cursor:pointer}
 .send:disabled{opacity:.5}
 .hintline{max-width:720px;margin:6px auto 0;font-size:10.5px;color:#6f6a63;text-align:center}
 
@@ -181,11 +190,25 @@ textarea::placeholder{color:#7d7870}
     <div class="composer">
       <div class="cwrap">
         <input type="file" id="pic" accept="image/*" style="display:none">
-        <button class="attach" id="attach" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
+        <input type="file" id="piccam" accept="image/*" capture="environment" style="display:none">
+        <input type="file" id="fpdf" accept="application/pdf,.pdf" style="display:none">
+        <input type="file" id="fvid" accept="video/*" style="display:none">
+        <input type="file" id="fany" accept="*/*" style="display:none">
+        <button class="attach" id="attach" title="ابعت صورة أو ملف" aria-label="ابعت صورة أو ملف">+</button>
         <textarea id="inp" rows="1" placeholder="اكتب اللي في بالك…"></textarea>
         <button class="send" id="send">إرسال</button>
       </div>
       <div class="hintline">مفيش حاجة بتتبعت ولا بتتدفع من غير موافقتك.</div>
+    </div>
+    <div class="sheetscrim" id="ascrim"></div>
+    <div class="sheet" id="asheet" role="dialog" aria-label="ابعت إيه؟">
+      <div class="sh-title">تبعت إيه؟</div>
+      <button class="sh-opt" data-pick="piccam"><span class="sh-ic">📷</span><span>صورة من الكاميرا</span></button>
+      <button class="sh-opt" data-pick="pic"><span class="sh-ic">🖼️</span><span>صورة من المعرض</span></button>
+      <button class="sh-opt" data-pick="fpdf"><span class="sh-ic">📄</span><span>ملف PDF</span></button>
+      <button class="sh-opt" data-pick="fvid"><span class="sh-ic">🎬</span><span>فيديو</span></button>
+      <button class="sh-opt" data-pick="fany"><span class="sh-ic">📎</span><span>أي ملف تاني</span></button>
+      <button class="sh-cancel" id="acancel">إلغاء</button>
     </div>
   </main>
 </div>
@@ -210,7 +233,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={queued:'في الانتظار',running:'بيشتغل',waiting_approval:'مستني ردك',done:'خلص',failed:'وقف',stopped:'اتوقف'};
 const CLS={queued:'run',running:'run',waiting_approval:'wait',done:'done',failed:'stop',stopped:'stop'};
-const SHOW=new Set(['reply','ask','shot','me']);
+const SHOW=new Set(['reply','ask','shot','me','file']);
 let cur=null, timer=null, runs=[], showSteps=false;
 // ---- الدخول: إيميل + موبايل + كود على الإيميل ----
 
@@ -374,6 +397,9 @@ function render(run,steps){
         <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
     } else if(s.kind==='me'){
       html+=meBubble(s.text);
+    } else if(s.kind==='file'){
+      const href=String(s.shot||'');
+      html+=`<div class="msg bot"><div class="bubble">📎 <a href="${esc(href)}" target="_blank" rel="noopener" style="color:#c8843f">${esc(s.text||'الملف')}</a></div></div>`;
     } else if(s.kind==='shot' && s.shot){
       const sm2=String(s.shot).match(/shot-file\?f=([A-Za-z0-9]+)/);
       html+=`<div class="msg bot"><div class="bubble">${s.text?esc(s.text).replace(/\n/g,'<br>')+'<br>':''}<img data-f="${sm2?sm2[1]:''}" alt="صورة" style="max-width:100%;border-radius:14px;margin-top:6px"></div></div>`;
@@ -466,21 +492,23 @@ async function newChat(){
   bindSugg(); renderList(); $('#inp').focus();
 }
 
-async function send(imgArg){
+async function send(imgArg, fileArg){
   const img=(typeof imgArg==='string'&&imgArg.indexOf('data:image/')===0)?imgArg:'';
+  const file=(fileArg&&fileArg.data)?fileArg:null;
   const task=$('#inp').value.trim();
-  if(!img && task.length<2){ $('#inp').focus(); return; }
+  if(!img && !file && task.length<2){ $('#inp').focus(); return; }
   $('#inp').value=''; $('#inp').style.height='auto';
   if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
   $('#send').disabled=true;
   const t0=performance.now();
   const empty=$('#empty'); if(empty) empty.style.display='none';
-  $('#thread').insertAdjacentHTML('beforeend',meBubble(task||'صورة'));
+  $('#thread').insertAdjacentHTML('beforeend',meBubble(task||(file?file.name:'صورة')));
+  if(file) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:8px 12px"><span style="opacity:.8">📎</span> '+esc(file.name)+'</div></div>');
   if(img) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:6px"><img src="'+img+'" alt="صورتك" style="max-width:220px;border-radius:12px;display:block"></div></div>');
   $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
-    const body={text:task}; if(img) body.image=img; const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
+    const body={text:task}; if(img) body.image=img; if(file){ body.file=file.data; body.name=file.name; } const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
     const j=await r.json();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
@@ -543,12 +571,22 @@ function bindSugg(){ document.querySelectorAll('.sugg button').forEach(b=>b.oncl
 function closeSide(){ document.body.classList.remove('ltr'); }
 
 $('#send').onclick=()=>send();
-$('#attach').onclick=()=>$('#pic').click();
-$('#pic').onchange=async(e)=>{
+function openSheet(){ $('#ascrim').style.display='block'; $('#asheet').classList.add('on'); }
+function closeSheet(){ $('#ascrim').style.display='none'; $('#asheet').classList.remove('on'); }
+$('#attach').onclick=openSheet;
+$('#ascrim').onclick=closeSheet;
+$('#acancel').onclick=closeSheet;
+document.querySelectorAll('.sh-opt').forEach(b=>{ b.onclick=()=>{ const id=b.dataset.pick; closeSheet(); const el=$('#'+id); if(el) el.click(); }; });
+function readFileB64(file){ return new Promise((res)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result||'')); fr.onerror=()=>res(''); fr.readAsDataURL(file); }); }
+async function onPick(e){
   const f=e.target.files&&e.target.files[0]; if(!f) return;
-  try{ const d=await shrinkImg(f); if(d) await send(d); }catch(err){}
   e.target.value='';
-};
+  if(/^image\//.test(f.type)){ try{ const d=await shrinkImg(f); if(d) await send(d); }catch(err){} return; }
+  if(f.size>6*1024*1024){ $('#thread').insertAdjacentHTML('beforeend',botBubble('الملف كبير — أقصى حاجة ٦ ميجا. صغّره أو ابعت لينك.')); scrollBottom(); return; }
+  const d=await readFileB64(f);
+  if(d) await send('', {data:d, name:f.name||'ملف'});
+}
+['pic','piccam','fpdf','fvid','fany'].forEach(id=>{ const el=$('#'+id); if(el) el.onchange=onPick; });
 function shrinkImg(file){
   return new Promise((res)=>{
     const fr=new FileReader();
