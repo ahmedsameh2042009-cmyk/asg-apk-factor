@@ -171,6 +171,13 @@ textarea::placeholder{color:#7d7870}
       <button class="menu" id="menu">☰</button>
       <div class="logo" id="logoBox" title="Savanot"><img id="logo" src="favicon.png" width="34" height="34" alt="Savanot" onerror="this.style.visibility='hidden'"></div>
       <div class="name" id="topname">Savanot</div>
+      <div id="consentrow" style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-top:1px solid #1f1a16">
+        <input type="checkbox" id="consentbox" style="margin-top:3px;accent-color:#c8843f">
+        <label for="consentbox" style="font-size:12px;line-height:1.6;color:#b9b0a4;cursor:pointer">
+          الموافقة على استخدام الإيميل في تسجيلات الدخول وأداء المهام
+          <span style="display:block;color:#7d766c;font-size:11px;margin-top:3px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
+        </label>
+      </div>
       <button id="wrevoke" title="افصل عامل التنفيذ" style="background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">افصل عامل التنفيذ</button>
       <button id="logout" title="خروج" style="margin-inline-start:auto;background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">خروج</button>
     </div>
@@ -621,6 +628,11 @@ $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
+  async function loadConsent(){ try{ const r=await fetch(FN+'/api/agent/consent',{headers:H}); const j=await r.json(); const b=$('#consentbox'); if(b) b.checked=!!j.on; const l=$('#consentlogin'); if(l) l.checked=!!j.on; }catch(e){} }
+  async function setConsent(on){ try{ await fetch(FN+'/api/agent/consent',{method:'POST',headers:H,body:JSON.stringify({on:!!on})}); }catch(e){} await loadConsent(); }
+  if($('#consentbox')) $('#consentbox').onchange=e=>setConsent(e.target.checked);
+  if($('#consentlogin')) $('#consentlogin').onchange=e=>setConsent(e.target.checked);
+  if(SESS) loadConsent();
   if($('#wrevoke')) $('#wrevoke').onclick=async()=>{ try{ const r=await fetch(FN+'/api/agent/worker/revoke',{method:'POST',headers:H,body:'{}'}); const j=await r.json(); alert(j.revoked?('اتفصل عامل التنفيذ ('+j.revoked+')'):'مفيش عامل متوصل'); }catch(e){ alert('مش قادر أفصل دلوقتي'); } };
   if($('#a_name')){ try{ const nm=localStorage.getItem('sv_name')||''; if(nm) $('#a_name').value=nm; }catch(e){} }
   if(SESS){ showAuth(false); }
