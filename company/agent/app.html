@@ -543,11 +543,13 @@ async function send(imgArg, fileArg){
   $('#thread').insertAdjacentHTML('beforeend',meBubble(task||(file?file.name:'صورة')));
   if(file) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:8px 12px"><span style="opacity:.8">📎</span> '+esc(file.name)+'</div></div>');
   if(img) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:6px"><img src="'+img+'" alt="صورتك" style="max-width:220px;border-radius:12px;display:block"></div></div>');
+  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="acknow"><div class="bubble">استلمتها، بدأت فيها دلوقتي.</div></div>');
   $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
     const body={text:task}; if(img) body.image=img; if(file){ body.file=file.data; body.name=file.name; } const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
     const j=await r.json();
+    const ack0=$('#acknow'); if(ack0) ack0.remove();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
     if(j.chat){
@@ -568,6 +570,7 @@ async function send(imgArg, fileArg){
     await openRun(j.chat_id||j.id);
     ensurePoll();
   }catch(e){
+    const ack1=$('#acknow'); if(ack1) ack1.remove();
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
   } finally { $('#send').disabled=false; }
