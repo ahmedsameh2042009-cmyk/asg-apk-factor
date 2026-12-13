@@ -79,9 +79,11 @@ textarea::placeholder{color:#7d7870}
 .send{border:0;background:var(--brand2);color:#fff;border-radius:18px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
 .attach{border:1px solid #2a231c;background:#17130f;color:#c8843f;border-radius:18px;width:40px;height:40px;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
 .attach{font-size:22px;line-height:34px;font-weight:400}
-.sheetscrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:60}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#141110;border-top:1px solid #2a231c;border-radius:18px 18px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:none;transform:translateY(100%);transition:transform .18s ease}
-.sheet.on{display:block;transform:translateY(0)}
+.sheetscrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:79}
+.sheet{position:fixed;left:50%;bottom:0;z-index:80;width:min(560px,100vw);max-height:82vh;overflow-y:auto;box-sizing:border-box;background:#141110;border-top:1px solid #2a231c;border-radius:18px 18px 0 0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));display:none;transform:translate(-50%,100%);transition:transform .18s ease;box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+.sheet.on{display:block;transform:translate(-50%,0)}
+.sheet label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.8;color:#d9d0c4;padding:10px 2px}
+.sheet label span span{display:block;color:#8a8378;font-size:11.5px;margin-top:4px;line-height:1.7}
 .sh-title{color:#8a8378;font-size:13px;padding:6px 4px 10px;text-align:center}
 .sh-opt{display:flex;align-items:center;gap:12px;width:100%;background:#1b1613;border:1px solid #2a231c;color:#efe7db;border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;margin-bottom:8px;cursor:pointer;text-align:right}
 .sh-opt:active{background:#241d18}
@@ -178,14 +180,6 @@ textarea::placeholder{color:#7d7870}
       <button id="gear" title="الإعدادات" aria-label="الإعدادات" style="background:transparent;border:0;color:#c8843f;font-size:19px;padding:4px 8px;cursor:pointer">⚙</button>
       <div class="logo" id="logoBox" title="Savanot"><img id="logo" src="favicon.png" width="34" height="34" alt="Savanot" onerror="this.style.visibility='hidden'"></div>
       <div class="name" id="topname">Savanot</div>
-      <div id="consentrow" style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-top:1px solid #1f1a16">
-        <input type="checkbox" id="consentbox" style="margin-top:3px;accent-color:#c8843f">
-        <label for="consentbox" style="font-size:12px;line-height:1.6;color:#b9b0a4;cursor:pointer">
-          الموافقة على استخدام الإيميل في تسجيلات الدخول وأداء المهام
-          <span style="display:block;color:#7d766c;font-size:11px;margin-top:3px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
-        </label>
-      </div>
-      <button id="wrevoke" title="افصل عامل التنفيذ" style="background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">افصل عامل التنفيذ</button>
       <button id="logout" title="خروج" style="margin-inline-start:auto;background:transparent;border:0;color:#8a8378;font:inherit;font-size:13px;padding:6px 8px;cursor:pointer">خروج</button>
     </div>
 
@@ -214,34 +208,6 @@ textarea::placeholder{color:#7d7870}
         <button class="send" id="send">إرسال</button>
       </div>
       <div class="hintline">مفيش حاجة بتتبعت ولا بتتدفع من غير موافقتك.</div>
-    </div>
-    <div class="sheetscrim" id="ascrim"></div>
-    <div class="sheet" id="asheet" role="dialog" aria-label="ابعت إيه؟">
-      <div class="sh-title">تبعت إيه؟</div>
-      <button class="sh-opt" data-pick="piccam"><span class="sh-ic">📷</span><span>صورة من الكاميرا</span></button>
-      <button class="sh-opt" data-pick="pic"><span class="sh-ic">🖼️</span><span>صورة من المعرض</span></button>
-      <button class="sh-opt" data-pick="fpdf"><span class="sh-ic">📄</span><span>ملف PDF</span></button>
-      <button class="sh-opt" data-pick="fvid"><span class="sh-ic">🎬</span><span>فيديو</span></button>
-      <button class="sh-opt" data-pick="fany"><span class="sh-ic">📎</span><span>أي ملف تاني</span></button>
-      <button class="sh-cancel" id="acancel">إلغاء</button>
-    </div>
-    <div class="sheetscrim" id="sscrim"></div>
-    <div class="sheet" id="ssheet" role="dialog" aria-label="الإعدادات">
-      <div class="sh-title">الإعدادات</div>
-      <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 4px 14px;font-size:13px;line-height:1.7;color:#d9d0c4">
-        <input type="checkbox" id="consentbox2" style="margin-top:4px;accent-color:#c8843f">
-        <span>الموافقة على استخدام الإيميل في تسجيلات الدخول وأداء المهام
-          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
-        </span>
-      </label>
-      <label style="display:flex;gap:10px;align-items:flex-start;padding:6px 4px 12px;font-size:13px;line-height:1.7;color:#d9d0c4">
-        <input type="checkbox" id="pushbox" style="margin-top:4px;accent-color:#c8843f">
-        <span>إشعارات الموبايل
-          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">لما مهمة تخلص أو تحتاج موافقتك، يوصلك إشعار على تليفونك حتى لو التطبيق مقفول.</span>
-        </span>
-      </label>
-      <button class="sh-opt" id="srevoke"><span class="sh-ic">⏻</span><span>افصل عامل التنفيذ</span></button>
-      <button class="sh-cancel" id="scancel">إغلاق</button>
     </div>
   </main>
 </div>
@@ -704,5 +670,34 @@ window.addEventListener('load',async()=>{
   if(chatRun){ openRun(chatRun.id); } else if(runs.length){ openRun(runs[0].id); } else { newChat(); }
 });
 </script>
+    <div class="sheetscrim" id="ascrim"></div>
+    <div class="sheet" id="asheet" role="dialog" aria-label="ابعت إيه؟">
+      <div class="sh-title">تبعت إيه؟</div>
+      <button class="sh-opt" data-pick="piccam"><span class="sh-ic">📷</span><span>صورة من الكاميرا</span></button>
+      <button class="sh-opt" data-pick="pic"><span class="sh-ic">🖼️</span><span>صورة من المعرض</span></button>
+      <button class="sh-opt" data-pick="fpdf"><span class="sh-ic">📄</span><span>ملف PDF</span></button>
+      <button class="sh-opt" data-pick="fvid"><span class="sh-ic">🎬</span><span>فيديو</span></button>
+      <button class="sh-opt" data-pick="fany"><span class="sh-ic">📎</span><span>أي ملف تاني</span></button>
+      <button class="sh-cancel" id="acancel">إلغاء</button>
+    </div>
+    <div class="sheetscrim" id="sscrim"></div>
+    <div class="sheet" id="ssheet" role="dialog" aria-label="الإعدادات">
+      <div class="sh-title">الإعدادات</div>
+      <label style="display:flex;gap:10px;align-items:flex-start;padding:10px 4px 14px;font-size:13px;line-height:1.7;color:#d9d0c4">
+        <input type="checkbox" id="consentbox2" style="margin-top:4px;accent-color:#c8843f">
+        <span>الموافقة على استخدام الإيميل في تسجيلات الدخول وأداء المهام
+          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">بيسمحلي أدخل بالإيميل بتاعك وأجيب الكود من بريدك عشان أخلّص المهمة. مابيسمحش بإرسال إيميل باسمك، ولا الدفع، ولا تقديم طلب — دول لسه محتاجين موافقتك كل مرة.</span>
+        </span>
+      </label>
+      <label style="display:flex;gap:10px;align-items:flex-start;padding:6px 4px 12px;font-size:13px;line-height:1.7;color:#d9d0c4">
+        <input type="checkbox" id="pushbox" style="margin-top:4px;accent-color:#c8843f">
+        <span>إشعارات الموبايل
+          <span style="display:block;color:#8a8378;font-size:11.5px;margin-top:4px">لما مهمة تخلص أو تحتاج موافقتك، يوصلك إشعار على تليفونك حتى لو التطبيق مقفول.</span>
+        </span>
+      </label>
+      <button class="sh-opt" id="srevoke"><span class="sh-ic">⏻</span><span>افصل عامل التنفيذ</span></button>
+      <button class="sh-cancel" id="scancel">إغلاق</button>
+    </div>
+
 </body>
 </html>
