@@ -98,7 +98,13 @@ textarea::placeholder{color:#7d7870}
 @media print{body>.app{display:none!important}#printview{position:static;display:block!important;padding:0}#printview .pvbar{display:none}}
 
 .auth{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
-.auth .card{background:#141210;border:1px solid #241f1a;border-radius:22px;padding:22px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px}
+.auth{background:radial-gradient(120% 80% at 50% 0%,#1a1410 0%,#000 60%)}
+.auth .card{background:#12100e;border:1px solid #2a231c;border-radius:26px;padding:26px 22px 20px;width:min(390px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.auth .hero{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px}
+.auth .hero img{width:54px;height:54px;border-radius:16px;box-shadow:0 6px 20px rgba(200,132,63,.25)}
+.auth .hero h1{margin:0;font-size:20px;color:#f3ede6;font-weight:800}
+.auth .hero p{margin:0;color:#8d857c;font-size:13px;text-align:center;line-height:1.6}
+.auth label{color:#8d857c;font-size:12px;margin:2px 4px -6px}
 .auth .lg{display:flex;align-items:center;gap:8px;justify-content:flex-end;color:#fff;font-weight:700;margin-bottom:6px}
 .auth .lg img{width:26px;height:26px;border-radius:7px}
 .auth .q{color:#efe9e1;font-size:15px;line-height:1.6;margin-bottom:4px}
@@ -112,12 +118,19 @@ textarea::placeholder{color:#7d7870}
 <body>
 <div id="auth" class="auth" style="display:none">
   <div class="card">
-    <div class="lg"><img src="favicon.png" width="26" height="26" alt="" onerror="this.style.visibility='hidden'"><span>Savanot</span></div>
+    <div class="hero">
+      <img src="favicon.png" width="54" height="54" alt="Savanot" onerror="this.style.visibility='hidden'">
+      <h1>سافانوت</h1>
+      <p>صاحبك اللي بيفهم ويشتغل. دخل مرة واحدة وهيفضل معاك.</p>
+    </div>
     <div class="step" id="st1">
-      <div class="q">عايز أدخل بحسابي</div>
-      <input id="a_email" type="email" inputmode="email" placeholder="الإيميل" autocomplete="email">
-      <input id="a_phone" type="tel" inputmode="tel" placeholder="رقم الموبايل (مثال 01012345678)" autocomplete="tel">
-      <button class="btn" id="a_send">ابعتلي كود</button>
+      <label>اسمك</label>
+      <input id="a_name" type="text" placeholder="اسمك إيه؟" autocomplete="name">
+      <label>الإيميل</label>
+      <input id="a_email" type="email" inputmode="email" placeholder="you@example.com" autocomplete="email">
+      <label>الموبايل</label>
+      <input id="a_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+      <button class="btn" id="a_send">ابعتلي كود الدخول</button>
       <div class="msg" id="a_m1"></div>
     </div>
     <div class="step" id="st2" style="display:none">
@@ -176,7 +189,15 @@ const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
 // الدخول بحساب بس. المفتاح اللي في اللينك القديم مات، ومفيش أي طريق حوالين شاشة الدخول.
-const SESS=localStorage.getItem('sv_sess')||'';
+function readSess(){
+  try{ const ls=localStorage.getItem('sv_sess'); if(ls) return ls; }catch(e){}
+  const m=document.cookie.match(/(?:^|;\s*)sv_sess=([^;]+)/); return m?decodeURIComponent(m[1]):'';
+}
+function writeSess(t){
+  try{ localStorage.setItem('sv_sess',t); }catch(e){}
+  try{ document.cookie='sv_sess='+encodeURIComponent(t)+';path=/;max-age='+(365*86400)+';samesite=lax'; }catch(e){}
+}
+const SESS=readSess();
 try{ localStorage.removeItem('asg_key'); }catch(e){}
 const H={'content-type':'application/json',...(SESS?{'authorization':'Bearer '+SESS}:{})};
 const $=s=>document.querySelector(s);
@@ -206,19 +227,29 @@ function authErr(j,kind){
 const authBox=$('#auth');
 function showAuth(on){ if(authBox) authBox.style.display=on?'flex':'none'; }
 function authMsg(id,t){ const e=$(id); if(e) e.textContent=t||''; }
-showAuth(true);
 async function sessionOk(){
-  if(!SESS) return false;
-  try{ const r=await fetch(FN+'/api/auth/me',{headers:H}); const j=await r.json().catch(()=>({})); return !!j.ok; }catch(e){ return false; }
+  if(!SESS) return { ok:false, why:'none' };
+  for(let i=0;i<2;i++){
+    try{
+      const r=await fetch(FN+'/api/auth/me',{headers:H});
+      if(r.status===401) return { ok:false, why:'expired' };
+      if(r.ok){ const j=await r.json().catch(()=>({})); if(j&&j.ok) return { ok:true, name:j.name||'' }; }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,700));
+  }
+  return { ok:true, soft:true };
 }
 function doLogout(){
   try{ fetch(FN+'/api/auth/logout',{method:'POST',headers:H}); }catch(e){}
   try{ localStorage.removeItem('sv_sess'); }catch(e){}
+  try{ document.cookie='sv_sess=;path=/;max-age=0'; }catch(e){}
   location.reload();
 }
 if($('#a_send')) $('#a_send').onclick=async()=>{
   const email=($('#a_email').value||'').trim(), phone=($('#a_phone').value||'').replace(/[^\d+]/g,'');
+  const name=($('#a_name')?$('#a_name').value:'').trim();
   authMsg('#a_m1','');
+  if(name.length<2){ authMsg('#a_m1','اكتب اسمك الأول'); return; }
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)){ authMsg('#a_m1','اكتب إيميل صح'); return; }
   if(!/^\+?\d{10,15}$/.test(phone)){ authMsg('#a_m1','رقم الموبايل مطلوب وأرقام بس'); return; }
   $('#a_send').disabled=true;
@@ -242,10 +273,11 @@ if($('#a_ok')) $('#a_ok').onclick=async()=>{
     const v=await fetch(SUPA+'/auth/v1/verify',{method:'POST',headers:{'content-type':'application/json',apikey:ANON},body:JSON.stringify({type:'email',email,token:code})});
     const vj=await v.json().catch(()=>({}));
     if(!v.ok||!vj.access_token){ authMsg('#a_m2', authErr(vj,'code')); $('#a_ok').disabled=false; return; }
-    const s2=await fetch(FN+'/api/auth/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,phone,access_token:vj.access_token})});
+    const s2=await fetch(FN+'/api/auth/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,phone,name,access_token:vj.access_token})});
     const sj=await s2.json().catch(()=>({}));
     if(!sj.ok){ authMsg('#a_m2', sj.error||'مش قادر أفتح جلستك'); $('#a_ok').disabled=false; return; }
-    localStorage.setItem('sv_sess',sj.token);
+    writeSess(sj.token);
+    try{ localStorage.setItem('sv_name',name); }catch(e){}
     location.reload();
   }catch(e){ authMsg('#a_m2','حصلت مشكلة، جرّب تاني'); }
   $('#a_ok').disabled=false;
@@ -482,8 +514,10 @@ $('#scrim').onclick=closeSide;
 $('#newchat').onclick=()=>{ closeSide(); newChat(); };
 window.addEventListener('load',async()=>{
   if($('#logout')) $('#logout').onclick=doLogout;
-  const ok=await sessionOk();
-  if(!ok){ showAuth(true); return; }
+  if($('#a_name')){ try{ const nm=localStorage.getItem('sv_name')||''; if(nm) $('#a_name').value=nm; }catch(e){} }
+  if(SESS){ showAuth(false); }
+  const st=await sessionOk();
+  if(!st.ok){ showAuth(true); if(st.why==='expired'){ try{localStorage.removeItem('sv_sess');document.cookie='sv_sess=;path=/;max-age=0';}catch(e){} } return; }
   showAuth(false); bindSugg(); await loadList();
   const chatRun=runs.find(r=>r.kind==='chat');
   if(chatRun){ openRun(chatRun.id); } else if(runs.length){ openRun(runs[0].id); } else { newChat(); }
