@@ -11,7 +11,11 @@
 <script>
 // البوابة دي بتتفتح من الأيقونة على الموبايل. بتجيب app.html بوصلة جديدة كل مرة،
 // فالتطبيق بيشوف آخر نسخة من السيرفر على طول من غير ما حد ينزّل حاجة تاني.
-location.replace('app.html?t=' + Date.now());
+// بنجيب رقم النسخة الأول (ملف صغير من غير كاش) وبعدها بنفتح ملف النسخة نفسه.
+fetch('build.json?t=' + Date.now(), { cache: 'no-store' })
+  .then(function(r){ return r.json(); })
+  .then(function(j){ location.replace((j && j.file ? j.file : 'app.html') + '?t=' + Date.now()); })
+  .catch(function(){ location.replace('app.html?t=' + Date.now()); });
 </script>
 </head><body>
 <div>لحظة…</div>
