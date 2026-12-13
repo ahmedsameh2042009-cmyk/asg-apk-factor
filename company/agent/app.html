@@ -445,26 +445,12 @@ function render(run,steps){
       <div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">ارفض</button></div></div></div>`;
   }
   if(showSteps) html+=stepsBubble(steps);
-  if(!showSteps && (run.status==='queued'||run.status==='running')){
-    const born=new Date(run.created_at||Date.now()).getTime();
-    const waited=(Date.now()-born)/1000;
-    if(waited>45){
-      html+=`<div class="msg bot"><div class="bubble" style="color:#8a8378">شغال عليها… لو وقفت هقولك السبب على طول.</div></div>`;
-    } else {
-      html+=`<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>`;
-    }
-  }
   if((run.status==='failed'||run.status==='stopped') && run.error){ html+=botBubble('<span style="color:#8f2f2f">'+esc(run.error)+'</span>'); }
   const liveTask=runs.find(x=>x.kind!=='chat'&&['queued','running','waiting_approval'].includes(x.status)&&(!x.chat_id||String(x.chat_id)===String(run.id)));
   let apId=isChat?(liveTask?liveTask.id:0):run.id;
   if(isChat && liveTask){
     if(liveTask.status==='waiting_approval'){
       html+='<div class="msg bot"><div class="bubble">محتاج موافقتك قبل الفعل ده.<div class="btns"><button class="btn ok" id="b_yes">موافق، كمّل</button><button class="btn no" id="b_no">لأ</button></div></div></div>';
-    } else {
-      const bornT=new Date(liveTask.created_at||Date.now()).getTime();
-      html+= (Date.now()-bornT)/1000>45
-        ? '<div class="msg bot"><div class="bubble" style="color:#8a8378">شغال عليها… لو وقفت هقولك السبب على طول.</div></div>'
-        : '<div class="msg bot" id="typing"><div class="bubble think"><span class="dots"><i></i><i></i><i></i></span></div></div>';
     }
   }
   $('#thread').innerHTML=html;
@@ -533,14 +519,12 @@ async function send(imgArg, fileArg){
   if(!img && !file && task.length<2){ $('#inp').focus(); return; }
   $('#inp').value=''; $('#inp').style.height='auto';
   if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
-  $('#send').disabled=true;
   const t0=performance.now();
   const empty=$('#empty'); if(empty) empty.style.display='none';
   $('#thread').insertAdjacentHTML('beforeend',meBubble(task||(file?file.name:'صورة')));
   if(file) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:8px 12px"><span style="opacity:.8">📎</span> '+esc(file.name)+'</div></div>');
   if(img) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:6px"><img src="'+img+'" alt="صورتك" style="max-width:220px;border-radius:12px;display:block"></div></div>');
   $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="acknow"><div class="bubble">استلمتها، بدأت فيها دلوقتي.</div></div>');
-  $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
     const body={text:task}; if(img) body.image=img; if(file){ body.file=file.data; body.name=file.name; } const curRun0=runs.find(x=>String(x.id)===String(cur)); if(curRun0&&curRun0.kind==='chat') body.chat_id=cur; const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(body)});
@@ -569,7 +553,7 @@ async function send(imgArg, fileArg){
     const ack1=$('#acknow'); if(ack1) ack1.remove();
     const p=$('#pending'); if(p) p.remove();
     $('#thread').insertAdjacentHTML('beforeend',botBubble('الشبكة قطعت — جرّب تاني'));
-  } finally { $('#send').disabled=false; }
+  } finally { }
 }
 
 let streaming=false;
