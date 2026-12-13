@@ -24,3 +24,15 @@ self.addEventListener('notificationclick', (e)=>{
     await self.clients.openWindow(url);
   })());
 });
+
+self.addEventListener('fetch', (e)=>{
+  const req = e.request;
+  if(req.mode==='navigate' || (req.headers.get('accept')||'').indexOf('text/html')>=0){
+    e.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match(req)));
+    return;
+  }
+  const u = new URL(req.url);
+  if(/\.(png|jpg|jpeg|webp|svg|ico|webmanifest)$/.test(u.pathname)){
+    e.respondWith(caches.open('sv-static-v1').then(async (c)=>{ const hit=await c.match(req); if(hit) return hit; const r=await fetch(req); try{ c.put(req, r.clone()); }catch(_){} return r; }));
+  }
+});
