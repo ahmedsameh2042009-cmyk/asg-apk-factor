@@ -256,7 +256,7 @@ textarea::placeholder{color:#7d7870}
 
 
 <script>
-const BUILD='202612131226'; // بيتحط وقت النشر
+const BUILD='202612131249'; // بيتحط وقت النشر
 const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const SUPA='https://gsfopnsiyqiwthfvpbli.supabase.co';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZm9wbnNpeXFpd3RoZnZwYmxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDk0OTMsImV4cCI6MjExMDYyNTQ5M30.7Ii-ah4pw8v8jUdu1jm8rKwv0N99faGDychxmEnruc4';
@@ -666,6 +666,7 @@ window.addEventListener('load',async()=>{
       const r=await fetch(FN+'/api/cred/link?code='+encodeURIComponent(kc));
       const j=await r.json();
       const box=document.getElementById('secretscreen'); box.style.display='flex';
+      try{ document.body.style.overflow='hidden'; const app=document.getElementById('app'); if(app) app.style.display='none'; }catch(e){}
       const nm=document.getElementById('sk_name'); nm.textContent = j.ok? ('المطلوب: '+(j.name||'')) : (j.error||'اللينك مش صالح');
       if(j.ok){
         document.getElementById('sk_save').onclick=async()=>{
@@ -691,7 +692,8 @@ window.addEventListener('load',async()=>{
       const srv=String(j.build||'');
       if(srv && BUILD && srv!==BUILD && !sessionStorage.getItem('sv_reloaded_'+srv)){
         sessionStorage.setItem('sv_reloaded_'+srv,'1');
-        location.replace('app.html?t='+Date.now()+'&v='+encodeURIComponent(srv));
+        const kk=new URLSearchParams(location.search).get('k');
+        location.replace('app.html?t='+Date.now()+'&v='+encodeURIComponent(srv)+(kk?('&k='+encodeURIComponent(kk)):''));
       }
     }catch(e){}
   })();
