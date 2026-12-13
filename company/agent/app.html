@@ -436,11 +436,12 @@ async function openRun(id){
 function ensurePoll(){
   if(timer) return;
   timer=setInterval(async()=>{
-    if(!cur){ clearInterval(timer); timer=null; return; }
-    try{ await loadList(); await openRun(cur); }catch(e){}
-    const anyLive=(runs||[]).some(x=>['queued','running','waiting_approval'].includes(x.status));
-    if(!anyLive){ clearInterval(timer); timer=null; }
-  },2500);
+    if(document.visibilityState!=='visible') return;
+    try{
+      await loadList();
+      if(cur) await openRun(cur);
+    }catch(e){}
+  },15000);
 }
 
 async function loadList(){
@@ -581,6 +582,7 @@ window.addEventListener('load',async()=>{
   const st=await sessionOk();
   if(!st.ok){ showAuth(true); if(st.why==='expired'){ try{localStorage.removeItem('sv_sess');document.cookie='sv_sess=;path=/;max-age=0';}catch(e){} } return; }
   showAuth(false); bindSugg(); await loadList();
+  ensurePoll();
   const chatRun=runs.find(r=>r.kind==='chat');
   if(chatRun){ openRun(chatRun.id); } else if(runs.length){ openRun(runs[0].id); } else { newChat(); }
 });
