@@ -75,6 +75,7 @@ button{font-family:inherit}
 textarea{flex:1;border:0;background:transparent;resize:none;font-family:inherit;font-size:15px;line-height:1.6;color:#f2efe9;max-height:140px;min-height:26px;outline:none;padding:6px 8px}
 textarea::placeholder{color:#7d7870}
 .send{border:0;background:var(--brand2);color:#fff;border-radius:18px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.attach{border:1px solid #2a231c;background:#17130f;color:#c8843f;border-radius:18px;width:40px;height:40px;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
 .send:disabled{opacity:.5}
 .hintline{max-width:720px;margin:6px auto 0;font-size:10.5px;color:#6f6a63;text-align:center}
 
@@ -179,6 +180,8 @@ textarea::placeholder{color:#7d7870}
 
     <div class="composer">
       <div class="cwrap">
+        <input type="file" id="pic" accept="image/*" style="display:none">
+        <button class="attach" id="attach" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
         <textarea id="inp" rows="1" placeholder="اكتب اللي في بالك…"></textarea>
         <button class="send" id="send">إرسال</button>
       </div>
@@ -457,19 +460,21 @@ function newChat(){
   bindSugg(); renderList(); $('#inp').focus();
 }
 
-async function send(){
+async function send(imgArg){
+  const img=(typeof imgArg==='string'&&imgArg.indexOf('data:image/')===0)?imgArg:'';
   const task=$('#inp').value.trim();
-  if(task.length<2){ $('#inp').focus(); return; }
+  if(!img && task.length<2){ $('#inp').focus(); return; }
   $('#inp').value=''; $('#inp').style.height='auto';
   if(/^\s*(وريني|ورّيني|اعرض)\s+(لي\s+)?الخطوات/.test(task) && cur){ showSteps=true; openRun(cur); return; }
   $('#send').disabled=true;
   const t0=performance.now();
   const empty=$('#empty'); if(empty) empty.style.display='none';
-  $('#thread').insertAdjacentHTML('beforeend',meBubble(task));
+  $('#thread').insertAdjacentHTML('beforeend',meBubble(task||'صورة'));
+  if(img) $('#thread').insertAdjacentHTML('beforeend','<div class="msg me"><div class="bubble" style="padding:6px"><img src="'+img+'" alt="صورتك" style="max-width:220px;border-radius:12px;display:block"></div></div>');
   $('#thread').insertAdjacentHTML('beforeend','<div class="msg bot" id="pending"><div class="bubble think">'+'<span class="dots"><i></i><i></i><i></i></span>'+'</div></div>');
   scrollBottom();
   try{
-    const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify({text:task})});
+    const r=await fetch(FN+'/api/agent/say',{method:'POST',headers:H,body:JSON.stringify(img?{text:task,image:img}:{text:task})});
     const j=await r.json();
     if(!j.ok){ const p=$('#pending'); if(p) p.remove(); $('#thread').insertAdjacentHTML('beforeend',botBubble(esc(j.error||'مش قادر أبدأ'))); return; }
     // كلام عادي: رد على طول في نفس المحادثة، من غير أي run
@@ -531,7 +536,34 @@ async function approve(on,id){
 function bindSugg(){ document.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{ $('#inp').value=b.dataset.t; send(); }); }
 function closeSide(){ document.body.classList.remove('ltr'); }
 
-$('#send').onclick=send;
+$('#send').onclick=()=>send();
+$('#attach').onclick=()=>$('#pic').click();
+$('#pic').onchange=async(e)=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  try{ const d=await shrinkImg(f); if(d) await send(d); }catch(err){}
+  e.target.value='';
+};
+function shrinkImg(file){
+  return new Promise((res)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        try{
+          const max=1100; let w=im.width,h=im.height;
+          const sc=Math.min(1,max/Math.max(w,h)); w=Math.round(w*sc); h=Math.round(h*sc);
+          const c=document.createElement('canvas'); c.width=w; c.height=h;
+          c.getContext('2d').drawImage(im,0,0,w,h);
+          res(c.toDataURL('image/jpeg',0.85));
+        }catch(e){ res(String(fr.result||'')); }
+      };
+      im.onerror=()=>res('');
+      im.src=String(fr.result||'');
+    };
+    fr.onerror=()=>res('');
+    fr.readAsDataURL(file);
+  });
+}
 $('#inp').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
 $('#inp').addEventListener('input',e=>{ e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; });
 $('#menu').onclick=()=>document.body.classList.toggle('ltr');
