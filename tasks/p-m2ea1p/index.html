@@ -217,10 +217,10 @@ async function renderLogin(){
   const claimed = st.claimed;
   const canClaim = st.invite_ok && !claimed;
   $('#claimWrap').classList.toggle('hidden', !canClaim);
-  $('#passWrap').classList.toggle('hidden', !claimed);
+  $('#passWrap').classList.toggle('hidden', canClaim);
   if(!canClaim && !claimed){
     $('#loginMsg').className='msgline';
-    $('#loginMsg').textContent='التطبيق مقفول للتجهيز — الدخول بالدعوة بس.';
+    $('#loginMsg').textContent='الدخول بكود الدخول بس.';
   }
   if(canClaim) $('#code1').focus(); else if(claimed) $('#code').focus();
 }
