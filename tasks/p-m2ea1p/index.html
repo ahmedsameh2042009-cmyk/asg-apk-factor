@@ -216,7 +216,7 @@ async function renderLogin(){
   const claimed = await loginState();
   const canClaim = !!INVITE && !claimed;
   $('#claimWrap').classList.toggle('hidden', !canClaim);
-  $('#passWrap').classList.toggle('hidden', claimed);
+  $('#passWrap').classList.toggle('hidden', !claimed);
   if(!claimed && !canClaim){
     $('#loginMsg').className='msgline';
     $('#loginMsg').textContent='التطبيق مقفول للتجهيز — الدخول بالدعوة بس.';
