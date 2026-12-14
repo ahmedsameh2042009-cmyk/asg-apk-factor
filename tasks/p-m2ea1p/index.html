@@ -187,7 +187,7 @@
 
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-label="المهام">
-  <h2>مهامك</h2>
+  <h2 id="sheetTitle">مهامك</h2>
   <div class="hint" id="sheetHint">كل اللي اتفقنا عليه، ومين لسه مفتوح.</div>
   <div id="taskList"></div>
 </div>
@@ -296,6 +296,10 @@ async function loadTasks(){
     TASKS = j.tasks || [];
     const open = TASKS.filter(t => t.status !== 'done').length;
     $('#taskCount').textContent = open;
+    const hint = $('#sheetHint');
+    if (hint) hint.textContent = open + ' مفتوحة من إجمالي ' + TASKS.length + ' — كل اللي اتفقنا عليه.';
+    const head = $('#sheetTitle');
+    if (head) head.textContent = 'مهامك';
     renderTasks();
   }catch(e){}
 }
