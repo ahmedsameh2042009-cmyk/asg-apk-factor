@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مهام — مساعدك اليومي</title>
+<meta name="theme-color" content="#0d0b09">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230d0b09'/><path d='M28 52l14 14 30-32' stroke='%23e0a35c' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root{
+    --ink:#0d0b09; --ink2:#151110; --panel:#1b1613; --line:#2a231d;
+    --sand:#f4ede2; --muted:#a99e90; --dim:#6f665c;
+    --amber:#e0a35c; --amber2:#c8843f; --teal:#4f9d8b; --red:#c2604f;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--sand);
+    font-family:"SF Arabic","Geeza Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- shell ---------- */
+  #app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(224,163,92,.06),transparent)}
+  .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,var(--amber),var(--amber2));
+    display:grid;place-items:center;color:#221a10;font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(224,163,92,.25)}
+  .brand{display:flex;flex-direction:column;line-height:1.15}
+  .brand b{font-size:16px;letter-spacing:.2px}
+  .brand span{font-size:11.5px;color:var(--dim)}
+  .spacer{flex:1}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--ink2);
+    color:var(--sand);border-radius:999px;padding:8px 13px;font-size:12.5px;cursor:pointer}
+  .chip b{color:var(--amber);font-size:13px}
+  .chip:active{transform:scale(.97)}
+
+  /* ---------- login ---------- */
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:22px}
+  .card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:26px;
+    padding:26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .card h1{font-size:27px;margin:0 0 6px;line-height:1.25}
+  .card p.sub{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.75}
+  label.f{display:block;font-size:12.5px;color:var(--muted);margin:14px 0 7px}
+  input.f{width:100%;background:#0f0c0a;border:1px solid var(--line);border-radius:14px;color:var(--sand);
+    padding:14px;font-size:16px;outline:none}
+  input.f:focus{border-color:var(--amber2)}
+  .btn{width:100%;margin-top:18px;border:0;border-radius:14px;padding:15px;font-size:15.5px;font-weight:700;
+    background:linear-gradient(180deg,var(--amber),var(--amber2));color:#20170e;cursor:pointer}
+  .btn:disabled{opacity:.55}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sand);font-weight:600}
+  .msgline{min-height:20px;margin-top:12px;font-size:13px;color:var(--red);line-height:1.6}
+  .msgline.ok{color:var(--teal)}
+
+  /* ---------- permissions ---------- */
+  .perm{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .perm:last-of-type{border-bottom:0}
+  .perm .txt{flex:1}
+  .perm b{display:block;font-size:15px;margin-bottom:4px}
+  .perm small{color:var(--muted);font-size:12.5px;line-height:1.7;display:block}
+  .sw{width:50px;height:29px;border-radius:999px;background:#2a231d;border:1px solid var(--line);position:relative;
+    cursor:pointer;flex:0 0 auto;margin-top:2px;transition:.15s}
+  .sw::after{content:'';position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;
+    background:#8d8275;transition:.15s}
+  .sw.on{background:rgba(224,163,92,.22);border-color:var(--amber2)}
+  .sw.on::after{right:24px;background:var(--amber)}
+
+  /* ---------- chat ---------- */
+  #chat{flex:1;overflow-y:auto;padding:18px 14px 8px;scroll-behavior:smooth}
+  .day{align-self:center;font-size:11.5px;color:var(--dim);background:var(--ink2);border:1px solid var(--line);
+    padding:5px 12px;border-radius:999px;margin:4px auto 16px;width:max-content}
+  .row{display:flex;margin-bottom:12px}
+  .row.me{justify-content:flex-start}
+  .bub{max-width:84%;padding:13px 15px;border-radius:18px;font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .row.bot .bub{background:var(--panel);border:1px solid var(--line);border-top-right-radius:6px}
+  .row.me .bub{background:linear-gradient(160deg,#3a2c1d,#2a2016);border:1px solid #453423;border-top-left-radius:6px}
+  .bub .src{display:block;margin-top:8px;font-size:12.5px;color:var(--amber);text-decoration:none;word-break:break-all}
+  .typing{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12.5px;padding:4px 6px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--amber);opacity:.35;animation:p 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes p{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+  .approve{margin-top:10px;border:1px solid #453423;background:#1a1512;border-radius:14px;padding:12px}
+  .approve .h{font-size:12.5px;color:var(--amber);margin-bottom:8px}
+  .approve .b{display:flex;gap:8px}
+  .approve button{flex:1;border-radius:11px;padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#0f0c0a;color:var(--sand)}
+  .approve button.ok{background:var(--amber);color:#20170e;border-color:var(--amber)}
+
+  /* ---------- composer ---------- */
+  #composer{display:flex;gap:9px;align-items:flex-end;padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:linear-gradient(0deg,rgba(224,163,92,.05),transparent)}
+  #inp{flex:1;background:#0f0c0a;border:1px solid var(--line);border-radius:16px;color:var(--sand);
+    padding:13px 15px;font-size:15px;line-height:1.5;resize:none;max-height:120px;outline:none;font-family:inherit}
+  #inp:focus{border-color:var(--amber2)}
+  #send{width:48px;height:48px;border-radius:15px;border:0;background:linear-gradient(180deg,var(--amber),var(--amber2));
+    color:#20170e;font-size:19px;cursor:pointer;flex:0 0 auto}
+  #send:disabled{opacity:.5}
+
+  /* ---------- tasks sheet ---------- */
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:40}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--ink2);border-top:1px solid var(--line);
+    border-radius:24px 24px 0 0;max-height:82vh;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(100%);transition:transform .22s ease;display:block}
+  #sheet.on{transform:translateY(0)}
+  #sheet h2{font-size:18px;margin:0 0 4px}
+  #sheet .hint{color:var(--dim);font-size:12px;margin-bottom:16px}
+  .task{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .task:last-child{border-bottom:0}
+  .tick{width:23px;height:23px;border-radius:8px;border:1.6px solid #4a3d30;background:transparent;flex:0 0 auto;cursor:pointer;
+    display:grid;place-items:center;color:#20170e;font-size:13px;margin-top:2px}
+  .tick.done{background:var(--teal);border-color:var(--teal)}
+  .task .body{flex:1}
+  .task .t{font-size:14.5px;line-height:1.6}
+  .task.done .t{color:var(--dim);text-decoration:line-through}
+  .task .m{font-size:11.5px;color:var(--dim);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+  .pill.check{color:var(--amber);border-color:#453423}
+  .pill.prog{color:var(--teal);border-color:#24463f}
+  .empty{color:var(--dim);font-size:13px;text-align:center;padding:26px 0}
+  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#241c15;border:1px solid #453423;
+    color:var(--sand);padding:10px 16px;border-radius:999px;font-size:13px;z-index:60;opacity:0;transition:.2s}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- login -->
+  <div class="stage" id="loginStage">
+    <div class="card">
+      <h1>مهام</h1>
+      <p class="sub">مساعدك اليومي: بيسمع بريفك الصبح، بيرتّب مهامك، ويفضل فاكر انت وصلت لفين.</p>
+      <div id="claimWrap" class="hidden">
+        <p class="sub" style="margin-top:0">أول مرة تدخل: اختار كود دخول ليك. انت اللي هتستخدمه بعد كده.</p>
+        <label class="f" for="code1">كود الدخول</label>
+        <input class="f" id="code1" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل">
+        <label class="f" for="code2">تأكيد الكود</label>
+        <input class="f" id="code2" type="password" autocomplete="new-password" placeholder="اكتبه تاني">
+        <button class="btn" id="doClaim">افتح التطبيق</button>
+      </div>
+      <div id="passWrap" class="hidden">
+        <label class="f" for="code">كود الدخول</label>
+        <input class="f" id="code" type="password" autocomplete="current-password" placeholder="••••••">
+        <button class="btn" id="doPass">ادخل</button>
+      </div>
+      <div class="msgline" id="loginMsg"></div>
+    </div>
+  </div>
+
+  <!-- permissions -->
+  <div class="stage hidden" id="permStage">
+    <div class="card">
+      <h1>قبل ما نبدأ</h1>
+      <p class="sub">دي الصلاحيات اللي هشتغل بيها. تقدر تقفلها أو تفتحها في أي وقت.</p>
+      <div class="perm">
+        <div class="sw on" id="swResearch" role="switch" aria-checked="true"></div>
+        <div class="txt"><b>البحث وقراءة الصفحات العامة</b><small>أدوّر وأقرا صفحات عامة، وأرجّع لك اللينك اللي جبت منه المعلومة. مش بدخل على حسابات.</small></div>
+      </div>
+      <div class="perm">
+        <div class="sw" id="swActions" role="switch" aria-checked="false"></div>
+        <div class="txt"><b>الإجراءات على المواقع</b><small>أجهّز الإجراء وأوريك اللي هيتنفذ بالظبط. ماتنفذش حاجة من غير موافقة منك.</small></div>
+      </div>
+      <div class="perm">
+        <div class="sw" id="swSends" role="switch" aria-checked="false"></div>
+        <div class="txt"><b>الإرسال والتقديم</b><small>إرسال فعلي (تقديم وظيفة، رسالة) بيتطلب موافقة منفصلة كل مرة، ومقفول هنا افتراضيًا.</small></div>
+      </div>
+      <button class="btn" id="permGo">تمام، ابدأ</button>
+      <div class="msgline" id="permMsg"></div>
+    </div>
+  </div>
+
+  <!-- app -->
+  <div class="hidden" id="mainStage" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <header>
+      <div class="mark">✓</div>
+      <div class="brand"><b>مهام</b><span id="whoami">مساعدك اليومي</span></div>
+      <div class="spacer"></div>
+      <button class="chip" id="tasksBtn">مهامك <b id="taskCount">0</b></button>
+    </header>
+    <div id="chat"></div>
+    <div id="composer">
+      <textarea id="inp" rows="1" placeholder="احكيلي النهاردة عندك إيه…"></textarea>
+      <button id="send" aria-label="إرسال">↑</button>
+    </div>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-label="المهام">
+  <h2>مهامك</h2>
+  <div class="hint" id="sheetHint">كل اللي اتفقنا عليه، ومين لسه مفتوح.</div>
+  <div id="taskList"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const FN = 'https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/tm';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOK = localStorage.getItem('tm_tok') || '';
+let PERMS = null, TASKS = [], busy = false;
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
+async function api(path, opts={}){
+  const r = await fetch(FN+path, { ...opts, headers: { 'content-type':'application/json', ...(TOK?{authorization:'Bearer '+TOK}:{}) , ...(opts.headers||{})} });
+  const t = await r.text(); let j=null; try{ j = t? JSON.parse(t): null; }catch{ j={raw:t}; }
+  if(!r.ok) throw Object.assign(new Error((j&&j.error)||('HTTP '+r.status)), {status:r.status, body:j});
+  return j;
+}
+
+/* ---------------- login ---------------- */
+async function loginState(){
+  try{ const j = await api('/api/auth/state'); return !!j.claimed; }catch(e){ return true; }
+}
+async function renderLogin(){
+  const claimed = await loginState();
+  $('#claimWrap').classList.toggle('hidden', claimed);
+  $('#passWrap').classList.toggle('hidden', !claimed);
+  (claimed ? $('#code') : $('#code1')).focus();
+}
+$('#doClaim').onclick = async () => {
+  const c1 = $('#code1').value.trim(), c2 = $('#code2').value.trim(), m = $('#loginMsg');
+  if(c1.length < 6){ m.className='msgline'; m.textContent='الكود لازم ٦ حروف أو أرقام على الأقل'; return; }
+  if(c1 !== c2){ m.className='msgline'; m.textContent='الكودين مش زي بعض'; return; }
+  const b=$('#doClaim'); b.disabled=true; b.textContent='بفتح…';
+  try{
+    const j = await api('/api/auth/claim', { method:'POST', body: JSON.stringify({ code: c1 }) });
+    TOK = j.token; localStorage.setItem('tm_tok', TOK); await boot();
+  }catch(e){ m.className='msgline'; m.textContent = e.status===409 ? 'التطبيق اتفتح قبل كده — ادخل بالكود.' : 'مش قادر أفتح دلوقتي — جرّب تاني.'; if(e.status===409) renderLogin(); }
+  b.disabled=false; b.textContent='افتح التطبيق';
+};
+$('#doPass').onclick = async () => {
+  const c = $('#code').value.trim(), m = $('#loginMsg');
+  if(!c){ m.className='msgline'; m.textContent='اكتب الكود'; return; }
+  const b=$('#doPass'); b.disabled=true; b.textContent='بدخل…';
+  try{
+    const j = await api('/api/auth/pass', { method:'POST', body: JSON.stringify({ code: c }) });
+    TOK = j.token; localStorage.setItem('tm_tok', TOK); await boot();
+  }catch(e){ m.className='msgline'; m.textContent='الكود غلط — جرّب تاني.'; }
+  b.disabled=false; b.textContent='ادخل';
+};
+$('#code').addEventListener('keydown', e => { if(e.key==='Enter') $('#doPass').click(); });
+
+/* ---------------- permissions ---------------- */
+function sw(el, on){ el.classList.toggle('on', !!on); el.setAttribute('aria-checked', on?'true':'false'); }
+['swResearch','swActions','swSends'].forEach(id => { $('#'+id).onclick = () => sw($('#'+id), !$('#'+id).classList.contains('on')); });
+$('#permGo').onclick = async () => {
+  const b=$('#permGo'); b.disabled=true; b.textContent='بجهّز…';
+  try{
+    const j = await api('/api/perms', { method:'POST', body: JSON.stringify({
+      research: $('#swResearch').classList.contains('on'),
+      actions: $('#swActions').classList.contains('on'),
+      sends: $('#swSends').classList.contains('on'),
+      accepted: true,
+    })});
+    PERMS = j.perms; showMain();
+  }catch(e){ $('#permMsg').textContent='مش قادر أحفظ الصلاحيات — جرّب تاني.'; }
+  b.disabled=false; b.textContent='تمام، ابدأ';
+};
+
+/* ---------------- app ---------------- */
+function showMain(){
+  $('#loginStage').classList.add('hidden');
+  $('#permStage').classList.add('hidden');
+  const m = $('#mainStage'); m.classList.remove('hidden'); m.style.display='flex';
+  loadChat(); loadTasks();
+}
+async function loadChat(){
+  const j = await api('/api/chat', { method:'GET' });
+  TASKS = TASKS || [];
+  renderChat(j.messages||[]);
+}
+function bubble(m){
+  const me = m.role === 'user';
+  const meta = m.meta || {};
+  const srcs = Array.isArray(meta.sources) ? meta.sources : [];
+  const srcHtml = srcs.map(s => `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join('');
+  return `<div class="row ${me?'me':'bot'}"><div class="bub">${esc(m.body)}${srcHtml}</div></div>`;
+}
+function renderChat(msgs){
+  const c = $('#chat');
+  const day = new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+  c.innerHTML = `<div class="day">${esc(day)}</div>` + msgs.map(bubble).join('');
+  c.scrollTop = c.scrollHeight;
+}
+async function loadTasks(){
+  try{
+    const j = await api('/api/tasks', { method:'GET' });
+    TASKS = j.tasks || [];
+    const open = TASKS.filter(t => t.status !== 'done').length;
+    $('#taskCount').textContent = open;
+    renderTasks();
+  }catch(e){}
+}
+function renderTasks(){
+  const list = $('#taskList');
+  if(!TASKS.length){ list.innerHTML = '<div class="empty">لسه مفيش مهام. احكيلي بريفك الصبح وأنا أرتّبها.</div>'; return; }
+  const groups = {};
+  for(const t of TASKS){ const k = t.due || 'من غير موعد'; (groups[k] = groups[k]||[]).push(t); }
+  const keys = Object.keys(groups).sort();
+  list.innerHTML = keys.map(k => {
+    const items = groups[k].map(t => `
+      <div class="task ${t.status==='done'?'done':''}">
+        <button class="tick ${t.status==='done'?'done':''}" data-t="${t.id}" data-s="${t.status}">${t.status==='done'?'✓':''}</button>
+        <div class="body">
+          <div class="t">${esc(t.title)}</div>
+          <div class="m">
+            ${t.est_min?`<span class="pill">${esc(String(t.est_min))} دقيقة</span>`:''}
+            ${t.progress?`<span class="pill prog">${esc(t.progress)}</span>`:''}
+            ${t.check_note?`<span class="pill check">محتاج تأكيد</span>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+    return `<div style="margin:6px 0 4px;color:#6f665c;font-size:11.5px">${esc(k)}</div>${items}`;
+  }).join('');
+  list.querySelectorAll('.tick').forEach(b => b.onclick = async () => {
+    const id = b.dataset.t, st = b.dataset.s === 'done' ? 'open' : 'done';
+    b.disabled = true;
+    try{ await api('/api/tasks/'+id, { method:'PATCH', body: JSON.stringify({ status: st }) }); await loadTasks(); }
+    catch(e){ toast('مش قادر أحدّث المهمة'); b.disabled=false; }
+  });
+}
+$('#tasksBtn').onclick = () => { $('#scrim').style.display='block'; $('#sheet').classList.add('on'); loadTasks(); };
+$('#scrim').onclick = () => { $('#scrim').style.display='none'; $('#sheet').classList.remove('on'); };
+
+function addBubble(html){ const c=$('#chat'); c.insertAdjacentHTML('beforeend', html); c.scrollTop=c.scrollHeight; }
+async function send(){
+  const inp = $('#inp'); const text = inp.value.trim();
+  if(!text || busy) return;
+  busy = true; $('#send').disabled = true;
+  inp.value=''; inp.style.height='auto';
+  addBubble(`<div class="row me"><div class="bub">${esc(text)}</div></div>`);
+  addBubble(`<div class="typing" id="typing"><i></i><i></i><i></i><span style="margin-inline-start:6px">بيفكر…</span></div>`);
+  try{
+    const j = await api('/api/chat', { method:'POST', body: JSON.stringify({ text }) });
+    $('#typing')?.remove();
+    addBubble(bubble({ role:'assistant', body: j.reply, meta:{ sources: j.sources || [] } }));
+    if(j.action){
+      const id = j.action.id;
+      addBubble(`<div class="row bot"><div class="bub" style="padding:0;border:0;background:none">
+        <div class="approve"><div class="h">إجراء مستني موافقتك</div>
+        <div style="font-size:13px;color:#a99e90;line-height:1.7">${esc(j.action.kind)} — ${esc(j.action.target||'')}</div>
+        <div class="b" style="margin-top:10px"><button class="ok" data-a="${id}" data-v="1">وافق</button><button data-a="${id}" data-v="0">ارفض</button></div>
+        </div></div></div>`);
+      bindApprove();
+    }
+    await loadTasks();
+  }catch(e){
+    $('#typing')?.remove();
+    addBubble(`<div class="row bot"><div class="bub" style="border-color:#5a2f26;color:#e8b3a8">مش قادر أرد دلوقتي — الرسالة وصلت ولا لأ مش متأكد، جرّب تبعتها تاني.</div></div>`);
+  }
+  busy=false; $('#send').disabled=false;
+}
+function bindApprove(){
+  document.querySelectorAll('.approve button[data-a]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.a, ok = b.dataset.v === '1';
+    b.disabled = true; b.parentElement.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{
+      const j = await api('/api/actions/'+id+'/decide', { method:'POST', body: JSON.stringify({ approve: ok }) });
+      toast(j.status === 'sent_fixture' ? 'اتنفذ على الصفحة التجريبية بس' : (ok ? 'اتسجلت موافقتك' : 'اتلغى'));
+      await loadChat();
+    }catch(e){ toast('مش قادر أنفذ — ' + (e.message||'جرّب تاني')); b.disabled=false; }
+  });
+}
+$('#send').onclick = send;
+$('#inp').addEventListener('input', (e) => { e.target.style.height='auto'; e.target.style.height = Math.min(120, e.target.scrollHeight)+'px'; });
+$('#inp').addEventListener('keydown', (e) => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); } });
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  if(!TOK){ $('#loginStage').classList.remove('hidden'); renderLogin(); return; }
+  try{
+    const me = await api('/api/me');
+    $('#whoami').textContent = me.email || 'مساعدك اليومي';
+    PERMS = me.perms;
+    if(!PERMS.accepted_at){
+      $('#loginStage').classList.add('hidden');
+      $('#permStage').classList.remove('hidden');
+      sw($('#swResearch'), PERMS.research); sw($('#swActions'), PERMS.actions); sw($('#swSends'), PERMS.sends);
+      return;
+    }
+    showMain();
+  }catch(e){
+    if(e.status === 401){ TOK=''; localStorage.removeItem('tm_tok'); return; }
+  }
+}
+boot();
+</script>
+</body>
+</html>
