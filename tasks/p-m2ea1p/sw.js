@@ -42,3 +42,39 @@ self.addEventListener('fetch', (e) => {
 });
 
 // step 3 will add a push handler here
+
+// ---- push (step 3) ----
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let body = 'عندك حاجة محتاجة منك. افتح مهام وشوف.';
+    try {
+      const r = await fetch('./api/push/due', { headers: { accept: 'application/json' } });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.text) body = String(j.text);
+      }
+    } catch (e) { }
+    try {
+      await caches.open('tm-push-log').then((c) => c.put('./__pushlog', new Response(JSON.stringify({ at: Date.now(), body }))));
+    } catch (e) { }
+    await self.registration.showNotification('مهام', {
+      body,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      tag: 'tm-reminder',
+      renotify: true,
+      data: { url: './index.html' },
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow(event.notification.data?.url || './index.html');
+  })());
+});
