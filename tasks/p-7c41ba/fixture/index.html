@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صفحة تجريبية — فورم تقديم</title>
+<style>
+body{margin:0;background:#0f0c0a;color:#f4ede2;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center;padding:32px 16px}
+.card{width:100%;max-width:420px;background:#1b1613;border:1px solid #2a231d;border-radius:20px;padding:24px}
+h1{font-size:20px;margin:0 0 6px}
+p{color:#a99e90;font-size:13px;line-height:1.7;margin:0 0 18px}
+label{display:block;font-size:12px;color:#a99e90;margin:12px 0 6px}
+input{width:100%;box-sizing:border-box;background:#0f0c0a;border:1px solid #2a231d;border-radius:12px;color:#f4ede2;padding:12px;font-size:15px}
+button{margin-top:16px;width:100%;border:0;border-radius:12px;padding:14px;background:#e0a35c;color:#20170e;font-weight:700;font-size:15px}
+.tag{display:inline-block;font-size:11px;border:1px solid #453423;color:#e0a35c;border-radius:999px;padding:3px 10px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="tag">صفحة تجريبية — مش تقديم حقيقي</div>
+  <h1>استمارة تقديم (تجريبية)</h1>
+  <p>دي صفحة اختبار عشان نتأكد إن الإجراء بيتجهز وبيتنفذ بس بموافقة. مفيش أي جهة حقيقية بتستقبل البيانات دي.</p>
+  <label for="n">الاسم</label><input id="n" placeholder="الاسم">
+  <label for="p">الموبايل</label><input id="p" inputmode="tel" placeholder="01xxxxxxxxx">
+  <label for="note">ملاحظة</label><input id="note" placeholder="اختياري">
+  <button id="go">إرسال (تجريبي)</button>
+  <p id="out" style="margin-top:14px;color:#4f9d8b"></p>
+</div>
+<script>
+const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/tm';
+document.getElementById('go').onclick = async () => {
+  const body = { form:'fixture_form', name:document.getElementById('n').value, phone:document.getElementById('p').value, note:document.getElementById('note').value };
+  const r = await fetch(FN+'/api/fixture/record',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  document.getElementById('out').textContent = j.ok ? ('اتسجل رقم '+j.id+' — تجريبي بس.') : 'مش قادر أسجل';
+};
+</script>
+</body>
+</html>
