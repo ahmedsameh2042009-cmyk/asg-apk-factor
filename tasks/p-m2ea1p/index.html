@@ -210,14 +210,15 @@ async function api(path, opts={}){
 
 /* ---------------- login ---------------- */
 async function loginState(){
-  try{ const j = await api('/api/auth/state'); return !!j.claimed; }catch(e){ return true; }
+  try{ const j = await api('/api/auth/state' + (INVITE ? ('?invite=' + encodeURIComponent(INVITE)) : '')); return { claimed: !!j.claimed, invite_ok: !!j.invite_ok }; }catch(e){ return { claimed: true, invite_ok: false }; }
 }
 async function renderLogin(){
-  const claimed = await loginState();
-  const canClaim = !!INVITE && !claimed;
+  const st = await loginState();
+  const claimed = st.claimed;
+  const canClaim = st.invite_ok && !claimed;
   $('#claimWrap').classList.toggle('hidden', !canClaim);
   $('#passWrap').classList.toggle('hidden', !claimed);
-  if(!claimed && !canClaim){
+  if(!canClaim && !claimed){
     $('#loginMsg').className='msgline';
     $('#loginMsg').textContent='التطبيق مقفول للتجهيز — الدخول بالدعوة بس.';
   }
