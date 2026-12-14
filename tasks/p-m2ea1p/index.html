@@ -182,6 +182,7 @@
       <div class="mark">✓</div>
       <div class="brand"><b>مهام</b><span id="whoami">مساعدك اليومي</span></div>
       <div class="spacer"></div>
+      <button class="chip" id="bellBtn" title="التنبيهات">🔔</button>
       <button class="chip" id="tasksBtn">مهامك <b id="taskCount">0</b></button>
     </header>
     <div id="chat"></div>
@@ -406,6 +407,34 @@ async function boot(){
 boot();
 </script>
 <script>
+  (function(){
+    const bell = document.getElementById('bellBtn');
+    if (!bell) return;
+    function say(t){
+      const el = document.getElementById('loginMsg');
+      if (el && !el.classList.contains('hidden')) { el.textContent = t; return; }
+      bell.title = t;
+    }
+    async function enable(){
+      try{
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) { alert('المتصفح ده مش بيدعم التنبيهات'); return; }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { alert('التنبيهات مقفولة من المتصفح. افتح إعدادات الموقع واسمح بالتنبيهات.'); return; }
+        const reg = await navigator.serviceWorker.ready;
+        const k = await api('/api/push/key');
+        if (!k || !k.key) { alert('التنبيهات مش متظبطة على السيرفر دلوقتي.'); return; }
+        const raw = atob(k.key.replace(/-/g,'+').replace(/_/g,'/'));
+        const keyBytes = new Uint8Array(raw.length);
+        for (let i=0;i<raw.length;i++) keyBytes[i]=raw.charCodeAt(i);
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
+        await api('/api/push/subscribe', { method:'POST', body: JSON.stringify(sub.toJSON()) });
+        bell.textContent = '🔔✓';
+        bell.title = 'التنبيهات شغالة';
+      }catch(e){ alert('مش قادر أشغل التنبيهات: ' + (e && e.message ? e.message : e)); }
+    }
+    bell.addEventListener('click', enable);
+  })();
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
