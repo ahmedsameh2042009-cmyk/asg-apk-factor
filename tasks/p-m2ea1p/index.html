@@ -143,7 +143,7 @@
         <input class="f" id="code" type="password" autocomplete="current-password" placeholder="••••••">
         <button class="btn" id="doPass">ادخل</button>
       </div>
-      <div class="msgline" id="loginMsg"></div>
+      <div class="msgline" id="loginMsg">لحظة…</div>
     </div>
   </div>
 
@@ -222,7 +222,7 @@ async function renderLogin(){
     $('#loginMsg').className='msgline';
     $('#loginMsg').textContent='الدخول بكود الدخول بس.';
   }
-  if(canClaim) $('#code1').focus(); else if(claimed) $('#code').focus();
+  if(canClaim){ $('#loginMsg').textContent=''; $('#code1').focus(); } else if(claimed){ $('#loginMsg').textContent=''; $('#code').focus(); }
 }
 const INVITE = new URLSearchParams(location.search).get('invite') || '';
 $('#doClaim').onclick = async () => {
