@@ -191,24 +191,21 @@ footer .col a:hover{color:var(--teal)}
 </div></section>
 
 <section id="account"><div class="wrap">
-  <h2>ادخل، أو اعمل حساب</h2>
-  <p class="lead">الحساب بيفتحلك المحرر بكل النودات، وكل سير عمل وكل مفتاح بيفضل في حسابك لوحده.</p>
+  <h2>ادخل بكود على إيميلك</h2>
+  <p class="lead">من غير كلمة سر: اكتب إيميلك، هيوصلك كود ٦ أرقام، تدخله وتفتح حسابك على طول.</p>
   <div class="authwrap">
     <div class="card">
-      <div class="tabs">
-        <div class="tab on" id="tab_login">دخول</div>
-        <div class="tab" id="tab_signup">حساب جديد</div>
+      <div id="step_email">
+        <label>الإيميل</label><input id="l_email" type="email" autocomplete="email" placeholder="you@example.com" dir="ltr">
+        <div id="invite_box"><label>كود الدعوة <span style="color:var(--dim);font-size:11.5px">(أول مرة بس)</span></label><input id="l_invite" placeholder="كود الدعوة" autocomplete="off" dir="ltr"></div>
+        <button class="btn primary formbtn" id="do_send">ابعتلي كود</button>
       </div>
-      <div id="f_login">
-        <label>الإيميل</label><input id="l_email" type="email" autocomplete="username" placeholder="اكتب إيميلك">
-        <label>كلمة السر</label><input id="l_pass" type="password" autocomplete="current-password" placeholder="••••••••">
-        <button class="btn primary formbtn" id="do_login">دخول</button>
-      </div>
-      <div id="f_signup" style="display:none">
-        <label>الإيميل</label><input id="s_email" type="email" autocomplete="username" placeholder="اكتب إيميلك">
-        <label>كلمة السر (٨ حروف على الأقل)</label><input id="s_pass" type="password" autocomplete="new-password" placeholder="••••••••">
-        <div id="invite_box"><label>كود الدعوة</label><input id="s_invite" placeholder="كود الدعوة" autocomplete="off"></div>
-        <button class="btn primary formbtn" id="do_signup">اعمل الحساب</button>
+      <div id="step_code" style="display:none">
+        <div class="hintline" id="sent_to" style="margin-bottom:10px"></div>
+        <label>الكود (٦ أرقام)</label><input id="l_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" dir="ltr" style="letter-spacing:7px;text-align:center;font-size:18px">
+        <button class="btn primary formbtn" id="do_verify">دخول</button>
+        <button class="btn formbtn" id="do_back" style="margin-top:8px">إيميل تاني</button>
+        <div class="hintline" id="resend_line" style="margin-top:10px"></div>
       </div>
       <div class="msg" id="auth_msg"></div>
       <div class="hintline" id="mode_line"></div>
@@ -220,7 +217,7 @@ footer .col a:hover{color:var(--teal)}
         <li>مفاتيح الخدمات بتاعتك، مخزنة على السيرفر ومش بترجع للمتصفح تاني.</li>
         <li>سجل التشغيل والجدولة.</li>
       </ul>
-      <div class="hintline">النشر على استضافة باسمك لسه مش متاح للحسابات العامة، والزرار موجود في المحرر ومقفول بسبب واضح.</div>
+      <div class="hintline">النشر بيديك صفحة عامة بلينك ثابت تبعته لأي حد، وتقدر تقفلها في أي وقت من صفحة مشاريعي.</div>
     </div>
   </div>
 </div></section>
@@ -238,44 +235,61 @@ const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
 const $=q=>document.querySelector(q);
 const msg=(t,cls)=>{const m=$('#auth_msg');m.textContent=t;m.className='msg '+(cls||'');};
 let MODE='invite';
+let EMAIL='';
 const go=()=>{location.href='editor.html';};
-function showTab(which){
-  const login=which==='login';
-  $('#tab_login').classList.toggle('on',login);
-  $('#tab_signup').classList.toggle('on',!login);
-  $('#f_login').style.display=login?'':'none';
-  $('#f_signup').style.display=login?'none':'';
+function step(which){
+  const e1=$('#step_email'), c1=$('#step_code');
+  if(e1) e1.style.display = which==='email' ? '' : 'none';
+  if(c1) c1.style.display = which==='code' ? '' : 'none';
   msg('');
 }
-$('#tab_login').onclick=()=>showTab('login');
-$('#tab_signup').onclick=()=>showTab('signup');
 (async()=>{
-  try{
-    const r=await fetch(FN+'/api/auth/mode'); const j=await r.json();
-    MODE=j.mode||'invite';
-  }catch(e){ MODE='invite'; }
-  if(MODE==='open'){ $('#invite_box').style.display='none'; $('#mode_line').textContent='التسجيل مفتوح دلوقتي — اعمل حسابك على طول.'; }
-  else { $('#mode_line').textContent='التسجيل بدعوة دلوقتي: محتاج كود دعوة عشان تعمل حساب.'; }
+  try{ const r=await fetch(FN+'/api/auth/mode'); const j=await r.json(); MODE=j.mode||'invite'; }catch(e){ MODE='invite'; }
+  if(MODE==='open'){ const ib=$('#invite_box'); if(ib) ib.style.display='none'; $('#mode_line').textContent='التسجيل مفتوح دلوقتي — أي إيميل يفتح حساب.'; }
+  else { $('#mode_line').textContent='الدخول بدعوة دلوقتي: الإيميل الجديد محتاج كود دعوة أول مرة.'; }
   const tok=localStorage.getItem('flow_token');
   if(tok){
     try{
       const r=await fetch(FN+'/api/auth/me',{headers:{authorization:'Bearer '+tok}});
       const j=await r.json();
-      if(j&&j.ok){ msg('انت داخل بالفعل — '+j.email,'ok'); const b=document.createElement('button'); b.className='btn primary formbtn'; b.textContent='افتح المحرر'; b.onclick=go; $('#f_login').appendChild(b); }
+      if(j&&j.ok){ msg('انت داخل بالفعل — '+j.email,'ok');
+        const box=document.getElementById('step_email'); if(box){
+          const b=document.createElement('button'); b.className='btn primary formbtn'; b.textContent='افتح مشاريعي'; b.onclick=()=>{location.href='projects.html';}; box.appendChild(b);
+        }
+      }
     }catch(e){}
   }
 })();
-$('#do_login').onclick=async()=>{
-  const email=($('#l_email').value||'').trim(), pass=$('#l_pass').value||'';
-  if(!email||!pass){ msg('اكتب الإيميل وكلمة السر','bad'); return; }
-  msg('بدخل…');
+$('#do_send').onclick=async()=>{
+  const email=($('#l_email').value||'').trim();
+  const invite=(($('#l_invite')||{}).value||'').trim();
+  if(!email){ msg('اكتب إيميلك الأول','bad'); return; }
+  msg('ببعت الكود…');
   try{
-    const r=await fetch(FN+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const r=await fetch(FN+'/api/auth/code',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,invite})});
     const j=await r.json();
-    if(j.ok&&j.token){ localStorage.setItem('flow_token',j.token); msg('تمام — بفتح المحرر…','ok'); go(); }
-    else msg(j.error||'مش قادر أدخل','bad');
+    if(j.ok){ EMAIL=email; $('#sent_to').textContent='الكود اتبعت على '+email+' — صالح ١٠ دقايق.'; $('#resend_line').textContent='مش لاقيه؟ بص في السبام، أو استنى دقيقة واطلبه تاني.'; step('code'); $('#l_code').focus(); }
+    else if(j.need_invite){ const ib=$('#invite_box'); if(ib) ib.style.display=''; msg(j.error,'bad'); }
+    else msg(j.error||'مش قادر أبعت الكود','bad');
   }catch(e){ msg('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
 };
+$('#do_verify').onclick=async()=>{
+  const code=($('#l_code').value||'').replace(/\D/g,'');
+  if(code.length!==6){ msg('الكود ٦ أرقام','bad'); return; }
+  msg('بدخل…');
+  try{
+    const r=await fetch(FN+'/api/auth/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:EMAIL,code})});
+    const j=await r.json();
+    if(j.ok&&j.token){ localStorage.setItem('flow_token',j.token); msg('تمام — بفتح مشاريعك…','ok'); location.href='projects.html'; }
+    else msg(j.error||'الكود مش مظبوط','bad');
+  }catch(e){ msg('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
+};
+$('#do_back').onclick=()=>{ step('email'); };
+$('#l_code').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); });
+// nav link to the projects page
+(function(){ var nv=document.querySelector('nav .wrap'); if(!nv) return; if(document.querySelector('nav a[href="projects.html"]')) return;
+  var a=document.createElement('a'); a.className='lnk'; a.href='projects.html'; a.textContent='مشاريعي';
+  var sp=nv.querySelector('.sp'); if(sp&&sp.parentNode===nv) nv.insertBefore(a, sp.nextSibling); else nv.appendChild(a); })();
 $('#do_signup').onclick=async()=>{
   const email=($('#s_email').value||'').trim(), pass=$('#s_pass').value||'', invite=($('#s_invite')||{}).value||'';
   if(!email||!pass){ msg('اكتب الإيميل وكلمة السر','bad'); return; }

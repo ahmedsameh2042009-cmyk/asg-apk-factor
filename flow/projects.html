@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مشاريعي — Savanot</title>
+<meta name="description" content="كل أوتوميشن في حسابك: آخر تشغيل، حالة النشر، واللينك العام.">
+<style>
+:root{--bg:#0f141d;--panel:#161d29;--panel2:#1b2432;--line:#26303f;--sand:#e8e2d6;--dim:#9aa7bd;--teal:#4fd1c5;--amber:#f6ad55;--green:#48bb78;--red:#f56565}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--sand);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:20;background:rgba(15,20,29,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:.2px;text-decoration:none}
+.logo i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--teal)}
+nav .sp{flex:1}
+nav .lnk{color:var(--dim);text-decoration:none;font-size:13.5px}
+nav .lnk:hover{color:var(--sand)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--sand);padding:9px 16px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#3a475c}
+.btn.primary{background:var(--teal);color:#08211f;border-color:var(--teal);font-weight:700}
+.btn.primary:hover{background:#3fc0b5}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.danger{color:#ffb3b3;border-color:#4a2b2b}
+.btn.danger:hover{border-color:#7a3a3a}
+main{padding:38px 0 70px}
+.head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:clamp(24px,3.4vw,34px);margin:0;font-weight:800;letter-spacing:-.3px}
+.sub{color:#b9c4d2;margin:0 0 26px;font-size:14.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row .name{font-weight:700;font-size:16px}
+.row .grow{flex:1;min-width:160px}
+.meta{color:var(--dim);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.tag.live{color:#0f2a1e;background:var(--green);border-color:var(--green);font-weight:700}
+.tag.off{color:var(--dim)}
+.tag.fail{color:#ffb3b3;border-color:#4a2b2b}
+.pub{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pub code{font-size:12.5px;color:#a9e6df;background:#0b1017;border:1px solid var(--line);border-radius:8px;padding:6px 10px;direction:ltr;overflow:auto;max-width:100%}
+.empty{border:1px dashed #2f3a4b;border-radius:16px;padding:46px 24px;text-align:center;background:var(--panel)}
+.empty .ic{font-size:30px;color:var(--teal);margin-bottom:10px}
+.empty h3{margin:0 0 6px;font-size:18px}
+.empty p{margin:0 0 18px;color:var(--dim);font-size:14px}
+.msg{font-size:13.5px;margin:14px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#c3ccd9;display:none}
+.msg.ok{color:#c8f7e5;border-color:#2b5b4a}
+.msg.bad{color:#ffc9c9;border-color:#5b2b2b}
+.loading{color:var(--dim);font-size:14px;padding:26px 0}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--dim);font-size:12.5px}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html"><i></i><span data-brand>Savanot</span></a>
+  <span class="sp"></span>
+  <a class="lnk" href="index.html">الرئيسية</a>
+  <a class="lnk" href="projects.html" style="color:var(--sand)">مشاريعي</a>
+  <a class="btn sm" href="editor.html">المحرر</a>
+  <button class="btn sm" id="out">خروج</button>
+</div></nav>
+
+<main><div class="wrap">
+  <div class="head"><h1>مشاريعي</h1></div>
+  <p class="sub">كل أوتوميشن في حسابك: آخر تشغيل، حالة النشر، واللينك العام اللي تقدر تبعته لأي حد.</p>
+  <div class="tools">
+    <a class="btn primary" href="editor.html">+ مشروع جديد</a>
+    <button class="btn" id="reload">حدّث القايمة</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div id="list"><div class="loading">بجيب مشاريعك…</div></div>
+</div></main>
+
+<footer><div class="wrap">Savanot — الأوتوميشن بتاعك في مكان واحد.</div></footer>
+
+<script src="brand.js"></script>
+<script>
+const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
+const $=q=>document.querySelector(q);
+const TOK=localStorage.getItem('flow_token')||'';
+if(!TOK) location.replace('index.html#account');
+const H=()=>({'content-type':'application/json','authorization':'Bearer '+TOK});
+(function(){ var n=(window.ASG_BRAND||{}).name; if(n) document.querySelectorAll('[data-brand]').forEach(function(e){e.textContent=n;}); document.title='مشاريعي — '+((window.ASG_BRAND||{}).name||'Savanot'); })();
+function say(t,cls){const m=$('#msg'); if(!t){m.style.display='none';m.textContent='';return;} m.textContent=t;m.className='msg '+(cls||'');m.style.display='block';}
+function when(iso){
+  if(!iso) return 'لسه ما اتشغّلش';
+  const d=new Date(iso); if(isNaN(d)) return 'مش معروف';
+  const diff=Math.round((Date.now()-d.getTime())/60000);
+  if(diff<1) return 'دلوقتي';
+  if(diff<60) return 'من '+diff+' دقيقة';
+  if(diff<1440) return 'من '+Math.round(diff/60)+' ساعة';
+  const dd=Math.round(diff/1440);
+  if(dd<30) return 'من '+dd+' يوم';
+  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(it){
+  const live=it.pub && it.pub.on;
+  const last=it.last_ok===null? '' : (it.last_ok? '' : ' <span class="tag fail">آخر تشغيل وقع</span>');
+  const pubTag = live ? '<span class="tag live">منشور</span>' : '<span class="tag off">مش منشور</span>';
+  const cron = it.cron_on ? '<span class="tag">مجدول</span>' : '';
+  const pubBlock = live ? `<div class="pub"><span style="font-size:12.5px;color:var(--dim)">اللينك العام</span><code>${esc(it.pub.url)}</code>
+      <a class="btn sm" href="${esc(it.pub.url)}" target="_blank" rel="noopener">افتح</a>
+      <button class="btn sm" data-copy="${esc(it.pub.url)}">انسخ اللينك</button></div>` : '';
+  return `<div class="card" data-id="${esc(it.id)}">
+    <div class="row">
+      <div class="grow">
+        <div class="name">${esc(it.name)}</div>
+        <div class="meta"><span>آخر تشغيل: ${when(it.last_run_at)}</span>${pubTag}${cron}${last}</div>
+      </div>
+      <a class="btn sm" href="editor.html#wf=${encodeURIComponent(it.id)}">افتح</a>
+      ${live ? `<button class="btn sm" data-unpub="${esc(it.id)}">اقفل النشر</button>`
+             : `<button class="btn sm" data-pub="${esc(it.id)}">انشر</button>`}
+      <button class="btn sm danger" data-del="${esc(it.id)}" data-name="${esc(it.name)}">احذف</button>
+    </div>
+    ${pubBlock}
+  </div>`;
+}
+async function load(){
+  $('#list').innerHTML='<div class="loading">بجيب مشاريعك…</div>';
+  say('');
+  try{
+    const r=await fetch(FN+'/api/wf/list',{headers:H()});
+    if(r.status===401){ localStorage.removeItem('flow_token'); location.replace('index.html#account'); return; }
+    const j=await r.json();
+    if(!j.ok){ say(j.error||'مش قادر أجيب المشاريع','bad'); $('#list').innerHTML=''; return; }
+    if(!j.count){ $('#list').innerHTML=`<div class="empty"><div class="ic">◇</div><h3>مفيش مشاريع لسه</h3><p>أول أوتوميشن ليك بيبدأ من المحرر: ضيف نود، وصّل الخط، واحفظ.</p><a class="btn primary" href="editor.html">ابدأ أول مشروع</a></div>`; return; }
+    $('#list').innerHTML=j.items.map(card).join('');
+  }catch(e){ say('مش قادر أوصل للسيرفر — جرّب تحديث القايمة','bad'); $('#list').innerHTML=''; }
+}
+async function act(path,id,okMsg){
+  try{
+    const r=await fetch(FN+path,{method:'POST',headers:H(),body:JSON.stringify({id:String(id)})});
+    const j=await r.json();
+    if(j.ok){ say(okMsg,'ok'); await load(); } else say(j.error||'ما نفّذتش الطلب','bad');
+    return j;
+  }catch(e){ say('مش قادر أوصل للسيرفر','bad'); return {}; }
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.pub){ t.disabled=true; const j=await act('/api/wf/publish',t.dataset.pub,'اتنشر — اللينك العام ظاهر تحت المشروع'); if(j.url) say('اتنشر. اللينك: '+j.url,'ok'); }
+  else if(t.dataset.unpub){ if(!confirm('تقفل النشر؟ اللينك العام هيقف عن الشغل.')) return; act('/api/wf/unpublish',t.dataset.unpub,'النشر اتقفل — اللينك بقى مقفول'); }
+  else if(t.dataset.del){ if(!confirm('تحذف «'+(t.dataset.name||'')+'»؟ الخطوات هتتمسح من حسابك.')) return; act('/api/wf/delete',t.dataset.del,'المشروع اتحذف'); }
+  else if(t.dataset.copy){ try{ await navigator.clipboard.writeText(t.dataset.copy); say('اللينك اتنسخ','ok'); }catch(_){ say('انسخه من الكود فوق','bad'); } }
+});
+$('#reload').onclick=load;
+$('#out').onclick=async()=>{ try{ await fetch(FN+'/api/auth/logout',{method:'POST',headers:H()}); }catch(_){} localStorage.removeItem('flow_token'); location.replace('index.html'); };
+load();
+</script>
+</body>
+</html>
