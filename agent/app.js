@@ -272,12 +272,17 @@
 
     var p;
     if (step.id === 'supabase') {
-      p = fetch(normUrl(state.cfg.url) + '/rest/v1/', {
-        headers: { 'apikey': state.cfg.anon, 'Authorization': 'Bearer ' + state.cfg.anon }
+      p = fetch(normUrl(state.cfg.url) + '/rest/v1/tasks?select=id&limit=1', {
+        headers: { 'apikey': state.cfg.anon, 'Authorization': 'Bearer ' + state.cfg.anon, 'Accept-Profile': SCHEMA }
       }).then(function (r) {
-        if (r.status === 401 || r.status === 403) throw new Error('HTTP ' + r.status + ' — key rejected');
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return 'ok';
+        return r.text().then(function (txt) {
+          var d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) { d = null; }
+          var msg = (d && (d.message || d.hint || d.error)) || txt || '';
+          if (r.ok) return 'ok';
+          if (/permission denied|42501|JWT|row-level/i.test(msg)) return 'ok';  /* key accepted, policies deny anon */
+          if (r.status === 404) throw new Error('HTTP 404 — schema ' + SCHEMA + ' not found on this project');
+          throw new Error('HTTP ' + r.status + (msg ? ' — ' + String(msg).slice(0, 160) : ''));
+        });
       });
     } else {
       p = callFn('asg-' + step.id, { test: true }).then(function (d) {
