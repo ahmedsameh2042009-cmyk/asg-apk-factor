@@ -220,11 +220,12 @@
       'btn-configure': 'configure', 'btn-skip': 'skip', 'btn-test': 'test',
       'wiz-next': 'next', 'wiz-prev': 'prev',
       'auth-sub': 'signinSub', 'btn-signout': 'signout', 'btn-rerun-setup': 'resetSetup',
-      'btn-new-task': 'newTask', 'brand-name': 'brand'
+      'btn-new-task': 'newTask'
     };
     Object.keys(map).forEach(function (id) {
       var el = $(id); if (el) el.textContent = t(map[id]);
     });
+    var bn = $('brand-name'); if (bn) bn.textContent = 'ASG AI Agent';
     $('btn-auth').textContent = state.authMode === 'signin' ? t('signin') : t('signup');
     $('auth-title').textContent = state.authMode === 'signin' ? t('signin') : t('signupTitle');
     $('btn-auth-toggle').textContent = state.authMode === 'signin' ? t('toSignup') : t('toSignin');
