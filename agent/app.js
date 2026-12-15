@@ -85,6 +85,39 @@
     }
   };
 
+
+  function friendlyError(raw) {
+    var m = String(raw || '');
+    if (/ASG_AGENT_GEMINI_KEY/.test(m)) {
+      return state.lang === 'ar'
+        ? 'مفتاح Gemini غير مضبوط على الخادم (ASG_AGENT_GEMINI_KEY). سيُضبط من لوحة الخادم.'
+        : 'Gemini key is not configured on the server (ASG_AGENT_GEMINI_KEY).';
+    }
+    if (/ASG_AGENT_BROWSERBASE_KEY/.test(m)) {
+      return state.lang === 'ar'
+        ? 'مفتاح Browserbase غير مضبوط على الخادم (ASG_AGENT_BROWSERBASE_KEY).'
+        : 'Browserbase key is not configured on the server (ASG_AGENT_BROWSERBASE_KEY).';
+    }
+    if (/ASG_AGENT_BROWSERBASE_PROJECT_ID/.test(m)) {
+      return state.lang === 'ar'
+        ? 'معرّف مشروع Browserbase غير مضبوط على الخادم (ASG_AGENT_BROWSERBASE_PROJECT_ID).'
+        : 'Browserbase project id is not configured on the server (ASG_AGENT_BROWSERBASE_PROJECT_ID).';
+    }
+    if (/Invalid login credentials/i.test(m)) {
+      return state.lang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid login credentials.';
+    }
+    if (/Email not confirmed/i.test(m)) {
+      return state.lang === 'ar' ? 'البريد غير مؤكد. أكّد بريدك ثم سجّل الدخول.' : 'Email not confirmed.';
+    }
+    if (/already registered|User already exists/i.test(m)) {
+      return state.lang === 'ar' ? 'هذا البريد مسجّل بالفعل. سجّل الدخول.' : 'That email is already registered. Sign in.';
+    }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+      return state.lang === 'ar' ? 'تعذر الوصول إلى الخادم. تحقق من الاتصال.' : 'Could not reach the server.';
+    }
+    return state.lang === 'ar' ? ('حدث خطأ: ' + m.slice(0, 160)) : m.slice(0, 160);
+  }
+
   function t(key, vars) {
     var s = (I18N[state.lang] && I18N[state.lang][key]) || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
@@ -294,7 +327,7 @@
       setMsg(msg, (state.lang === 'ar' ? 'نجح الاتصال' : 'Connection OK') + (detail && detail !== 'ok' ? ' — ' + detail : ''), 'ok');
       btn.disabled = false;
     }).catch(function (e) {
-      setMsg(msg, e.message, 'err');
+      setMsg(msg, friendlyError(e.message), 'err');
       btn.disabled = false;
     });
   }
@@ -347,7 +380,7 @@
       enterApp();
     }).catch(function (e) {
       $('btn-auth').disabled = false;
-      setMsg(msg, e.message, 'err');
+      setMsg(msg, friendlyError(e.message), 'err');
     });
   }
 
@@ -425,7 +458,7 @@
       })
       .catch(function (e) {
         pending.remove();
-        bubble('sys', e.message);
+        bubble('sys', friendlyError(e.message));
       })
       .then(function () { $('btn-send').disabled = false; });
   }
@@ -479,14 +512,20 @@
     }).then(renderTasks).catch(function (e) { alert(e.message); });
   }
 
-  function addTask() {
+  function addTask(ev) {
+    if (ev) ev.preventDefault();
     if (!state.session) { show('view-auth'); return; }
-    var title = prompt(t('taskPlaceholder'));
-    if (!title) return;
+    var input = $('task-input');
+    var title = (input.value || '').trim();
+    if (!title) { input.focus(); return; }
     rest('tasks', {
       method: 'POST', prefer: 'return=minimal',
-      body: { user_id: userId(), title: title.trim(), status: 'pending' }
-    }).then(renderTasks).catch(function (e) { alert(e.message); });
+      body: { user_id: userId(), title: title, status: 'pending' }
+    }).then(function () {
+      input.value = '';
+      $('task-form').classList.add('hidden');
+      renderTasks();
+    }).catch(function (e) { alert(friendlyError(e.message)); });
   }
 
   /* ---------- settings ---------- */
@@ -585,7 +624,12 @@
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
     });
-    $('btn-new-task').addEventListener('click', addTask);
+    $('btn-new-task').addEventListener('click', function () {
+      var f = $('task-form');
+      f.classList.remove('hidden');
+      $('task-input').focus();
+    });
+    $('task-form').addEventListener('submit', addTask);
     $('btn-signout').addEventListener('click', function () {
       state.session = null; state.conversationId = null; save();
       show('view-auth');

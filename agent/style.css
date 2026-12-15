@@ -125,3 +125,8 @@ h3{font-size:18px;margin:0}
 .tab.active{color:var(--accent-2)}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent-2);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.task-form{display:flex;gap:8px;padding:6px 0 10px}
+.task-form input{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;font-family:inherit;outline:none}
+.task-form input:focus{border-color:rgba(63,193,245,.55)}
+.features .ico{display:inline-flex;color:var(--accent-2)}
+.tab span{display:inline-flex;color:inherit}
