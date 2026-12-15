@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08090B" />
+<title>ASG AI Agent</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- Onboarding -->
+  <section id="view-onboarding" class="view active">
+    <div class="onb-top">
+      <div class="logo-badge">✦</div>
+      <h1 id="onb-title">مرحبًا بك في ASG AI Agent</h1>
+      <p class="sub" id="onb-sub">منصة تنفيذ مهامك بالذكاء الاصطناعي</p>
+      <p class="muted" id="onb-hint">اضبط تكاملات التطبيق لتفعيل كل الإمكانات. يمكنك تغييرها لاحقًا من الإعدادات.</p>
+    </div>
+    <ul class="features">
+      <li><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/></svg></span><span id="f1">محادثة ذكية بردود متدفقة</span></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16 9.6"/></svg></span><span id="f2">إدارة المهام وتنفيذها</span></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.4 3.8 8.5S14.5 18.1 12 20.5c-2.5-2.4-3.8-5.4-3.8-8.5S9.5 5.9 12 3.5z"/></svg></span><span id="f3">تصفح الويب والبحث</span></li>
+      <li><span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.6c0 4.2-2.9 7.6-7 9.4-4.1-1.8-7-5.2-7-9.4V5.8z"/><path d="M9 12.2l2 2 4-4"/></svg></span><span id="f4">آمن وخاص بحكم التصميم</span></li>
+    </ul>
+    <button class="btn primary" id="btn-configure">اضبط الآن</button>
+    <button class="btn ghost" id="btn-skip">تخطٍ الآن</button>
+  </section>
+
+  <!-- Setup wizard -->
+  <section id="view-setup" class="view">
+    <header class="topbar">
+      <button class="icon-btn" id="setup-back">‹</button>
+      <span class="step-label" id="step-label">الخطوة 1 من 3</span>
+    </header>
+    <div class="wizard">
+      <div class="wiz-head">
+        <div class="logo-badge small" id="step-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v11c0 1.7 3.1 3 7 3s7-1.3 7-3v-11"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
+        <h2 id="step-title">Supabase</h2>
+        <p class="sub" id="step-sub">قاعدة البيانات والمصادقة</p>
+      </div>
+      <div id="step-fields"></div>
+      <div id="step-msg" class="msg" role="status"></div>
+      <button class="btn outline" id="btn-test">اختبار الاتصال</button>
+      <div class="wiz-nav">
+        <button class="btn ghost" id="wiz-prev">رجوع</button>
+        <button class="btn primary" id="wiz-next">التالي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth -->
+  <section id="view-auth" class="view">
+    <div class="auth-wrap">
+      <div class="logo-badge">✦</div>
+      <h2 id="auth-title">تسجيل الدخول</h2>
+      <p class="sub" id="auth-sub">سجّل الدخول إلى حسابك</p>
+      <div class="field"><label id="lbl-name" class="hidden">الاسم</label><input id="in-name" class="hidden" type="text" autocomplete="name" /></div>
+      <div class="field"><label id="lbl-email">البريد الإلكتروني</label><input id="in-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" /></div>
+      <div class="field"><label id="lbl-pass">كلمة المرور</label><input id="in-pass" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
+      <div id="auth-msg" class="msg" role="status"></div>
+      <button class="btn primary" id="btn-auth">تسجيل الدخول</button>
+      <button class="btn link" id="btn-auth-toggle">ليس لديك حساب؟ أنشئ حسابًا</button>
+      <button class="btn link muted-link" id="btn-auth-setup">إعداد التكاملات</button>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="view-main" class="view">
+    <header class="topbar main">
+      <div class="brand"><span class="logo-badge tiny">✦</span><span id="brand-name">ASG AI Agent</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-lang">EN</button>
+        <button class="icon-btn" id="btn-settings">⚙</button>
+      </div>
+    </header>
+    <main id="pane-chat" class="pane active">
+      <div id="chat-scroll" class="chat-scroll"></div>
+      <form id="composer" class="composer">
+        <textarea id="composer-input" rows="1" placeholder="اكتب طلبك…"></textarea>
+        <button class="send-btn" id="btn-send" type="submit" aria-label="send">↑</button>
+      </form>
+    </main>
+    <main id="pane-tasks" class="pane">
+      <div class="pane-head"><h3>المهام</h3><button class="btn small" id="btn-new-task">+ مهمة</button></div>
+      <form id="task-form" class="task-form hidden"><input id="task-input" type="text" placeholder="اسم المهمة" /><button class="btn small" type="submit">إضافة</button></form>
+      <div id="task-list" class="task-list"></div>
+    </main>
+    <main id="pane-settings" class="pane">
+      <div class="pane-head"><h3>الإعدادات</h3></div>
+      <div id="integration-list" class="integration-list"></div>
+      <button class="btn outline" id="btn-rerun-setup">إعادة ضبط التكاملات</button>
+      <button class="btn ghost" id="btn-signout">تسجيل الخروج</button>
+    </main>
+    <nav class="tabbar">
+      <button class="tab active" data-pane="chat"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8z"/></svg></span><em>المحادثة</em></button>
+      <button class="tab" data-pane="tasks"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16 9.6"/></svg></span><em>المهام</em></button>
+      <button class="tab" data-pane="settings"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><em>الإعدادات</em></button>
+    </nav>
+  </section>
+</div>
+<script>document.write('<script src="./app.js?t='+Date.now()+'"><\/script>');</script>
+</body>
+</html>
