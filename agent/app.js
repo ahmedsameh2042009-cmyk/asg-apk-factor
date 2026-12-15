@@ -594,7 +594,6 @@
     });
 
     if (state.session && cfgReady()) enterApp();
-    else if (cfgReady()) show('view-auth');
     else show('view-onboarding');
   }
 
