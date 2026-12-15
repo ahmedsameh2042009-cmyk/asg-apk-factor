@@ -478,8 +478,8 @@
       .then(function (rows) {
         host.innerHTML = '';
         if (!rows || !rows.length) {
-          var p2 = document.createElement('p'); p2.className = 'muted'; p2.textContent = t('noTasks');
-          host.appendChild(p2); return;
+          host.appendChild(emptyState());
+          return;
         }
         rows.forEach(function (task) {
           var item = document.createElement('div');
@@ -495,7 +495,12 @@
           meta.className = 'meta';
           meta.textContent = new Date(task.created_at).toLocaleString(state.lang === 'ar' ? 'ar-EG' : 'en-GB');
           body.appendChild(meta);
-          item.appendChild(check); item.appendChild(body);
+          var del = document.createElement('button');
+          del.className = 'del-btn';
+          del.setAttribute('aria-label', state.lang === 'ar' ? 'حذف المهمة' : 'Delete task');
+          del.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.8 12.1A1.9 1.9 0 0 0 9.2 21h5.6a1.9 1.9 0 0 0 1.9-1.9L17.5 7"/></svg>';
+          del.addEventListener('click', function () { deleteTask(task); });
+          item.appendChild(check); item.appendChild(body); item.appendChild(del);
           host.appendChild(item);
         });
       })
@@ -504,6 +509,26 @@
         var p3 = document.createElement('p'); p3.className = 'muted'; p3.textContent = e.message;
         host.appendChild(p3);
       });
+  }
+
+  function emptyState() {
+    var wrap = document.createElement('div');
+    wrap.className = 'empty-state';
+    var ico = document.createElement('div');
+    ico.className = 'empty-ico';
+    ico.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.6 2.6L16 9.6"/></svg>';
+    var h = document.createElement('div'); h.className = 'empty-title';
+    h.textContent = state.lang === 'ar' ? 'لا توجد مهام بعد' : 'No tasks yet';
+    var p = document.createElement('div'); p.className = 'empty-sub';
+    p.textContent = state.lang === 'ar' ? 'أضف أول مهمة وسيتابعها الوكيل.' : 'Add your first task and the agent will track it.';
+    wrap.appendChild(ico); wrap.appendChild(h); wrap.appendChild(p);
+    return wrap;
+  }
+
+  function deleteTask(task) {
+    rest('tasks?id=eq.' + task.id, { method: 'DELETE', prefer: 'return=minimal' })
+      .then(renderTasks)
+      .catch(function (e) { alert(friendlyError(e.message)); });
   }
 
   function toggleTask(task) {
