@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASG Flow — اربط خطواتك وخليها تشتغل لوحدها</title>
-<meta name="description" content="ASG Flow: تبني مسار من نودات عربية، تشغّله بضغطة، وتخليه يشتغل في معاده لوحده — من غير ما تفتح حاجة.">
+<title>Savanot — اربط خطواتك وخليها تشتغل لوحدها</title>
+<meta name="description" content="Savanot: تبني مسار من نودات عربية، تشغّله بضغطة، وتخليه يشتغل في معاده لوحده — من غير ما تفتح حاجة.">
 <style>
 :root{--bg:#0f141d;--panel:#161d29;--panel2:#1b2432;--line:#26303f;--sand:#e8e2d6;--dim:#9aa7bd;--teal:#4fd1c5;--amber:#f6ad55;--green:#48bb78}
 *{box-sizing:border-box}
@@ -63,12 +63,38 @@ input:focus{outline:none;border-color:var(--teal)}
 .hintline{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:12.5px}
 footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* --- 2026 refresh: motion, cards, faq --- */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.card2{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px 18px;transition:transform .25s ease,border-color .25s ease}
+.card2:hover{transform:translateY(-3px);border-color:#3a475c}
+.card2 .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(79,209,197,.12);color:var(--teal);font-size:17px;margin-bottom:12px}
+.card2 h3{margin:0 0 6px;font-size:16.5px}
+.card2 p{margin:0;font-size:13.5px;color:#b9c4d4;line-height:1.75}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--teal);background:rgba(79,209,197,.10);border:1px solid rgba(79,209,197,.25);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+.faq{margin-top:20px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";color:var(--teal);margin-inline-end:9px;font-weight:700}
+.faq details[open] summary::before{content:"−"}
+.faq p{margin:9px 0 0;color:#b9c4d4;font-size:13.5px;line-height:1.8}
+footer .cols{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+footer .col b{display:block;color:var(--sand);font-size:13px;margin-bottom:8px}
+footer .col a{display:block;font-size:12.5px;color:var(--dim);text-decoration:none;padding:3px 0}
+footer .col a:hover{color:var(--teal)}
+.shot img{transition:transform .5s ease}
+.shot:hover img{transform:scale(1.012)}
 </style>
 </head>
 <body>
 
 <nav><div class="wrap">
-  <span class="logo"><i></i>ASG Flow</span>
+  <span class="logo"><i></i>Savanot</span>
   <span class="sp"></span>
   <a class="btn" href="#account">دخول</a>
   <a class="btn primary" href="#account">ابدأ</a>
@@ -76,7 +102,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 
 <header class="hero"><div class="wrap">
   <h1>اربط خطواتك مرة واحدة،<br>وخليها تشتغل <em>لوحدها</em>.</h1>
-  <p>ASG Flow منصة أتمتة عربية: تبني المسار من نودات جاهزة (بداية، طلب بيانات، شرط، قالب، إرسال)، تجرّبه وتشوف بيانات كل نود، وتخليه يشتغل في معاده من غير ما تفتح حاجة.</p>
+  <p>Savanot منصة أتمتة عربية: تبني المسار من نودات جاهزة (بداية، طلب بيانات، شرط، قالب، إرسال)، تجرّبه وتشوف بيانات كل نود، وتخليه يشتغل في معاده من غير ما تفتح حاجة.</p>
   <div class="cta">
     <a class="btn primary" href="#account">اعمل حساب وابدأ</a>
     <a class="btn" href="#how">إزاي بتشتغل؟</a>
@@ -84,7 +110,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
   <div class="note">الحسابات هنا بدعوة دلوقتي. لو معاك كود دعوة، ابدأ من تحت.</div>
 
   <figure class="shot">
-    <img src="shots/canvas.png" alt="محرر ASG Flow وفيه مسار من ثلاث نودات موصولة ببعض">
+    <img src="shots/canvas.png" alt="محرر Savanot وفيه مسار من ثلاث نودات موصولة ببعض">
     <figcaption>المحرر الحقيقي: نودات موصولة، وكل نود بتوريك اللي دخلها واللي طلع منها.</figcaption>
   </figure>
 </div></header>
@@ -129,6 +155,41 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
   </div>
 </div></section>
 
+
+<section><div class="wrap reveal">
+  <span class="badge">مبني على شغل حقيقي، مش ديمو</span>
+  <h2>إيه اللي تقدر تبنيه بيه</h2>
+  <p class="lead">كل حاجة بتتجرّب على السيرفر فعليًا وترجّع نتيجة حقيقية — مفيش نتيجة مزوّرة.</p>
+  <div class="grid3">
+    <div class="card2"><div class="ic">✦</div><h3>ردود عملاء</h3><p>تليجرام وماسنجر: يقرا الرسالة، يفهمها، ويرد بالمصري على سؤال الأسعار أو المواعيد.</p></div>
+    <div class="card2"><div class="ic">▤</div><h3>حجوزات وسجل</h3><p>يستقبل الحجز، يتحقق من البيانات، يحفظه في سجل حقيقي، ويرفض الناقص بسبب واضح.</p></div>
+    <div class="card2"><div class="ic">◎</div><h3>متابعة يومية</h3><p>مواقيت صلاة، أسعار عملات، طقس، أخبار فيد، وأسعار كريبتو — كل صبح لوحده.</p></div>
+    <div class="card2"><div class="ic">◐</div><h3>صور وإعلانات</h3><p>فكرة واحدة تطلع كابشن بالمصري و٣ صور جاهزة للنشر في نص دقيقة.</p></div>
+    <div class="card2"><div class="ic">⇄</div><h3>تقارير من شيت</h3><p>يقرا جدول المبيعات، يحسب الإجمالي والأعلى مبيعًا، ويبعت الخلاصة.</p></div>
+    <div class="card2"><div class="ic">✓</div><h3>مراجعة شغل الأوتوميشن</h3><p>أوتوميشن يراجع مخرجات أوتوميشن تاني، ويكشف الناقص قبل ما يوصلك.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap reveal">
+  <h2>مفاتيحك عندك</h2>
+  <p class="lead">كل مفتاح أو توكن بتضيفه بيتحفظ في مخزن الاعتمادات على السيرفر، ومش بيتكتب في الصفحة ولا في الكود. التشغيل التجريبي بيقولك هيعمل إيه من غير ما يبعت حاجة فعلًا.</p>
+  <div class="grid3">
+    <div class="card2"><div class="ic">🔒</div><h3>المفاتيح على السيرفر</h3><p>المتصفح مبيشوفش أي مفتاح — النود بتطلبه من السيرفر وقت التشغيل بس.</p></div>
+    <div class="card2"><div class="ic">◌</div><h3>تشغيل تجريبي</h3><p>تجرّب المسار كله من غير ما يبعت إيميل أو رسالة، وتشوف اللي كان هيتبعت.</p></div>
+    <div class="card2"><div class="ic">↻</div><h3>سجل تشغيل</h3><p>كل تشغيل مسجّل: نجح ولا وقع، ووقفه فين وليه — بالعربي.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap reveal">
+  <h2>أسئلة بتتكرر</h2>
+  <div class="faq">
+    <details open><summary>محتاج أعرف برمجة؟</summary><p>لأ. بتوصف اللي عايزه بالكلام، والمصنع يبني المسار، وتقدر تعدّل أي نود بنفسك بعدها.</p></details>
+    <details><summary>بيشتغل وأنا مش فاتح الصفحة؟</summary><p>أيوه. المسارات اللي ليها معاد بتشتغل على السيرفر لوحدها، وبتلاقي سجل كل تشغيل لما ترجع.</p></details>
+    <details><summary>بفلوس؟</summary><p>لا. الحساب والاستخدام على النودز المجانية. لو حبيت تضيف مزوّد بفلوس، المفتاح بيبقى عندك إنت.</p></details>
+    <details><summary>لو النود وقعت في النص؟</summary><p>المسار بيقف عندها ويقولك السبب بالعربي، والنود اللي بعدها مبتشتغلش — فمفيش نتيجة ناقصة بتوصل حد.</p></details>
+  </div>
+</div></section>
+
 <section id="account"><div class="wrap">
   <h2>ادخل، أو اعمل حساب</h2>
   <p class="lead">الحساب بيفتحلك المحرر بكل النودات، وكل سير عمل وكل مفتاح بيفضل في حسابك لوحده.</p>
@@ -164,10 +225,12 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
   </div>
 </div></section>
 
-<footer><div class="wrap">
-  <span class="logo" style="font-size:14px"><i></i>ASG Flow</span>
-  <span class="sp"></span>
-  <span>منصة أتمتة عربية — تشغيل حقيقي، مش عرض.</span>
+<footer><div class="wrap"><div class="cols" style="width:100%">
+  <div class="col"><b>Savanot</b><span style="font-size:12.5px;color:var(--dim)">أتمتة الشغل اليومي بالعربي.</span></div>
+  <div class="col"><b>المنتج</b><a href="#how">إزاي بتشتغل</a><a href="#account">اعمل حساب</a><a href="editor.html">المحرر</a></div>
+  <div class="col"><b>معلومات</b><a href="#faq">أسئلة شائعة</a><a href="mailto:ahmedsameh2042009@gmail.com">كلّمنا</a></div>
+</div>
+<div style="margin-top:18px;width:100%">© 2026 Savanot — كل الحقوق محفوظة.</div>
 </div></footer>
 
 <script>
@@ -231,6 +294,14 @@ $('#do_signup').onclick=async()=>{
   const go=()=>{ const h=(location.hash||'').replace('#',''); if(h==='login'||h==='account'){ const el=document.getElementById('account'); if(el) el.scrollIntoView({block:'start'}); } };
   if(document.readyState!=='loading') go(); else document.addEventListener('DOMContentLoaded',go);
   window.addEventListener('hashchange',go);
+})();
+</script>
+<script>
+(function(){
+  var els=[].slice.call(document.querySelectorAll('.reveal'));
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px',threshold:.06});
+  els.forEach(function(e){io.observe(e)});
 })();
 </script>
 </body>
