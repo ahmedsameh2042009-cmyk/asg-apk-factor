@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أوتوميشن — Savanot</title>
+<style>
+:root{--bg:#0f141d;--panel:#161d29;--panel2:#1b2432;--line:#26303f;--sand:#e8e2d6;--dim:#9aa7bd;--teal:#4fd1c5;--green:#48bb78;--red:#f56565}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--sand);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;text-decoration:none;color:inherit;margin-bottom:22px}
+.brand i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--teal)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1{font-size:clamp(21px,3.4vw,27px);margin:0 0 6px;font-weight:800;letter-spacing:-.3px}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 18px}
+label{display:block;font-size:13px;color:#c3ccd9;margin:12px 0 5px}
+input,textarea{width:100%;background:#0b1017;border:1px solid var(--line);border-radius:10px;color:var(--sand);padding:10px 12px;font:inherit;font-size:14px}
+input:focus,textarea:focus{outline:none;border-color:var(--teal)}
+textarea{min-height:84px;resize:vertical}
+button{margin-top:18px;width:100%;background:var(--teal);color:#08211f;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.msg{margin-top:14px;font-size:13.5px;padding:10px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#c3ccd9;display:none}
+.msg.bad{color:#ffc9c9;border-color:#5b2b2b}
+.out{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;display:none}
+.out h2{font-size:15px;margin:0 0 10px;color:var(--teal)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.kv .k{color:var(--dim);font-size:12.5px;white-space:nowrap}
+.kv .v{word-break:break-word}
+pre{background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;direction:ltr;text-align:left}
+footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12px}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Savanot</a>
+  <div class="card">
+    <h1 id="title">بجيب الأوتوميشن…</h1>
+    <p class="sub" id="sub">لحظة واحدة.</p>
+    <div id="form"></div>
+    <div class="msg" id="msg"></div>
+    <div class="out" id="out"><h2>النتيجة</h2><div id="outbody"></div></div>
+  </div>
+  <footer>اتعمل بـ <a href="index.html">Savanot</a></footer>
+</div>
+<script>
+const FN='https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/company';
+const $=q=>document.querySelector(q);
+const qs=new URLSearchParams(location.search||'');
+const SLUG=(qs.get('s')||qs.get('slug')||(location.hash||'').replace(/^#s?=?/,'')).trim();
+function say(t,cls){const m=$('#msg'); if(!t){m.style.display='none';return;} m.textContent=t; m.className='msg '+(cls||''); m.style.display='block';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function closed(title,text){ $('#title').textContent=title; $('#sub').textContent=text; $('#form').innerHTML=''; }
+function render(items){
+  if(!items.length){ $('#form').innerHTML='<button id="go">شغّل الأوتوميشن</button>'; $('#go').onclick=()=>run({}); return; }
+  $('#form').innerHTML=items.map(function(it){
+    const tag = it.type==='textarea' ? '<textarea id="f_'+esc(it.key)+'" placeholder="'+esc(it.label)+'"></textarea>'
+              : '<input id="f_'+esc(it.key)+'" type="'+esc(it.type==='number'?'number':it.type==='date'?'date':it.type==='email'?'email':it.type==='tel'?'tel':'text')+'" placeholder="'+esc(it.label)+'">';
+    return '<label for="f_'+esc(it.key)+'">'+esc(it.label)+'</label>'+tag;
+  }).join('')+'<button id="go">شغّل الأوتوميشن</button>';
+  $('#go').onclick=()=>{
+    const body={};
+    items.forEach(function(it){ const el=document.getElementById('f_'+it.key); if(el && el.value!=='') body[it.key]=el.value; });
+    run(body);
+  };
+}
+async function run(body){
+  $('#go').disabled=true; say('بشغّل…');
+  $('#out').style.display='none';
+  try{
+    const r=await fetch(FN+'/api/wf/pub/'+encodeURIComponent(SLUG),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){ say(j.error||'الأوتوميشن مارجّعش نتيجة','bad'); $('#go').disabled=false; return; }
+    const res=j.result;
+    let html='';
+    if(res && typeof res==='object' && !Array.isArray(res)){
+      html='<div class="kv">'+Object.keys(res).map(function(k){ return '<div class="k">'+esc(k)+'</div><div class="v">'+esc(typeof res[k]==='object'?JSON.stringify(res[k]):res[k])+'</div>'; }).join('')+'</div>';
+    } else { html='<pre>'+esc(typeof res==='string'?res:JSON.stringify(res,null,2))+'</pre>'; }
+    $('#outbody').innerHTML=html; $('#out').style.display='block'; say('تمام — خلص','');
+  }catch(e){ say('مش قادر أوصل للسيرفر — جرّب تاني','bad'); }
+  $('#go').disabled=false;
+}
+(async function(){
+  if(!SLUG){ closed('اللينك ناقص','اللينك مش فيه رقم الصفحة. اطلب اللينك الكامل من صاحب الأوتوميشن.'); return; }
+  try{
+    const r=await fetch(FN+'/api/wf/pubinfo?slug='+encodeURIComponent(SLUG));
+    const j=await r.json();
+    if(!j.ok){ closed('الصفحة مش موجودة','اتأكد من اللينك أو اطلبه من صاحب الأوتوميشن.'); return; }
+    if(j.on===false){ closed('الصفحة متقفلة دلوقتي','صاحب الأوتوميشن قفل النشر. كلّمه لو محتاجها تاني.'); return; }
+    $('#title').textContent=j.name||'أوتوميشن';
+    $('#sub').textContent='املا الخانات اللي تحت واضغط تشغيل — النتيجة بتظهر على طول.';
+    render(j.inputs||[]);
+  }catch(e){ closed('مش قادر أفتح الصفحة','جرّب تحديث الصفحة بعد شوية.'); }
+})();
+</script>
+</body>
+</html>
