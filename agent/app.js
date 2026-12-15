@@ -487,6 +487,10 @@
           var check = document.createElement('button');
           check.className = 'check';
           check.textContent = task.status === 'done' ? '✓' : '';
+          check.setAttribute('aria-label', task.status === 'done'
+            ? (state.lang === 'ar' ? 'إعادة فتح المهمة' : 'Reopen task')
+            : (state.lang === 'ar' ? 'إكمال المهمة' : 'Complete task'));
+          check.setAttribute('aria-pressed', task.status === 'done' ? 'true' : 'false');
           check.addEventListener('click', function () { toggleTask(task); });
           var body = document.createElement('div');
           body.className = 'title';
