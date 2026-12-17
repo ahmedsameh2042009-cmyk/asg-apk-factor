@@ -62,19 +62,28 @@ jobs:
       - name: UI Automation - read Notepad, type into it, read the value back
         run: python tools/windows_probe.py typing
 
+      - name: Where UI Automation breaks, raw
+        if: always()
+        run: python tools/windows_probe.py uia-debug
+
       - name: The orb opens from the source tree
+        if: always()
         run: python tools/windows_probe.py orb --source .
 
       - name: Hard tasks on real Windows
+        if: always()
         run: python tools/windows_scenarios.py
 
       - name: Build the portable zip
+        if: always()
         run: python build_portable.py --version 1.1.0
 
       - name: The orb opens from the built zip, exactly as he runs it
+        if: always()
         run: python tools/windows_probe.py orb --zip dist/ASG-Orb-1.1.0-win64.zip
 
       - name: The one-click report the app writes for him
+        if: always()
         continue-on-error: true
         run: python -m asg_orb.diagnose
 
