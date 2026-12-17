@@ -101,6 +101,7 @@ jobs:
             windows-test/src/ASG-Orb-report.txt
             windows-test/src/ASG-Orb-report.json
             windows-test/src/shots/*.png
+            windows-test/src/dist/ASG-Orb-1.1.0-win64.zip
             windows-test/src/probe-build/startup.log
             windows-test/src/probe-build/crash.log
             windows-test/src/*.log
