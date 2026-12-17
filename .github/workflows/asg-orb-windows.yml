@@ -80,6 +80,10 @@ jobs:
         if: always()
         run: python tools/windows_extra.py
 
+      - name: The whole laptop surface - widgets, save dialog, menus, sizes
+        if: always()
+        run: python tools/windows_wide.py
+
       - name: The one-click report, checked for what he needs to send back
         if: always()
         run: python tools/windows_probe.py diagnose
