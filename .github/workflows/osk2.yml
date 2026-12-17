@@ -1,0 +1,88 @@
+name: osk2
+on:
+  workflow_dispatch:
+
+jobs:
+  drive:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Get the Windows build
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip" -OutFile "$env:TEMP\opensky.zip" -UseBasicParsing
+          Expand-Archive "$env:TEMP\opensky.zip" -DestinationPath "C:\opensky" -Force
+
+      - name: Skip onboarding the way the app records it
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:APPDATA "Opensky"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          '{"onboarded":true}' | Set-Content -Path (Join-Path $dir "preferences.json") -Encoding UTF8
+          Get-Content (Join-Path $dir "preferences.json")
+
+      - name: Launch, then type into the bar
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pyautogui pyperclip uiautomation pillow
+          Start-Process "C:\opensky\Opensky.exe"
+          Start-Sleep -Seconds 25
+          python - <<'PY' 2>&1 | tee drive.log
+          import time, json
+          import pyautogui, uiautomation as auto
+          pyautogui.FAILSAFE = False
+
+          def shot(name):
+              im = pyautogui.screenshot(); im.save(name); print("SHOT", name, im.size, flush=True)
+
+          def wins():
+              out=[]
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      r=w.BoundingRectangle
+                      out.append([(w.Name or "")[:70], w.ClassName or "", r.left, r.top, r.right, r.bottom])
+                  except Exception: pass
+              return out
+
+          shot("a-after-launch.png")
+          w0 = wins()
+          print("WINDOWS_AFTER_LAUNCH", json.dumps(w0, ensure_ascii=False), flush=True)
+
+          target = None
+          for n, c, l, t, r, b in w0:
+              low = (n or "").lower() + " " + (c or "").lower()
+              if "opensky" in low or "electron" in low:
+                  target = (n, c, l, t, r, b)
+          print("TARGET", target, flush=True)
+          if target:
+              cx = (target[2] + target[4]) // 2
+              cy = (target[3] + target[5]) // 2
+              pyautogui.click(cx, cy)
+              time.sleep(1.5)
+
+          pyautogui.write("open notepad", interval=0.04)
+          pyautogui.press("enter")
+          time.sleep(10)
+          shot("b-after-open-notepad.png")
+          print("WINDOWS_AFTER_ENGLISH", json.dumps(wins(), ensure_ascii=False), flush=True)
+
+          import pyperclip
+          for cmd, tag in [("\u0627\u0641\u062a\u062d \u0627\u0644\u0622\u0644\u0629 \u0627\u0644\u062d\u0627\u0633\u0628\u0629", "ar-calculator"), ("label ARABIC-OK", "label")]:
+              pyperclip.copy(cmd)
+              pyautogui.hotkey("ctrl", "v")
+              time.sleep(0.8)
+              pyautogui.press("enter")
+              time.sleep(9)
+              shot("c-" + tag + ".png")
+              print("WINDOWS_AFTER_" + tag.upper(), json.dumps(wins(), ensure_ascii=False), flush=True)
+          PY
+          Get-Process | Where-Object { $_.ProcessName -match 'Opensky|notepad|calc' } | Select-Object ProcessName,Id,MainWindowTitle | Format-Table -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: osk-drive
+          path: |
+            *.png
+            drive.log
+          if-no-files-found: warn
