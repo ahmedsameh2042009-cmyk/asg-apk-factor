@@ -57,9 +57,11 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
 
       - name: Can this runner show a window at all
+        if: always()
         run: python tools/windows_probe.py desktop
 
       - name: UI Automation - read Notepad, type into it, read the value back
+        if: always()
         run: python tools/windows_probe.py typing
 
       - name: Where UI Automation breaks, raw
