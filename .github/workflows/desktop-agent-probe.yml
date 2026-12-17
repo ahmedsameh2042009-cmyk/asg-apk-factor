@@ -57,6 +57,7 @@ jobs:
         run: |
           python -m pip install -U pip 2>&1 | tail -2
           pip install gui-agents 2>&1 | tail -12
+          pip install uiautomation 2>&1 | tail -3
           python -c "import gui_agents, importlib.metadata as md; print('gui-agents', md.version('gui-agents'))"
           choco install tesseract --no-progress -y 2>&1 | tail -4
 
@@ -315,4 +316,102 @@ jobs:
           path: |
             ufo-run.log
             ufo-verify.log
+          if-no-files-found: warn
+
+  windows-use:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install windows-use
+        shell: bash
+        run: |
+          python -m pip install -U pip 2>&1 | tail -2
+          pip install windows-use 2>&1 | tail -8
+          pip install uiautomation 2>&1 | tail -3
+          python -c "import importlib.metadata as md; print('windows-use', md.version('windows-use'))"
+
+      - name: Probe
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > wu.py <<'PY'
+          import json, os, time
+          import uiautomation as auto
+          from windows_use.providers.google import ChatGoogle
+          from windows_use import Agent, Browser
+
+          MODEL = os.environ.get("PROBE_MODEL", "gemini-3.1-flash-lite")
+          llm = ChatGoogle(model=MODEL)
+          agent = Agent(llm=llm, browser=Browser.EDGE)
+
+          def windows():
+              out = []
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      out.append([(w.Name or "").strip(), w.ClassName or ""])
+                  except Exception:
+                      pass
+              return out
+
+          res = {}
+          def task(label, text):
+              print("TASK", label, "|", text, flush=True)
+              t0 = time.time()
+              res[label] = {}
+              try:
+                  r = agent.invoke(task=text)
+                  print("OUT:", str(getattr(r, "content", r))[:2500], flush=True)
+                  res[label]["ok"] = True
+              except Exception as e:
+                  print("ERR:", repr(e)[:900], flush=True)
+                  res[label]["ok"] = False
+                  res[label]["err"] = repr(e)[:400]
+              res[label]["dur"] = round(time.time() - t0, 1)
+              print("WINDOWS:", json.dumps(windows(), ensure_ascii=False), flush=True)
+
+          def notepad_texts():
+              vals = []
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      nm = (w.Name or "").lower()
+                  except Exception:
+                      continue
+                  if "notepad" in nm or "المفكرة" in nm:
+                      for c in w.GetChildren():
+                          try:
+                              if c.ControlTypeName in ("EditControl", "DocumentControl"):
+                                  try:
+                                      vals.append(c.GetValuePattern().Value or "")
+                                  except Exception:
+                                      vals.append(c.Name or "")
+                          except Exception:
+                              pass
+              return vals
+
+          task("notepad", "Open Notepad and type exactly ASG-PROBE-123 into the document.")
+          res["notepad"]["texts"] = notepad_texts()[:5]
+          res["notepad"]["pass"] = any("ASG-PROBE-123" in (x or "") for x in res["notepad"]["texts"])
+
+          task("recycle_ar", "افتح سلة المحذوفات")
+          res["recycle_ar"]["pass"] = any(("recycle" in t[0].lower()) or ("سلة" in t[0]) for t in windows())
+
+          json.dump(res, open("wu.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          for k, v in res.items():
+              print("VERDICT", k, v.get("pass"), flush=True)
+          PY
+          python wu.py 2>&1 | tee wu.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-use-probe
+          path: |
+            wu.log
+            wu.json
           if-no-files-found: warn
