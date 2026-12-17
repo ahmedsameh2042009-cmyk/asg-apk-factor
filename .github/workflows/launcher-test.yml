@@ -1,0 +1,76 @@
+name: launcher-test
+on:
+  workflow_dispatch:
+
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Write the launcher exactly as he receives it
+        shell: bash
+        run: |
+          echo "QGVjaG8gb2ZmDQpjaGNwIDY1MDAxID5udWwNCnNldGxvY2FsIEVuYWJsZURlbGF5ZWRFeHBhbnNpb24NCnRpdGxlIEFnZW50LVMNCnNldCAiUk9PVD0lVVNFUlBST0ZJTEUlXEFnZW50UyINCnNldCAiUFlUSE9OVVRGOD0xIg0Kc2V0ICJFTkRQT0lOVD1odHRwczovL2dlbmVyYXRpdmVsYW5ndWFnZS5nb29nbGVhcGlzLmNvbS92MWJldGEvb3BlbmFpLyINCnNldCAiTU9ERUw9Z2VtaW5pLTMuMS1mbGFzaC1saXRlIg0KDQplY2hvID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQplY2hvICAgIEFnZW50LVMgLSDZiNmD2YrZhCDYqNmK2LTYqti62YQg2LnZhNmJINin2YTZiNmK2YbYr9mI2LINCmVjaG8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCmVjaG8uDQoNCnJlbSAtLS0tLS0tLS0tIDEuINio2KfZitir2YjZhiAtLS0tLS0tLS0tDQpzZXQgIlBZPSINCnB5IC0zIC1jICJpbXBvcnQgc3lzO3N5cy5leGl0KDAgaWYgc3lzLnZlcnNpb25faW5mbyA+PSAoMywxMCkgZWxzZSAxKSIgPm51bCAyPiYxDQppZiBub3QgZXJyb3JsZXZlbCAxIHNldCAiUFk9cHkgLTMiDQppZiBub3QgZGVmaW5lZCBQWSAoDQogIHB5dGhvbiAtYyAiaW1wb3J0IHN5cztzeXMuZXhpdCgwIGlmIHN5cy52ZXJzaW9uX2luZm8gPj0gKDMsMTApIGVsc2UgMSkiID5udWwgMj4mMQ0KICBpZiBub3QgZXJyb3JsZXZlbCAxIHNldCAiUFk9cHl0aG9uIg0KKQ0KaWYgbm90IGRlZmluZWQgUFkgKA0KICBlY2hvIFtYXSDYqNin2YrYq9mI2YYg2YXYtCDZhdmI2KzZiNivINi52YTZiSDYp9mE2KzZh9in2LINCiAgZWNobyAgICAg2YbYstmE2Ycg2YXZhiBweXRob24ub3JnINmI2LnZhNmFINi52YTZiSBBZGQgcHl0aG9uLmV4ZSB0byBQQVRIDQogIGVjaG8gICAgINmI2KjYudiv2YfYpyDYtNi62YQg2KfZhNmF2YTZgSDYr9mHINiq2KfZhtmKDQogIHBhdXNlDQogIGV4aXQgL2IgMQ0KKQ0KDQpyZW0gLS0tLS0tLS0tLSAyLiDYqtmG2LLZitmEINin2YTZg9mI2K8gLS0tLS0tLS0tLQ0KaWYgbm90IGV4aXN0ICIlUk9PVCVcZ3VpX2FnZW50cyIgKA0KICBlY2hvIFsxLzRdINio2YbZhtiy2YQg2KfZhNio2LHZhtin2YXYrC4uLiDZhdmF2YPZhiDYqtin2K7YryDYr9mC2YrZgtiq2YrZhg0KICBwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLUNvbW1hbmQgIiRQcm9ncmVzc1ByZWZlcmVuY2U9J1NpbGVudGx5Q29udGludWUnOyAkej1Kb2luLVBhdGggJGVudjpURU1QICdhZ2VudHMuemlwJzsgSW52b2tlLVdlYlJlcXVlc3QgLVVyaSAnaHR0cHM6Ly9naXRodWIuY29tL3NpbXVsYXItYWkvQWdlbnQtUy9hcmNoaXZlL3JlZnMvaGVhZHMvbWFpbi56aXAnIC1PdXRGaWxlICR6OyBpZiAoVGVzdC1QYXRoICRlbnY6VEVNUFxBZ2VudC1TLW1haW4pIHsgUmVtb3ZlLUl0ZW0gJGVudjpURU1QXEFnZW50LVMtbWFpbiAtUmVjdXJzZSAtRm9yY2UgfTsgRXhwYW5kLUFyY2hpdmUgLVBhdGggJHogLURlc3RpbmF0aW9uUGF0aCAkZW52OlRFTVAgLUZvcmNlOyBpZiAoVGVzdC1QYXRoICclUk9PVCUnKSB7IFJlbW92ZS1JdGVtICclUk9PVCUnIC1SZWN1cnNlIC1Gb3JjZSB9OyBNb3ZlLUl0ZW0gKEpvaW4tUGF0aCAkZW52OlRFTVAgJ0FnZW50LVMtbWFpbicpICclUk9PVCUnIg0KICBpZiBub3QgZXhpc3QgIiVST09UJVxndWlfYWdlbnRzIiAoDQogICAgZWNobyBbWF0g2KfZhNiq2YbYstmK2YQg2YHYtNmELiDYp9iq2KPZg9ivINil2YYg2KfZhNmG2Kog2LTYutin2YQg2YjYrNix2Kgg2KrYp9mG2YoNCiAgICBwYXVzZQ0KICAgIGV4aXQgL2IgMQ0KICApDQopDQoNCnJlbSAtLS0tLS0tLS0tIDMuINiq2KvYqNmK2Kog2YXYsdipINmI2KfYrdiv2KkgLS0tLS0tLS0tLQ0KaWYgbm90IGV4aXN0ICIlUk9PVCVcLmluc3RhbGxlZCIgKA0KICBlY2hvIFsyLzRdINio2YbYq9io2Kog2KfZhNmF2YPYqtio2KfYqi4uLiDYp9mI2YQg2YXYsdipINio2LMg2YjZhdmF2YPZhiDYqtin2K7YryDZpSDZhCDZodmgINiv2YLYp9mK2YINCiAgJVBZJSAtbSBwaXAgaW5zdGFsbCAtLXVwZ3JhZGUgcGlwIC0tcXVpZXQNCiAgJVBZJSAtbSBwaXAgaW5zdGFsbCAtZSAiJVJPT1QlIg0KICBpZiBlcnJvcmxldmVsIDEgKA0KICAgIGVjaG8gW1hdINin2YTYqtir2KjZitiqINmB2LTZhC4g2KzYsdioINiq2LTYutmEINin2YTZhdmE2YEg2KrYp9mG2YoNCiAgICBwYXVzZQ0KICAgIGV4aXQgL2IgMQ0KICApDQogICVQWSUgLW0gcGlwIGluc3RhbGwgdWlhdXRvbWF0aW9uIC0tcXVpZXQNCiAgZWNobyBvaz4gIiVST09UJVwuaW5zdGFsbGVkIg0KICBlY2hvICAgICAg2K7ZhNi1INin2YTYqtir2KjZitiqDQopDQoNCnJlbSAtLS0tLS0tLS0tIDQuIHRlc3NlcmFjdCAtLS0tLS0tLS0tDQp3aGVyZSB0ZXNzZXJhY3QgPm51bCAyPiYxDQppZiBlcnJvcmxldmVsIDEgKA0KICBpZiBleGlzdCAiQzpcUHJvZ3JhbSBGaWxlc1xUZXNzZXJhY3QtT0NSXHRlc3NlcmFjdC5leGUiICgNCiAgICBzZXQgIlBBVEg9IVBBVEghO0M6XFByb2dyYW0gRmlsZXNcVGVzc2VyYWN0LU9DUiINCiAgKSBlbHNlICgNCiAgICBlY2hvIFszLzRdINio2YbYrNix2Kgg2YbYq9io2KogVGVzc2VyYWN0IC0g2YTZiCDZgdi02YQg2YXYtCDZhdi02YPZhNipINmD2KjZitix2KkNCiAgICB3aW5nZXQgaW5zdGFsbCAtLWlkIFVCLU1hbm5oZWltLlRlc3NlcmFjdE9DUiAtZSAtLXNpbGVudCAtLWFjY2VwdC1wYWNrYWdlLWFncmVlbWVudHMgLS1hY2NlcHQtc291cmNlLWFncmVlbWVudHMgPm51bCAyPiYxDQogICAgaWYgZXhpc3QgIkM6XFByb2dyYW0gRmlsZXNcVGVzc2VyYWN0LU9DUlx0ZXNzZXJhY3QuZXhlIiBzZXQgIlBBVEg9IVBBVEghO0M6XFByb2dyYW0gRmlsZXNcVGVzc2VyYWN0LU9DUiINCiAgKQ0KKQ0KDQpyZW0gLS0tLS0tLS0tLSA1LiDYp9mE2YXZgdiq2KfYrSAtLS0tLS0tLS0tDQppZiBub3QgZXhpc3QgIiVST09UJVxrZXkudHh0IiAoDQogIGVjaG8uDQogIGVjaG8gWzQvNF0g2YfYp9iqINmF2YHYqtin2K0g2KzZitmF2YbYp9mKINio2KrYp9i52YMg2YXZhiBhaXN0dWRpby5nb29nbGUuY29tL2FwaWtleSDZiNin2YTYtdmC2Ycg2YfZhtinDQogIHNldCAvcCAiS0VZPdin2YTZhdmB2KrYp9itOiAiDQogIGlmIG5vdCBkZWZpbmVkIEtFWSAoDQogICAgZWNobyBbWF0g2YXZgdmK2LQg2YXZgdiq2KfYrQ0KICAgIHBhdXNlDQogICAgZXhpdCAvYiAxDQogICkNCiAgPiAiJVJPT1QlXGtleS50eHQiIGVjaG8gIUtFWSENCiAgaWNhY2xzICIlUk9PVCVca2V5LnR4dCIgL2luaGVyaXRhbmNlOnIgL2dyYW50OnIgIiVVU0VSTkFNRSU6RiIgPm51bCAyPiYxDQopDQpzZXQgL3AgR0VNSU5JX0FQSV9LRVk9PCIlUk9PVCVca2V5LnR4dCINCg0KZWNobyDYqNmG2KrYo9mD2K8g2YXZhiDYp9mE2YXZgdiq2KfYrS4uLg0KJVBZJSAtYyAiaW1wb3J0IG9zLGpzb24sdXJsbGliLnJlcXVlc3Q7IGs9b3MuZW52aXJvblsnR0VNSU5JX0FQSV9LRVknXS5zdHJpcCgpOyByPXVybGxpYi5yZXF1ZXN0LlJlcXVlc3QoJyVFTkRQT0lOVCVjaGF0L2NvbXBsZXRpb25zJyxkYXRhPWpzb24uZHVtcHMoeydtb2RlbCc6JyVNT0RFTCUnLCdtZXNzYWdlcyc6W3sncm9sZSc6J3VzZXInLCdjb250ZW50JzonaGknfV19KS5lbmNvZGUoKSxoZWFkZXJzPXsnQXV0aG9yaXphdGlvbic6J0JlYXJlciAnK2ssJ0NvbnRlbnQtVHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSk7IGpzb24ubG9hZCh1cmxsaWIucmVxdWVzdC51cmxvcGVuKHIsdGltZW91dD05MCkpOyBwcmludCgnS0VZX09LJykiID5udWwgMj4mMQ0KaWYgZXJyb3JsZXZlbCAxICgNCiAgZWNoby4NCiAgZWNobyBbWF0g2KfZhNmF2YHYqtin2K0g2YXYtCDYtNi62KfZhA0KICBlY2hvICAgICDYp9iq2KPZg9ivINin2YbZgyDZhtiz2K7YqtmHINmD2YTZhyDZhdmGIGFpc3R1ZGlvLmdvb2dsZS5jb20vYXBpa2V5DQogIGVjaG8gICAgINmI2YXYqti02YrZhNi0INin2YjZhCDYrdix2YHZitmGINmI2YTYpyDYotiu2LEg2K3YsdmBDQogIGRlbCAiJVJPT1QlXGtleS50eHQiID5udWwgMj4mMQ0KICBwYXVzZQ0KICBleGl0IC9iIDINCikNCmVjaG8g2KfZhNmF2YHYqtin2K0g2KrZhdin2YUNCg0KcmVtIC0tLS0tLS0tLS0gNi4g2YXZgtin2LMg2KfZhNi02KfYtNipIC0tLS0tLS0tLS0NCmZvciAvZiAidG9rZW5zPTEsMiIgJSVhIGluICgncG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1Db21tYW5kICJBZGQtVHlwZSAtQXNzZW1ibHlOYW1lIFN5c3RlbS5XaW5kb3dzLkZvcm1zOyAkYj1bU3lzdGVtLldpbmRvd3MuRm9ybXMuU2NyZWVuXTo6UHJpbWFyeVNjcmVlbi5Cb3VuZHM7IFdyaXRlLU91dHB1dCAoJGIuV2lkdGguVG9TdHJpbmcoKSsnICcrJGIuSGVpZ2h0LlRvU3RyaW5nKCkpIicpIGRvICgNCiAgc2V0ICJTVz0lJWEiDQogIHNldCAiU0g9JSViIg0KKQ0KaWYgbm90IGRlZmluZWQgU1cgc2V0ICJTVz0xOTIwIg0KaWYgbm90IGRlZmluZWQgU0ggc2V0ICJTSD0xMDgwIg0KDQplY2hvLg0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNobyDYp9mD2KrYqCDYp9mE2YTZiiDYudin2YrYstmHINio2KfZhNi52LHYqNmKINin2Ygg2KfZhNin2YbYrNmE2YrYstmKINmI2KfYtti62LcgRW50ZXINCmVjaG8g2YjYp9mD2KrYqCDYrtix2YjYrCDYudi02KfZhiDYqtmC2YHZhA0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KDQo6YXNrDQplY2hvLg0Kc2V0ICJUQVNLPSINCnNldCAvcCAiVEFTSz0+PiAiDQppZiBub3QgZGVmaW5lZCBUQVNLIGdvdG8gYXNrDQppZiAvaSAiIVRBU0shIj09Itiu2LHZiNisIiBleGl0IC9iIDANCmlmIC9pICIhVEFTSyEiPT0iZXhpdCIgZXhpdCAvYiAwDQplY2hvINi02LrYp9mEINi52YTZiTogIVRBU0shDQolUFklIC1tIGd1aV9hZ2VudHMuczMuY2xpX2FwcCAtLXByb3ZpZGVyIGdlbWluaSAtLW1vZGVsICVNT0RFTCUgLS1ncm91bmRfcHJvdmlkZXIgZ2VtaW5pIC0tZ3JvdW5kX3VybCAlRU5EUE9JTlQlIC0tZ3JvdW5kX21vZGVsICVNT0RFTCUgLS1ncm91bmRpbmdfd2lkdGggJVNXJSAtLWdyb3VuZGluZ19oZWlnaHQgJVNIJSAtLXRhc2sgIiFUQVNLISINCmVjaG8uDQplY2hvINiu2YTYtdiqINin2YTZhdit2KfZiNmE2KkuINin2YPYqtioINi32YTYqCDYqtin2YbZiiDYp9mIINiu2LHZiNisDQpnb3RvIGFzaw0K" | base64 -d > launcher.bat
+          wc -c launcher.bat
+
+      - name: TEST A - wrong key must give a clear Arabic message
+        shell: bash
+        run: |
+          printf 'WRONG-KEY-12345\r\n\r\n' > in_a.txt
+          cmd //c "launcher.bat < in_a.txt > testA.log 2>&1"
+          echo "exit=$?"
+          echo "----- testA.log -----"
+          cat testA.log
+
+      - name: TEST B - real key, task prompt, agent actually runs
+        shell: bash
+        env:
+          REALKEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p "$USERPROFILE/AgentS"
+          printf '%s' "$REALKEY" > "$USERPROFILE/AgentS/key.txt"
+          printf 'Open Notepad and type LAUNCHER-OK\r\nخروج\r\n' > in_b.txt
+          cmd //c "launcher.bat < in_b.txt > testB.log 2>&1"
+          echo "exit=$?"
+          echo "----- testB.log (tail) -----"
+          tail -45 testB.log
+
+      - name: Read the screen back
+        shell: bash
+        run: |
+          python - <<'PY' 2>&1 | tee verify.log
+          import uiautomation as auto
+          for w in auto.GetRootControl().GetChildren():
+              try:
+                  print("WIN:", (w.Name or ""), "|", w.ClassName)
+              except Exception:
+                  pass
+          for w in auto.GetRootControl().GetChildren():
+              try:
+                  if "notepad" in (w.Name or "").lower():
+                      for c in w.GetChildren():
+                          try:
+                              if c.ControlTypeName in ("EditControl", "DocumentControl"):
+                                  try:
+                                      print("TEXT:", (c.GetValuePattern().Value or "")[:120])
+                                  except Exception:
+                                      print("TEXT:", (c.Name or "")[:120])
+                          except Exception:
+                              pass
+              except Exception:
+                  pass
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launcher-test
+          path: |
+            testA.log
+            testB.log
+            verify.log
+          if-no-files-found: warn
