@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 
 env:
-  PROBE_MODEL: gemini-3.5-flash
+  PROBE_MODEL: gemini-3.1-flash-lite
 
 jobs:
   agent-s:
@@ -29,16 +29,27 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python - <<'PY'
-          import json, os, urllib.request
+          import json, os, time, urllib.request
           k = os.environ["GEMINI_API_KEY"]
-          m = os.environ.get("PROBE_MODEL", "gemini-3.5-flash")
-          req = urllib.request.Request(
-              "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-              data=json.dumps({"model": m, "messages": [{"role": "user", "content": "Say exactly: OK"}]}).encode(),
-              headers={"Authorization": "Bearer " + k, "Content-Type": "application/json"})
-          with urllib.request.urlopen(req, timeout=120) as r:
-              body = json.load(r)
-          print("KEY OK model=%s reply=%r" % (m, body["choices"][0]["message"]["content"][:40]))
+          m = os.environ.get("PROBE_MODEL", "gemini-3.1-flash-lite")
+          last = None
+          for attempt in range(3):
+              try:
+                  req = urllib.request.Request(
+                      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                      data=json.dumps({"model": m, "messages": [{"role": "user", "content": "Say exactly: OK"}]}).encode(),
+                      headers={"Authorization": "Bearer " + k, "Content-Type": "application/json"})
+                  t0 = time.time()
+                  with urllib.request.urlopen(req, timeout=150) as r:
+                      body = json.load(r)
+                  print("KEY OK model=%s latency=%.1fs reply=%r" % (m, time.time() - t0, body["choices"][0]["message"]["content"][:40]))
+                  break
+              except Exception as e:
+                  last = e
+                  print("KEY TRY %d failed: %r" % (attempt, e)[:300], flush=True)
+                  time.sleep(10)
+          else:
+              raise SystemExit("key check failed: %r" % (last,))
           PY
 
       - name: Install Agent-S as its README says
