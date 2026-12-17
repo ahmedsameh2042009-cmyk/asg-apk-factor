@@ -56,10 +56,12 @@ jobs:
         shell: bash
         run: |
           python -m pip install -U pip 2>&1 | tail -2
-          pip install gui-agents 2>&1 | tail -12
+          git clone --depth 1 https://github.com/simular-ai/Agent-S.git /tmp/agents
+          cd /tmp/agents && git log -1 --format='HEAD %H %ci'
+          pip install -e /tmp/agents 2>&1 | tail -8
           pip install uiautomation 2>&1 | tail -3
-          python -c "import gui_agents, importlib.metadata as md; print('gui-agents', md.version('gui-agents'))"
-          choco install tesseract --no-progress -y 2>&1 | tail -4
+          python -c "import gui_agents, importlib; import gui_agents.s3.cli_app as c; print('s3 cli ok', importlib.metadata.version('gui-agents'))"
+          choco install tesseract --no-progress -y 2>&1 | tail -3
 
       - name: Probe real desktop tasks
         shell: bash
