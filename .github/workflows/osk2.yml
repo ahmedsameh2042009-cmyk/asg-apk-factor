@@ -51,9 +51,10 @@ jobs:
           target = None
           for n, c, l, t, r, b in w0:
               low = (n or "").lower() + " " + (c or "").lower()
-              if "opensky" in low or "electron" in low:
+              if ("opensky" in low or "electron" in low) and (r - l) > 100 and (b - t) > 30:
                   target = (n, c, l, t, r, b)
           print("TARGET", target, flush=True)
+          print("BAR_RECT", target[2:6] if target else None, flush=True)
           if target:
               cx = (target[2] + target[4]) // 2
               cy = (target[3] + target[5]) // 2
