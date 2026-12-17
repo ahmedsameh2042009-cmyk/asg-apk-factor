@@ -22,11 +22,11 @@ jobs:
           Get-Content (Join-Path $dir "preferences.json")
 
       - name: Launch, then type into the bar
-        shell: pwsh
+        shell: bash
         run: |
           python -m pip install --quiet pyautogui pyperclip uiautomation pillow
-          Start-Process "C:\opensky\Opensky.exe"
-          Start-Sleep -Seconds 25
+          cmd //c start "" "C:\opensky\Opensky.exe"
+          sleep 25
           python - <<'PY' 2>&1 | tee drive.log
           import time, json
           import pyautogui, uiautomation as auto
@@ -76,7 +76,7 @@ jobs:
               shot("c-" + tag + ".png")
               print("WINDOWS_AFTER_" + tag.upper(), json.dumps(wins(), ensure_ascii=False), flush=True)
           PY
-          Get-Process | Where-Object { $_.ProcessName -match 'Opensky|notepad|calc' } | Select-Object ProcessName,Id,MainWindowTitle | Format-Table -AutoSize
+          tasklist | grep -iE "opensky|notepad|calc" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
