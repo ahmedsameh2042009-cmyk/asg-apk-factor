@@ -68,6 +68,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_ENDPOINT_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: utf-8
         run: |
           cat > probe.py <<'PY'
           import json, os, subprocess, sys, time
@@ -139,7 +141,7 @@ jobs:
                           stack.append((k, d + 1))
               return res
 
-          def run(label, instruction, budget=480):
+          def run(label, instruction, budget=420):
               print("=" * 60, flush=True)
               print("TASK", label, "|", instruction, flush=True)
               shot("before-" + label)
@@ -332,7 +334,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install -U pip 2>&1 | tail -2
-          pip install windows-use 2>&1 | tail -8
+          pip install windows-use mistralai 2>&1 | tail -8
           pip install uiautomation 2>&1 | tail -3
           python -c "import importlib.metadata as md; print('windows-use', md.version('windows-use'))"
 
