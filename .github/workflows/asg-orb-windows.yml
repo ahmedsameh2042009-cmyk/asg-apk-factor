@@ -1,0 +1,133 @@
+name: asg-orb-windows
+
+# A temporary probe: runs the ASG Orb Windows half on a real Windows desktop.
+# The app source is fetched at run time; nothing of it is committed here.
+# Delete this file when the run is done.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    defaults:
+      run:
+        working-directory: windows-test/src
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the app source
+        working-directory: .
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path windows-test/src | Out-Null
+          $url = "https://drive.google.com/uc?export=download&id=1nOcv_G3jqGeuGhuobHW8vNcdwCtajJMR"
+          Invoke-WebRequest -Uri $url -OutFile windows-test/source.zip -UseBasicParsing
+          Get-Item windows-test/source.zip | Select-Object Length
+          Expand-Archive -Path windows-test/source.zip -DestinationPath windows-test/src -Force
+          Get-ChildItem windows-test/src | Select-Object Name
+          if (-not (Test-Path windows-test/src/asg_orb/main.py)) { throw "the source did not arrive" }
+
+      - name: Show what this runner is
+        working-directory: .
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber | Format-List
+          "powershell session id: " + (Get-Process -Id $PID).SessionId
+          Get-Process -Name explorer -ErrorAction SilentlyContinue | Select-Object Id, SessionId | Format-Table
+
+      - name: Install the runtime libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: Can this runner show a window at all
+        if: always()
+        run: python tools/windows_probe.py desktop
+
+      - name: UI Automation - read Notepad, type into it, read the value back
+        if: always()
+        run: python tools/windows_probe.py typing
+
+      - name: Where UI Automation breaks, raw
+        if: always()
+        run: python tools/windows_probe.py uia-debug
+
+      - name: The orb opens from the source tree
+        if: always()
+        run: python tools/windows_probe.py orb --source .
+
+      - name: Open what he asked for - This PC, the Recycle Bin, Settings, an Arabic name
+        if: always()
+        run: python tools/windows_shell.py places arabicname unknown nobrowser
+
+      - name: Never Chrome for a name it does not know, and stop at the first failed step
+        if: always()
+        run: python tools/windows_shell.py searchpage planstop secondapp chain
+
+      - name: Hard tasks on real Windows
+        if: always()
+        run: python tools/windows_scenarios.py
+
+      - name: The wide surface - widgets, shortcuts, save, context menu, sizes, scale
+        if: always()
+        run: python tools/windows_wide.py
+
+      - name: A real browser and Arabic typing
+        if: always()
+        run: python tools/windows_extra.py
+
+      - name: Build the portable zip
+        if: always()
+        run: python build_portable.py --version 1.1.0
+
+      - name: The orb opens from the built zip, exactly as he runs it
+        if: always()
+        run: python tools/windows_probe.py orb --zip dist/ASG-Orb-1.1.0-win64.zip
+
+      - name: The one-click report the app writes for him
+        if: always()
+        continue-on-error: true
+        run: python -m asg_orb.diagnose
+
+      - name: The key is sealed to the user and never printed
+        if: always()
+        run: python tools/windows_probe.py key
+
+      - name: The diagnose path end to end
+        if: always()
+        continue-on-error: true
+        run: python tools/windows_probe.py diagnose
+
+      - name: Keep every piece of evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asg-orb-windows-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            windows-test/src/probe-report.txt
+            windows-test/src/probe-report.json
+            windows-test/src/ASG-Orb-report.txt
+            windows-test/src/ASG-Orb-report.json
+            windows-test/src/shots/*.png
+            windows-test/src/dist/ASG-Orb-1.1.0-win64.zip
+            windows-test/src/probe-build/startup.log
+            windows-test/src/probe-build/crash.log
+            windows-test/src/*.log
+            windows-test/src/tasks.json
