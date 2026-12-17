@@ -35,6 +35,17 @@ jobs:
           def shot(name):
               im = pyautogui.screenshot(); im.save(name); print("SHOT", name, im.size, flush=True)
 
+          def dump_app():
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      if "opensky" not in (w.Name or "").lower():
+                          continue
+                      for c in w.GetChildren():
+                          try:
+                              print("CTRL:", c.ControlTypeName, "|", (c.Name or "")[:100], flush=True)
+                          except Exception: pass
+                  except Exception: pass
+
           def wins():
               out=[]
               for w in auto.GetRootControl().GetChildren():
@@ -45,6 +56,10 @@ jobs:
               return out
 
           shot("a-after-launch.png")
+          # the update notice steals focus on first run: dismiss it, then click the real input
+          pyautogui.press("escape"); time.sleep(1)
+          pyautogui.click(425, 172); time.sleep(1.5)   # "Turn off" on the update card if it is there
+          shot("a2-after-dismiss.png")
           w0 = wins()
           print("WINDOWS_AFTER_LAUNCH", json.dumps(w0, ensure_ascii=False), flush=True)
 
@@ -58,7 +73,7 @@ jobs:
           if target:
               cx = (target[2] + target[4]) // 2
               cy = (target[3] + target[5]) // 2
-              pyautogui.click(cx, cy)
+              pyautogui.click(480, 30)
               time.sleep(1.5)
 
           pyautogui.write("open notepad", interval=0.04)
@@ -66,6 +81,7 @@ jobs:
           time.sleep(10)
           shot("b-after-open-notepad.png")
           print("WINDOWS_AFTER_ENGLISH", json.dumps(wins(), ensure_ascii=False), flush=True)
+          dump_app()
 
           import pyperclip
           for cmd, tag in [("\u0627\u0641\u062a\u062d \u0627\u0644\u0622\u0644\u0629 \u0627\u0644\u062d\u0627\u0633\u0628\u0629", "ar-calculator"), ("label ARABIC-OK", "label")]:
