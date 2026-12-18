@@ -1,0 +1,114 @@
+name: cgrun3
+on:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install from the Store
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -5
+
+      - name: Strings scan for what it needs and where it talks
+        shell: pwsh
+        run: |
+          $loc = (Get-AppxPackage YedRox.ContentGenerator).InstallLocation
+          Write-Host "LOC $loc"
+          Get-ChildItem $loc -Recurse -File | Sort-Object Length -Descending | Select-Object -First 20 | ForEach-Object { "{0,12} {1}" -f $_.Length, $_.FullName.Replace($loc,"") } | Out-String | Write-Host
+          Get-ChildItem $loc -Recurse -Include *.onnx,*.gguf,*.bin,*.json,*.db,*.sqlite -File | ForEach-Object { "DATA " + $_.FullName.Replace($loc,"") + " " + [math]::Round($_.Length/1MB,2) + "MB" } | Out-String | Write-Host
+          python - <<'PY' 2>&1 | tee strings.log
+          import os, re, sys
+          loc = r"$env:LOCALAPPDATA"
+          # find install dir passed by powershell
+          import glob, json
+          root = None
+          base = os.path.expandvars(r"%ProgramFiles%\WindowsApps")
+          cands = [d for d in glob.glob(base + r"\YedRox.ContentGenerator*")]
+          print("CANDS", cands, flush=True)
+          if not cands:
+              print("NO_INSTALL_DIR"); sys.exit(0)
+          root = cands[0]
+          keys = [b"client_id", b"client_secret", b"googleusercontent", b"oauth2", b"youtube.com", b"googleapis",
+                  b"graph.facebook", b"instagram", b"tiktok", b"openai", b"generativelanguage", b"ollama",
+                  b"kokoro", b"edge-tts", b"speech.platform.bing", b"ffmpeg", b"sentry", b"analytics", b"telemetry",
+                  b"yedrox.com", b"localhost:", b"127.0.0.1", b"CredentialManager", b"http://", b"https://"]
+          seen = {}
+          files = []
+          for r, d, fs in os.walk(root):
+              for f in fs:
+                  p = os.path.join(r, f)
+                  try:
+                      sz = os.path.getsize(p)
+                  except Exception:
+                      continue
+                  if sz < 200 * 1024 * 1024:
+                      files.append((p, sz))
+          print("SCAN_FILES", len(files), flush=True)
+          for p, sz in files:
+              if not p.lower().endswith(('.dll','.exe','.json','.config','.xml','.txt','.js','.py','.asar','.manifest')):
+                  continue
+              try:
+                  data = open(p, 'rb').read()
+              except Exception:
+                  continue
+              for k in keys:
+                  start = 0
+                  cnt = 0
+                  while cnt < 4:
+                      i = data.find(k, start)
+                      if i < 0: break
+                      ctx = data[max(0,i-60):i+140]
+                      try:
+                          s = ctx.decode('utf-8', 'ignore')
+                      except Exception:
+                          s = str(ctx)
+                      s = re.sub(r'[^\x20-\x7e]+', ' ', s).strip()
+                      key = (k.decode(), s[:120])
+                      if key not in seen:
+                          seen[key] = True
+                          print("HIT", k.decode(), "|", os.path.relpath(p, root), "|", s[:180], flush=True)
+                      start = i + 1
+                      cnt += 1
+          PY
+
+      - name: Launch and watch its network connections
+        shell: pwsh
+        run: |
+          $pkg = Get-AppxPackage YedRox.ContentGenerator
+          $m = Get-AppxPackageManifest $pkg
+          $id = $m.Package.Applications.Application.Id
+          if ($id -is [array]) { $id = $id[0] }
+          $aumid = $pkg.PackageFamilyName + "!" + $id
+          Write-Host "AUMID $aumid"
+          Start-Process ("shell:AppsFolder\" + $aumid)
+          Start-Sleep -Seconds 30
+          $procs = Get-Process | Where-Object { $_.Path -like "*ContentGenerator*" -or $_.ProcessName -like "*Content*" }
+          $procs | Select-Object Id,ProcessName,Path | Format-Table -AutoSize | Out-String | Write-Host
+          foreach ($p in $procs) {
+            Write-Host ("CONNS for " + $p.ProcessName + " " + $p.Id)
+            Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | Select-Object State,RemoteAddress,RemotePort | Format-Table -AutoSize | Out-String | Write-Host
+          }
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\launch.png")
+          Write-Host "SHOT saved"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cgrun3
+          path: |
+            *.log
+            *.png
+          if-no-files-found: warn
