@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول الصور إلى PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        #drop-zone { border: 2px dashed #ccc; padding: 40px; margin-bottom: 20px; cursor: pointer; }
+        #image-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .image-item { border: 1px solid #ddd; padding: 10px; display: flex; align-items: center; cursor: grab; background: #fff; }
+        .image-item img { width: 50px; height: 50px; object-fit: cover; margin-left: 10px; }
+        button { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>محول الصور إلى PDF</h1>
+    <div id="drop-zone">اسحب الصور هنا أو اضغط للاختيار</div>
+    <input type="file" id="file-input" multiple accept="image/*" style="display:none">
+    
+    <div id="image-list"></div>
+    
+    <button id="convert-btn">تحويل إلى PDF وتحميل</button>
+</div>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const imageList = document.getElementById('image-list');
+    const convertBtn = document.getElementById('convert-btn');
+    let images = [];
+
+    dropZone.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => handleFiles(e.target.files);
+
+    function handleFiles(files) {
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const imgObj = { src: e.target.result, name: file.name };
+                images.push(imgObj);
+                renderList();
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function renderList() {
+        imageList.innerHTML = '';
+        images.forEach((img, index) => {
+            const div = document.createElement('div');
+            div.className = 'image-item';
+            div.draggable = true;
+            div.innerHTML = `<img src="${img.src}"><span>${img.name}</span>`;
+            div.ondragstart = (e) => e.dataTransfer.setData('text/plain', index);
+            div.ondragover = (e) => e.preventDefault();
+            div.ondrop = (e) => {
+                const oldIndex = e.dataTransfer.getData('text/plain');
+                const temp = images[oldIndex];
+                images.splice(oldIndex, 1);
+                images.splice(index, 0, temp);
+                renderList();
+            };
+            imageList.appendChild(div);
+        });
+    }
+
+    convertBtn.onclick = async () => {
+        if (images.length === 0) return alert('يرجى اختيار صور أولاً');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+        
+        for (let i = 0; i < images.length; i++) {
+            if (i > 0) pdf.addPage();
+            pdf.addImage(images[i].src, 'JPEG', 10, 10, 180, 150);
+        }
+        pdf.save("converted.pdf");
+    };
+</script>
+
+</body>
+</html>
