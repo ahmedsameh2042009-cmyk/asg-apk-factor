@@ -1,0 +1,96 @@
+name: store3
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: wadood
+            id: 9NHPZ001D5QD
+            match: wadood
+          - app: justi
+            id: 9NLRBQGCDPLM
+            match: JustI
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install from the Microsoft Store
+        shell: bash
+        run: |
+          winget install --id ${{ matrix.id }} --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -6
+
+      - name: Launch with the right app id
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui pyperclip uiautomation pillow
+          python - <<'PY' 2>&1 | tee drive.log
+          import time, json, subprocess
+          import pyautogui, pyperclip, uiautomation as auto
+          pyautogui.FAILSAFE = False
+          MATCH = "${{ matrix.match }}"
+
+          def shot(n):
+              im = pyautogui.screenshot(); im.save(n); print("SHOT", n, flush=True)
+
+          def wins():
+              out=[]
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      r=w.BoundingRectangle
+                      out.append([(w.Name or "")[:60], w.ClassName or "", r.left, r.top, r.right, r.bottom])
+                  except Exception: pass
+              return out
+
+          ps = subprocess.run(["powershell","-NoProfile","-Command",
+               "$p = Get-AppxPackage | Where-Object { $_.Name -like '*%s*' } | Select-Object -First 1; "
+               "if (-not $p) { 'NONE' } else { $m = Get-AppxPackageManifest $p; $id = $m.Package.Applications.Application.Id; "
+               "if ($id -is [array]) { $id = $id[0] }; $p.PackageFamilyName + '!' + $id }" % MATCH],
+               capture_output=True, text=True)
+          aumid = (ps.stdout or "").strip().splitlines()[-1] if ps.stdout.strip() else ""
+          print("AUMID", aumid, flush=True)
+          if aumid and aumid != "NONE":
+              subprocess.Popen(["cmd","/c","start","", "shell:AppsFolder\\"+aumid])
+          time.sleep(28)
+          shot("1-launch.png")
+          w1 = wins(); print("WINDOWS_LAUNCH", json.dumps(w1, ensure_ascii=False), flush=True)
+
+          for n,c,l,t,r,b in w1:
+              if "setup" in (n or "").lower():
+                  pyautogui.click(l+166, t+389); time.sleep(1)
+                  pyautogui.click(l+184, t+429); time.sleep(6)
+                  shot("2-after-setup.png")
+                  print("WINDOWS_AFTER_SETUP", json.dumps(wins(), ensure_ascii=False), flush=True)
+
+          w2 = wins()
+          target = None
+          for n,c,l,t,r,b in w2:
+              if (r-l)>200 and (b-t)>100 and "hosted-compute" not in n and "program manager" not in n.lower():
+                  target=(n,c,l,t,r,b)
+          print("TARGET", target, flush=True)
+          if target:
+              pyautogui.click((target[2]+target[4])//2, target[3]+30); time.sleep(1.5)
+
+          for cmd, tag in [("\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0641\u0643\u0631\u0629", "ar"), ("open notepad", "en")]:
+              pyperclip.copy(cmd)
+              pyautogui.hotkey("ctrl","v"); time.sleep(1)
+              pyautogui.press("enter"); time.sleep(10)
+              shot("3-" + tag + ".png")
+              print("WINDOWS_AFTER_" + tag.upper(), json.dumps(wins(), ensure_ascii=False), flush=True)
+          PY
+          tasklist | grep -iE "wadood|just|notepad" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store3-${{ matrix.app }}
+          path: |
+            *.png
+            drive.log
+          if-no-files-found: warn
