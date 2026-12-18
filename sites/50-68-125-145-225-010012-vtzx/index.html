@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة استهلاك الكهرباء</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        h1 { color: #333; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { background-color: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; }
+        button:hover { background-color: #219150; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 1.2rem; color: #2c3e50; }
+        .info { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; font-size: 0.9rem; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>حاسبة الكهرباء</h1>
+    <input type="number" id="kwh" placeholder="أدخل عدد الكيلووات" min="0">
+    <button onclick="calculate()">حساب التكلفة</button>
+    <div id="result"></div>
+
+    <div class="info">
+        <p>رقم الدعم: 01001234567</p>
+        <p>مواعيد العمل: من 9 صباحاً لـ 6 مساءً</p>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const kwh = parseFloat(document.getElementById('kwh').value);
+        const resultDiv = document.getElementById('result');
+        
+        if (isNaN(kwh) || kwh < 0) {
+            resultDiv.innerText = "يرجى إدخال قيمة صحيحة";
+            return;
+        }
+
+        let total = 0;
+        let remaining = kwh;
+
+        // الشريحة الأولى: 50 كيلو بـ 68 قرش
+        let firstTier = Math.min(remaining, 50);
+        total += firstTier * 68;
+        remaining -= firstTier;
+
+        // الشريحة الثانية: 125 كيلو بـ 145 قرش
+        if (remaining > 0) {
+            let secondTier = Math.min(remaining, 125);
+            total += secondTier * 145;
+            remaining -= secondTier;
+        }
+
+        // ما زاد بـ 225 قرش
+        if (remaining > 0) {
+            total += remaining * 225;
+        }
+
+        resultDiv.innerText = "التكلفة الإجمالية: " + (total / 100).toFixed(2) + " جنيه";
+    }
+</script>
+
+</body>
+</html>
