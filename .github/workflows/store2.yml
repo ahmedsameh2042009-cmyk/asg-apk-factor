@@ -1,0 +1,100 @@
+name: store2
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: wadood
+            id: 9NHPZ001D5QD
+          - app: justi
+            id: 9NLRBQGCDPLM
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install from the Microsoft Store with winget
+        shell: bash
+        run: |
+          winget install --id ${{ matrix.id }} --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -20
+          echo "exit=$?"
+
+      - name: What got installed and how big
+        shell: pwsh
+        run: |
+          $p = Get-AppxPackage | Where-Object { $_.Name -match '${{ matrix.app }}' -or $_.PackageFullName -match '${{ matrix.app }}' }
+          if (-not $p) { Write-Host "NOT INSTALLED"; Get-AppxPackage | Select-Object Name | Format-Table -AutoSize; exit 0 }
+          $p | Select-Object Name,PackageFullName,InstallLocation | Format-List
+          $size = (Get-ChildItem $p.InstallLocation -Recurse -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+          Write-Host ("INSTALL SIZE MB: " + [math]::Round($size/1MB,1))
+          Get-StartApps | Where-Object { $_.Name -match '${{ matrix.app }}' } | Format-Table -AutoSize
+
+      - name: Launch, screenshot, try Arabic and English commands
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui pyperclip uiautomation pillow
+          python - <<'PY' 2>&1 | tee drive.log
+          import time, json, subprocess
+          import pyautogui, pyperclip, uiautomation as auto
+          pyautogui.FAILSAFE = False
+          APP = "${{ matrix.app }}"
+
+          def shot(n):
+              im = pyautogui.screenshot(); im.save(n); print("SHOT", n, flush=True)
+
+          def wins():
+              out=[]
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      r=w.BoundingRectangle
+                      out.append([(w.Name or "")[:60], w.ClassName or "", r.left, r.top, r.right, r.bottom])
+                  except Exception: pass
+              return out
+
+          def mine(ws):
+              return [w for w in ws if (w[4]-w[2])>80 and (w[5]-w[3])>40 and ("notepad" not in w[0].lower())]
+
+          ps = subprocess.run(["powershell","-NoProfile","-Command",
+               "Get-StartApps | Where-Object { $_.Name -match '%s' } | Select-Object -First 1 -ExpandProperty AppID" % APP],
+               capture_output=True, text=True)
+          aumid = (ps.stdout or "").strip().splitlines()[-1] if ps.stdout.strip() else ""
+          print("AUMID", aumid, flush=True)
+          if aumid:
+              subprocess.Popen(["cmd","/c","start","", "shell:AppsFolder\\"+aumid])
+          time.sleep(25)
+          shot("1-launch.png")
+          w1 = wins(); print("WINDOWS_LAUNCH", json.dumps(w1, ensure_ascii=False), flush=True)
+
+          target = None
+          for n,c,l,t,r,b in w1:
+              if (r-l)>80 and (b-t)>40 and ("opensky" not in n.lower()):
+                  target=(n,c,l,t,r,b)
+          print("TARGET", target, flush=True)
+          if target:
+              pyautogui.click((target[2]+target[4])//2, target[3]+25); time.sleep(1.5)
+
+          for cmd, tag in [("\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0641\u0643\u0631\u0629", "ar"), ("open notepad", "en")]:
+              pyperclip.copy(cmd)
+              pyautogui.hotkey("ctrl","v"); time.sleep(1)
+              pyautogui.press("enter"); time.sleep(12)
+              shot("2-" + tag + ".png")
+              print("WINDOWS_AFTER_" + tag.upper(), json.dumps(wins(), ensure_ascii=False), flush=True)
+              if target:
+                  pyautogui.click((target[2]+target[4])//2, target[3]+25); time.sleep(1.2)
+          PY
+          tasklist | grep -iE "wadood|just|notepad" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store2-${{ matrix.app }}
+          path: |
+            *.png
+            drive.log
+          if-no-files-found: warn
