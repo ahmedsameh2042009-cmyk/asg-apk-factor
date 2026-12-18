@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASG Cafe | قهوة بنكهة التميز</title>
+    <title>ASG Cafe - قهوة على المزاج</title>
     <style>
         :root {
             --primary: #6f4e37;
-            --secondary: #f4ede4;
+            --bg-dark: #3e2723;
             --accent: #d4a373;
-            --text: #333;
+            --text-light: #f4ede4;
         }
 
         * {
@@ -20,8 +20,8 @@
         }
 
         body {
-            background-color: var(--secondary);
-            color: var(--text);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -32,29 +32,38 @@
 
         .container {
             max-width: 600px;
-            background: white;
+            background: rgba(255, 255, 255, 0.05);
             padding: 40px;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
         }
 
         h1 {
-            color: var(--primary);
-            font-size: 3rem;
+            color: var(--accent);
+            font-size: 2.5rem;
             margin-bottom: 20px;
         }
 
         p {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             line-height: 1.6;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .hours {
+            background: var(--primary);
+            padding: 15px;
+            border-radius: 10px;
             margin-bottom: 30px;
-            color: #666;
+            font-weight: bold;
         }
 
         .btn {
             display: inline-block;
-            background-color: var(--primary);
-            color: white;
+            background-color: var(--accent);
+            color: var(--bg-dark);
             padding: 15px 40px;
             text-decoration: none;
             border-radius: 50px;
@@ -63,7 +72,7 @@
         }
 
         .btn:hover {
-            background-color: var(--accent);
+            background-color: #fff;
             transform: scale(1.05);
         }
 
@@ -77,8 +86,13 @@
 
     <div class="container">
         <div class="icon">☕</div>
-        <h1>ASG Cafe</h1>
+        <h1>ASG Cafe - قهوة على المزاج</h1>
         <p>استمتع بتجربة قهوة استثنائية في أجواء هادئة ومميزة. نحن نختار أجود أنواع البن لنقدم لك كوباً يملأ يومك طاقة وإلهاماً.</p>
+        
+        <div class="hours">
+            مواعيد العمل: من 9 صباحاً حتى 12 منتصف الليل
+        </div>
+
         <a href="https://wa.me/yournumber" class="btn">اتصل بنا الآن</a>
     </div>
 
