@@ -1,0 +1,146 @@
+name: cgprobe
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: winget show
+        shell: bash
+        run: |
+          winget show --id 9PLBXHVXK77T --source msstore --accept-source-agreements 2>&1 | tee winget-show.log
+          echo "===== VERSIONS ====="
+          winget show --id 9PLBXHVXK77T --source msstore --versions --accept-source-agreements 2>&1 | tee winget-versions.log
+
+      - name: Install from the Store
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tee install.log | tail -25
+
+      - name: Inspect the installed package
+        shell: pwsh
+        run: |
+          $p = Get-AppxPackage YedRox.ContentGenerator
+          if (-not $p) { Write-Host "NOT INSTALLED"; Get-AppxPackage | Select-Object Name | Out-String | Write-Host; exit 0 }
+          $p | Select-Object Name,Version,PackageFullName,InstallLocation,PublisherDisplayName,SignatureKind | Format-List | Out-String | Write-Host
+          $files = Get-ChildItem $p.InstallLocation -Recurse -File -ErrorAction SilentlyContinue
+          Write-Host ("FILES: " + $files.Count)
+          Write-Host ("INSTALL SIZE MB: " + [math]::Round(($files | Measure-Object Length -Sum).Sum/1MB,1))
+          Write-Host "--- biggest files ---"
+          $files | Sort-Object Length -Descending | Select-Object -First 30 | ForEach-Object { "{0,12} {1}" -f $_.Length, $_.FullName.Replace($p.InstallLocation,"") } | Out-String | Write-Host
+          Write-Host "--- top level ---"
+          Get-ChildItem $p.InstallLocation | ForEach-Object { $_.Name } | Out-String | Write-Host
+          Write-Host "--- exe version info ---"
+          Get-ChildItem $p.InstallLocation -Recurse -Filter *.exe -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName.Replace($p.InstallLocation,""); ($_.VersionInfo | Select-Object FileDescription,ProductName,FileVersion,CompanyName | Format-List | Out-String) } | Out-String | Write-Host
+          Write-Host "--- start apps ---"
+          Get-StartApps | Where-Object { $_.Name -match 'Content' } | Format-Table -AutoSize | Out-String | Write-Host
+          Write-Host "--- manifest ---"
+          Get-Content (Join-Path $p.InstallLocation "AppxManifest.xml") -Raw | Write-Host
+
+      - name: Tech markers inside the package
+        shell: pwsh
+        run: |
+          $loc = (Get-AppxPackage YedRox.ContentGenerator).InstallLocation
+          $markers = @('ollama','kokoro','edge-tts','edge_tts','client_secret','youtube.com/upload','tiktok','instagram','ffmpeg','electron','pyinstaller','WebView2','CredentialManager','openai','gemini')
+          $texts = Get-ChildItem $loc -Recurse -File -Include *.dll,*.exe,*.json,*.js,*.py,*.asar,*.txt,*.config,*.xml -ErrorAction SilentlyContinue
+          foreach ($m in $markers) {
+            $hits = @()
+            foreach ($f in $texts) {
+              try { if (Select-String -Path $f.FullName -Pattern $m -SimpleMatch -Quiet -ErrorAction Stop) { $hits += $f.FullName.Replace($loc,"") } } catch {}
+              if ($hits.Count -ge 6) { break }
+            }
+            Write-Host ("MARKER {0}: {1}" -f $m, ($hits -join ' | '))
+          }
+
+      - name: Launch and read the UI
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -2
+          python - <<'PY' 2>&1 | tee drive.log
+          import time, json, subprocess, os
+          import pyautogui, uiautomation as auto
+          pyautogui.FAILSAFE = False
+
+          def shot(n):
+              pyautogui.screenshot().save(n); print("SHOT", n, flush=True)
+
+          ps = subprocess.run(["powershell","-NoProfile","-Command",
+               "$p = Get-AppxPackage YedRox.ContentGenerator; $m = Get-AppxPackageManifest $p; "
+               "$id = $m.Package.Applications.Application.Id; if ($id -is [array]) { $id = $id[0] }; "
+               "$p.PackageFamilyName + '!' + $id"], capture_output=True, text=True)
+          aumid = (ps.stdout or "").strip().splitlines()[-1] if ps.stdout.strip() else ""
+          print("AUMID", aumid, flush=True)
+          subprocess.Popen(["cmd","/c","start","", "shell:AppsFolder\\"+aumid])
+          time.sleep(35)
+          shot("1-launch.png")
+
+          def walk(ctrl, depth, path, out):
+              if depth > 14 or len(out) > 900:
+                  return
+              try:
+                  name = (ctrl.Name or "").strip()
+                  ctype = ctrl.ControlTypeName
+                  aid = ctrl.AutomationId or ""
+                  cls = ctrl.ClassName or ""
+                  r = ctrl.BoundingRectangle
+                  rect = [r.left, r.top, r.right, r.bottom]
+                  val = ""
+                  try:
+                      if ctrl.IsValuePatternAvailable():
+                          val = ctrl.GetValuePattern().Value or ""
+                  except Exception:
+                      pass
+                  if name or val or ctype in ("ButtonControl","EditControl","ListItemControl","MenuItemControl","TabItemControl","DocumentControl","HyperlinkControl","ComboBoxControl"):
+                      out.append({"d":depth,"type":ctype,"name":name[:200],"value":val[:200],"auto":aid[:80],"class":cls[:80],"rect":rect})
+              except Exception:
+                  pass
+              try:
+                  kids = ctrl.GetChildren()
+              except Exception:
+                  return
+              for k in kids:
+                  walk(k, depth+1, path, out)
+
+          out = []
+          for w in auto.GetRootControl().GetChildren():
+              try:
+                  r = w.BoundingRectangle
+                  print("WINDOW", repr((w.Name or "")[:80]), w.ClassName, [r.left,r.top,r.right,r.bottom], flush=True)
+              except Exception:
+                  pass
+              walk(w, 0, "", out)
+          print("UIA_NODES", len(out), flush=True)
+          for n in out:
+              print("UIA", json.dumps(n, ensure_ascii=False), flush=True)
+
+          shot("2-after-uia.png")
+          # app data dir
+          base = os.path.expandvars(r"%LOCALAPPDATA%\Packages\YedRox.ContentGenerator_zhsygvggdkr1t")
+          for root, dirs, files in os.walk(base):
+              depth = root[len(base):].count(os.sep)
+              if depth > 3: 
+                  dirs[:] = []
+                  continue
+              for f in files[:20]:
+                  p = os.path.join(root, f)
+                  try:
+                      print("FILE", p.replace(base,""), os.path.getsize(p), flush=True)
+                  except Exception:
+                      pass
+          PY
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cgprobe
+          path: |
+            *.png
+            *.log
+          if-no-files-found: warn
