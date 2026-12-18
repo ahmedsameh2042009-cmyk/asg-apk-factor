@@ -1,0 +1,72 @@
+name: store4
+on:
+  workflow_dispatch:
+
+jobs:
+  justi:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Just I from the Store
+        shell: bash
+        run: |
+          winget install --id 9NLRBQGCDPLM --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -5
+
+      - name: Setup wizard, then a typed Arabic command at the orb
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui pyperclip uiautomation pillow
+          python - <<'PY' 2>&1 | tee drive.log
+          import time, json, subprocess
+          import pyautogui, pyperclip, uiautomation as auto
+          pyautogui.FAILSAFE = False
+
+          def shot(n):
+              im = pyautogui.screenshot(); im.save(n); print("SHOT", n, flush=True)
+
+          def wins():
+              out=[]
+              for w in auto.GetRootControl().GetChildren():
+                  try:
+                      r=w.BoundingRectangle
+                      out.append([(w.Name or "")[:60], w.ClassName or "", r.left, r.top, r.right, r.bottom])
+                  except Exception: pass
+              return out
+
+          subprocess.Popen(["cmd","/c","start","", r"shell:AppsFolder\BottaAbhishekVardan.JustI_sgdz8e4esswae!Jarvis"])
+          time.sleep(28)
+          shot("1-welcome.png")
+
+          # walk the wizard: Next, Next, Next, Finish (same button position on each page)
+          for i in range(4):
+              pyautogui.click(823, 609); time.sleep(4)
+              shot("2-wizard-%d.png" % i)
+              print("WINDOWS_STEP_%d" % i, json.dumps(wins(), ensure_ascii=False), flush=True)
+
+          # the orb, bottom right
+          pyautogui.click(946, 642); time.sleep(3)
+          shot("3-orb.png")
+          print("WINDOWS_AFTER_ORB", json.dumps(wins(), ensure_ascii=False), flush=True)
+
+          for cmd, tag in [("\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0641\u0643\u0631\u0629", "ar"), ("open notepad", "en")]:
+              pyperclip.copy(cmd)
+              pyautogui.hotkey("ctrl","v"); time.sleep(1)
+              pyautogui.press("enter"); time.sleep(12)
+              shot("4-" + tag + ".png")
+              print("WINDOWS_AFTER_" + tag.upper(), json.dumps(wins(), ensure_ascii=False), flush=True)
+              pyautogui.click(946, 642); time.sleep(1.5)
+          PY
+          tasklist | grep -iE "just|notepad" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store4-justi
+          path: |
+            *.png
+            drive.log
+          if-no-files-found: warn
