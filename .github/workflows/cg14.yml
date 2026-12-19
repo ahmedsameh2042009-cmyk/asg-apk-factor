@@ -48,6 +48,7 @@ jobs:
           Copy-Item -Path "C:\wheel\koko\kokoro_onnx\*" -Destination "C:\cgapp\ContentGenerator\_internal\kokoro_onnx\" -Recurse -Force
           Write-Host "COPY_EXE $(Test-Path 'C:\cgapp\ContentGenerator\ContentGenerator.exe')"
           Write-Host "COPY_CONFIG $(Test-Path 'C:\cgapp\ContentGenerator\_internal\kokoro_onnx\config.json')"
+          exit 0
 
       - name: Diagnose and drive
         shell: bash
