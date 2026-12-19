@@ -1,0 +1,69 @@
+name: cg13
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app + Ollama
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -3
+          MD="$LOCALAPPDATA/Packages/YedRox.ContentGenerator_zhsygvggdkr1t/LocalCache/Roaming/ContentGenerator/models/kokoro"
+          mkdir -p "$MD"
+          curl -sSL -o "$MD/kokoro-v1.0.onnx" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sSL -o "$MD/voices-v1.0.bin" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          ls -la "$MD"
+          winget install --id Ollama.Ollama --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+
+      - name: Patch missing kokoro package data into the install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $loc = (Get-AppxPackage YedRox.ContentGenerator).InstallLocation
+          $internal = Join-Path $loc 'ContentGenerator\_internal'
+          Write-Host "INTERNAL $internal"
+          python -m pip download kokoro-onnx==0.5.0 --no-deps -d C:\wheel 2>&1 | Select-Object -Last 3
+          $whl = (Get-ChildItem C:\wheel\*.whl | Select-Object -First 1).FullName
+          Write-Host "WHL $whl"
+          Expand-Archive -Path $whl -DestinationPath C:\wheel\koko -Force
+          Get-ChildItem C:\wheel\koko\kokoro_onnx | Select-Object Name,Length | Format-Table | Out-String | Write-Host
+          takeown /f "$internal" /a 2>&1 | Out-String | Write-Host
+          icacls "$internal" /grant "*S-1-5-32-544:(OI)(CI)F" 2>&1 | Out-String | Write-Host
+          New-Item -ItemType Directory -Force -Path "$internal\kokoro_onnx" | Out-Null
+          Copy-Item -Path "C:\wheel\koko\kokoro_onnx\*" -Destination "$internal\kokoro_onnx\" -Recurse -Force
+          Write-Host "AFTER COPY:"
+          Get-ChildItem "$internal\kokoro_onnx" | Select-Object Name,Length | Format-Table | Out-String | Write-Host
+          Get-Content "$internal\kokoro_onnx\config.json" -TotalCount 2 | Out-String | Write-Host
+
+      - name: Diagnose and drive
+        shell: bash
+        run: |
+          nohup "$LOCALAPPDATA/Programs/Ollama/ollama.exe" serve > ollama.log 2>&1 &
+          sleep 12
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" pull llama3.2 2>&1 | tail -1
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" list 2>&1
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -1
+          python .github/scripts/cg12_driver.py 2>&1 | tee drive13.log
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cg13
+          path: |
+            *.png
+            *.log
+            *.txt
+            *.json
+            *.db
+            media/**
+          if-no-files-found: warn
