@@ -1,0 +1,117 @@
+name: cgrun9
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app + Ollama + llama3.2
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+          winget install --id Ollama.Ollama --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+          nohup "$LOCALAPPDATA/Programs/Ollama/ollama.exe" serve > ollama.log 2>&1 &
+          sleep 10
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" pull llama3.2 2>&1 | tail -1
+
+      - name: Download voice model then generate
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -1
+          python - <<'PY' 2>&1 | tee drive9.log
+          import time, subprocess, os
+          import pyautogui, uiautomation as auto
+          pyautogui.FAILSAFE=False
+          def shot(n):
+              pyautogui.screenshot().save(n); print("SHOT", n, flush=True)
+          ps=subprocess.run(["powershell","-NoProfile","-Command",
+              "$p=Get-AppxPackage YedRox.ContentGenerator;$m=Get-AppxPackageManifest $p;$i=$m.Package.Applications.Application.Id;"
+              "if($i -is [array]){$i=$i[0]};$p.PackageFamilyName+'!'+$i"],capture_output=True,text=True)
+          aumid=(ps.stdout or "").strip().splitlines()[-1]
+          subprocess.Popen(["cmd","/c","start","", "shell:AppsFolder\\"+aumid])
+          time.sleep(40)
+          pyautogui.press("esc"); time.sleep(1)
+          pyautogui.click(500,45); time.sleep(1)
+          win=None
+          for w in auto.GetRootControl().GetChildren():
+              try:
+                  if "Content Generator" in (w.Name or ""): win=w; break
+              except Exception: pass
+          def find(name, ctype=None):
+              if not win: return None
+              stack=[win]
+              while stack:
+                  c=stack.pop()
+                  try:
+                      if (c.Name or "").strip()==name and (ctype is None or c.ControlTypeName==ctype): return c
+                  except Exception: pass
+                  try: stack.extend(c.GetChildren())
+                  except Exception: pass
+              return None
+          def clickc(c):
+              r=c.BoundingRectangle
+              pyautogui.click(int((r.left+r.right)/2), int((r.top+r.bottom)/2))
+          # scroll the tab strip right, then open Settings
+          pyautogui.click(1015, 95); time.sleep(2); shot("m0-tabscroll.png")
+          t = find("Settings", "TabItemControl")
+          print("SETTINGS_TAB", bool(t), flush=True)
+          if t: clickc(t); time.sleep(3)
+          shot("m1-settings.png")
+          # list controls on the settings page
+          stack=[(win,0)]; n=0
+          while stack and n<120:
+              c,d=stack.pop()
+              try:
+                  nm=(c.Name or "").strip()
+                  if nm and c.ControlTypeName in ("ButtonControl","CheckBoxControl","ComboBoxControl"):
+                      print("CTL", c.ControlTypeName, "|", nm[:110], flush=True); n+=1
+              except Exception: pass
+              try:
+                  for k in c.GetChildren(): stack.append((k,d+1))
+              except Exception: pass
+          for label in ["Download Kokoro Model","Download Model","Download Voice Model","Download"]:
+              b=find(label,"ButtonControl")
+              if b:
+                  print("KOKORO_BTN", label, flush=True)
+                  clickc(b); time.sleep(3); shot("m2-kokoro-start.png")
+                  for i in range(5):
+                      time.sleep(30); shot("m3-kokoro-%02d.png" % i)
+                  break
+          else:
+              print("KOKORO_BTN none", flush=True)
+          # generate
+          g = find("Generate","TabItemControl")
+          if g: clickc(g); time.sleep(3)
+          shot("m4-generate.png")
+          pyautogui.click(573,257); time.sleep(1); pyautogui.typewrite("Why sleep matters for students", interval=0.01)
+          pyautogui.click(573,296); time.sleep(1); pyautogui.typewrite("why sleep matters for students", interval=0.01)
+          time.sleep(1); shot("m5-filled.png")
+          btn=find("Generate Video","ButtonControl")
+          print("BTN", bool(btn), flush=True)
+          if btn: clickc(btn); time.sleep(3); shot("m6-pressed.png")
+          for i in range(12):
+              time.sleep(30); shot("m7-run-%02d.png" % i)
+          base=os.path.expandvars(r"%LOCALAPPDATA%\Packages\YedRox.ContentGenerator_zhsygvggdkr1t")
+          for r_,d_,f_ in os.walk(base):
+              for f in f_:
+                  p=os.path.join(r_,f)
+                  try:
+                      if os.path.getsize(p)>50000: print("BIGFILE",p.replace(base,""),os.path.getsize(p),flush=True)
+                  except Exception: pass
+          PY
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cgrun9
+          path: |
+            *.png
+            *.log
+          if-no-files-found: warn
