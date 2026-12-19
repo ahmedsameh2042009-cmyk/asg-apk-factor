@@ -1,0 +1,46 @@
+name: cg17
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app and stage writable copy with restored data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-Object -Last 2
+          $loc = (Get-AppxPackage YedRox.ContentGenerator).InstallLocation
+          robocopy "$loc\ContentGenerator" "C:\cgapp\ContentGenerator" /E /NFL /NDL /NJH /NJS /R:1 /W:1 | Out-Null
+          python -m pip download --no-deps --only-binary=:all: --platform win_amd64 --python-version 312 -d C:\wheel kokoro-onnx==0.5.0 language-tags espeakng-loader phonemizer-fork 2>&1 | Select-Object -Last 1
+          Get-ChildItem C:\wheel\*.whl | ForEach-Object { Expand-Archive -Path $_.FullName -DestinationPath ("C:\wheel\x_" + ($_.BaseName -replace '[^a-zA-Z0-9]','_')) -Force }
+          $internal = "C:\cgapp\ContentGenerator\_internal"
+          foreach ($pkg in @('kokoro_onnx','language_tags','espeakng_loader','phonemizer')) {
+            $src = Get-ChildItem -Path C:\wheel -Directory -Filter 'x_*' | ForEach-Object { Join-Path $_.FullName $pkg } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($src) { robocopy $src "$internal\$pkg" /E /NFL /NDL /NJH /NJS /R:1 /W:1 | Out-Null }
+          }
+          exit 0
+
+      - name: Inspect package layout and UI options
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -1
+          python probe17.py 2>&1 | tee probe17.log
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cg17
+          path: |
+            *.png
+            *.log
+          if-no-files-found: warn
