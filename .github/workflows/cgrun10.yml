@@ -1,0 +1,71 @@
+name: cgrun10
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app + Ollama + models
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+          winget install --id Ollama.Ollama --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+          nohup "$LOCALAPPDATA/Programs/Ollama/ollama.exe" serve > ollama.log 2>&1 &
+          sleep 10
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" pull llama3.2 2>&1 | tail -1
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" pull qwen2.5vl:3b 2>&1 | tail -1
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" list 2>&1 | head -5
+
+      - name: Generate with keyboard activation
+        shell: bash
+        run: |
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -1
+          python - <<'PY' 2>&1 | tee drive10.log
+          import time, subprocess, os
+          import pyautogui
+          pyautogui.FAILSAFE=False
+          def shot(n):
+              pyautogui.screenshot().save(n); print("SHOT", n, flush=True)
+          ps=subprocess.run(["powershell","-NoProfile","-Command",
+              "$p=Get-AppxPackage YedRox.ContentGenerator;$m=Get-AppxPackageManifest $p;$i=$m.Package.Applications.Application.Id;"
+              "if($i -is [array]){$i=$i[0]};$p.PackageFamilyName+'!'+$i"],capture_output=True,text=True)
+          aumid=(ps.stdout or "").strip().splitlines()[-1]
+          subprocess.Popen(["cmd","/c","start","", "shell:AppsFolder\\"+aumid])
+          time.sleep(40)
+          pyautogui.press("esc"); time.sleep(1)
+          pyautogui.click(500,45); time.sleep(1)
+          pyautogui.click(150,95); time.sleep(3)   # Generate tab
+          pyautogui.click(573,257); time.sleep(1); pyautogui.typewrite("Why sleep matters for students", interval=0.01)
+          pyautogui.click(573,296); time.sleep(1); pyautogui.typewrite("why sleep matters for students", interval=0.01)
+          time.sleep(1); shot("n0-filled.png")
+          # Tab forward from the topic field until the Generate button has focus, then Enter
+          for i in range(40):
+              pyautogui.press("tab"); time.sleep(0.15)
+          shot("n1-after-tabs.png")
+          pyautogui.press("enter"); time.sleep(3); shot("n2-enter.png")
+          for i in range(14):
+              time.sleep(30); shot("n3-run-%02d.png" % i)
+          base=os.path.expandvars(r"%LOCALAPPDATA%\Packages\YedRox.ContentGenerator_zhsygvggdkr1t")
+          for r_,d_,f_ in os.walk(base):
+              for f in f_:
+                  p=os.path.join(r_,f)
+                  try:
+                      if os.path.getsize(p)>50000: print("BIGFILE",p.replace(base,""),os.path.getsize(p),flush=True)
+                  except Exception: pass
+          PY
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cgrun10
+          path: |
+            *.png
+            *.log
+          if-no-files-found: warn
