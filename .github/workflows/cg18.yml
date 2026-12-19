@@ -1,0 +1,61 @@
+name: cg18
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install app, models, Ollama
+        shell: bash
+        run: |
+          winget install --id 9PLBXHVXK77T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -2
+          mkdir -p /c/models/kokoro
+          curl -sSL -o /c/models/kokoro/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sSL -o /c/models/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          winget install --id Ollama.Ollama --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | tail -1
+
+      - name: Stage writable copy with restored package data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $loc = (Get-AppxPackage YedRox.ContentGenerator).InstallLocation
+          robocopy "$loc\ContentGenerator" "C:\cgapp\ContentGenerator" /E /NFL /NDL /NJH /NJS /R:1 /W:1 | Out-Null
+          python -m pip download --no-deps --only-binary=:all: --platform win_amd64 --python-version 312 -d C:\wheel kokoro-onnx==0.5.0 language-tags espeakng-loader phonemizer-fork 2>&1 | Select-Object -Last 1
+          Get-ChildItem C:\wheel\*.whl | ForEach-Object { Expand-Archive -Path $_.FullName -DestinationPath ("C:\wheel\x_" + ($_.BaseName -replace '[^a-zA-Z0-9]','_')) -Force }
+          $internal = "C:\cgapp\ContentGenerator\_internal"
+          foreach ($pkg in @('kokoro_onnx','language_tags','espeakng_loader','phonemizer')) {
+            $src = Get-ChildItem -Path C:\wheel -Directory -Filter 'x_*' | ForEach-Object { Join-Path $_.FullName $pkg } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($src) { robocopy $src "$internal\$pkg" /E /NFL /NDL /NJH /NJS /R:1 /W:1 | Out-Null }
+          }
+          exit 0
+
+      - name: Drive with System voice
+        shell: bash
+        run: |
+          nohup "$LOCALAPPDATA/Programs/Ollama/ollama.exe" serve > ollama.log 2>&1 &
+          sleep 12
+          "$LOCALAPPDATA/Programs/Ollama/ollama.exe" pull llama3.2 2>&1 | tail -1
+          python -m pip install --quiet pyautogui uiautomation pillow 2>&1 | tail -1
+          python .github/scripts/cg18_driver.py 2>&1 | tee drive18.log
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cg18
+          path: |
+            *.png
+            *.log
+            *.txt
+            *.json
+            *.db
+            media/**
+          if-no-files-found: warn
