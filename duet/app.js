@@ -3,6 +3,8 @@ const API = "https://gsfopnsiyqiwthfvpbli.supabase.co/functions/v1/asg-duet";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+const nativeBridge = (typeof window !== "undefined" && window.ASG && typeof window.ASG.schedule === "function") ? window.ASG : null;
+
 const state = {
   token: localStorage.getItem("asg_token") || "",
   user: JSON.parse(localStorage.getItem("asg_user") || "null"),
@@ -391,7 +393,17 @@ async function loadReminders() {
     const n = state.reminders.length;
     $("#remCount").textContent = n ? `${n} منبه جاي` : "مفيش منبهات";
     scheduleReminders();
+    pushRemindersToNative();
   } catch (_) {}
+}
+function pushRemindersToNative() {
+  if (!nativeBridge) return;
+  try {
+    nativeBridge.clearAll();
+    for (const r of state.reminders) {
+      nativeBridge.schedule(JSON.stringify({ id: r.id, text: r.text, time_ms: new Date(r.due_at).getTime() }));
+    }
+  } catch (e) {}
 }
 function scheduleReminders() {
   if (state.timer) state.timer.forEach(clearTimeout);
@@ -411,6 +423,7 @@ async function notify(text) {
   } else toast("⏰ " + text, 6000);
 }
 $("#notifBtn").addEventListener("click", async () => {
+  if (nativeBridge) { try { nativeBridge.requestNotifications(); } catch (e) {} }
   if (!("Notification" in window)) { toast("المتصفح ده مش بيدعم الإشعارات"); return; }
   const p = await Notification.requestPermission();
   $("#notifBtn").textContent = p === "granted" ? "مفعّلة ✓" : "مقفولة";
@@ -430,6 +443,7 @@ $("#remBtn").addEventListener("click", async () => {
 /* ---------------- init ---------------- */
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (nativeBridge) { try { nativeBridge.requestNotifications(); } catch (e) {} }
   if (state.token) {
     try { const j = await api("/me"); state.user = j.user; saveAuth(state.token, j.user); enterHome(); return; }
     catch { saveAuth("", null); }
