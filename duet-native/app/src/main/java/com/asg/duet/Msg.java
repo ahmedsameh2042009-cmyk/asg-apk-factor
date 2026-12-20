@@ -1,6 +1,7 @@
 package com.asg.duet;
 
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class Msg {
     public String role;
@@ -8,6 +9,7 @@ public class Msg {
     public JSONArray images;
     public JSONArray sources;
     public boolean pending;
+    public JSONObject summary;
 
     public Msg(String role, String text) {
         this.role = role;

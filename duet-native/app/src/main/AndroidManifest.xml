@@ -29,6 +29,12 @@
         <activity android:name=".ConvosActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
 
+        <provider
+            android:name=".PdfProvider"
+            android:authorities="${applicationId}.pdfs"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

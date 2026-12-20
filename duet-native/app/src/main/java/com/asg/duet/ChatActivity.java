@@ -106,6 +106,9 @@ public class ChatActivity extends Activity {
         list.setTranscriptMode(ListView.TRANSCRIPT_MODE_NORMAL);
         list.setStackFromBottom(false);
         adapter = new MsgAdapter(this, items);
+        adapter.setListener(new MsgAdapter.Listener() {
+            public void onPdf(Msg m) { makePdf(m); }
+        });
         list.setAdapter(adapter);
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -231,10 +234,73 @@ public class ChatActivity extends Activity {
         }
     }
 
+    private boolean wantsSummary(String t) {
+        String s = t.toLowerCase();
+        boolean link = Yt.idOf(t) != null;
+        boolean ask = s.contains("لخص") || s.contains("ملخص") || s.contains("اسمع") || s.contains("سمعني")
+                || s.contains("pdf") || s.contains("بي دي اف");
+        return link && ask;
+    }
+
+    private void doSummary(String text) {
+        final String url = "https://www.youtube.com/watch?v=" + Yt.idOf(text);
+        items.add(new Msg("user", text));
+        final Msg a = new Msg("assistant", "");
+        a.pending = true;
+        items.add(a);
+        adapter.notifyDataSetChanged();
+        scrollBottom();
+        busy = true;
+        status.setText("بقرا المحاضرة…");
+        status.setVisibility(View.VISIBLE);
+        Yt.summarize(url, new Yt.Sum() {
+            public void ok(JSONObject r) {
+                busy = false;
+                status.setVisibility(View.GONE);
+                a.summary = r;
+                JSONObject sm = r.optJSONObject("summary");
+                StringBuilder sb = new StringBuilder();
+                if (sm != null) {
+                    sb.append(sm.optString("quick", "")).append("\n\n");
+                    JSONArray pts = sm.optJSONArray("keyPoints");
+                    if (pts != null) for (int i = 0; i < pts.length(); i++) sb.append("• ").append(pts.optString(i, "")).append("\n");
+                    String src = r.optString("source", "");
+                    if (src.equals("description")) sb.append("\n(الملخص ده من وصف الفيديو ومصادر عامة — النص الكامل للمحاضرة مكنش متاح.)");
+                }
+                a.text = sb.toString().trim();
+                a.pending = false;
+                adapter.notifyDataSetChanged();
+                scrollBottom();
+            }
+            public void fail(String m) {
+                busy = false;
+                status.setVisibility(View.GONE);
+                a.text = "معلش، " + m;
+                a.pending = false;
+                adapter.notifyDataSetChanged();
+            }
+        });
+    }
+
+    private void makePdf(Msg m) {
+        try {
+            java.io.File f = Pdf.build(this, m.summary);
+            android.net.Uri u = PdfProvider.uriFor(f.getName());
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("application/pdf");
+            i.putExtra(android.content.Intent.EXTRA_STREAM, u);
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(android.content.Intent.createChooser(i, "ابعت الملخص PDF"));
+        } catch (Exception e) {
+            toast("مش قادر أعمل PDF: " + e.getClass().getSimpleName());
+        }
+    }
+
     private void send() {
         final String text = input.getText().toString().trim();
         if (text.length() == 0 || busy) return;
         input.setText("");
+        if (wantsSummary(text)) { doSummary(text); return; }
         items.add(new Msg("user", text));
         final Msg a = new Msg("assistant", "");
         a.pending = true;
