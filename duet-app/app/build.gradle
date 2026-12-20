@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+def p = { k, d -> project.hasProperty(k) ? project.property(k) : d }
+android {
+  namespace 'com.asg.duet'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'com.asg.duet'
+    minSdk 24
+    targetSdk 34
+    versionCode 1
+    versionName "1.0"
+  }
+  signingConfigs {
+    release {
+      storeFile file(p('ksFile','release.jks'))
+      storePassword p('ksPass','android')
+      keyAlias p('ksAlias','asg')
+      keyPassword p('ksPass','android')
+    }
+  }
+  buildTypes {
+    release { minifyEnabled false; signingConfig signingConfigs.release }
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

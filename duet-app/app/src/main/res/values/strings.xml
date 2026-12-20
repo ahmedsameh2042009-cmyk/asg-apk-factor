@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ASG</string>
+    <string name="channel_name">تذكيرات ASG</string>
+    <string name="channel_desc">منبهات وتذكيرات التطبيق</string>
+</resources>
