@@ -25,7 +25,7 @@ input,textarea{font-family:inherit}
     radial-gradient(70% 45% at 5% 2%,rgba(59,130,246,.10) 0%,rgba(59,130,246,0) 60%),
     linear-gradient(180deg,#FFFFFF 0%,#FBF8FF 45%,#F4EFFF 100%);
 }
-.hero{position:absolute;top:0;left:0;right:0;padding:calc(30px + env(safe-area-inset-top)) 26px 0;text-align:center;transition:transform .6s var(--ease)}
+.hero{position:absolute;top:11vh;left:0;right:0;padding:calc(30px + env(safe-area-inset-top)) 26px 0;text-align:center;transition:transform .6s var(--ease)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:12px;animation:heroIn .9s var(--ease) both}
 .brand-mark{width:58px;height:58px;filter:drop-shadow(0 10px 22px rgba(76,29,149,.22))}
 .brand-name{font-weight:800;font-size:26px;letter-spacing:7px;text-indent:7px;color:var(--ink)}
