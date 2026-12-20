@@ -39,6 +39,7 @@ public class Pdf {
 
     private static class Doc {
         PdfDocument doc = new PdfDocument();
+        PdfDocument.Page page;
         Canvas cv;
         int pageNo = 1;
         float y = M;
@@ -46,13 +47,13 @@ public class Pdf {
         Doc() { start(); }
 
         void start() {
-            PdfDocument.Page p = doc.startPage(new PdfDocument.PageInfo.Builder(W, H, pageNo).create());
-            cv = p.getCanvas();
+            page = doc.startPage(new PdfDocument.PageInfo.Builder(W, H, pageNo).create());
+            cv = page.getCanvas();
             cv.drawColor(0xFFFFFFFF);
             y = M;
         }
 
-        void finishPage() { doc.finishPage(doc.getPages().get(doc.getPages().size() - 1)); }
+        void finishPage() { doc.finishPage(page); }
 
         void brk(float need) {
             if (y + need > H - M - 24) {
