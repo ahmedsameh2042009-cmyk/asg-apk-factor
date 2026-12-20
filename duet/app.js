@@ -221,8 +221,11 @@ function md(src) {
   s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c.trim()}</pre>`);
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/^\s*#{1,4}\s*(.+)$/gm, '<span class="h">$1</span>');
   s = s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g, (_, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
   s = s.replace(/^\s*[-•]\s+(.+)$/gm, "• $1");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)]*asg-duet[^)]*)\)/g, "");
+  s = s.replace(/https?:\/\/\S*asg-duet\/\S+/g, "");
   s = s.replace(/\n/g, "<br>");
   return s;
 }
