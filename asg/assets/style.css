@@ -32,7 +32,7 @@ body{
   font-family:"Alexandria",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-weight:300;
   line-height:1.65;
-  overflow-x:hidden;
+  overflow-x:clip;
   -webkit-font-smoothing:antialiased;
 }
 img{max-width:100%;display:block}
@@ -104,7 +104,7 @@ p{margin:0}
   border-bottom:1px solid transparent;
 }
 .nav.is-on{transform:none}
-.nav.is-solid{background:rgba(6,6,7,.72);backdrop-filter:blur(16px) saturate(120%);border-bottom-color:var(--line-2)}
+.nav.is-solid{background:rgba(6,6,7,.94);border-bottom-color:var(--line-2)}
 .nav__logo{display:flex;align-items:center;gap:10px}
 .nav__mark{font-weight:900;font-size:19px;letter-spacing:-.03em;position:relative}
 .nav__mark::after{content:"";position:absolute;right:-7px;top:2px;width:5px;height:5px;border-radius:50%;background:var(--red)}
@@ -410,7 +410,7 @@ p{margin:0}
   .nav__burger{display:block}
   .nav.is-open .nav__links{
     display:flex;flex-direction:column;position:absolute;top:100%;right:0;left:0;gap:0;
-    background:rgba(6,6,7,.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:8px var(--pad) 20px;
+    background:#08080a;border-bottom:1px solid var(--line);padding:8px var(--pad) 20px;
   }
   .nav.is-open .nav__links a{padding:14px 0;font-size:15px;border-bottom:1px solid var(--line-2)}
   .nav.is-open .nav__links a::after{display:none}
