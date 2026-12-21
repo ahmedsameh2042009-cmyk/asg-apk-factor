@@ -363,6 +363,19 @@
   if (!STATIC) requestAnimationFrame(frame);
 
   /* ───────── screenshot helper (?y=1200) ───────── */
+  if (params.has('probe')) {
+    setTimeout(() => {
+      const vw = innerWidth;
+      const bad = [];
+      doc.querySelectorAll('body *').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > vw + 2 || r.right > vw + 2) {
+          bad.push(`${el.tagName}.${(el.className||'').toString().slice(0,26)}:w${Math.round(r.width)}:r${Math.round(r.right)}`);
+        }
+      });
+      document.title = `VW:${vw} SW:${doc.documentElement.scrollWidth} BODY:${body.scrollWidth} | ${bad.slice(0, 14).join(' ~ ')}`;
+    }, 500);
+  }
   if (params.has('y')) {
     const target = +params.get('y');
     setTimeout(() => { window.scrollTo(0, target); measure(); }, 120);
