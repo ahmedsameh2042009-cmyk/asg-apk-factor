@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASG — نبني مواقع وتطبيقات وأتمتة</title>
+<meta name="description" content="ASG شركة تبني مواقع وتطبيقات وأتمتة. الفكرة تتحوّل لمنتج على لينك شغّال.">
+<meta name="theme-color" content="#060607">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080809'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff2e12'/%3E%3C/svg%3E">
+</head>
+<body class="is-booting">
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+  <div class="intro__inner">
+    <div class="intro__mark">ASG</div>
+    <div class="intro__rule"><i></i></div>
+    <div class="intro__sub">شركة ASG &nbsp;·&nbsp; الموسم الأول</div>
+  </div>
+  <button class="intro__skip" type="button" data-skip>تخطّي</button>
+</div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#home" aria-label="ASG"><span class="nav__mark">ASG</span></a>
+  <nav class="nav__links" aria-label="أقسام الموقع">
+    <a href="#home" class="is-active">الرئيسية</a>
+    <a href="sites.html">المواقع</a>
+    <a href="apps.html">التطبيقات</a>
+    <a href="#capabilities">القدرات</a>
+    <a href="#journey">الرحلة</a>
+  </nav>
+  <a class="nav__cta" href="#next">ابدأ مشروعك</a>
+  <button class="nav__burger" type="button" aria-label="القائمة" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<!-- PICKER -->
+<section class="picker" id="picker">
+  <div class="picker__inner">
+    <h2 class="picker__title reveal">من يشاهد؟</h2>
+    <p class="picker__sub reveal">نفس الشركة… كل واحد بيشوفها من زاويته.</p>
+    <div class="profiles">
+      <a class="profile" href="sites.html" data-flash style="--g1:#1c0503;--g2:#ff2e12">
+        <span class="profile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg></span>
+        <span class="profile__name">شوف المواقع</span>
+        <span class="profile__line">كل اللي بنيناه، على لينك واحد</span>
+      </a>
+      <a class="profile" href="apps.html" data-flash style="--g1:#140303;--g2:#ff5a3c">
+        <span class="profile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+        <span class="profile__name">شوف التطبيقات</span>
+        <span class="profile__line">تطبيقات أندرويد تتنزّل وتتثبّت</span>
+      </a>
+      <a class="profile" href="#capabilities" data-flash style="--g1:#101012;--g2:#8e1103">
+        <span class="profile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 8 5 12l4 4"/><path d="m15 8 4 4-4 4"/></svg></span>
+        <span class="profile__name">بنعمل إيه</span>
+        <span class="profile__line">القدرات كلها في مكان واحد</span>
+      </a>
+      <a class="profile" href="#journey" data-flash style="--g1:#0c0c0e;--g2:#e0341c">
+        <span class="profile__glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 2.4 6.1L21 11l-6.6 1.9L12 19l-2.4-6.1L3 11l6.6-1.9z"/></svg></span>
+        <span class="profile__name">الرحلة</span>
+        <span class="profile__line">من فكرة… لشركة</span>
+      </a>
+    </div>
+    <p class="picker__note">كل الطرق بتوصّل لنفس الحكاية — بس بترتيب مختلف.</p>
+  </div>
+</section>
+
+<!-- DECK -->
+<main class="deck" id="deck">
+
+  <!-- HOME -->
+  <section class="panel panel--home" id="home">
+    <div class="panel__inner">
+      <div class="hero">
+        <div class="hero__bg" aria-hidden="true"><img src="assets/img/city.jpg" alt="" loading="eager"></div>
+        <div class="hero__glow" aria-hidden="true"></div>
+
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <span class="kicker reveal">الموسم الأول · 2026</span>
+            <h1 class="hero__title" data-split>ASG</h1>
+            <p class="hero__lede reveal">شركة تبني مواقع وتطبيقات وأتمتة — وتخلّيها تشتغل فعلاً، على لينك.</p>
+            <ul class="chips reveal">
+              <li>مواقع</li>
+              <li>تطبيقات أندرويد</li>
+              <li>أتمتة ASG Flow</li>
+              <li>منتجات جاهزة</li>
+            </ul>
+            <div class="hero__cta reveal">
+              <a class="btn btn--solid" href="#next">ابدأ مشروعك</a>
+              <a class="btn btn--ghost" href="sites.html">شوف المواقع</a>
+            </div>
+          </div>
+
+          <!-- portrait: cut-out on a clean stage, reacts to the cursor -->
+          <div class="stage" aria-label="أحمد عشماوي — مؤسس ASG">
+            <div class="stage__glow" aria-hidden="true"></div>
+            <div class="stage__ring" aria-hidden="true"></div>
+            <div class="stage__frame">
+              <img class="stage__img" src="assets/img/portrait.png" alt="أحمد عشماوي" width="347" height="820">
+            </div>
+            <span class="stage__badge stage__badge--a">مؤسس ASG</span>
+            <span class="stage__badge stage__badge--b">ASG · 2026</span>
+            <span class="stage__badge stage__badge--c">الفكرة ← منتج ← لينك</span>
+            <span class="stage__floor" aria-hidden="true"></span>
+            <svg class="connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M52 54 C 44 54, 40 40, 30 36"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="rowblock reveal">
+          <div class="rowhead">
+            <h2>تابع الاستكشاف</h2>
+            <div class="railbtns">
+              <button type="button" data-rail-prev aria-label="السابق">›</button>
+              <button type="button" data-rail-next aria-label="التالي">‹</button>
+            </div>
+          </div>
+          <div class="rail" data-rail>
+            <a class="ep" href="sites.html" style="--g1:#1c0503;--g2:#ff2e12">
+              <span class="ep__no">الحلقة 01</span><span class="ep__name">المواقع</span><span class="ep__bar"><i></i></span>
+            </a>
+            <a class="ep" href="apps.html" style="--g1:#140303;--g2:#ff5a3c">
+              <span class="ep__no">الحلقة 02</span><span class="ep__name">التطبيقات</span><span class="ep__bar"><i></i></span>
+            </a>
+            <a class="ep" href="#capabilities" style="--g1:#101012;--g2:#8e1103">
+              <span class="ep__no">الحلقة 03</span><span class="ep__name">القدرات</span><span class="ep__bar"><i></i></span>
+            </a>
+            <a class="ep" href="#journey" style="--g1:#0c0c0e;--g2:#e0341c">
+              <span class="ep__no">الحلقة 04</span><span class="ep__name">الرحلة</span><span class="ep__bar"><i></i></span>
+            </a>
+          </div>
+          <div class="railprog" data-rail-progress><i></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="panel panel--story" id="story">
+    <div class="panel__inner">
+      <div class="split">
+        <div class="split__copy">
+          <span class="kicker reveal">الحلقة 01 · الحكاية</span>
+          <h2 class="h2" data-split>مش وكالة بتتكلم.<br>إحنا بنبني.</h2>
+          <p class="lead reveal">بناخد الفكرة، نحوّلها لمنتج، ونسلّمك لينك بيشتغل من أول مرة.</p>
+          <p class="body reveal">مفيش عروض تقديمية طويلة ولا وعود. الموقع اللي بتشوفه، والتطبيق اللي بتستخدمه، والأتمتة اللي بتوفّر وقتك — كلها حاجات اتبنت واشتغلت هنا.</p>
+          <div class="split__media reveal"><img src="assets/img/code.jpg" alt="كود على شاشة" loading="lazy"></div>
+        </div>
+
+        <aside class="filecard reveal">
+          <div class="filecard__head"><span>ملف الشركة</span><span class="filecard__badge">ASG</span></div>
+          <dl class="filecard__rows">
+            <div><dt>بنبني</dt><dd>مواقع كاملة، متاجر، لوحات تحكم</dd></div>
+            <div><dt>بنعمل</dt><dd>تطبيقات أندرويد وواجهات عربية</dd></div>
+            <div><dt>بنؤتمت</dt><dd>خطوات مترابطة تشتغل لوحدها</dd></div>
+            <div><dt>بنطوّر</dt><dd>منتجاتنا: ASG Build، مجتمع ASG، ASG Flow</dd></div>
+            <div><dt>بنسلّم</dt><dd>لينك شغّال، مش ورق</dd></div>
+          </dl>
+          <div class="filecard__foot"><span>الفكرة ← منتج ← لينك</span><a href="sites.html">شوف النتيجة</a></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="panel panel--caps" id="capabilities">
+    <div class="panel__inner">
+      <div class="caps">
+        <div class="caps__head">
+          <span class="kicker reveal">الحلقة 02 · القدرات</span>
+          <h2 class="h2" data-split>إيه اللي بنعمله</h2>
+        </div>
+        <div class="caps__grid">
+          <div class="caps__tabs" role="tablist" aria-label="القدرات">
+            <button class="caps__tab is-active" type="button" role="tab" aria-selected="true" data-cap="sites"><span class="caps__tabname">مواقع</span><span class="caps__tabnote">صفحات، متاجر، لوحات تحكم</span></button>
+            <button class="caps__tab" type="button" role="tab" aria-selected="false" data-cap="apps"><span class="caps__tabname">تطبيقات</span><span class="caps__tabnote">أندرويد وواجهات عربية</span></button>
+            <button class="caps__tab" type="button" role="tab" aria-selected="false" data-cap="flow"><span class="caps__tabname">أتمتة</span><span class="caps__tabnote">ASG Flow وبوتات</span></button>
+            <button class="caps__tab" type="button" role="tab" aria-selected="false" data-cap="ai"><span class="caps__tabname">ذكاء اصطناعي</span><span class="caps__tabnote">مساعدين ومحتوى</span></button>
+            <button class="caps__tab" type="button" role="tab" aria-selected="false" data-cap="brand"><span class="caps__tabname">هوية</span><span class="caps__tabnote">لوجو وألوان وموشن</span></button>
+          </div>
+          <div class="caps__stage">
+            <div class="tiles" data-tiles></div>
+            <p class="caps__note" data-cap-note>موقع كامل: صفحة أولى، صفحات داخلية، ولينك شغّال على النت.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKS -->
+  <section class="panel panel--works" id="works">
+    <div class="panel__inner">
+      <div class="works">
+        <div class="works__head">
+          <span class="kicker reveal">الحلقة 03 · أعمالنا</span>
+          <h2 class="h2" data-split>منتجات اتبنت واشتغلت</h2>
+          <p class="lead reveal">مش نماذج. دي حاجات مفتوحة وشغالة على لينك.</p>
+        </div>
+        <div class="rail rail--works" data-rail>
+          <article class="work" style="--g1:#1c0503;--g2:#ff2e12">
+            <div class="work__top"><span class="work__tag">منشئ مواقع</span><span class="work__num">01</span></div>
+            <h3 class="work__title">ASG Build</h3>
+            <p class="work__desc">اكتب فكرة الموقع… يطلع لك موقع كامل على لينك، وتعدّله بالكلام.</p>
+            <ul class="work__chips"><li>مواقع</li><li>ذكاء اصطناعي</li><li>نشر فوري</li></ul>
+            <a class="work__link" href="sites.html">التفاصيل ↗</a>
+          </article>
+
+          <article class="work" style="--g1:#140303;--g2:#ff5a3c">
+            <div class="work__top"><span class="work__tag">مجتمع</span><span class="work__num">02</span></div>
+            <h3 class="work__title">مجتمع ASG</h3>
+            <p class="work__desc">مجتمع مفتوح بتتكلم فيه مع أصدقاء ذكاء اصطناعي، كل واحد بشغله.</p>
+            <ul class="work__chips"><li>مجتمع</li><li>محادثة</li><li>أدوات</li></ul>
+            <a class="work__link" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/community/index.html" target="_blank" rel="noopener">افتح ↗</a>
+          </article>
+
+          <article class="work" style="--g1:#101012;--g2:#8e1103">
+            <div class="work__top"><span class="work__tag">أتمتة</span><span class="work__num">03</span></div>
+            <h3 class="work__title">ASG Flow</h3>
+            <p class="work__desc">اربط خطواتك مرة واحدة، وسيبها تشتغل لوحدها من غير ما تفتحها.</p>
+            <ul class="work__chips"><li>أتمتة</li><li>خطوات</li><li>ربط خدمات</li></ul>
+            <a class="work__link" href="https://ahmedsameh2042009-cmyk.github.io/asg-apk-factor/flow/index.html" target="_blank" rel="noopener">افتح ↗</a>
+          </article>
+
+          <article class="work" style="--g1:#0c0c0e;--g2:#e0341c">
+            <div class="work__top"><span class="work__tag">تطبيق</span><span class="work__num">04</span></div>
+            <h3 class="work__title">ASG AI Agent</h3>
+            <p class="work__desc">مساعد شخصي بيدير مهامك ويتنفّذها، وله نسخة أندرويد بتتثبّت.</p>
+            <ul class="work__chips"><li>أندرويد</li><li>مساعد</li><li>مهام</li></ul>
+            <a class="work__link" href="apps.html">التفاصيل ↗</a>
+          </article>
+
+          <article class="work" style="--g1:#1a0704;--g2:#ff2e12">
+            <div class="work__top"><span class="work__tag">متجر</span><span class="work__num">05</span></div>
+            <h3 class="work__title">بوكسر</h3>
+            <p class="work__desc">متجر ملابس بشاشة أولى فيها صورة وحس، وفروع وسياسة استبدال.</p>
+            <ul class="work__chips"><li>متجر</li><li>عربي</li><li>موبايل</li></ul>
+            <a class="work__link" href="sites.html">التفاصيل ↗</a>
+          </article>
+
+          <article class="work" style="--g1:#0f0f11;--g2:#c41d0b">
+            <div class="work__top"><span class="work__tag">منصة</span><span class="work__num">06</span></div>
+            <h3 class="work__title">مُذاكِر</h3>
+            <p class="work__desc">منصة مذاكرة لمنهج ثانوي أزهر: شرح مبسّط وتلخيص ومراجعة.</p>
+            <ul class="work__chips"><li>تعليم</li><li>عربي</li><li>منصة</li></ul>
+            <a class="work__link" href="sites.html">التفاصيل ↗</a>
+          </article>
+        </div>
+        <div class="railprog" data-rail-progress><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section class="panel panel--journey" id="journey">
+    <div class="panel__inner">
+      <div class="journey">
+        <div class="journey__head">
+          <span class="kicker reveal">الحلقة 04 · الرحلة</span>
+          <h2 class="h2" data-split>من فكرة… لشركة</h2>
+        </div>
+        <div class="seasons" role="tablist" aria-label="المواسم">
+          <button class="season is-active" type="button" role="tab" aria-selected="true" data-season="0"><b>الموسم 01</b><span>البداية</span></button>
+          <button class="season" type="button" role="tab" aria-selected="false" data-season="1"><b>الموسم 02</b><span>أول منتج</span></button>
+          <button class="season" type="button" role="tab" aria-selected="false" data-season="2"><b>الموسم 03</b><span>المنصات</span></button>
+          <button class="season" type="button" role="tab" aria-selected="false" data-season="3"><b>الموسم 04</b><span>الأتمتة</span></button>
+          <button class="season" type="button" role="tab" aria-selected="false" data-season="4"><b>الموسم 05</b><span>اللي جاي</span></button>
+        </div>
+        <div class="seasonbox" data-season-box>
+          <div class="seasonbox__no" data-season-no>01</div>
+          <div class="seasonbox__body">
+            <h3 data-season-title>البداية</h3>
+            <p data-season-text>فكرة شركة، وأول سطر كود. كل حاجة بدأت من إن حد عايز يبني حاجة بنفسه.</p>
+          </div>
+          <div class="seasonbox__meta" data-season-meta>نوفمبر 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT -->
+  <section class="panel panel--next" id="next">
+    <div class="panel__inner">
+      <div class="next">
+        <span class="kicker reveal">الحلقة القادمة</span>
+        <h2 class="next__title" data-split>يتبع…</h2>
+        <p class="next__sub reveal">عندك فكرة؟ خلّينا نبدأها.</p>
+        <div class="next__cta reveal">
+          <a class="btn btn--solid" href="mailto:ahmedsameh2042009@gmail.com?subject=مشروع%20جديد%20مع%20ASG">كلّمنا</a>
+          <a class="btn btn--ghost" href="sites.html">شوف المواقع</a>
+          <a class="btn btn--ghost" href="apps.html">شوف التطبيقات</a>
+        </div>
+        <footer class="foot reveal">
+          <span>© 2026 ASG</span>
+          <span>مواقع · تطبيقات · أتمتة</span>
+          <span>صور: Pixabay</span>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<noscript><style>.intro{display:none}.reveal,.panel__inner{opacity:1!important;transform:none!important}.panel{position:relative!important;min-height:auto!important}.w>span{transform:none!important}</style></noscript>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
