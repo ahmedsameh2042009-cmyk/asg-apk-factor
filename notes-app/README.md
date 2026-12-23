@@ -7,7 +7,9 @@ Settings; without them the app works fully offline.
 
 Built from the source archive supplied on Dec 24, 2026. Source is unchanged except:
 
-- `app.json`: app identity only (name, slug, Android package `com.asg.notes`, icons)
+- `app.json`: app identity only (name, slug, Android package `com.asg.notesapp`, icons).
+  The package moved off `com.asg.notes` because a build under that id collided with an app already
+  on the phone, and Android refused it as an update to a differently signed app.
 - `expo-font` declared explicitly (it was imported by `App.tsx` but missing from package.json)
 - `react-native-reanimated` removed (never imported anywhere in `src/` or `App.tsx`)
 - two runtime bug fixes, no visual or feature change:

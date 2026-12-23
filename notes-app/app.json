@@ -7,8 +7,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "com.asg.notes",
-      "versionCode": 1,
+      "package": "com.asg.notesapp",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#D93036",
         "foregroundImage": "./assets/android-icon-foreground.png",
