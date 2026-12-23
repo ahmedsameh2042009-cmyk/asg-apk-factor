@@ -174,6 +174,22 @@ function AppShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [createNote]);
 
+  // The stack's initialRouteName is only read on mount, so a sign-in or sign-out
+  // while the app is running would leave the user stuck on the auth screen.
+  // Follow the session: move to the tabs when a user appears, back to auth when it goes.
+  const sessionRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ready) return;
+    const id = user?.id ?? null;
+    if (sessionRef.current === undefined) {
+      sessionRef.current = id;
+      return;
+    }
+    if (sessionRef.current === id) return;
+    sessionRef.current = id;
+    navRef.current?.resetRoot?.({ index: 0, routes: [{ name: id ? 'Main' : 'Auth' }] });
+  }, [ready, user]);
+
   const navTheme = useMemo(() => {
     const base = theme.isDark ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, background: theme.bg, card: theme.card, text: theme.text, primary: theme.accent, border: theme.border } };

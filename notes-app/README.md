@@ -10,8 +10,12 @@ Built from the source archive supplied on Dec 24, 2026. Source is unchanged exce
 - `app.json`: app identity only (name, slug, Android package `com.asg.notes`, icons)
 - `expo-font` declared explicitly (it was imported by `App.tsx` but missing from package.json)
 - `react-native-reanimated` removed (never imported anywhere in `src/` or `App.tsx`)
-- one runtime bug fix in `src/screens/AuthScreen.tsx`: the language toggle called `useApp()`
-  inside an `onPress` handler, which throws; it now uses the `setLanguage` already in scope
+- two runtime bug fixes, no visual or feature change:
+  - `src/screens/AuthScreen.tsx`: the language toggle called `useApp()` inside an `onPress`
+    handler, which throws; it now uses the `setLanguage` already in scope
+  - `App.tsx`: the stack's `initialRouteName` is read only at mount, so signing up or signing
+    in left the user sitting on the auth screen until an app restart. The app now follows the
+    session (tabs after sign-in, auth after sign-out).
 
 ## Build
 
