@@ -1,0 +1,90 @@
+name: Build ASG Notes APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release tag', required: true, default: 'asg-notes-1' }
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Install dependencies
+        working-directory: notes-app
+        run: npm install --no-audit --no-fund
+      - name: Declare expo-font explicitly
+        working-directory: notes-app
+        run: npx expo install expo-font
+      - name: Typecheck (report only)
+        working-directory: notes-app
+        continue-on-error: true
+        run: npx tsc --noEmit
+      - name: Prebuild android project
+        working-directory: notes-app
+        env: { CI: '1' }
+        run: npx expo prebuild --platform android --no-install
+      - name: Keystore
+        working-directory: notes-app
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+          KP: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > release.jks
+            echo "KSPASS=$KP" >> $GITHUB_ENV
+          else
+            keytool -genkeypair -keystore release.jks -storepass android -keypass android \
+              -alias asg -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ASG Notes, O=ASG, C=EG"
+            echo "KSPASS=android" >> $GITHUB_ENV
+          fi
+      - name: Build release APK
+        working-directory: notes-app/android
+        run: ./gradlew --no-daemon :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
+      - name: Sign APK
+        working-directory: notes-app
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release.apk aligned.apk
+          "$BT/apksigner" sign --ks release.jks --ks-pass "pass:$KSPASS" --key-pass "pass:$KSPASS" --out ASG-Notes.apk aligned.apk
+          "$BT/apksigner" verify --print-certs ASG-Notes.apk
+          ls -l ASG-Notes.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cp notes-app/ASG-Notes.apk "ASG-Notes-$TAG.apk"
+          gh release create "$TAG" "ASG-Notes-$TAG.apk" --title "ASG Notes $TAG" \
+            --notes "Native Expo/React Native build of ASG Notes (arm64-v8a, offline-first)."
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install dependencies
+        working-directory: notes-app
+        run: npm install --no-audit --no-fund
+      - name: Export web build
+        working-directory: notes-app
+        env: { CI: '1' }
+        run: npx expo export --platform web --output-dir dist
+      - name: Publish to gh-pages /notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
+          rm -rf pages/notes && mkdir -p pages/notes
+          cp -a notes-app/dist/. pages/notes/
+          cd pages
+          git config user.name "asg-bot"
+          git config user.email "asg-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "ASG Notes web build" || echo "nothing to commit"
+          git push origin gh-pages

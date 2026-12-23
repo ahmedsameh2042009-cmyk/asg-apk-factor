@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "ASG Notes",
+    "slug": "asg-notes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.asg.notes",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#D93036",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "experiments": {
+      "baseUrl": "/asg-apk-factor/notes"
+    }
+  }
+}

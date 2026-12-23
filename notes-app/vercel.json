@@ -1,0 +1,11 @@
+{
+  "buildCommand": null,
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/((?!_expo|assets|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "installCommand": "npm install --ignore-scripts"
+}
