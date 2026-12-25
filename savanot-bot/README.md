@@ -62,3 +62,12 @@ for inbound dedupe. Per-user state is one row `st:<phone>`; logs are one row `lo
   A blocked send (WhatsApp 24h window) is logged as `rtask_blocked` and the task is
   rescheduled instead of dropped.
 - Both tables are in the export/restore path (`GET /admin/export`, `POST /admin/restore`).
+
+## Scheduler heartbeat (GitHub Actions)
+`.github/workflows/savanot-tick.yml` calls `GET /tick` every 15 minutes with the
+`x-admin-key` header (repository secret `SAVANOT_ADMIN_KEY`) so `rtask` and reminders
+fire on time without waiting for an inbound message. The job fails loudly on any
+non-200 so a broken pinger shows up in the Actions tab.
+Note: GitHub disables scheduled workflows after 60 days of repository inactivity —
+re-enable it from the Actions tab if ticks ever stop. Workflow run history:
+https://github.com/ahmedsameh2042009-cmyk/asg-apk-factor/actions/workflows/savanot-tick.yml
