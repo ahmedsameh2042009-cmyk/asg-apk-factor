@@ -1,0 +1,38 @@
+# savanot-bot — Ahmed's personal WhatsApp bot (Cloudflare Pages Functions)
+
+Deployed build: **b103-keyd1** (the `build:` marker inside `_worker.js`; `/diag` reports it).
+Live: https://savanot-bot.pages.dev
+
+## What it is
+A single-file Cloudflare Pages Function (`_worker.js`) that serves the WhatsApp Cloud API
+webhook and answers in Egyptian Arabic through Gemini, with D1 as the durable store.
+
+## Files
+- `_worker.js` — the whole worker (webhook, model chain, tools, storage, admin endpoints).
+- `index.html` — placeholder asset required by Pages (only `_worker.js` + `index.html` ship).
+- `test/harness.mjs` — offline mock harness: stubs KV + Gemini + Graph and drives the real
+  `_worker.js` through synthetic webhooks. Used to verify behaviour without touching production.
+- `HANDOFF.md` — dated engineering log of what was built and why.
+
+## Deploy (Pages Direct Upload)
+1. Zip exactly `_worker.js` and `index.html` (no extra files: a package with extra files
+   reports success but never publishes).
+2. Cloudflare dashboard → Workers & Pages → `savanot-bot` → Deployments → Create deployment →
+   upload the zip → Save and deploy.
+3. Verify the marker: `GET /diag` returns `build`.
+
+## Bindings / env (names only — values live in Cloudflare and the vault)
+- KV namespace `BOT_KV` (legacy store; still read as a fallback)
+- D1 database `savanot-db` bound as `BOT_DB`
+- Workers AI binding `AI`
+- Secrets: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `GEMINI_KEY`, `GEMINI_KEY_2`, `CRON_SECRET`,
+  `MONITOR_TOKEN`, `SERPAPI`/`cfg:serper`
+
+## Storage model (D1)
+See `d1-schema.sql`. Everything lives in one `kv` table (key → JSON string), plus `seen`
+for inbound dedupe. Per-user state is one row `st:<phone>`; logs are one row `logs`.
+
+## Auth
+- Admin endpoints: header `x-admin-key` (value = `cfg:adminkey` → KV → `CRON_SECRET`).
+- `/admin/health`: header `x-monitor-key` (read-only) or `x-admin-key`.
+- No credentials are accepted in query strings.
