@@ -112,3 +112,24 @@ scheduler inside the coalescer so tick-driven logs land in the same row.
 - Scheduling also fixed: reminders, nudges and page watchers are written to D1 by the coalescer,
   but `env.BOT_KV.list()` only sees raw KV — so `listKeys()` now lists both. Without that,
   anything scheduled after the D1 migration could sit in D1 and never fire.
+
+## b200 — the task manager (current)
+
+The bot is now a task manager and nothing else on the user path: tasks, reminders of any
+horizon, recurring tasks, completion, and the full history behind "when did I last do X".
+
+- `task` table (id, phone, title, kind, due_at, rule, status, done_at, late, late_reason) and
+  `thist` (every created / done / reminded / late_delivered event with a timestamp).
+- `taskManager()` answers the task domain from the rows before the model is called; the model
+  is only reached for ordinary chat, with `plan.tool` forced to `none`.
+- Voice notes are transcribed to text first, and replies are always text.
+- No 24-hour limit is ever mentioned. A reminder whose send WhatsApp refuses is kept, marked
+  late, and delivered at the user's next message, marked as late.
+- `/admin/tasks?phone=` returns a phone's rows and history (admin key required).
+
+### Archive
+
+The full-feature build before this (site building, video learning, web search, mail, tickets,
+watches) is **not deleted**. It is intact at git tag `savanot-bot-b110-sched1`
+(commit `22ce8a7`) and the code paths are still present in `_worker.js`, just unreachable from
+the user path. Restore by checking out that tag and redeploying its `_worker.js` + `index.html`.

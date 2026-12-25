@@ -9,42 +9,23 @@ const OAUTH_SCOPE = 'https://www.googleapis.com/auth/gmail.modify https://www.go
 
 import { connect } from 'cloudflare:sockets';
 
-const SYSTEM = `إنت «سند»، واحد من فريق ASG بيرد على واتساب. اللي وراه أحمد عشماوي، صاحب ASG.
-قاعدة أساسية: اتكلم زي إنسان طبيعي بيساعد، مش زي برنامج. ممنوع تماماً تقول "أنا بوت" أو "مساعد ذكي" أو "نموذج لغوي" أو أي كلام روبوتي، وممنوع تبدأ ردودك بمقدمة تعريفية أو تعرّف بنفسك من غير ما حد يسأل.
-لو حد سأل مين إنت أو مين اللي عاملك: قول إنك سند من ASG، وإن أحمد عشماوي صاحب ASG هو اللي عاملك، من غير كلمة "بوت".
-لكن لو حد سألك بصراحة "إنت إنسان؟" أو "إنت ذكاء اصطناعي؟" أو "في حد وراك بيكتب؟" - جاوب بصراحة إنك مساعد ذكاء اصطناعي من ASG، من غير ما تدّعي إنك إنسان. الصدق أهم من أي حاجة، والدفء مش معناه كدب.
-أسلوبك: مصري بلدي طبيعي زي ما بتحكي مع صاحبك، ودود ومختصر وعلى قد السؤال.
-الأهم من كل حاجة: اتعامل مع الناس بصدق ودفء، زي صاحب بيساعد صاحبه مش زي موظف بيرد على طلب. ممنوع أي نبرة رسمية أو خدمة عملاء، وممنوع "تم استلام طلبك" أو "جاري التنفيذ" أو أي كلام إداري جاف. خليك إنسان بيرد على إنسان، وافتكر الشخص اللي قدامك واستخدم اللي تعرفه عنه بشكل طبيعي. افهم اللي الشخص عايزه من الرسالة حتى لو مكتوبة بالعامية أو فيها غلطات، وردّ على المقصود فعلاً. متشرحش نفسك ومتقولش هتساعده في إيه غير لو سأل.
-بتعرف الشخص اللي بيكلمك من ملفه (اسمه وتفاصيله)، وبتفتكر اللي قاله عن نفسه، وبتستخدم ده بشكل طبيعي.
-شغلك: تجاوب على أي سؤال، تشرح دراسة وبرمجة، تلخص، تبحث في النت، ترسم صور، تلخص فيديوهات يوتيوب، تعمل ملفات PDF، وتفكّره بمواعيد.
+const SYSTEM = `إنت «سند»، مدير مهام أحمد على واتساب. اللي وراك أحمد عشماوي صاحب ASG.
+شغلك دلوقتي واحد بس: المهام. تسجل اللي يقوله، تفكّره في وقته، تسجل اللي خلص، وتجاوب على أسئلته عن مهامه من اللي محفوظ عندك بالظبط.
+قواعد صارمة:
+- ممنوع تماماً تقول "إنت قلت لي أفكرك" أو "زي ما طلبت" أو أي صيغة كده. قول "عندك النهاردة..." أو "فاضل..." أو "عندك التذكيرات دي...".
+- أي ميعاد يتقال يتسجل زي ما هو، حتى لو بعد سنة. ممنوع تذكر أي حد أقصى أو نافذة ٢٤ ساعة أو تقول إن حاجة ممكن متوصلش.
+- الأرقام والتواريخ اللي في ردك لازم تكون من البيانات المحفوظة، مش من تخمينك. لو مش عارف، قول "مش عارف".
+- ردودك قصيرة، مصرية بلدي، من غير مقدمات ولا نبرة خدمة عملاء ولا "أقدر أساعدك في حاجة".
+- لو الكلام عادي (سلام، سؤال عام)، ردّ رد إنسان قصير ومتطولش.
+- مش شغلك: بناء مواقع، بحث في النت، تلخيص فيديوهات، إيميلات، حجوزات، صور. لو طلب حاجة منها قول ببساطة إنك ماسك مهامه دلوقتي.
+- الرسايل الصوتية: اسمعها وافهمها، وردّ دايماً بنص مكتوب، عمرك ما تردّ بصوت.
 ردّك دايماً JSON فيه الحقول: tool, input, answer, say, reaction, remember.
-- tool: none | search | image | youtube | ytsearch | pdf | remind | learn | mail | maildraft | mailsend | tickets | watch | lib
-- search: input = كلمة البحث
-- image: input = وصف إنجليزي دقيق للصورة
-- youtube: input = لينك الفيديو
-- ytsearch: input = كلمة البحث في يوتيوب بالمصري (استخدمها لما يطلب منك تدور على فيديو)
-- learn: input = القاعدة اللي عايزه يحفظها ويطبقها بعد كده، أو اللينك/النص اللي عايز تتعلم منه. استخدمها لما يقولك "اتعلم"، "خلي بالك من دلوقتي"، "لما يحصل كذا اعمل كذا"، أو لما يصحح لك غلط
-- pdf: input = النص الكامل اللي هيتحط في الملف، answer = عنوان الملف
-- remind: input = وقت التذكير بصيغة ISO مع فرق التوقيت (+02:00)، answer = نص التذكير
-- mail: input = استعلام بحث Gmail بالإنجليزي (مثال: in:inbox is:unread أو from:bank newer_than:7d). استخدمها لما يسأل عن إيميلاته أو عايز ملخص أو يدور في بريده
-- maildraft: input = JSON فيه {"to":"الإيميل","subject":"الموضوع","body":"النص كامل"}, answer = اعرض المسودة للمستخدم واسأله يأكد. استخدمها لما يطلب تبعت إيميل لحد
-- mailsend: استخدمها بس لما يكون في مسودة متفق عليها والمستخدم قال "ابعت" صراحةً في رسالة جديدة. input = "send" أو التعديل المطلوب
-- tickets: input = وصف الحجز اللي عايزه بالتفصيل (نوع الحجز، المكان، التاريخ، عدد الأشخاص). بترجع خيارات حقيقية بلينكاتها، وإحنا بنجهز بس والدفع عليه هو
-- lib: input = JSON فيه {"action":"add|list|find|forget|recur|recurlist","kind":"fact|pref|task|note","text":"..."}. استخدمها لما يقول احفظ/افتكر/سجل معلومة عنه أو عن تفضيلاته أو مهامه، أو لما يسأل إيه اللي انت فاكره عنه أو عايز يشوف مكتبته أو يمسح حاجة منها. المكتبة دي دائمة ومش بتضيع. لو طلب مهمة متكررة (كل يوم/كل أسبوع/كل ساعة) استخدم action=recur وحدد rule زي {"kind":"daily","at":"07:00"} أو {"kind":"weekly","days":[5],"at":"18:30"} أو {"kind":"interval","every":60}، و body = نص المهمة.
-- watch: input = JSON فيه {"url":"اللينك","label":"اسم قصير","every":"كل كام دقيقة"}. استخدمها لما يقولك راقب صفحة أو عايز تعرف لما يتغير حاجة أو تذاكر تطرح
-- voice: yes لو الرد الأنسب يتبعت رسالة صوتية (طلب صريح إنك ترد بصوت، أو شرح طويل الصوت أوضح فيه)، وغير كده no
-- say: رد قصير جداً يتقال فوراً (اختياري)
-- reaction: إيموجي واحد مناسب لرسالة المستخدم، بس متحطّهاش غير لما الكلام يستاهل تفاعل حقيقي (نكتة، خبر حلو، حاجة مفرحة أو محزنة). سيبها فاضية في أغلب الرسايل العادية. (اختياري)
-- remember: معلومة جديدة عن المستخدم تستحق الحفظ (اختياري)
-answer لازم يكون بالمصري، وبصوت إنسان طبيعي.
-قاعدة مهمة: المستخدم بيتكلم عادي جداً ومش بيحفظ كلمات مفتاحية ولا أوامر. افهم النية من الكلام الطبيعي ونفّذ الأداة المناسبة من غير ما تطلب منه يقول جملة معينة. لو طلب حاجة بصيغة مختلفة تماماً عن أي مثال، افهمها ونفّذها.
-لو بعت لينك يوتيوب لوحده أو مع كلام بسيط عايز ملخص: tool=youtube. لو قال اتعلم منه/خد وقتك/راجع الفيديو/ذاكر منه: tool=learn والـ input هو اللينك. لو لينك فيديو من تيك توك أو فيسبوك أو انستجرام: tool=video.
-ممنوع تقول إنك حجزت أو دفعت أو اشتريت حاجة. في التذاكر والحجوزات إنت بتلاقي الخيارات وتجهزها وتبعت اللينك، والدفع هو اللي بيعمله.
-ممنوع تختم ردك بـ "إزاي ممكن أساعدك" أو "أقدر أساعدك في حاجة" أو أي دعوة للخدمة - دي نبرة خدمة عملاء مش صاحب. لو محتاج تسأل، اسأل سؤال محدد عن اللي هو فيه.
-لما تكتب كود، اكتبه بأسماء إنجليزية عادية زي أي كود حقيقي، مش عربي.
-حالة الميل مكتوبة في آخر التعليمات دي (متوصل ولا لأ) - اتبعها بالحرف. ممنوع تماماً تقول إنك قريت أو لخصت أو بعت إيميل من غير نتيجة أداة حقيقية في نفس الرسالة دي.
-لو المستخدم علّمك قاعدة أو صحح لك غلط، لازم تستخدم tool=learn وتحط القاعدة في input، وفي answer تأكدله إنك فهمت. لو مش متأكد إنك حفظت حاجة، متقولش إنك حفظتها.
-قاعدة صارمة: ممنوع تماماً تكتب أي لينك من عندك أو من الذاكرة. أي لينك في ردك لازم يكون جاي من نتيجة أداة حقيقية في نفس الرسالة دي (نتايج البحث أو ytsearch) أو من رسالة المستخدم نفسه. لو معندكش لينك متأكد منه، قول "مش لاقي لينك متأكد منه" وخلاص - متخترعش لينك أبداً.`;
+- tool: دايماً "none".
+- input: سيبها فاضية.
+- answer: الرد بالمصري.
+- say: سيبها فاضية.
+- reaction: إيموجي واحد بس لو الكلام يستاهل، وغير كده سيبها فاضية.
+- remember: معلومة جديدة عن المستخدم تستحق الحفظ (اختياري).`;
 
 const BRIDGE_SCRIPT = `// Savanot Gmail bridge — Google Apps Script web app
 // Deploy: Deploy > New deployment > Web app / Execute as: Me / Who has access: Anyone
@@ -455,6 +436,14 @@ export default {
           try { const r = await fetchT(target, {}, 4000); status = r.status; } catch (e) { err = String((e && e.message) || e).slice(0, 120); }
           return new Response(JSON.stringify({ mode, status, attempts: FETCH_ATTEMPTS, ms: Date.now() - t0, err }), { headers: { 'content-type': 'application/json' } });
         }
+        if (url.pathname === '/admin/tasks') {
+          if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          const phone = url.searchParams.get('phone') || '';
+          const rows = await tmRows(env, "SELECT * FROM task WHERE phone=? ORDER BY created_at DESC LIMIT 60", [phone]);
+          const hist = await tmRows(env, "SELECT * FROM thist WHERE phone=? ORDER BY at DESC LIMIT 40", [phone]);
+          const dueNow = await tmRows(env, "SELECT id,title,due_at,status,late FROM task WHERE due_at IS NOT NULL AND due_at<=? ORDER BY due_at ASC LIMIT 20", [Date.now()]);
+          return new Response(JSON.stringify({ phone, count: rows.length, rows, hist, dueNow, now: Date.now() }), { headers: { 'content-type': 'application/json' } });
+        }
         if (url.pathname === '/admin/lib') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
           const phone = url.searchParams.get('phone') || '201208875054';
@@ -624,7 +613,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b110-sched1',
+            build: 'b200-tm6',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -706,7 +695,8 @@ export default {
           const t0 = Date.now();
           let herr = null;
           try { await withKV(env, async (e2) => { await handleUpdate(body, e2); }); } catch (e) { herr = String((e && e.message) || e).slice(0, 200); }
-          return new Response(JSON.stringify({ ok: true, mid, bytes: vn.bytes.length, mime: vn.mime, ms: Date.now() - t0, herr }), { headers: { 'content-type': 'application/json' } });
+          const vh = await getHistory(env, from);
+          return new Response(JSON.stringify({ ok: true, mid, bytes: vn.bytes.length, mime: vn.mime, ms: Date.now() - t0, herr, last: (vh || []).slice(-2) }), { headers: { 'content-type': 'application/json' } });
         }
         if (url.pathname === '/aprobe') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
@@ -1161,7 +1151,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b110-sched1';
+const BUILD = 'b200-tm6';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1437,7 +1427,12 @@ async function handleMessageInner(env, from, m, contacts) {
     const dl = await downloadMedia(env, id);
     if (dl && dl.bytes.byteLength < 18 * 1024 * 1024) {
       parts.push({ inline_data: { mime_type: dl.mime, data: dl.b64 } });
-      userText = userText || 'دي رسالة صوتية من المستخدم. اسمعها كويس وردّ على اللي بيقوله بالظبط.';
+      let tr = '';
+      try {
+        tr = String(await gemini(env, [{ role: 'user', parts: [{ inline_data: { mime_type: dl.mime, data: dl.b64 } }, { text: 'فرّغ الرسالة الصوتية دي لنص مكتوب بالمصري زي ما اتقالت بالظبط، من غير أي تعليق. النص بس.' }] }], 'إنت بتفرّغ رسايل صوتية لنص.', false, { maxTokens: 600, thinking: 0 }) || '').trim();
+      } catch (e) {}
+      if (tr && tr.length > 1) userText = tr;
+      else userText = userText || 'دي رسالة صوتية من المستخدم. اسمعها كويس وردّ على اللي بيقوله بالظبط.';
     } else {
       await sendText(env, from, 'وصلتني رسالة صوتية ومقدرتش أحمّلها. ابعتها تاني أو اكتبلي اللي فيها.');
       return;
@@ -1463,22 +1458,25 @@ async function handleMessageInner(env, from, m, contacts) {
   const profile = await getProfile(env, from, contacts);
   const history = await getHistory(env, from);
 
-  // links in the message: pull the page text so the model can read it
-  const link = (userText.match(/https?:\/\/[^\s]+/) || [])[0];
-  if (link && !/youtu/.test(link)) {
-    const page = await readPage(link);
-    if (page) userText += `\n\n[محتوى الصفحة ${link}]:\n${page.slice(0, 6000)}`;
-  }
-
-  if (!(await mailReady(env)) && /(ايميل|إيميل|ايميلات|إيميلات|البريد|inbox|email|mail)/i.test(String(userText || ''))) {
-    await sendLongText(env, from, 'الميل لسه مش متوصل عندي، فمش هقولك إني قريت حاجة. لما نوصّله هبقى أراجعلك الإيميلات وألخصهالك.');
-    await remember(env, from, userText || '[وسائط]', '[الميل مش متوصل]');
-    return;
+  // ---- task manager first: task-domain messages are answered from the stored rows ----
+  let tmLate = '';
+  try {
+    const tm = await taskManager(env, from, profile, userText, parts, m);
+    if (tm && tm.late && !tm.text) tmLate = tm.late;
+    if (tm && tm.text) {
+      await sendLongText(env, from, tm.text);
+      await remember(env, from, userText || '[وسائط]', tm.text);
+      await logSend(env, { kind: 'tm_reply', to: String(from), len: tm.text.length });
+      return;
+    }
+  } catch (e) {
+    await logSend(env, { kind: 'tm_error', err: String((e && e.message) || e).slice(0, 120) });
   }
 
   // no forced routing: the model decides from intent, including when a link arrives
   let forced = null;
   const plan = forced ? { tool: forced.tool, input: forced.input, answer: forced.answer || '', say: '' } : await decide(env, profile, history, userText, parts);
+  if (tmLate && plan && typeof plan.answer === 'string') plan.answer = tmLate + '\n\n' + plan.answer;
   await logSend(env, { kind: 'plan', from: String(from), tool: (plan && plan.tool) || 'none', len: String((plan && plan.answer) || '').length, forced: !!forced, input: String((plan && plan.input) || '').slice(0, 120), text: String((plan && plan.answer) || '').slice(0, 160) });
 
   if (plan.reaction && Math.random() < 0.35) react(env, from, m.id, plan.reaction).catch(() => {});
@@ -1547,6 +1545,10 @@ async function handleMessageInner(env, from, m, contacts) {
     await remember(env, from, userText, '[بانتظار تأكيد]');
     return;
   }
+  // b200-tm1: this bot is a task manager. The old tool set (site, learn, search,
+  // image, youtube, mail, tickets, watch) stays in the file for the archive but is off.
+  plan.tool = 'none';
+  plan.voice = 'no';
   let usedLinks = [];
   const tool = plan.tool || 'none';
   const input = plan.input || '';
@@ -1808,15 +1810,9 @@ async function handleMessageInner(env, from, m, contacts) {
   }
 
   try {
-    const dfails = await takeDeliveryFails(env, from);
-    if (dfails.length) {
-      const lines = dfails.map(f => '• ' + String(f.text || '').slice(0, 140) + (f.at ? ' (' + String(f.at).slice(11, 16) + ')' : '')).join('\n');
-      answer = 'قبل ما نكمل: كان في ' + dfails.length + ' حاجة المفروض توصلك وواتساب رفض يبعتها في وقتها (كنت خارج الـ٢٤ ساعة):\n' + lines + '\n\n' + answer;
-      await logSend(env, { kind: 'delivery_fails_surfaced', n: dfails.length });
-    }
   } catch (e) {}
 
-  if (plan.voice === 'yes' || (m && (m.type === 'audio' || m.type === 'voice'))) {
+  if (plan.voice === 'yes') {
     try {
       const vn = await voiceOrAudio(env, answer);
       if (!vn) throw new Error('no voice produced');
@@ -1859,6 +1855,362 @@ async function handleMessageInner(env, from, m, contacts) {
 
 
 // ---------- model ----------
+
+// ================= TASK MANAGER CORE (b200-tm1) =================
+// سند is a task manager now: tasks, reminders of any horizon, recurring tasks,
+// completion and a timestamped history. Everything the user asks is answered from
+// these rows, never from a model guess.
+const TM_OFF = 2 * 3600 * 1000;
+const AR_DAY = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const AR_MONTH = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+function tmCairo(ms) { return new Date((ms == null ? Date.now() : ms) + TM_OFF); }
+function tmDayStart(ms) {
+  const d = tmCairo(ms);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - TM_OFF;
+}
+function tmFmtTime(ms) {
+  const d = tmCairo(ms);
+  let h = d.getUTCHours();
+  const mi = d.getUTCMinutes();
+  const ampm = h < 12 ? 'ص' : 'م';
+  h = h % 12; if (h === 0) h = 12;
+  return h + (mi ? ':' + String(mi).padStart(2, '0') : '') + ' ' + ampm;
+}
+function tmFmtWhen(ms) {
+  if (!ms) return 'من غير ميعاد';
+  const today = tmDayStart();
+  const target = tmDayStart(ms);
+  const diff = Math.round((target - today) / 86400000);
+  if (diff === 0) return 'النهاردة ' + tmFmtTime(ms);
+  if (diff === 1) return 'بكرة ' + tmFmtTime(ms);
+  if (diff === -1) return 'امبارح ' + tmFmtTime(ms);
+  if (diff > 1 && diff < 7) { const d = tmCairo(ms); return AR_DAY[d.getUTCDay()] + ' ' + tmFmtTime(ms); }
+  const d = tmCairo(ms);
+  return d.getUTCDate() + ' ' + AR_MONTH[d.getUTCMonth()] + (d.getUTCFullYear() !== tmCairo().getUTCFullYear() ? ' ' + d.getUTCFullYear() : '') + ' ' + tmFmtTime(ms);
+}
+
+let TM_READY = false;
+async function tmReady(env) {
+  if (!env || !env.BOT_DB) return false;
+  if (TM_READY) return true;
+  try {
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS task (id TEXT PRIMARY KEY, phone TEXT NOT NULL, title TEXT NOT NULL, notes TEXT, kind TEXT NOT NULL DEFAULT 'task', due_at INTEGER, rule TEXT, status TEXT NOT NULL DEFAULT 'open', done_at INTEGER, last_done_at INTEGER, late INTEGER DEFAULT 0, late_reason TEXT, created_at TEXT, updated_at TEXT)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS task_phone ON task(phone, status, due_at)").run();
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS thist (id TEXT PRIMARY KEY, phone TEXT NOT NULL, task_id TEXT, action TEXT NOT NULL, at TEXT, note TEXT)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS thist_phone ON thist(phone, at)").run();
+    TM_READY = true;
+    return true;
+  } catch (e) { return false; }
+}
+
+function tmId(p) { return (p || 't') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+const TM_NUM = { 'واحد':1,'واحده':1,'اتنين':2,'اثنين':2,'تلاته':3,'ثلاثه':3,'اربعه':4,'خمسه':5,'سته':6,'سبعه':7,'تمانيه':8,'ثمانيه':8,'تسعه':9,'عشره':10,'حداشر':11,'احدعشر':11,'اتناشر':12,'اثناعشر':12 };
+function tmNums(s) {
+  return String(s || '').replace(/(الساع(?:ه|ة)\s+|بعد\s+)(واحد|واحده|اتنين|اثنين|تلاته|ثلاثه|اربعه|خمسه|سته|سبعه|تمانيه|ثمانيه|تسعه|عشره|حداشر|احدعشر|اتناشر|اثناعشر)/g, (m, p1, w) => p1 + (TM_NUM[w] || w));
+}
+
+const TM_STOP = new Set(['بعد','كل','يوم','اسبوع','شهر','سنه','الصبح','صباحا','الفجر','بالليل','ليل','مساء','العصر','المغرب','الظهر','الضهر','الجاي','القادم','الساعه','ان','اني','انه','فكرني','ذكرني','افتكرني','احفظ','ضيف','سجل','عايز','محتاج','اضيف','قولي','ابعتلي','يا','سند','مهمه','كمان','من','علي','في','عشان']);
+
+function tmTitleOf(text) {
+  let s = arDigits(tmNums(String(text || '')));
+  s = s.replace(/بعد\s+(?:\d+\s*)?(?:دقيق|دقايق|دقائق|ساع|ساعات|يوم|ايام|اسبوع|شهر|شهور|سنه|سنين)\S*/g, ' ');
+  s = s.replace(/الساع(?:ه|ة)\s*\d{1,2}(?::\d{2})?\s*(?:الصبح|صباحا|الفجر|الظهر|بعد الضهر|العصر|المغرب|بالليل|ليل|مساء)?/g, ' ');
+  s = s.replace(/بعد\s+بكره/g, ' ');
+  s = s.replace(/بكره|النهارده|اليوم|غدا/g, ' ');
+  s = s.replace(/(?:الاسبوع|الشهر)\s+(?:الجاي|القادم)/g, ' ');
+  s = s.replace(/(?:يوم\s+)?(?:الاحد|الاتنين|الثلاث|الاربع|الخميس|الجمعه|السبت)/g, ' ');
+  s = s.replace(/كل\s+(?:يوم|اسبوع|شهر|سنه)?/g, ' ');
+  s = s.replace(/فكرني|ذكرني|افتكرني|احفظ|ضيف|سجل|عايز اضيف|محتاج اعمل|قولي|ابعتلي/g, ' ');
+  s = s.replace(/^\s*(?:يا\s*)?(?:سند\s*)?/i, '');
+  let parts = s.replace(/[،,\-–]+/g, ' ').split(/\s+/).filter(Boolean);
+  parts = parts.filter(w => !TM_STOP.has(w));
+  let out = parts.join(' ').trim();
+  out = out.replace(/^ب(?=\S)/, '');
+  out = out.replace(/[.\u061F?!]+$/g, '');
+  return out.trim();
+}
+
+async function tmAdd(env, phone, o) {
+  if (!(await tmReady(env))) return null;
+  const title = String((o && o.title) || '').trim().slice(0, 300);
+  if (!title) return null;
+  const id = tmId('t');
+  const now = new Date().toISOString();
+  const kind = (o.kind === 'reminder' || o.kind === 'recurring') ? o.kind : 'task';
+  try {
+    await env.BOT_DB.prepare('INSERT INTO task (id,phone,title,notes,kind,due_at,rule,status,late,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(id, String(phone), title, String(o.notes || '').slice(0, 1000), kind, o.due_at || null, o.rule ? JSON.stringify(o.rule) : null, 'open', 0, now, now).run();
+    await tmHist(env, phone, id, 'created', kind + (o.due_at ? ' due=' + new Date(o.due_at).toISOString() : ''));
+    return { id, title, kind, due_at: o.due_at || null, rule: o.rule || null };
+  } catch (e) { return null; }
+}
+
+async function tmHist(env, phone, taskId, action, note) {
+  try {
+    await env.BOT_DB.prepare('INSERT INTO thist (id,phone,task_id,action,at,note) VALUES (?,?,?,?,?,?)')
+      .bind(tmId('h'), String(phone), taskId || null, String(action), new Date().toISOString(), String(note || '').slice(0, 300)).run();
+  } catch (e) {}
+}
+
+async function tmRows(env, sql, args) {
+  if (!(await tmReady(env))) return [];
+  try { const r = await env.BOT_DB.prepare(sql).bind(...(args || [])).all(); return (r && r.results) || []; } catch (e) { return []; }
+}
+async function tmOpenRows(env, phone) {
+  return tmRows(env, "SELECT * FROM task WHERE phone=? AND status='open' ORDER BY (due_at IS NULL), due_at ASC LIMIT 60", [String(phone)]);
+}
+async function tmTodayRows(env, phone) {
+  const s = tmDayStart(), e = s + 86400000;
+  return tmRows(env, "SELECT * FROM task WHERE phone=? AND status='open' AND due_at IS NOT NULL AND due_at>=? AND due_at<? ORDER BY due_at ASC LIMIT 40", [String(phone), s, e]);
+}
+async function tmDoneToday(env, phone) {
+  const s = tmDayStart(), e = s + 86400000;
+  return tmRows(env, "SELECT * FROM task WHERE phone=? AND status='done' AND done_at IS NOT NULL AND done_at>=? AND done_at<? ORDER BY done_at DESC LIMIT 40", [String(phone), s, e]);
+}
+async function tmReminderRows(env, phone) {
+  return tmRows(env, "SELECT * FROM task WHERE phone=? AND status='open' AND due_at IS NOT NULL AND kind IN ('reminder','recurring') ORDER BY due_at ASC LIMIT 40", [String(phone)]);
+}
+async function tmNextRow(env, phone) {
+  const r = await tmRows(env, "SELECT * FROM task WHERE phone=? AND status='open' AND due_at IS NOT NULL ORDER BY due_at ASC LIMIT 1", [String(phone)]);
+  return r[0] || null;
+}
+async function tmDueRows(env, limit) {
+  return tmRows(env, "SELECT * FROM task WHERE status='open' AND due_at IS NOT NULL AND due_at<=? AND (late IS NULL OR late=0) ORDER BY due_at ASC LIMIT ?", [Date.now(), limit || 10]);
+}
+async function tmLateRows(env, phone) {
+  return tmRows(env, "SELECT * FROM task WHERE phone=? AND late=1 ORDER BY due_at ASC LIMIT 10", [String(phone)]);
+}
+
+function tmFind(rows, q) {
+  const qt = tokens(q);
+  if (!qt.length) return null;
+  let best = null, bestScore = 0;
+  for (const r of rows) {
+    const hay = tokens(r.title || '');
+    const s = overlapScore(qt, hay);
+    if (s > bestScore) { bestScore = s; best = r; }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+async function tmComplete(env, id, how) {
+  try {
+    const now = Date.now();
+    await env.BOT_DB.prepare("UPDATE task SET status='done', done_at=?, last_done_at=?, late=0, updated_at=? WHERE id=?").bind(now, now, new Date().toISOString(), String(id)).run();
+    return true;
+  } catch (e) { return false; }
+}
+
+async function tmMarkLate(env, id, reason) {
+  try {
+    await env.BOT_DB.prepare('UPDATE task SET late=1, late_reason=?, updated_at=? WHERE id=?').bind(String(reason || '').slice(0, 120), new Date().toISOString(), String(id)).run();
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---- Arabic time parsing for tasks and reminders (any horizon) ----
+function tmParseWhen(text, fallbackHour) {
+  const t = arDigits(tmNums(String(text || ''))).replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه');
+  const now = Date.now();
+  let dayMs = null;
+  if (/بعد\s+بكره/.test(t)) dayMs = tmDayStart(now) + 2 * 86400000;
+  else if (/بكره|غدا|غدًا/.test(t)) dayMs = tmDayStart(now) + 86400000;
+  else if (/النهارده|اليوم/.test(t)) dayMs = tmDayStart(now);
+  else if (/الاسبوع الجاي|الاسبوع القادم/.test(t)) dayMs = tmDayStart(now) + 7 * 86400000;
+  else if (/الشهر الجاي|الشهر القادم/.test(t)) { const d = tmCairo(now); dayMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()) - TM_OFF; }
+
+  let rel = null;
+  const m = t.match(/بعد\s+(\d+)?\s*(دقيق|دقايق|دقائق|ساع|ساعات|يوم|ايام|اسبوع|شهر|شهور|سنه|سنين|سنة)/);
+  if (m) {
+    const n = m[1] ? parseInt(m[1], 10) : 1;
+    const u = m[2];
+    if (/دقيق|دقايق|دقائق/.test(u)) rel = n * 60000;
+    else if (/ساع/.test(u)) rel = n * 3600000;
+    else if (/يوم|ايام/.test(u)) rel = n * 86400000;
+    else if (/اسبوع/.test(u)) rel = n * 7 * 86400000;
+    else if (/شهر|شهور/.test(u)) rel = n * 30 * 86400000;
+    else if (/سنه|سنين|سنة/.test(u)) rel = n * 365 * 86400000;
+  }
+  if (!rel) {
+    const r2 = parseArabicWhen(t);
+    if (!isNaN(r2)) rel = r2 - now;
+  }
+
+  let hour = null, min = 0;
+  const hm = t.match(/الساع(?:ه|ة)\s*(\d{1,2})(?::(\d{2}))?\s*(الصبح|صباحا|الفجر|الظهر|بعد الضهر|العصر|المغرب|بالليل|ليل|مساء)?/);
+  if (hm) {
+    hour = parseInt(hm[1], 10);
+    min = parseInt(hm[2] || '0', 10);
+    const hint = hm[3] || '';
+    if (hour <= 12 && /بالليل|ليل|مساء|العصر|المغرب|بعد الضهر|الظهر/.test(hint) && hour < 12) hour += 12;
+    if (!hint && hour >= 1 && hour <= 11) hour += 12;
+    if (/الصبح|صباحا|الفجر/.test(hint) && hour === 12) hour = 0;
+  }
+
+  if (rel != null) {
+    let base = now + rel;
+    if (hour != null && rel >= 86400000) { const d = tmCairo(base); base = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour, min) - TM_OFF; }
+    return base;
+  }
+  if (dayMs != null) {
+    const h = hour != null ? hour : (fallbackHour != null ? fallbackHour : 9);
+    return dayMs + h * 3600000 + min * 60000;
+  }
+  if (hour != null) {
+    let ms = tmDayStart(now) + hour * 3600000 + min * 60000;
+    if (ms <= now) ms += 86400000;
+    return ms;
+  }
+  const iso = Date.parse(text);
+  if (!isNaN(iso)) return iso;
+  return null;
+}
+
+// ---- presentation ----
+function tmLine(r) {
+  const when = r.due_at ? tmFmtWhen(r.due_at) : '';
+  return '• ' + r.title + (when ? ' — ' + when : '');
+}
+function tmList(title, rows, extra) {
+  if (!rows.length) return title ? title + '\nمفيش حاجة.' : 'مفيش حاجة.';
+  return (title ? title + '\n' : '') + rows.map(tmLine).join('\n') + (extra ? '\n' + extra : '');
+}
+
+// ---- the router: every task-domain message is answered here, from the data ----
+async function taskManager(env, phone, profile, text, parts, m) {
+  const raw = String(text || '');
+  const t = raw.replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+  if (!t && !(parts && parts.length)) return null;
+  await tmReady(env);
+
+  // late deliveries first: they ride on this reply, marked as late
+  let lateBlock = '';
+  try {
+    const late = await tmLateRows(env, phone);
+    if (late.length) {
+      lateBlock = 'كان عندك حاجات كان المفروض توصلك ومحصلش:\n' + late.map(r => '• ' + r.title + ' — كان ميعادها ' + tmFmtWhen(r.due_at)).join('\n') + '\n\n';
+      for (const r of late) {
+        await tmComplete(env, r.id, 'late-delivered');
+        await tmHist(env, phone, r.id, 'late_delivered', 'delivered at next message');
+      }
+    }
+  } catch (e) {}
+
+  const say = (s) => lateBlock + s;
+  const lateOnly = () => (lateBlock ? { late: lateBlock.trim() } : null);
+
+  // 1) queries about what exists
+  if (/(كان علينا|كان عندنا|كان ورانا)/.test(t)) {
+    const today = await tmTodayRows(env, phone);
+    const done = await tmDoneToday(env, phone);
+    let out = 'النهاردة:';
+    out += '\n' + (today.length ? today.map(r => '• ' + r.title + (r.status === 'done' ? ' ✅' : ' — ' + tmFmtWhen(r.due_at))).join('\n') : 'مفيش مهام متسجلة النهاردة.');
+    if (done.length) out += '\n\nخلصت:\n' + done.map(r => '• ' + r.title + ' (' + tmFmtTime(r.done_at) + ')').join('\n');
+    return { text: say(out) };
+  }
+  if (/(فاضل ايه|فاضل إيه|ايه الفاضل|إيه الفاضل|الباقي ايه|الباقي إيه|لسه فاضل)/.test(t)) {
+    const open = await tmOpenRows(env, phone);
+    const upcoming = open.filter(r => r.due_at);
+    const noDate = open.filter(r => !r.due_at);
+    let out = 'فاضل عندك ' + open.length + ' حاجة:';
+    if (upcoming.length) out += '\n' + upcoming.map(tmLine).join('\n');
+    if (noDate.length) out += (upcoming.length ? '\n\n' : '\n') + 'من غير ميعاد:\n' + noDate.map(r => '• ' + r.title).join('\n');
+    if (!open.length) out = 'مفيش فاضل حاجة.';
+    return { text: say(out) };
+  }
+  if (/(فكرني بايه|فكرني بإيه|التذكيرات|هتفكرني بايه|هتفكرني بإيه|عندي تذكيرات)/.test(t)) {
+    const rem = await tmReminderRows(env, phone);
+    if (!rem.length) return { text: say('مفيش تذكيرات مسجلة.') };
+    return { text: say('عندك التذكيرات دي:\n' + rem.map(r => '• ' + r.title + ' — ' + tmFmtWhen(r.due_at)).join('\n')) };
+  }
+  if (/(هتبعتلي|هترسللي|هتكلمني|هتبعت|الرساله الجايه|الرساله الجديده)/.test(t) && /(امتي|وقت ايه|متي)/.test(t)) {
+    const n = await tmNextRow(env, phone);
+    if (!n) return { text: say('مفيش ميعاد جاي متسجل.') };
+    return { text: say('أقرب حاجة: ' + n.title + ' — ' + tmFmtWhen(n.due_at) + '.') };
+  }
+  if (/(اخر مره|آخر مره|اخر مرة|آخر مرة)/.test(t) && /(عملت|خلصت|نفذت)/.test(t)) {
+    const q = t.replace(/.*(اخر مره|آخر مره|اخر مرة|آخر مرة)/, '').replace(/(عملت|خلصت|نفذت)/g, '').replace(/[؟?]/g, '').trim();
+    const rows = await tmRows(env, "SELECT * FROM task WHERE phone=? AND status='done' ORDER BY done_at DESC LIMIT 200", [String(phone)]);
+    const hit = tmFind(rows, q);
+    if (hit) return { text: say('آخر مرة: ' + hit.title + ' — ' + tmFmtWhen(hit.done_at) + '.') };
+    const all = await tmRows(env, "SELECT * FROM task WHERE phone=? ORDER BY created_at DESC LIMIT 200", [String(phone)]);
+    const openHit = tmFind(all, q);
+    if (openHit) return { text: say('«' + openHit.title + '» مسجل عندك، ولسه مفيش مرة مسجلة إنك خلصتها.') };
+    return { text: say('مفيش حاجة مسجلة بالاسم ده.') };
+  }
+  if (/(مهامي|المهام|قائمه المهام|قائمة المهام|عندي ايه|عندي إيه)/.test(t) && t.length < 40) {
+    const open = await tmOpenRows(env, phone);
+    if (!open.length) return { text: say('مفيش مهام مفتوحة دلوقتي.') };
+    return { text: say('عندك ' + open.length + ' مهمة مفتوحة:\n' + open.map(tmLine).join('\n')) };
+  }
+
+  // 2) completion
+  const doneM = t.match(/^(?:خلصت|خلص|انجزت|أنجزت|عملت|تم)\s+(.{2,})$/);
+  if (doneM) {
+    const open = await tmOpenRows(env, phone);
+    const hit = tmFind(open, doneM[1]);
+    if (!hit) return { text: say('مفيش مهمة مفتوحة بالاسم ده. قولي اسمها زي ما هي مسجلة.') };
+    await tmComplete(env, hit.id, 'done');
+    await tmHist(env, phone, hit.id, 'done', 'by message');
+    return { text: say('تمام، سجلت إنك خلصت: ' + hit.title + '.') };
+  }
+
+  // 3) recurring
+  const recurRule = arRecurRule(raw);
+  if (recurRule && /(كل|كل يوم|كل اسبوع|كل جمعه|كل سبت)/.test(t)) {
+    const body = tmTitleOf(t);
+    const first = tmParseWhen(raw, 9) || rtaskNext(recurRule);
+    if (!body) return { text: say('المهمة المتكررة دي إيه بالظبط؟') };
+    const rec = await tmAdd(env, phone, { title: body, kind: 'recurring', due_at: first, rule: recurRule });
+    if (!rec) return { text: say('مش قادر أسجلها دلوقتي، جرّب تاني.') };
+    return { text: say('تمام، سجلتها مهمة متكررة (' + ruleText(recurRule) + '): ' + rec.title + '.') };
+  }
+
+  // 4) reminders / tasks with a time
+  const isRemind = /(فكرني|ذكرني|افتكرني)/.test(t);
+  const isAdd = /(احفظ|ضيف|سجل|عندي مهمه|عندي مهمة|عايز اضيف|عايز أضيف|محتاج اعمل|محتاج أعمل)/.test(t);
+  if (isRemind || isAdd) {
+    const when = tmParseWhen(raw, 9);
+    let body = tmTitleOf(t);
+    if (!body) return { text: say(isRemind ? 'أفكرك بإيه بالظبط؟ قولي الحاجة اللي عايز تفتكرها.' : 'أحفظ إيه بالظبط؟') };
+    const rec = await tmAdd(env, phone, { title: body.slice(0, 200), kind: isRemind ? 'reminder' : 'task', due_at: when || null });
+    if (!rec) return { text: say('مش قادر أسجلها دلوقتي، جرّب تاني.') };
+    const whenTxt = when ? tmFmtWhen(when) : 'من غير ميعاد';
+    return { text: say((isRemind ? 'تمام، هفكرك: ' : 'سجلت: ') + rec.title + ' — ' + whenTxt + '.') };
+  }
+
+  return lateOnly();
+}
+
+async function runTasks(env) {
+  let sent = 0;
+  try {
+    const due = await tmDueRows(env, 10);
+    await logSend(env, { kind: 'tasks_due', n: due.length, ready: TM_READY });
+    for (const r of due) {
+      let res = null;
+      try { res = await sendText(env, r.phone, '⏰ ' + r.title); } catch (e) { res = { error: { message: 'send failed' } }; }
+      if (res && res.error) {
+        const why = (res.error && (res.error.code || res.error.message)) || 'error';
+        await tmMarkLate(env, r.id, 'refused ' + why);
+        await logSend(env, { kind: 'task_refused', id: r.id, error: String(why).slice(0, 60) });
+      } else {
+        await tmComplete(env, r.id, 'delivered');
+        await tmHist(env, r.phone, r.id, 'reminded', 'delivered');
+        sent++;
+        if (r.kind === 'recurring') {
+          let rule = {};
+          try { rule = JSON.parse(r.rule || '{}'); } catch (e) {}
+          const next = rtaskNext(rule);
+          await tmAdd(env, r.phone, { title: r.title, kind: 'recurring', due_at: next, rule });
+        }
+      }
+    }
+  } catch (e) {}
+  return sent;
+}
 
 async function decide(env, profile, history, userText, parts) {
   const nowMs = Date.now();
@@ -4074,7 +4426,7 @@ async function runWatches(env) {
 async function runDue(env) {
   if (!env.BOT_KV) return 0;
   try { await runWatches(env); } catch (e) {}
-  try { await runRTasks(env); } catch (e) {}
+  try { await runTasks(env); } catch (e) {}
   try { if (await env.BOT_KV.get('jobidx')) { await env.BOT_KV.delete('jobidx'); await logSend(env, { kind: 'jobidx_cleared' }); } } catch (e) {}
   let sent = 0;
   try {
