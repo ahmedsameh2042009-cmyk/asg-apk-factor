@@ -100,3 +100,15 @@ message and how fast the model was.
 The coalescer also normalises `sends`/`events`/`brain` to arrays on load (a row written by an
 older build without those fields used to stay empty forever), and `/tick` now runs the
 scheduler inside the coalescer so tick-driven logs land in the same row.
+
+## The 24-hour window, handled honestly (build b110-sched1)
+- Creation time: if a reminder or the first run of a recurring task is due more than 24h from
+  now, the reply says so in plain Arabic — it will try, but a full quiet day means WhatsApp
+  refuses the message and it waits for him to write first.
+- Refusal time: a refused send is logged (`reminder_*`/`rtask_blocked`), the reminder keeps its
+  attempts/lastError and stays scheduled, and a short entry goes to `dfail:<phone>`.
+- Next message: the queued refusals are prepended to that reply ("قبل ما نكمل: ...") and then
+  cleared, so a failure is never silently swallowed.
+- Scheduling also fixed: reminders, nudges and page watchers are written to D1 by the coalescer,
+  but `env.BOT_KV.list()` only sees raw KV — so `listKeys()` now lists both. Without that,
+  anything scheduled after the D1 migration could sit in D1 and never fire.

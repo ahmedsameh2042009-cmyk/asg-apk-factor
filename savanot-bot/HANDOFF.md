@@ -267,3 +267,16 @@
 - Verified: harness (including a seeded broken row) and live — one simulated inbound produced
   last_inbound/last_reply 2026-12-25T06:34:26Z, reply_times_ms [5763], avg_model_ms 5763,
   answered_last_inbound true.
+
+## 2026-12-25 ~08:45 — 24h window honesty + scheduler listing bug (b110-sched1)
+
+- New: windowWarning() on reminder/recurring creation when due > 24h; noteDeliveryFail()/
+  takeDeliveryFails() queue refused sends and surface them at the next message.
+- Found while testing: runDue/runNudges/runWatches listed keys with env.BOT_KV.list(), which
+  only sees raw KV, while the coalescer writes those keys to D1. listKeys() now unions D1
+  (SELECT k FROM kv WHERE k LIKE ?) with KV.
+- Verified live on a dummy number 201000000777: 3-day reminder reply carried the warning;
+  a 1-minute reminder was refused (131030), row kept attempts:1/lastError:131030, dfail
+  recorded with the reason, and the next reply opened with the "قبل ما نكمل" note and cleared it.
+- Dummy rows left in D1 (rem:97057abc for 3 days out, rem:d6f6bd87 retrying) — harmless, they
+  only touch the dummy number.

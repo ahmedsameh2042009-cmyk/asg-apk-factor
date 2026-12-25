@@ -624,7 +624,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b108-health1',
+            build: 'b110-sched1',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -886,6 +886,24 @@ async function d1Put(env, k, v) {
 async function d1Del(env, k) {
   try { await env.BOT_DB.prepare('DELETE FROM kv WHERE k=?').bind(String(k)).run(); return true; } catch (e) { return false; }
 }
+// Keys written through the coalescer land in D1; env.BOT_KV.list() only sees raw KV,
+// so anything scheduled (reminders, nudges, watchers) must be listed from both.
+async function listKeys(env, prefix, limit) {
+  const out = [];
+  const lim = Math.max(1, Math.min(500, parseInt(limit || '100', 10) || 100));
+  if (env && env.BOT_DB) {
+    try {
+      const r = await env.BOT_DB.prepare('SELECT k FROM kv WHERE k LIKE ? LIMIT ?').bind(String(prefix) + '%', lim).all();
+      for (const row of ((r && r.results) || [])) if (row && row.k && out.indexOf(row.k) < 0) out.push(row.k);
+    } catch (e) {}
+  }
+  try {
+    const l = await env.BOT_KV.list({ prefix, limit: lim });
+    for (const k of (l.keys || [])) if (k && k.name && out.indexOf(k.name) < 0) out.push(k.name);
+  } catch (e) {}
+  return out;
+}
+
 async function d1Ready(env) {
   try { const r = await env.BOT_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='kv'").first(); return !!r; } catch (e) { return false; }
 }
@@ -989,7 +1007,7 @@ async function libTool(env, phone, input, userText) {
     if (!rule) return 'محتاج أعرف التكرار إمتى بالظبط. قولي مثلاً: «كل يوم الساعة 7 الصبح فكرني بالمذاكرة».';
     const rec = await rtaskAdd(env, phone, body || String(ut).slice(0, 200), rule);
     if (!rec) return 'مش قادر أسجل المهمة المتكررة دلوقتي. جرّب تاني بعد شوية.';
-    return 'تمام، سجلت مهمة متكررة (' + ruleText(rule) + '): ' + rec.text;
+    return 'تمام، سجلت مهمة متكررة (' + ruleText(rule) + '): ' + rec.text + windowWarning(rec.next_at);
   }
   if (action === 'recurlist') {
     const rows = await rtaskList(env, phone, 20);
@@ -1106,7 +1124,9 @@ async function runRTasks(env) {
       let res = null;
       try { res = await sendText(env, r.phone, '⏰ ' + String(r.text || '').slice(0, 500)); } catch (e) { res = { error: { message: 'send failed' } }; }
       if (res && res.error) {
-        await logSend(env, { kind: 'rtask_blocked', id: r.id, error: (res.error && (res.error.code || res.error.message)) || 'error' });
+        const why = (res.error && (res.error.code || res.error.message)) || 'error';
+        await logSend(env, { kind: 'rtask_blocked', id: r.id, error: why });
+        await noteDeliveryFail(env, r.phone, String(r.text || '').slice(0, 160), 'recurring task refused by WhatsApp: ' + String(why).slice(0, 60));
       } else { sent++; }
       await rtaskBump(env, r.id, rule);
     }
@@ -1141,7 +1161,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b108-health1';
+const BUILD = 'b110-sched1';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1755,7 +1775,7 @@ async function handleMessageInner(env, from, m, contacts) {
             text: answer || 'تذكير', at: when, nextAt: when + 45 * 60000, count: 0
           }), { expirationTtl: 60 * 60 * 24 * 3 });
         } catch (e) {}
-        answer = plan.say || `تمام يا ${profile.name || ''}، هفكرك: ${answer}`;
+        answer = (plan.say || `تمام يا ${profile.name || ''}، هفكرك: ${answer}`) + windowWarning(when);
       } else {
         answer = 'مش فهمت الوقت بالظبط. قولي مثلاً: فكرني بكرة الساعة ٧ بالليل.';
       }
@@ -1786,6 +1806,15 @@ async function handleMessageInner(env, from, m, contacts) {
     answer = answer.replace(/\n{3,}/g, '\n\n').trim();
     if (!answer) answer = 'مش لاقي لينك متأكد منه. تحب أدور تاني بكلمات تانية؟';
   }
+
+  try {
+    const dfails = await takeDeliveryFails(env, from);
+    if (dfails.length) {
+      const lines = dfails.map(f => '• ' + String(f.text || '').slice(0, 140) + (f.at ? ' (' + String(f.at).slice(11, 16) + ')' : '')).join('\n');
+      answer = 'قبل ما نكمل: كان في ' + dfails.length + ' حاجة المفروض توصلك وواتساب رفض يبعتها في وقتها (كنت خارج الـ٢٤ ساعة):\n' + lines + '\n\n' + answer;
+      await logSend(env, { kind: 'delivery_fails_surfaced', n: dfails.length });
+    }
+  } catch (e) {}
 
   if (plan.voice === 'yes' || (m && (m.type === 'audio' || m.type === 'voice'))) {
     try {
@@ -3808,6 +3837,38 @@ function resolveWhen(input, userText) {
   return NaN;
 }
 
+const WA_WINDOW_MS = 24 * 3600 * 1000;
+
+// WhatsApp only allows a free-form message inside 24h of the user's last message.
+// Anything due later can be refused, so say it at creation time instead of promising.
+function windowWarning(whenMs) {
+  const w = Number(whenMs);
+  if (!w || !isFinite(w)) return '';
+  if (w - Date.now() <= WA_WINDOW_MS) return '';
+  return '\n\nملاحظة مهمة: الميعاد ده بعد أكتر من ٢٤ ساعة من دلوقتي. واتساب مش بيسمحلي أبعتلك رسالة حرة إلا لو إنت بعتلي خلال الـ٢٤ ساعة اللي قبله، فلو عدّى يوم كامل من غير ما تكلمني الرسالة هتترفض وهتلاقيها مستنية هنا أول ما تبعتلي.';
+}
+
+async function noteDeliveryFail(env, phone, text, reason) {
+  if (!env || !env.BOT_KV) return;
+  try {
+    const raw = await env.BOT_KV.get('dfail:' + phone);
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push({ at: new Date().toISOString(), text: String(text || '').slice(0, 160), reason: String(reason || '').slice(0, 90) });
+    await env.BOT_KV.put('dfail:' + phone, JSON.stringify(arr.slice(-5)), { expirationTtl: 60 * 60 * 24 * 14 });
+  } catch (e) {}
+}
+
+async function takeDeliveryFails(env, phone) {
+  if (!env || !env.BOT_KV) return [];
+  try {
+    const raw = await env.BOT_KV.get('dfail:' + phone);
+    if (!raw) return [];
+    await env.BOT_KV.delete('dfail:' + phone);
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
 async function addReminder(env, to, when, text) {
   if (!env.BOT_KV) return;
   const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 12);
@@ -3818,7 +3879,7 @@ async function runNudges(env) {
   if (!env.BOT_KV) return 0;
   let sent = 0;
   try {
-    const list = await env.BOT_KV.list({ prefix: 'nudge:', limit: 50 });
+    const list = { keys: (await listKeys(env, 'nudge:', 50)).map(name => ({ name })) };
     const now = Date.now();
     for (const k of (list.keys || [])) {
       const raw = await env.BOT_KV.get(k.name);
@@ -4000,7 +4061,7 @@ async function runJobs(env, budgetMs, onlyId) {
 async function runWatches(env) {
   let n = 0, changed = 0;
   try {
-    const list = await env.BOT_KV.list({ prefix: 'w:', limit: 200 });
+    const list = { keys: (await listKeys(env, 'w:', 200)).map(name => ({ name })) };
     for (const k of (list.keys || [])) {
       const r = await checkWatch(env, String(k.name).slice(2));
       n++;
@@ -4017,7 +4078,7 @@ async function runDue(env) {
   try { if (await env.BOT_KV.get('jobidx')) { await env.BOT_KV.delete('jobidx'); await logSend(env, { kind: 'jobidx_cleared' }); } } catch (e) {}
   let sent = 0;
   try {
-    const list = await env.BOT_KV.list({ prefix: 'rem:', limit: 100 });
+    const list = { keys: (await listKeys(env, 'rem:', 100)).map(name => ({ name })) };
     const now = Date.now();
     for (const k of (list.keys || [])) {
       const raw = await env.BOT_KV.get(k.name);
@@ -4040,6 +4101,7 @@ async function runDue(env) {
         r.attempts = (r.attempts || 0) + 1;
         r.lastError = (res.error && (res.error.code || res.error.message)) || 'error';
         r.lastTry = now;
+        await noteDeliveryFail(env, r.to, r.text, 'reminder refused by WhatsApp: ' + String(r.lastError));
         if (r.attempts >= 30 || now - r.at > 7 * 86400000) {
           await env.BOT_KV.delete(k.name);
           await logSend(env, { kind: 'reminder_dropped', id: r.id, attempts: r.attempts, lastError: r.lastError });
