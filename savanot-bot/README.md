@@ -133,3 +133,18 @@ The full-feature build before this (site building, video learning, web search, m
 watches) is **not deleted**. It is intact at git tag `savanot-bot-b110-sched1`
 (commit `22ce8a7`) and the code paths are still present in `_worker.js`, just unreachable from
 the user path. Restore by checking out that tag and redeploying its `_worker.js` + `index.html`.
+
+## b200-agent3 — the tool-calling agent (current)
+
+The understanding layer is no longer a parser. Every inbound message goes to the model with four
+real tools and the model decides what to do:
+
+- `save_task(title, when, recurrence...)` - callable many times in one turn, so one message can
+  carry four tasks and produce four rows.
+- `list_tasks(scope, query)` - today / open / reminders / history / next, answered from D1.
+- `complete_task(query)` - marks a task done and writes the history row.
+- `schedule_message(text, when)` - a message that is actually sent at an absolute time.
+
+The model's final text is the reply, so a message with no task still gets a normal answer, and a
+message with a task plus a question gets both. `runTasks()` sends due rows each tick; a refused
+send is kept, marked late, and delivered at the next message.
