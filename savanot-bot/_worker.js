@@ -30,7 +30,7 @@ const SYSTEM = `إنت «سند»، واحد من فريق ASG بيرد على �
 - maildraft: input = JSON فيه {"to":"الإيميل","subject":"الموضوع","body":"النص كامل"}, answer = اعرض المسودة للمستخدم واسأله يأكد. استخدمها لما يطلب تبعت إيميل لحد
 - mailsend: استخدمها بس لما يكون في مسودة متفق عليها والمستخدم قال "ابعت" صراحةً في رسالة جديدة. input = "send" أو التعديل المطلوب
 - tickets: input = وصف الحجز اللي عايزه بالتفصيل (نوع الحجز، المكان، التاريخ، عدد الأشخاص). بترجع خيارات حقيقية بلينكاتها، وإحنا بنجهز بس والدفع عليه هو
-- lib: input = JSON فيه {"action":"add|list|find|forget","kind":"fact|pref|task|note","text":"..."}. استخدمها لما يقول احفظ/افتكر/سجل معلومة عنه أو عن تفضيلاته أو مهامه، أو لما يسأل إيه اللي انت فاكره عنه أو عايز يشوف مكتبته أو يمسح حاجة منها. المكتبة دي دائمة ومش بتضيع.
+- lib: input = JSON فيه {"action":"add|list|find|forget|recur|recurlist","kind":"fact|pref|task|note","text":"..."}. استخدمها لما يقول احفظ/افتكر/سجل معلومة عنه أو عن تفضيلاته أو مهامه، أو لما يسأل إيه اللي انت فاكره عنه أو عايز يشوف مكتبته أو يمسح حاجة منها. المكتبة دي دائمة ومش بتضيع. لو طلب مهمة متكررة (كل يوم/كل أسبوع/كل ساعة) استخدم action=recur وحدد rule زي {"kind":"daily","at":"07:00"} أو {"kind":"weekly","days":[5],"at":"18:30"} أو {"kind":"interval","every":60}، و body = نص المهمة.
 - watch: input = JSON فيه {"url":"اللينك","label":"اسم قصير","every":"كل كام دقيقة"}. استخدمها لما يقولك راقب صفحة أو عايز تعرف لما يتغير حاجة أو تذاكر تطرح
 - voice: yes لو الرد الأنسب يتبعت رسالة صوتية (طلب صريح إنك ترد بصوت، أو شرح طويل الصوت أوضح فيه)، وغير كده no
 - say: رد قصير جداً يتقال فوراً (اختياري)
@@ -618,7 +618,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b104-lib1',
+            build: 'b105-rtask1',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -977,6 +977,19 @@ async function libTool(env, phone, input, userText) {
     const n = await libForget(env, phone, q);
     return n ? ('مسحت ' + n + ' من مكتبتك.') : ('مفيش حاجة في مكتبتك عن «' + q.slice(0, 60) + '» عشان أمسحها.');
   }
+  if (action === 'recur') {
+    const rule = o.rule || arRecurRule(text || ut);
+    const body = String(o.body || text || ut).replace(/^\s*كل\s+.*?(الساع(?:ه|ة)\s*\d{1,2}(?::\d{2})?\s*(?:الصبح|صباحا|بالليل|ليل|مساء|العصر|المغرب)?)/i, '').replace(/^\s*(فكرني|ذكرني|قولي|ابعتلي)\s*/i, '').replace(/^ب(?=ال)/, '').trim();
+    if (!rule) return 'محتاج أعرف التكرار إمتى بالظبط. قولي مثلاً: «كل يوم الساعة 7 الصبح فكرني بالمذاكرة».';
+    const rec = await rtaskAdd(env, phone, body || String(ut).slice(0, 200), rule);
+    if (!rec) return 'مش قادر أسجل المهمة المتكررة دلوقتي. جرّب تاني بعد شوية.';
+    return 'تمام، سجلت مهمة متكررة (' + ruleText(rule) + '): ' + rec.text;
+  }
+  if (action === 'recurlist') {
+    const rows = await rtaskList(env, phone, 20);
+    if (!rows.length) return 'مفيش مهام متكررة مسجلة عندك.';
+    return 'مهامك المتكررة (' + rows.length + '):\n' + rows.map((r, i) => { let rl = {}; try { rl = JSON.parse(r.rule || '{}'); } catch (e) {} return (i + 1) + '. ' + r.text + ' — ' + ruleText(rl); }).join('\n');
+  }
   if (action === 'find') {
     const rows = await libFind(env, phone, text || ut, 10);
     if (!rows.length) return 'مفيش حاجة في مكتبتك عن كده.';
@@ -988,6 +1001,111 @@ async function libTool(env, phone, input, userText) {
   for (const r of rows) { (groups[r.kind] = groups[r.kind] || []).push(r.text); }
   const body = Object.keys(groups).map(k => '• ' + (LIB_LABEL[k] || k) + ':\n' + groups[k].slice(0, 12).map(t => '  - ' + String(t).slice(0, 160)).join('\n')).join('\n');
   return 'دي مكتبتك (' + rows.length + ' حاجة محفوظة):\n' + body;
+}
+
+// ---------- recurring tasks (rtask): survive redeploys, key changes and storage moves ----------
+const CAIRO_OFF = 2 * 3600 * 1000;
+function cairoParts(ms) { const d = new Date((ms == null ? Date.now() : ms) + CAIRO_OFF); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() }; }
+function nextDailyMs(hh, mm) {
+  const c = cairoParts();
+  let ms = Date.UTC(c.y, c.m, c.d, hh, mm, 0) - CAIRO_OFF;
+  if (ms <= Date.now()) ms += 86400000;
+  return ms;
+}
+function nextWeeklyMs(days, hh, mm) {
+  const c = cairoParts();
+  for (let i = 0; i < 8; i++) {
+    const day = (c.wd + i) % 7;
+    if (days.indexOf(day) < 0) continue;
+    const ms = Date.UTC(c.y, c.m, c.d + i, hh, mm, 0) - CAIRO_OFF;
+    if (ms > Date.now()) return ms;
+  }
+  return nextDailyMs(hh, mm);
+}
+function rtaskNext(rule) {
+  const r = rule || {};
+  const at = String(r.at || '09:00').split(':');
+  const hh = Math.max(0, Math.min(23, parseInt(at[0], 10) || 0));
+  const mm = Math.max(0, Math.min(59, parseInt(at[1], 10) || 0));
+  if (r.kind === 'interval') { const e = Math.max(15, Math.min(1440, parseInt(r.every || '60', 10) || 60)); return Date.now() + e * 60000; }
+  if (r.kind === 'weekly') { const days = Array.isArray(r.days) && r.days.length ? r.days : [0]; return nextWeeklyMs(days, hh, mm); }
+  return nextDailyMs(hh, mm);
+}
+async function rtaskAdd(env, phone, text, rule) {
+  if (!(await libReady(env))) return null;
+  const clean = String(text || '').trim().slice(0, 500);
+  if (!clean) return null;
+  const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const next = rtaskNext(rule);
+  const now = new Date().toISOString();
+  try {
+    await env.BOT_DB.prepare('INSERT INTO rtask (id,phone,text,rule,next_at,last_at,enabled,at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(id, String(phone), clean, JSON.stringify(rule || {}), next, null, 1, now, now).run();
+    return { id, text: clean, rule, next_at: next };
+  } catch (e) { return null; }
+}
+async function rtaskList(env, phone, limit) {
+  if (!(await libReady(env))) return [];
+  try {
+    const r = await env.BOT_DB.prepare('SELECT id,text,rule,next_at,last_at,enabled FROM rtask WHERE phone=? AND enabled=1 ORDER BY next_at ASC LIMIT ?').bind(String(phone), Math.max(1, Math.min(50, parseInt(limit || '20', 10) || 20))).all();
+    return (r && r.results) || [];
+  } catch (e) { return []; }
+}
+async function rtaskDue(env, limit) {
+  if (!(await libReady(env))) return [];
+  try {
+    const r = await env.BOT_DB.prepare('SELECT id,phone,text,rule,next_at FROM rtask WHERE enabled=1 AND next_at IS NOT NULL AND next_at<=? ORDER BY next_at ASC LIMIT ?').bind(Date.now(), Math.max(1, Math.min(20, parseInt(limit || '10', 10) || 10))).all();
+    return (r && r.results) || [];
+  } catch (e) { return []; }
+}
+async function rtaskBump(env, id, rule) {
+  const next = rtaskNext(rule);
+  try { await env.BOT_DB.prepare('UPDATE rtask SET last_at=?, next_at=?, updated_at=? WHERE id=?').bind(Date.now(), next, new Date().toISOString(), String(id)).run(); return next; } catch (e) { return null; }
+}
+function arRecurRule(text) {
+  const t = arDigits(String(text || '')).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+  if (!/كل/.test(t)) return null;
+  const every = t.match(/كل\s+(نص|ربع)?\s*ساع(?:ه|ة)/);
+  if (every) {
+    const mins = /نص/.test(every[1] || '') ? 30 : (/ربع/.test(every[1] || '') ? 15 : 60);
+    return { kind: 'interval', every: mins };
+  }
+  const dayMap = { 'احد': 0, 'جمعه': 5, 'سبت': 6, 'خميس': 4, 'اربع': 3, 'اتنين': 1, 'اثنين': 1, 'ثلاث': 2 };
+  const hm = t.match(/الساع(?:ه|ة)\s*(\d{1,2})(?::(\d{2}))?\s*(الصبح|صباحا|الفجر|الظهر|بعد الضهر|العصر|المغرب|بالليل|ليل|مساء)?/);
+  if (!hm) return null;
+  let hh = parseInt(hm[1], 10);
+  const mm = parseInt(hm[2] || '0', 10);
+  const hint = hm[3] || '';
+  if (hh <= 12 && /بالليل|ليل|مساء|العصر|المغرب|بعد الضهر|الظهر/.test(hint) && hh < 12) hh += 12;
+  if (/الصبح|صباحا|الفجر/.test(hint) && hh === 12) hh = 0;
+  const dayName = Object.keys(dayMap).find(k => t.indexOf(k) >= 0);
+  const at = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  if (dayName) return { kind: 'weekly', days: [dayMap[dayName]], at };
+  return { kind: 'daily', at };
+}
+function ruleText(rule) {
+  const r = rule || {};
+  if (r.kind === 'interval') return 'كل ' + (r.every || 60) + ' دقيقة';
+  const days = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const when = r.at || '09:00';
+  if (r.kind === 'weekly') return 'كل ' + (days[(r.days || [0])[0]] || '') + ' الساعة ' + when;
+  return 'كل يوم الساعة ' + when;
+}
+async function runRTasks(env) {
+  let sent = 0;
+  try {
+    const due = await rtaskDue(env, 10);
+    for (const r of due) {
+      let rule = {};
+      try { rule = JSON.parse(r.rule || '{}'); } catch (e) { rule = {}; }
+      let res = null;
+      try { res = await sendText(env, r.phone, '⏰ ' + String(r.text || '').slice(0, 500)); } catch (e) { res = { error: { message: 'send failed' } }; }
+      if (res && res.error) {
+        await logSend(env, { kind: 'rtask_blocked', id: r.id, error: (res.error && (res.error.code || res.error.message)) || 'error' });
+      } else { sent++; }
+      await rtaskBump(env, r.id, rule);
+    }
+  } catch (e) {}
+  return sent;
 }
 
 async function libExport(env) {
@@ -1017,7 +1135,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b104-lib1';
+const BUILD = 'b105-rtask1';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1365,6 +1483,14 @@ async function handleMessageInner(env, from, m, contacts) {
   if (wantsLibFind && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'find', text: String(userText || '').slice(0, 200) }); }
   const wantsDestructive = /(امسح|احذف|أحذف|الغي|ألغي|إلغي|الغاء|إلغاء|انشر|أنشر|ابعت ايميل|أبعت ايميل|ارسل ايميل|send email|delete|remove|unwatch|publish)/i.test(String(userText || ''));
   const isConfirm = /(تأكيد|تاكيد|confirm)/i.test(String(userText || ''));
+  const wantsRecurList = /(مهامي المتكرره|مهامي المتكررة|المهام المتكرره|المهام المتكررة|مواعيدي المتكرره|مواعيدي المتكررة)/i.test(String(userText || ''));
+  if (wantsRecurList && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'recurlist' }); }
+  const recurRule = arRecurRule(userText);
+  const wantsRecur = !!recurRule && /(فكرني|ذكرني|قولي|ابعتلي|عايز|عاوز|محتاج)/i.test(String(userText || ''));
+  if (wantsRecur && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) {
+    plan.tool = 'lib';
+    plan.input = JSON.stringify({ action: 'recur', rule: recurRule, body: String(userText || '') });
+  }
   const wantsLibForget = isConfirm && /(امسح|احذف|الغي|شيل)/i.test(String(userText || ''));
   if (wantsLibForget && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'forget', text: String(userText || '').replace(/^\s*(تأكيد|تاكيد|confirm)\s*:?\s*/i, '').replace(/^\s*(امسح|احذف|الغي|شيل)\s*/i, '') }); }
   if (wantsDestructive && !isConfirm) {
@@ -3859,6 +3985,7 @@ async function runWatches(env) {
 async function runDue(env) {
   if (!env.BOT_KV) return 0;
   try { await runWatches(env); } catch (e) {}
+  try { await runRTasks(env); } catch (e) {}
   try { if (await env.BOT_KV.get('jobidx')) { await env.BOT_KV.delete('jobidx'); await logSend(env, { kind: 'jobidx_cleared' }); } } catch (e) {}
   let sent = 0;
   try {

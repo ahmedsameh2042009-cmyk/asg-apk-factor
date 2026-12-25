@@ -51,3 +51,14 @@ for inbound dedupe. Per-user state is one row `st:<phone>`; logs are one row `lo
   - `POST /admin/restore` — body = the same JSON; upserts kv, lib and rtask.
 - `rtask` table (recurring tasks) exists and is exported/restored; the scheduler that
   runs it lands next.
+
+## Recurring tasks (build b105-rtask1)
+- `rtask` rows are the schedule; each has `next_at` (epoch ms) so it survives redeploys,
+  key rotation and storage moves. Times are Cairo (UTC+2).
+- Bot: "كل يوم الساعة 7 الصبح فكرني بالمذاكرة", "كل جمعة الساعة 6 بالليل ...",
+  "كل ساعة ..." create one; "مهامي المتكررة" lists them. The model can also emit
+  `lib` with action=recur and an explicit rule.
+- Execution: `runRTasks()` runs inside `runDue()` on every inbound message and tick.
+  A blocked send (WhatsApp 24h window) is logged as `rtask_blocked` and the task is
+  rescheduled instead of dropped.
+- Both tables are in the export/restore path (`GET /admin/export`, `POST /admin/restore`).

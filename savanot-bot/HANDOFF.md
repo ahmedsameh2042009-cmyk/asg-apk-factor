@@ -231,3 +231,15 @@
 - Verified on the mock harness (test/lib-test.mjs): save, dedupe, list, find, forget.
 - Open: scheduler that runs rtask rows (runDue), and wiring the export to a scheduled
   off-Cloudflare backup.
+
+## 2026-12-25 ~04:06 — recurring tasks (b105-rtask1)
+
+- `rtask` scheduler: rtaskAdd/rtaskList/rtaskDue/rtaskBump + runRTasks() called from runDue().
+  next_at is stored in D1, so a redeploy or key change never loses the schedule.
+- Arabic parser arRecurRule(): "كل يوم الساعة 7 الصبح", "كل جمعة الساعة 6 بالليل",
+  "كل ساعة / كل نص ساعة / كل ربع ساعة" -> {kind:daily|weekly|interval}. Cairo offset +02:00.
+- Bot triggers: recurring phrases + "مهامي المتكررة"; the lib tool gained action=recur|recurlist.
+- Harness test test/rtask-test.mjs: creates daily 07:00 and weekly Friday 18:00, lists them,
+  forces one due and confirms the ⏰ message fires and next_at moves forward.
+- Deployed b105-rtask1. Open: rtask runs only when a message or tick arrives (no external cron
+  on this account yet), and free-form sends outside the 24h window are blocked by Meta.
