@@ -243,3 +243,14 @@
   forces one due and confirms the ⏰ message fires and next_at moves forward.
 - Deployed b105-rtask1. Open: rtask runs only when a message or tick arrives (no external cron
   on this account yet), and free-form sends outside the 24h window are blocked by Meta.
+
+## 2026-12-25 ~05:06 — tick credentials + external heartbeats (b107-tick2)
+
+- /tick now accepts x-tick-key matching env.TICK_KEY or env.TICK_KEY_2 (or cfg:tickkey in D1).
+  Nothing else accepts those keys: health/export/migrate return 403 with them.
+- Primary heartbeat: cron-job.org job 9156035, every 5 minutes, header x-tick-key = TICK_KEY_2,
+  notifications on. Proven with two real executions: 05:00:04 and 05:05:00 Cairo, both 200 OK.
+- Secondary: GitHub Actions workflow savanot-tick (manual dispatch works; GitHub's own cron
+  had not fired once after ~3 hours).
+- Cloudflare Workers cron on the other account: Worker deployed and inert (schedules API
+  returns 400 "Could not parse request body"; dashboard has no access to that account).

@@ -618,7 +618,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b106-tick1',
+            build: 'b107-tick2',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -1135,7 +1135,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b106-tick1';
+const BUILD = 'b107-tick2';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1296,17 +1296,20 @@ async function adminKeyOf(env) {
 }
 
 async function tickKeyOf(env) {
-  try { if (env.TICK_KEY) return String(env.TICK_KEY); } catch (e) {}
-  try { if (env.BOT_DB) { const d = await d1Get(env, 'cfg:tickkey'); if (d) return String(d); } } catch (e) {}
-  return '';
+  const keys = [];
+  try { if (env.TICK_KEY) keys.push(String(env.TICK_KEY)); } catch (e) {}
+  try { if (env.TICK_KEY_2) keys.push(String(env.TICK_KEY_2)); } catch (e) {}
+  try { if (env.BOT_DB) { const d = await d1Get(env, 'cfg:tickkey'); if (d) keys.push(String(d)); } } catch (e) {}
+  return keys;
 }
 // only /tick accepts this: it can run the scheduler, nothing else
 async function tickOk(request, env) {
   try {
-    const want = await tickKeyOf(env);
-    if (!want) return false;
+    const keys = await tickKeyOf(env);
+    if (!keys.length) return false;
     const got = String(request.headers.get('x-tick-key') || '');
-    return got.length > 0 && got === want;
+    if (!got) return false;
+    return keys.some(k => k === got);
   } catch (e) { return false; }
 }
 

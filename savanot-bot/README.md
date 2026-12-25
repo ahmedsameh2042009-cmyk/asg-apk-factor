@@ -77,3 +77,15 @@ https://github.com/ahmedsameh2042009-cmyk/asg-apk-factor/actions/workflows/savan
 only endpoint that accepts it: it can run the scheduler, and cannot read health, export,
 or change any setting. Value lives in the Cloudflare env var, the GitHub secret
 `SAVANOT_TICK_KEY`, and the vault entry "Savanot tick key" — never in the repo.
+
+## Heartbeat #1 (primary): cron-job.org
+Job "savanot tick (every 5 min)" — GET https://savanot-bot.pages.dev/tick every 5 minutes
+with header x-tick-key, failure notifications on (fails, recovers after failure, disabled
+after too many failures). Console: https://console.cron-job.org/jobs/9156035 (login in the
+vault as "cron-job.org (Savanot heartbeat)", user ahmedsameh2042009@gmail.com).
+It sends the TICK_KEY_2 credential; the worker accepts both TICK_KEY and TICK_KEY_2 on
+/tick only (build b107-tick2).
+
+## Heartbeat #2: GitHub Actions
+`.github/workflows/savanot-tick.yml` (see above) uses SAVANOT_TICK_KEY (TICK_KEY) and has
+only ever fired by manual dispatch so far — GitHub's scheduler has not run it on its own.
