@@ -89,3 +89,14 @@ It sends the TICK_KEY_2 credential; the worker accepts both TICK_KEY and TICK_KE
 ## Heartbeat #2: GitHub Actions
 `.github/workflows/savanot-tick.yml` (see above) uses SAVANOT_TICK_KEY (TICK_KEY) and has
 only ever fired by manual dispatch so far — GitHub's scheduler has not run it on its own.
+
+## Health activity (build b108-health1)
+`/admin/health` activity block now reads the log from wherever it lives: the D1 `logs` row
+first, then the legacy KV `log:sends` / `log:events` / `log:brain` keys. `log_source` says
+which one answered. New fields: `answered_last_inbound` (reply timestamp is at or after the
+last inbound), `last_inbound_age_s`, `last_reply_age_s`, plus the existing `reply_times_ms`
+and `avg_model_ms`. A daily report can therefore say whether the bot answered the last
+message and how fast the model was.
+The coalescer also normalises `sends`/`events`/`brain` to arrays on load (a row written by an
+older build without those fields used to stay empty forever), and `/tick` now runs the
+scheduler inside the coalescer so tick-driven logs land in the same row.

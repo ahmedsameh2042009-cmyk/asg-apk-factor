@@ -145,7 +145,8 @@ export default {
         if (url.pathname === '/tick') {
           if (!((await adminOk(request, env)) || (await tickOk(request, env)))) return new Response('no', { status: 403 });
           const onlyJob = url.searchParams.get('job') || '';
-          const n = onlyJob ? await runJobs(env, 25000, onlyJob) : await runDue(env);
+          let n = 0;
+          await withKV(env, async (e2) => { n = onlyJob ? await runJobs(e2, 25000, onlyJob) : await runDue(e2); }).catch(() => {});
           let q = 0;
           try { q = (JSON.parse((await env.BOT_KV.get('jobidx')) || '[]') || []).length; } catch (e) {}
           if (q > 0) { try { fetch('https://savanot-bot.pages.dev/tick', { headers: { 'x-admin-key': String(env.CRON_SECRET) } }).catch(() => {}); } catch (e) {} }
@@ -515,9 +516,10 @@ export default {
             quota_note: 'Gemini generateContent does not return remaining quota or rate-limit headers here; only 429 errors are visible, which are shown as last_error and cooling',
             workers_ai: !!env.AI
           };
-          const sends = L.sends || [];
-          const events = L.events || [];
-          const brain = L.brain || [];
+          const kvArr = async (k) => { try { const r = await env.BOT_KV.get(k); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+          const sends = (L.sends && L.sends.length) ? L.sends : await kvArr('log:sends');
+          const events = (L.events && L.events.length) ? L.events : await kvArr('log:events');
+          const brain = (L.brain && L.brain.length) ? L.brain : await kvArr('log:brain');
           const lastReply = [...sends].reverse().find(x => x.kind === 'out' || x.kind === 'audio' || x.kind === 'reply');
           const lastIn = [...events].reverse().find(x => (x.msgs || []).length);
           const lastPlan = [...sends].reverse().find(x => x.kind === 'plan' || x.kind === 'confirm_asked');
@@ -528,8 +530,12 @@ export default {
             reply_times_ms: brain.filter(b => b.ok).slice(-10).map(b => b.ms),
             avg_model_ms: (() => { const a = brain.filter(b => b.ok).slice(-10).map(b => b.ms || 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null; })(),
             errors_today: sends.filter(x => /fail|err|blocked_raw/.test(String(x.kind))).length,
-            error_kinds: [...new Set(sends.filter(x => /fail|err|blocked_raw/.test(String(x.kind))).map(x => x.kind))]
+            error_kinds: [...new Set(sends.filter(x => /fail|err|blocked_raw/.test(String(x.kind))).map(x => x.kind))],
+            log_source: (L.sends && L.sends.length) ? 'row' : 'kv'
           };
+          out.activity.answered_last_inbound = !!(out.activity.last_inbound && out.activity.last_reply && String(out.activity.last_reply) >= String(out.activity.last_inbound));
+          out.activity.last_inbound_age_s = out.activity.last_inbound ? Math.round((Date.now() - Date.parse(out.activity.last_inbound)) / 1000) : null;
+          out.activity.last_reply_age_s = out.activity.last_reply ? Math.round((Date.now() - Date.parse(out.activity.last_reply)) / 1000) : null;
           return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json' } });
         }
         if (url.pathname === '/dbstat') {
@@ -618,7 +624,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b107-tick2',
+            build: 'b108-health1',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -1135,7 +1141,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b107-tick2';
+const BUILD = 'b108-health1';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1168,9 +1174,13 @@ function makeKV(raw, denv) {
 
   async function loadLogs() {
     if (logs) return logs;
-    try { const r = await raw.get(KVLOG_KEY); logs = r ? JSON.parse(r) : null; } catch (e) { logs = null; }
+    // the log row lives in D1 now; KV only holds a legacy copy
+    try { if (denv && denv.BOT_DB) { const d = await d1Get(denv, KVLOG_KEY); if (d) logs = JSON.parse(d); } } catch (e) {}
+    if (!logs) { try { const r = await raw.get(KVLOG_KEY); logs = r ? JSON.parse(r) : null; } catch (e) { logs = null; } }
     if (!logs || logs.day !== today()) logs = { day: today(), used: 0, sends: [], events: [], brain: [] };
-    if (!logs.brain) logs.brain = [];
+    if (!Array.isArray(logs.sends)) logs.sends = [];
+    if (!Array.isArray(logs.events)) logs.events = [];
+    if (!Array.isArray(logs.brain)) logs.brain = [];
     return logs;
   }
 

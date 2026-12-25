@@ -254,3 +254,16 @@
   had not fired once after ~3 hours).
 - Cloudflare Workers cron on the other account: Worker deployed and inert (schedules API
   returns 400 "Could not parse request body"; dashboard has no access to that account).
+
+## 2026-12-25 ~08:34 — health activity fixed (b108-health1)
+
+- Symptom: /admin/health activity block empty (last_inbound, last_reply, reply_times_ms,
+  avg_model_ms all null) while inbound_messages_today counted 2.
+- Cause: the `logs` row in D1 had only {day, used} — loadLogs() normalised only `brain`, and it
+  read the raw KV copy, not D1, so the arrays were never (re)created; logs written outside the
+  coalescer (the /tick path) went to KV keys the health reader never looked at.
+- Fix: loadLogs reads D1 first and normalises all three arrays; /tick runs inside withKV;
+  health falls back to the legacy KV log keys and reports log_source.
+- Verified: harness (including a seeded broken row) and live — one simulated inbound produced
+  last_inbound/last_reply 2026-12-25T06:34:26Z, reply_times_ms [5763], avg_model_ms 5763,
+  answered_last_inbound true.
