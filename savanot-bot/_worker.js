@@ -436,6 +436,15 @@ export default {
           try { const r = await fetchT(target, {}, 4000); status = r.status; } catch (e) { err = String((e && e.message) || e).slice(0, 120); }
           return new Response(JSON.stringify({ mode, status, attempts: FETCH_ATTEMPTS, ms: Date.now() - t0, err }), { headers: { 'content-type': 'application/json' } });
         }
+        if (url.pathname === '/admin/sched') {
+          if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          const phone = url.searchParams.get('phone') || '';
+          const text = url.searchParams.get('text') || '';
+          const at = parseInt(url.searchParams.get('at') || '0', 10);
+          if (!phone || !text || !at) return new Response('no', { status: 400 });
+          const row = await tmAdd(env, phone, { title: text.slice(0, 60), notes: text, kind: 'message', due_at: at });
+          return new Response(JSON.stringify({ ok: !!row, id: row && row.id, due: new Date(at).toISOString() }), { headers: { 'content-type': 'application/json' } });
+        }
         if (url.pathname === '/admin/logs') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
           let arr = [];
@@ -628,7 +637,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b200-agent3',
+            build: 'b200-agent4',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -1166,7 +1175,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b200-agent3';
+const BUILD = 'b200-agent4';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -2454,6 +2463,42 @@ function tmList(title, rows, extra) {
 }
 
 // ---- the router: every task-domain message is answered here, from the data ----
+async function tmFast(env, phone, t) {
+  if (/(كان علينا|كان عندنا|كان ورانا)/.test(t)) {
+    const today = await tmTodayRows(env, phone);
+    const done = await tmDoneToday(env, phone);
+    let out = 'النهاردة:';
+    out += '\n' + (today.length ? today.map(r => '• ' + tmSecond(r.title) + ' — ' + tmFmtWhen(r.due_at)).join('\n') : 'مفيش مهام متسجلة النهاردة.');
+    if (done.length) out += '\n\nخلصت:\n' + done.map(r => '• ' + r.title + ' (' + tmFmtTime(r.done_at) + ')').join('\n');
+    return out;
+  }
+  if (/(فاضل ايه|ايه الفاضل|الباقي ايه|لسه فاضل|مهامي|المهام)/.test(t) && t.length < 40) {
+    const open = await tmOpenRows(env, phone);
+    if (!open.length) return 'مفيش فاضل حاجة.';
+    return 'فاضل عندك ' + open.length + ' حاجة:\n' + open.map(tmLine).join('\n');
+  }
+  if (/(فكرني بايه|التذكيرات|هتفكرني بايه|عندي تذكيرات)/.test(t)) {
+    const rem = await tmReminderRows(env, phone);
+    if (!rem.length) return 'مفيش تذكيرات مسجلة.';
+    return 'عندك التذكيرات دي:\n' + rem.map(r => '• ' + tmSecond(r.title) + ' — ' + tmFmtWhen(r.due_at)).join('\n');
+  }
+  if (/(هتبعتلي|هترسللي|هتكلمني|الرساله الجايه)/.test(t) && /(امتي|وقت ايه|متي)/.test(t)) {
+    const n = await tmNextRow(env, phone);
+    if (!n) return 'مفيش ميعاد جاي متسجل.';
+    return 'أقرب حاجة: ' + tmSecond(n.title) + ' — ' + tmFmtWhen(n.due_at) + '.';
+  }
+  const doneM = t.match(/^(?:خلصت|خلص|انجزت|عملت|تم)\s+(.{2,})$/);
+  if (doneM) {
+    const open = await tmOpenRows(env, phone);
+    const hit = tmFind(open, doneM[1]);
+    if (!hit) return 'مفيش مهمة مفتوحة بالاسم ده.';
+    await tmComplete(env, hit.id, 'done');
+    await tmHist(env, phone, hit.id, 'done', 'fast path');
+    return 'تمام، سجلت إنك خلصت: ' + hit.title + '.';
+  }
+  return '';
+}
+
 async function taskManager(env, phone, profile, text, parts, m, history) {
   const raw = String(text || '');
   const t = raw.replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
@@ -2476,7 +2521,13 @@ async function taskManager(env, phone, profile, text, parts, m, history) {
   const say = (s) => lateBlock + s;
   const lateOnly = () => (lateBlock ? { late: lateBlock.trim() } : null);
 
-  // no rules, no classifier: the model reads the message, calls the tools, answers in its own words
+  // the questions he asks every day answer straight from the rows, in well under a second
+  try {
+    const fast = await tmFast(env, phone, t);
+    if (fast) return { text: say(fast) };
+  } catch (e) {}
+
+  // everything else: the model reads the message, calls the tools, answers in its own words
   let out = null;
   try { out = await tmAgent(env, phone, profile, raw, parts, history); } catch (e) {
     await logSend(env, { kind: 'agent_fail', err: String((e && e.message) || e).slice(0, 140) });
