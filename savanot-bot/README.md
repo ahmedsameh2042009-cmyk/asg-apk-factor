@@ -36,3 +36,18 @@ for inbound dedupe. Per-user state is one row `st:<phone>`; logs are one row `lo
 - Admin endpoints: header `x-admin-key` (value = `cfg:adminkey` → KV → `CRON_SECRET`).
 - `/admin/health`: header `x-monitor-key` (read-only) or `x-admin-key`.
 - No credentials are accepted in query strings.
+
+## Durable personal library (build b104-lib1)
+- `lib` table in D1 (self-migrating: created on first use, no manual SQL needed).
+  One row per thing kept about him: kind = fact | pref | task | note | reminder.
+- Bot: "احفظ ان ..." saves, "مكتبتي" lists, "فاكره ..." searches, "امسح ..." + "تأكيد:"
+  removes. The model also has a `lib` tool for the same actions in natural phrasing.
+  Every remembered fact (`addFact`) is also written to `lib`, so nothing lives only in
+  the ephemeral profile.
+- Admin (header `x-admin-key`):
+  - `GET /admin/lib?phone=&kind=&limit=` — list the library.
+  - `GET /admin/export` — full JSON dump: `kv` rows + `lib` + `rtask`. This is the
+    backup path; keep a copy off Cloudflare.
+  - `POST /admin/restore` — body = the same JSON; upserts kv, lib and rtask.
+- `rtask` table (recurring tasks) exists and is exported/restored; the scheduler that
+  runs it lands next.

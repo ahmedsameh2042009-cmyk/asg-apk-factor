@@ -217,3 +217,17 @@
 - Vault entries: **`Savanot admin key`** and **`Savanot monitor token`**. Monitor header: `x-monitor-key`.
 - `/admin/health` no longer returns any message text: only timestamps, type, counters, averages, quota fields, build.
 - The old secret `d175…` is retired (403 everywhere).
+
+## 2026-12-25 ~04:00 — durable personal library (b104-lib1)
+
+- Source was lost when the previous agent's sandbox expired; it was pushed to
+  GitHub (folder savanot-bot) at commit 78feb42 and work resumed from there.
+  Rule from now on: after every deploy, push the folder back.
+- New: `lib` table (D1, self-migrating) = durable personal library; `rtask` table for
+  recurring tasks. Helpers libAdd/libList/libFind/libForget/libCount/libTool/libExport/libRestore.
+- Bot routes: "احفظ ان…" / "مكتبتي" / "فاكره…" / "امسح…"+"تأكيد:" plus a `lib` model tool.
+  addFact now also writes to lib, so remembered facts are permanent.
+- Admin: GET /admin/lib, GET /admin/export, POST /admin/restore (header x-admin-key).
+- Verified on the mock harness (test/lib-test.mjs): save, dedupe, list, find, forget.
+- Open: scheduler that runs rtask rows (runDue), and wiring the export to a scheduled
+  off-Cloudflare backup.

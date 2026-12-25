@@ -18,7 +18,7 @@ const SYSTEM = `إنت «سند»، واحد من فريق ASG بيرد على �
 بتعرف الشخص اللي بيكلمك من ملفه (اسمه وتفاصيله)، وبتفتكر اللي قاله عن نفسه، وبتستخدم ده بشكل طبيعي.
 شغلك: تجاوب على أي سؤال، تشرح دراسة وبرمجة، تلخص، تبحث في النت، ترسم صور، تلخص فيديوهات يوتيوب، تعمل ملفات PDF، وتفكّره بمواعيد.
 ردّك دايماً JSON فيه الحقول: tool, input, answer, say, reaction, remember.
-- tool: none | search | image | youtube | ytsearch | pdf | remind | learn | mail | maildraft | mailsend | tickets | watch
+- tool: none | search | image | youtube | ytsearch | pdf | remind | learn | mail | maildraft | mailsend | tickets | watch | lib
 - search: input = كلمة البحث
 - image: input = وصف إنجليزي دقيق للصورة
 - youtube: input = لينك الفيديو
@@ -30,6 +30,7 @@ const SYSTEM = `إنت «سند»، واحد من فريق ASG بيرد على �
 - maildraft: input = JSON فيه {"to":"الإيميل","subject":"الموضوع","body":"النص كامل"}, answer = اعرض المسودة للمستخدم واسأله يأكد. استخدمها لما يطلب تبعت إيميل لحد
 - mailsend: استخدمها بس لما يكون في مسودة متفق عليها والمستخدم قال "ابعت" صراحةً في رسالة جديدة. input = "send" أو التعديل المطلوب
 - tickets: input = وصف الحجز اللي عايزه بالتفصيل (نوع الحجز، المكان، التاريخ، عدد الأشخاص). بترجع خيارات حقيقية بلينكاتها، وإحنا بنجهز بس والدفع عليه هو
+- lib: input = JSON فيه {"action":"add|list|find|forget","kind":"fact|pref|task|note","text":"..."}. استخدمها لما يقول احفظ/افتكر/سجل معلومة عنه أو عن تفضيلاته أو مهامه، أو لما يسأل إيه اللي انت فاكره عنه أو عايز يشوف مكتبته أو يمسح حاجة منها. المكتبة دي دائمة ومش بتضيع.
 - watch: input = JSON فيه {"url":"اللينك","label":"اسم قصير","every":"كل كام دقيقة"}. استخدمها لما يقولك راقب صفحة أو عايز تعرف لما يتغير حاجة أو تذاكر تطرح
 - voice: yes لو الرد الأنسب يتبعت رسالة صوتية (طلب صريح إنك ترد بصوت، أو شرح طويل الصوت أوضح فيه)، وغير كده no
 - say: رد قصير جداً يتقال فوراً (اختياري)
@@ -453,6 +454,17 @@ export default {
           try { const r = await fetchT(target, {}, 4000); status = r.status; } catch (e) { err = String((e && e.message) || e).slice(0, 120); }
           return new Response(JSON.stringify({ mode, status, attempts: FETCH_ATTEMPTS, ms: Date.now() - t0, err }), { headers: { 'content-type': 'application/json' } });
         }
+        if (url.pathname === '/admin/lib') {
+          if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          const phone = url.searchParams.get('phone') || '201208875054';
+          const rows = await libList(env, phone, url.searchParams.get('kind') || '', url.searchParams.get('limit') || '100');
+          return new Response(JSON.stringify({ phone, n: rows.length, items: rows }), { headers: { 'content-type': 'application/json' } });
+        }
+        if (url.pathname === '/admin/export') {
+          if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          const dump = await libExport(env);
+          return new Response(JSON.stringify(dump), { headers: { 'content-type': 'application/json' } });
+        }
         if (url.pathname === '/admin/health' || url.pathname === '/health') {
           if (!((await monitorOk(request, env)) || (await adminOk(request, env)))) return new Response('no', { status: 403 });
           const out = { at: new Date().toISOString(), build: BUILD };
@@ -606,7 +618,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b103-keyd1',
+            build: 'b104-lib1',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -830,6 +842,13 @@ export default {
         if (url.pathname === '/doc/') return docPage(url, env);
         return new Response('savanot bot ok', { status: 200 });
       }
+      if (request.method === 'POST' && url.pathname === '/admin/restore') {
+        if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+        let dump = null;
+        try { dump = await request.json(); } catch (e) { dump = null; }
+        const res = await libRestore(env, dump);
+        return new Response(JSON.stringify(res), { headers: { 'content-type': 'application/json' } });
+      }
       if (request.method === 'POST') {
         let body;
         try { body = await request.json(); } catch (e) { return new Response('ok'); }
@@ -865,7 +884,140 @@ async function d1Ready(env) {
   try { const r = await env.BOT_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='kv'").first(); return !!r; } catch (e) { return false; }
 }
 
-const BUILD = 'b103-keyd1';
+// ---------- durable personal library + recurring tasks (D1, self-migrating) ----------
+let LIB_READY = false;
+async function libReady(env) {
+  if (!env || !env.BOT_DB) return false;
+  if (LIB_READY) return true;
+  try {
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS lib (id TEXT PRIMARY KEY, phone TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, at TEXT, updated_at TEXT)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS lib_phone ON lib(phone, kind)").run();
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS rtask (id TEXT PRIMARY KEY, phone TEXT NOT NULL, text TEXT NOT NULL, rule TEXT NOT NULL, next_at INTEGER, last_at INTEGER, enabled INTEGER DEFAULT 1, at TEXT, updated_at TEXT)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS rtask_next ON rtask(enabled, next_at)").run();
+    LIB_READY = true;
+    return true;
+  } catch (e) { return false; }
+}
+const LIB_KINDS = ['fact', 'pref', 'task', 'note', 'reminder'];
+const LIB_LABEL = { fact: 'معلومات عنك', pref: 'تفضيلاتك', task: 'مهامك', note: 'ملاحظات', reminder: 'تذكيرات' };
+
+async function libAdd(env, phone, kind, text) {
+  if (!(await libReady(env))) return null;
+  const clean = String(text || '').trim().slice(0, 2000);
+  if (!clean) return null;
+  const k = LIB_KINDS.indexOf(kind) >= 0 ? kind : 'note';
+  try {
+    const ex = await env.BOT_DB.prepare('SELECT id FROM lib WHERE phone=? AND lower(trim(text))=lower(trim(?))').bind(String(phone), clean).first();
+    if (ex) return { id: ex.id, dup: true, text: clean, kind: k };
+  } catch (e) {}
+  const id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const now = new Date().toISOString();
+  try {
+    await env.BOT_DB.prepare('INSERT INTO lib (id,phone,kind,text,at,updated_at) VALUES (?,?,?,?,?,?)').bind(id, String(phone), k, clean, now, now).run();
+    return { id, kind: k, text: clean };
+  } catch (e) { return null; }
+}
+
+async function libList(env, phone, kind, limit) {
+  if (!(await libReady(env))) return [];
+  const lim = Math.max(1, Math.min(200, parseInt(limit || '40', 10) || 40));
+  try {
+    const q = kind
+      ? env.BOT_DB.prepare('SELECT id,kind,text,at FROM lib WHERE phone=? AND kind=? ORDER BY at DESC LIMIT ?').bind(String(phone), String(kind), lim)
+      : env.BOT_DB.prepare('SELECT id,kind,text,at FROM lib WHERE phone=? ORDER BY at DESC LIMIT ?').bind(String(phone), lim);
+    const r = await q.all();
+    return (r && r.results) || [];
+  } catch (e) { return []; }
+}
+
+async function libFind(env, phone, q, limit) {
+  if (!(await libReady(env))) return [];
+  const lim = Math.max(1, Math.min(50, parseInt(limit || '10', 10) || 10));
+  const toks = String(q || '').split(/[^\p{L}\p{N}]+/u).map(w => w.trim()).filter(w => w.length >= 3 && !AR_STOP.has(normAr(w))).slice(0, 4);
+  if (!toks.length) return [];
+  const where = toks.map(() => 'text LIKE ?').join(' OR ');
+  const args = [String(phone)].concat(toks.map(t => '%' + t + '%')).concat([lim]);
+  try {
+    const r = await env.BOT_DB.prepare('SELECT id,kind,text,at FROM lib WHERE phone=? AND (' + where + ') ORDER BY at DESC LIMIT ?').bind(...args).all();
+    return (r && r.results) || [];
+  } catch (e) { return []; }
+}
+
+async function libForget(env, phone, q) {
+  if (!(await libReady(env))) return 0;
+  const needle = '%' + String(q || '').trim().slice(0, 120) + '%';
+  if (needle === '%%') return 0;
+  try { const r = await env.BOT_DB.prepare('DELETE FROM lib WHERE phone=? AND text LIKE ?').bind(String(phone), needle).run(); return (r && r.meta && r.meta.changes) || 0; } catch (e) { return 0; }
+}
+
+async function libCount(env, phone) {
+  if (!(await libReady(env))) return 0;
+  try { const r = await env.BOT_DB.prepare('SELECT count(*) AS n FROM lib WHERE phone=?').bind(String(phone)).first(); return (r && r.n) || 0; } catch (e) { return 0; }
+}
+
+async function libTool(env, phone, input, userText) {
+  const o = safeJson(input) || {};
+  let action = String(o.action || '').toLowerCase();
+  const ut = String(userText || '');
+  const text = String(o.text || o.q || '').trim();
+  if (!action) {
+    if (/امسح|احذف|الغي|شيل/.test(ut)) action = 'forget';
+    else if (/احفظ|افتكر|سجل|خلي بالك|ماتنساش/.test(ut)) action = 'add';
+    else if (/فاكره|فاكر عني|مكتبتي|المكتبه|المكتبة/.test(ut)) action = 'list';
+    else action = 'list';
+  }
+  if (action === 'add') {
+    const body = text || ut.replace(/^\s*(احفظ|افتكر|سجل|خلي بالك)\s+(اني|إني|انه|أنه|ان|إن)?\s*/i, '').trim();
+    const r = await libAdd(env, phone, o.kind || (/بحب|بكره|بفضل|مبحبش|بستعمل|عادتي/.test(body) ? 'pref' : 'note'), body);
+    if (!r) return 'مش قادر أحفظ ده دلوقتي. جرّب تاني بعد شوية.';
+    return r.dup ? ('ده محفوظ عندي بالفعل في مكتبتك: ' + r.text) : ('حفظته في مكتبتك (' + (LIB_LABEL[r.kind] || r.kind) + '): ' + r.text);
+  }
+  if (action === 'forget') {
+    const q = text || ut.replace(/^\s*(تأكيد|تاكيد|confirm)\s*:?\s*/i, '').replace(/^\s*(امسح|احذف|الغي|شيل)\s*/i, '').trim();
+    const n = await libForget(env, phone, q);
+    return n ? ('مسحت ' + n + ' من مكتبتك.') : ('مفيش حاجة في مكتبتك عن «' + q.slice(0, 60) + '» عشان أمسحها.');
+  }
+  if (action === 'find') {
+    const rows = await libFind(env, phone, text || ut, 10);
+    if (!rows.length) return 'مفيش حاجة في مكتبتك عن كده.';
+    return 'لقيت ده في مكتبتك:\n' + rows.map((r, i) => (i + 1) + '. ' + r.text).join('\n');
+  }
+  const rows = await libList(env, phone, o.kind || '', 60);
+  if (!rows.length) return 'مكتبتك فاضية لسه. قولي «احفظ إن ...» وأنا أسجّلها على طول.';
+  const groups = {};
+  for (const r of rows) { (groups[r.kind] = groups[r.kind] || []).push(r.text); }
+  const body = Object.keys(groups).map(k => '• ' + (LIB_LABEL[k] || k) + ':\n' + groups[k].slice(0, 12).map(t => '  - ' + String(t).slice(0, 160)).join('\n')).join('\n');
+  return 'دي مكتبتك (' + rows.length + ' حاجة محفوظة):\n' + body;
+}
+
+async function libExport(env) {
+  const out = { build: BUILD, at: new Date().toISOString(), kv: [], lib: [], rtask: [] };
+  if (!env || !env.BOT_DB) return out;
+  try { const r = await env.BOT_DB.prepare('SELECT k,v,updated_at FROM kv').all(); out.kv = (r && r.results) || []; } catch (e) {}
+  if (await libReady(env)) {
+    try { const r = await env.BOT_DB.prepare('SELECT * FROM lib').all(); out.lib = (r && r.results) || []; } catch (e) {}
+    try { const r = await env.BOT_DB.prepare('SELECT * FROM rtask').all(); out.rtask = (r && r.results) || []; } catch (e) {}
+  }
+  return out;
+}
+
+async function libRestore(env, dump) {
+  if (!env || !env.BOT_DB || !dump) return { ok: false, error: 'no_dump_or_no_d1' };
+  await libReady(env);
+  let kv = 0, lib = 0, rtask = 0;
+  for (const r of (dump.kv || [])) { if (r && r.k && r.v != null && await d1Put(env, r.k, r.v)) kv++; }
+  for (const r of (dump.lib || [])) {
+    if (!r || !r.id) continue;
+    try { await env.BOT_DB.prepare('INSERT INTO lib (id,phone,kind,text,at,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET text=excluded.text, kind=excluded.kind, updated_at=excluded.updated_at').bind(r.id, String(r.phone || ''), String(r.kind || 'note'), String(r.text || ''), r.at || null, r.updated_at || null).run(); lib++; } catch (e) {}
+  }
+  for (const r of (dump.rtask || [])) {
+    if (!r || !r.id) continue;
+    try { await env.BOT_DB.prepare('INSERT INTO rtask (id,phone,text,rule,next_at,last_at,enabled,at,updated_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET text=excluded.text, rule=excluded.rule, next_at=excluded.next_at, enabled=excluded.enabled, updated_at=excluded.updated_at').bind(r.id, String(r.phone || ''), String(r.text || ''), String(r.rule || '{}'), r.next_at || null, r.last_at || null, r.enabled == null ? 1 : r.enabled, r.at || null, r.updated_at || null).run(); rtask++; } catch (e) {}
+  }
+  return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
+}
+
+const BUILD = 'b104-lib1';
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1205,8 +1357,16 @@ async function handleMessageInner(env, from, m, contacts) {
   const wantsSite = /(موقع|صفحة|ويب ?سايت|لاندنج|landing|html|css|جافاسكريبت|javascript)/i.test(String(userText || ''))
     && /(اعمل|أعمل|ابني|أبني|سوي|سوّي|صمم|عايز|عاوز|محتاج|build|make|create|design)/i.test(String(userText || ''));
   if (wantsSite && ['none', 'video', 'youtube', ''].includes(String(plan.tool || 'none'))) { plan.tool = 'site'; plan.input = String(userText || '').slice(0, 900); }
+  const wantsLibList = /(مكتبتي|المكتبه|المكتبة|اللي فاكره عني|اللي انت عارفه عني|اللي انت فاكره عني|ذاكرتك عني|قولي كل حاجه عني|قولي كل حاجة عني|ايه اللي محفوظ عني)/i.test(String(userText || ''));
+  if (wantsLibList && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'list' }); }
+  const wantsLibSave = /(احفظ|افتكر|سجل|خلي بالك)\s+(اني|إني|انه|أنه|ان|إن)/i.test(String(userText || ''));
+  if (wantsLibSave && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'add', text: String(userText || '').replace(/^\s*(احفظ|افتكر|سجل|خلي بالك)\s+(اني|إني|انه|أنه|ان|إن)\s*/i, '').slice(0, 400) }); }
+  const wantsLibFind = /(فاكره|فاكرة|فاكر حاجة|انت فاكر|عارف عني حاجة|هات من مكتبتي|هاتلي من مكتبتي)/i.test(String(userText || ''));
+  if (wantsLibFind && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'find', text: String(userText || '').slice(0, 200) }); }
   const wantsDestructive = /(امسح|احذف|أحذف|الغي|ألغي|إلغي|الغاء|إلغاء|انشر|أنشر|ابعت ايميل|أبعت ايميل|ارسل ايميل|send email|delete|remove|unwatch|publish)/i.test(String(userText || ''));
   const isConfirm = /(تأكيد|تاكيد|confirm)/i.test(String(userText || ''));
+  const wantsLibForget = isConfirm && /(امسح|احذف|الغي|شيل)/i.test(String(userText || ''));
+  if (wantsLibForget && ['none', '', 'lib'].indexOf(String(plan.tool || 'none')) >= 0) { plan.tool = 'lib'; plan.input = JSON.stringify({ action: 'forget', text: String(userText || '').replace(/^\s*(تأكيد|تاكيد|confirm)\s*:?\s*/i, '').replace(/^\s*(امسح|احذف|الغي|شيل)\s*/i, '') }); }
   if (wantsDestructive && !isConfirm) {
     await logSend(env, { kind: 'confirm_asked', text: String(userText).slice(0, 90) });
     await sendText(env, from, 'العملية دي بتغيّر حاجة أو بتنشر، فمش هعملها من غير تأكيد منك. اكتب "تأكيد:" وأنا أنفّذها فورًا.');
@@ -1412,6 +1572,8 @@ async function handleMessageInner(env, from, m, contacts) {
         answer = await compose(env, 'المستخدم عايز يحجز: ' + q1 + '\n\nدي نتايج بحث حقيقية عن الحجز:\n' + lines + '\n\nاكتب رد بالمصري: رتّب أفضل الخيارات اللي فوق (المكان، الموعد، السعر لو مكتوب، واللينك بالحرف). قول إنك جهزتله الخيارات وإن الحجز والدفع هما اللي بيكملوا على اللينك، وممنوع تقول إنك حجزت أو دفعت. ممنوع تخترع لينك أو سعر مش موجود فوق.');
         await logSend(env, { kind: 'tickets_ok', q: q1, n: all.length });
       }
+    } else if (tool === 'lib') {
+      answer = await libTool(env, from, input, userText);
     } else if (tool === 'watch') {
       const w = safeJson(input) || {};
       const rec = await addWatch(env, from, w.url || String(input || '').trim(), w.label || '', w.every || '15');
@@ -3416,6 +3578,7 @@ async function addFact(env, from, fact) {
     const p = await getProfile(env, from);
     p.facts = (p.facts || []).concat(String(fact).slice(0, 200)).slice(-30);
     await env.BOT_KV.put('user:' + from, JSON.stringify(p));
+    try { await libAdd(env, from, 'fact', String(fact).slice(0, 300)); } catch (e) {}
   } catch (e) {}
 }
 

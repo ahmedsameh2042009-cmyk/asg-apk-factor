@@ -22,3 +22,27 @@ CREATE TABLE IF NOT EXISTS seen (
 --   w:<id> / wl:<phone>  page watchers
 --   cfg:<name>        config + secrets (model, serper, key2, adminkey, monitorkey, bridgeurl)
 --   pending:<phone>   a destructive action waiting for explicit confirmation
+
+-- Added 2026-12-25 (build b104-lib1): durable personal library + recurring tasks.
+CREATE TABLE IF NOT EXISTS lib (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  kind TEXT NOT NULL,          -- fact | pref | task | note | reminder
+  text TEXT NOT NULL,
+  at TEXT,
+  updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS lib_phone ON lib(phone, kind);
+
+CREATE TABLE IF NOT EXISTS rtask (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  text TEXT NOT NULL,
+  rule TEXT NOT NULL,          -- JSON: how it repeats
+  next_at INTEGER,             -- epoch ms of the next run
+  last_at INTEGER,
+  enabled INTEGER DEFAULT 1,
+  at TEXT,
+  updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS rtask_next ON rtask(enabled, next_at);
