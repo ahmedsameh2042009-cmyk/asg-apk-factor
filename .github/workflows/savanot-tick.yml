@@ -3,7 +3,8 @@ name: savanot-tick
 # Keeps the WhatsApp bot's scheduler alive: calls POST-free GET /tick every 15 minutes
 # so recurring tasks (rtask) and reminders fire on time even when Ahmed is not messaging.
 #
-# The credential lives ONLY in the repository secret SAVANOT_ADMIN_KEY.
+# The credential lives ONLY in the repository secret SAVANOT_TICK_KEY, and the worker
+# accepts it on /tick alone (x-tick-key) — it cannot read health or change anything else.
 # GitHub disables scheduled workflows after 60 days without repository activity —
 # if ticks stop, re-enable this workflow from the Actions tab (or push any commit).
 
@@ -26,19 +27,19 @@ jobs:
     steps:
       - name: Call the bot tick endpoint
         env:
-          ADMIN_KEY: ${{ secrets.SAVANOT_ADMIN_KEY }}
+          TICK_KEY: ${{ secrets.SAVANOT_TICK_KEY }}
         run: |
           set -uo pipefail
-          if [ -z "${ADMIN_KEY:-}" ]; then
-            echo "::error::Repository secret SAVANOT_ADMIN_KEY is missing or empty."
+          if [ -z "${TICK_KEY:-}" ]; then
+            echo "::error::Repository secret SAVANOT_TICK_KEY is missing or empty."
             exit 1
           fi
           code=$(curl -sS --max-time 45 -o /tmp/tick.json -w '%{http_code}' \
-            -H "x-admin-key: ${ADMIN_KEY}" \
+            -H "x-tick-key: ${TICK_KEY}" \
             "https://savanot-bot.pages.dev/tick" || echo "000")
           echo "HTTP ${code}"
           echo "body: $(head -c 300 /tmp/tick.json 2>/dev/null)"
           if [ "${code}" != "200" ]; then
-            echo "::error::savanot tick failed with HTTP ${code} (401/403 = admin key rotated or wrong; 5xx = worker down)"
+            echo "::error::savanot tick failed with HTTP ${code} (401/403 = tick key rotated or wrong; 5xx = worker down)"
             exit 1
           fi

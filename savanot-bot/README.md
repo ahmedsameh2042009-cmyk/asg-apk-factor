@@ -71,3 +71,9 @@ non-200 so a broken pinger shows up in the Actions tab.
 Note: GitHub disables scheduled workflows after 60 days of repository inactivity —
 re-enable it from the Actions tab if ticks ever stop. Workflow run history:
 https://github.com/ahmedsameh2042009-cmyk/asg-apk-factor/actions/workflows/savanot-tick.yml
+
+## Tick credential (build b106-tick1)
+`/tick` accepts `x-tick-key` (Pages env var `TICK_KEY`) as well as the admin key. It is the
+only endpoint that accepts it: it can run the scheduler, and cannot read health, export,
+or change any setting. Value lives in the Cloudflare env var, the GitHub secret
+`SAVANOT_TICK_KEY`, and the vault entry "Savanot tick key" — never in the repo.
