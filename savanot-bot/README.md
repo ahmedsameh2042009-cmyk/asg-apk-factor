@@ -148,3 +148,19 @@ real tools and the model decides what to do:
 The model's final text is the reply, so a message with no task still gets a normal answer, and a
 message with a task plus a question gets both. `runTasks()` sends due rows each tick; a refused
 send is kept, marked late, and delivered at the next message.
+
+## KV budget (b200-kv6)
+
+The bot is D1-only now. Measured on the live build: a tick, a query and a chat message each cost
+**0 KV operations** (`kv_ops` in the /tick and /simtext responses, `KVSTAT` in the worker).
+
+What used to burn the free KV quota:
+- `listKeys()` always ran `env.BOT_KV.list()` even when D1 had already answered, so every sweep
+  (reminders, nudges, watches) cost a list op on every tick.
+- `d1Del()` returned true even when it deleted no row, so a key that only lived in legacy KV was
+  never removed; the tick's `jobidx` read then always found it, and the tick re-called itself
+  through `fetch('/tick')` - a self-retry loop that could spend hundreds of ops in minutes.
+- the tick read `jobidx` straight from KV on every run.
+
+Now: D1 is the only place these keys live, the tick never calls itself, and a KV write only
+happens if a D1 write actually fails.

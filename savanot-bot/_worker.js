@@ -125,13 +125,20 @@ export default {
         }
         if (url.pathname === '/tick') {
           if (!((await adminOk(request, env)) || (await tickOk(request, env)))) return new Response('no', { status: 403 });
+          kvStatReset();
           const onlyJob = url.searchParams.get('job') || '';
           let n = 0;
           await withKV(env, async (e2) => { n = onlyJob ? await runJobs(e2, 25000, onlyJob) : await runDue(e2); }).catch(() => {});
+          const kvOps = Object.assign({}, KVSTAT);
           let q = 0;
-          try { q = (JSON.parse((await env.BOT_KV.get('jobidx')) || '[]') || []).length; } catch (e) {}
-          if (q > 0) { try { fetch('https://savanot-bot.pages.dev/tick', { headers: { 'x-admin-key': String(env.CRON_SECRET) } }).catch(() => {}); } catch (e) {} }
-          return new Response(JSON.stringify({ ticked: n, queued: q }), { status: 200, headers: { 'content-type': 'application/json' } });
+          try {
+            let idxRaw = null;
+            if (env.BOT_DB) idxRaw = await d1Get(env, 'jobidx');
+            else { kvStat('get'); idxRaw = await env.BOT_KV.get('jobidx'); }
+            q = (JSON.parse(idxRaw || '[]') || []).length;
+          } catch (e) {}
+          // the cron runs again in a few minutes; a tick must never call itself
+          return new Response(JSON.stringify({ ticked: n, queued: q, kv_ops: kvOps }), { status: 200, headers: { 'content-type': 'application/json' } });
         }
         if (url.pathname === '/subscribe') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
@@ -637,7 +644,7 @@ export default {
             events: (await env.BOT_KV.get('log:events')) || null,
             sends: (await env.BOT_KV.get('log:sends')) || null,
             brain: (await env.BOT_KV.get('log:brain')) || null,
-            build: 'b200-agent4',
+            build: 'b200-kv6',
             hasGemini: !!env.GEMINI_KEY,
             hasGemini2: !!env.GEMINI_KEY_2,
             model2: env.GEMINI_MODEL_2 || null,
@@ -692,6 +699,7 @@ export default {
         }
         if (url.pathname === '/simtext') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          kvStatReset();
           const text = url.searchParams.get('text') || 'ازيك';
           const from = url.searchParams.get('from') || '201000000000';
           const body = { entry: [{ changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', messages: [{ from, id: 'wamid.SIM' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'text', text: { body: text }, timestamp: String(Math.floor(Date.now() / 1000)) }], contacts: [{ profile: { name: 'Test' }, wa_id: from }] } }] }] };
@@ -705,7 +713,7 @@ export default {
           } catch (e) { herr = String((e && e.stack) || e).slice(0, 300); }
           const hist = await getHistory(env, from);
           const idx = await getDocIndex(env, from);
-          return new Response(JSON.stringify({ text, from, mode, ms: Date.now() - t0, herr, docs: (idx || []).length, last: (hist || []).slice(-2) }), { headers: { 'content-type': 'application/json' } });
+          return new Response(JSON.stringify({ text, from, mode, ms: Date.now() - t0, herr, docs: (idx || []).length, kv_ops: Object.assign({}, KVSTAT), last: (hist || []).slice(-2) }), { headers: { 'content-type': 'application/json' } });
         }
         if (url.pathname === '/voicesim') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
@@ -898,7 +906,12 @@ async function d1Put(env, k, v) {
   } catch (e) { return false; }
 }
 async function d1Del(env, k) {
-  try { await env.BOT_DB.prepare('DELETE FROM kv WHERE k=?').bind(String(k)).run(); return true; } catch (e) { return false; }
+  try {
+    const r = await env.BOT_DB.prepare('DELETE FROM kv WHERE k=?').bind(String(k)).run();
+    const ch = (r && r.meta && typeof r.meta.changes === 'number') ? r.meta.changes : (r && r.changes) || 0;
+    // a key that lives only in legacy KV must still be deleted there, or it never goes away
+    return ch > 0;
+  } catch (e) { return false; }
 }
 // Keys written through the coalescer land in D1; env.BOT_KV.list() only sees raw KV,
 // so anything scheduled (reminders, nudges, watchers) must be listed from both.
@@ -911,10 +924,13 @@ async function listKeys(env, prefix, limit) {
       for (const row of ((r && r.results) || [])) if (row && row.k && out.indexOf(row.k) < 0) out.push(row.k);
     } catch (e) {}
   }
-  try {
-    const l = await env.BOT_KV.list({ prefix, limit: lim });
-    for (const k of (l.keys || [])) if (k && k.name && out.indexOf(k.name) < 0) out.push(k.name);
-  } catch (e) {}
+  if (!out.length && !(env && env.BOT_DB)) {
+    try {
+      kvStat('list');
+      const l = await env.BOT_KV.list({ prefix, limit: lim });
+      for (const k of (l.keys || [])) if (k && k.name && out.indexOf(k.name) < 0) out.push(k.name);
+    } catch (e) {}
+  }
   return out;
 }
 
@@ -1175,7 +1191,11 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b200-agent4';
+const BUILD = 'b200-kv6';
+const KVSTAT = { list: 0, get: 0, put: 0, del: 0, since: Date.now() };
+function kvStat(k) { try { KVSTAT[k] = (KVSTAT[k] || 0) + 1; } catch (e) {} }
+function kvStatReset() { KVSTAT.list = 0; KVSTAT.get = 0; KVSTAT.put = 0; KVSTAT.del = 0; KVSTAT.since = Date.now(); }
+
 function makeKV(raw, denv) {
   const cache = new Map();
   const dirty = new Set();
@@ -1257,7 +1277,7 @@ function makeKV(raw, denv) {
       if (cache.has(k)) return cache.get(k);
       let v = null;
       if (denv && denv.BOT_DB) { v = await d1Get(denv, k); }
-      if (v == null) { try { v = await raw.get(k, opts); } catch (e) { v = null; } }
+      if (v == null) { try { kvStat('get'); v = await raw.get(k, opts); } catch (e) { v = null; } }
       cache.set(k, v);
       return v;
     },
@@ -1297,20 +1317,20 @@ function makeKV(raw, denv) {
       if (cur == null) { cache.delete(k); dirty.delete(k); return; }
       cache.set(k, null); dirty.delete(k); gone.add(k);
     },
-    async list(o) { try { return await raw.list(o); } catch (e) { return { keys: [], list_complete: true }; } },
+    async list(o) { try { kvStat('list'); return await raw.list(o); } catch (e) { return { keys: [], list_complete: true }; } },
     async flush() {
       try {
       const L = await loadLogs();
       let n = 0;
       const put = async (k, v) => {
         if (denv && denv.BOT_DB) { if (await d1Put(denv, k, v)) { n++; return; } }
-        try { await raw.put(k, v); n++; } catch (e) {}
+        try { kvStat('put'); await raw.put(k, v); n++; } catch (e) {}
       };
       if (L.used < KV_HARD) {
         for (const [k, v] of cache) if (dirty.has(k)) await put(k, v);
         for (const k of gone) {
           if (denv && denv.BOT_DB) { if (await d1Del(denv, k)) { n++; continue; } }
-          try { await raw.delete(k); n++; } catch (e) {}
+          try { kvStat('del'); await raw.delete(k); n++; } catch (e) {}
         }
         for (const [, rec] of stCache) if (rec.dirty) await put('st:' + [...stCache.entries()].find(x => x[1] === rec)[0], JSON.stringify(rec.data));
       }
@@ -4782,7 +4802,13 @@ async function runDue(env) {
   if (!env.BOT_KV) return 0;
   try { await runWatches(env); } catch (e) {}
   try { await runTasks(env); } catch (e) {}
-  try { if (await env.BOT_KV.get('jobidx')) { await env.BOT_KV.delete('jobidx'); await logSend(env, { kind: 'jobidx_cleared' }); } } catch (e) {}
+  try {
+    // housekeeping only, and D1 is the only place the index can live: no KV op on a quiet tick
+    if (env.BOT_DB) {
+      const idxRaw = await d1Get(env, 'jobidx');
+      if (idxRaw) { await d1Del(env, 'jobidx'); await logSend(env, { kind: 'jobidx_cleared' }); }
+    }
+  } catch (e) {}
   let sent = 0;
   try {
     const list = { keys: (await listKeys(env, 'rem:', 100)).map(name => ({ name })) };
