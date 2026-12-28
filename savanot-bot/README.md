@@ -1,6 +1,6 @@
 # savanot-bot — Ahmed's personal WhatsApp bot (Cloudflare Pages Functions)
 
-Deployed build: **b103-keyd1** (the `build:` marker inside `_worker.js`; `/diag` reports it).
+Deployed build: **b201-study** (the `build:` marker inside `_worker.js`; `/diag` reports it).
 Live: https://savanot-bot.pages.dev
 
 ## What it is
@@ -164,3 +164,15 @@ What used to burn the free KV quota:
 
 Now: D1 is the only place these keys live, the tick never calls itself, and a KV write only
 happens if a D1 write actually fails.
+
+## b201-study — study layer (2026-12-28)
+
+Same worker, same D1, same tick. Adds pomodoro sessions (`focus` table, `start_focus` /
+`stop_focus` tools, completion + break bubbles from runDue), a once-a-day morning summary at
+08:30 Cairo, a `stats` tool plus a no-model "احصائياتي" fast path, and `subject` / `priority`
+on tasks. The agent persona now speaks like the study bot (صاحب مصري، رد قصير، إيموجي) and
+each task-path reply gets a context emoji reaction. Voice notes already reached Gemini; they
+now feed these same tools, so a voice note produces tasks and sessions like text.
+
+`test/study-test.mjs` is the offline WhatsApp simulator: real SQLite as D1, KV stub, fake
+Graph endpoint, synthetic webhooks + /tick. 36 checks, all green.
