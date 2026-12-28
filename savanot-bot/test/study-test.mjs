@@ -277,6 +277,46 @@ check('T13 voice turned into a task', !!voiceTask, voiceTask ? voiceTask.title +
 check('T13 agent also heard the audio itself', calls.some(c => c.isAgent && c.hasAudio), 'agent call with audio=' + calls.some(c => c.isAgent && c.hasAudio));
 check('T13 voice reply', r.some(x => x.kind === 'text' && /كيمياء/.test(x.text)), (r.find(x => x.kind === 'text') || {}).text?.slice(0, 90));
 
+// ================= T14: scheduled message still works (tmAdd change) =================
+agentQueue = [
+  [{ functionCall: { name: 'schedule_message', args: { text: 'اشرب مية وارجع كمّل', when: isoIn(30) } } }],
+  [{ text: 'تمام، هبعتلك رسالة بعد نص ساعة.' }]
+];
+r = await inbound(PHONE, 'ابعتلي رسالة بعد نص ساعة اشرب مية وارجع كمّل');
+const msgRow = rows("SELECT * FROM task WHERE kind='message' ORDER BY created_at DESC LIMIT 1")[0];
+check('T14 scheduled message row', !!msgRow && msgRow.notes === 'اشرب مية وارجع كمّل', msgRow ? 'kind=' + msgRow.kind : 'none');
+db.prepare('UPDATE task SET due_at=? WHERE id=?').run(Date.now() - 1000, msgRow.id);
+r = await tick();
+check('T14 scheduled message delivered', out.some(x => x.kind === 'text' && /اشرب مية/.test(x.text)), (out.filter(x => x.kind === 'text' && /اشرب مية/.test(x.text))[0] || {}).text);
+
+// ================= T15: recurring task still rolls forward =================
+agentQueue = [
+  [{ functionCall: { name: 'save_task', args: { title: 'تراجع كيمياء', recurrence: 'daily', recur_time: '19:00' } } }],
+  [{ text: 'تمام، كل يوم ٧ بالليل هفكرك تراجع كيمياء.' }]
+];
+r = await inbound(PHONE, 'كل يوم الساعة 7 بالليل فكرني أراجع كيمياء');
+const recRow = rows("SELECT * FROM task WHERE kind='recurring' ORDER BY created_at DESC LIMIT 1")[0];
+check('T15 recurring row created', !!recRow && recRow.rule && /daily/.test(recRow.rule), recRow ? recRow.rule : 'none');
+const recCount0 = rows("SELECT count(*) AS n FROM task WHERE kind='recurring'")[0].n;
+db.prepare('UPDATE task SET due_at=? WHERE id=?').run(Date.now() - 1000, recRow.id);
+r = await tick();
+const recCount1 = rows("SELECT count(*) AS n FROM task WHERE kind='recurring'")[0].n;
+check('T15 recurring fired and rescheduled', recCount1 > recCount0 && out.some(x => x.kind === 'text' && /تراجع كيمياء/.test(x.text)), recCount0 + ' -> ' + recCount1);
+
+// ================= T16: three tasks in one message (multi tool-call) =================
+const before16 = rows('SELECT count(*) AS n FROM task')[0].n;
+agentQueue = [
+  [
+    { functionCall: { name: 'save_task', args: { title: 'تراجع فيزياء', when: isoIn(60 * 18), subject: 'فيزياء' } } },
+    { functionCall: { name: 'save_task', args: { title: 'تدفع فاتورة النت', when: isoIn(60 * 60) } } },
+    { functionCall: { name: 'save_task', args: { title: 'تشتري كتاب الأحياء', when: isoIn(60 * 30) } } }
+  ],
+  [{ text: 'تمام يا صاحبي، سجلت التلاتة: فيزياء بكرة، فاتورة النت، وكتاب الأحياء 💪' }]
+];
+r = await inbound(PHONE, 'عندي 3 حاجات: أراجع فيزياء بكرة 6، أدفع فاتورة النت الخميس، وأشتري كتاب الأحياء');
+const after16 = rows('SELECT count(*) AS n FROM task')[0].n;
+check('T16 three tasks from one message', after16 - before16 === 3, before16 + ' -> ' + after16);
+
 // ================= summary =================
 const failed = results.filter(x => !x.ok);
 console.log('\n' + (results.length - failed.length) + '/' + results.length + ' passed');
