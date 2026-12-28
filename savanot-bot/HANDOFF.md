@@ -316,3 +316,25 @@ complete, duplicate wamid, refused send keeps the session, state survives a new 
 Deploy lesson: the Pages API "create deployment" multipart (manifest + files) accepts the
 upload and reports success, but the deployment then serves 500 on every path.
 `wrangler pages deploy` with the same two files publishes correctly. Use wrangler.
+
+## 2026-12-28 12:22 — deployed cf6abcef, checked with the real model
+
+Two test suites now live in test/:
+- `study-test.mjs` — offline simulator, scripted model, 41 checks (routing, D1 rows, focus
+  lifecycle, break, stop, stats, morning summary once a day, dedupe, refused send, restart,
+  scheduled message, recurring roll-forward, multi-task in one message, voice -> task).
+- `live-model-test.mjs` — same simulator but the model calls go to the REAL Gemini
+  (gemini-3.1-flash-lite) with real function calling, and the voice test uses a real Arabic
+  audio note (Google TTS -> ogg/opus). 6 checks, all green: reminder +20m, focus 45m فيزياء,
+  stats with no model call, natural chat, voice note -> task (subject كيمياء, due 19:00 next
+  day), /tick.
+
+Prompt fixes that came out of the live run: "فكرني بـ..." now routes to save_task (the model
+was using schedule_message), and a study task must carry `subject` even when the word is in
+the title.
+
+Deployed: production = cf6abcef (marker b201-study). Live checks: GET / -> "savanot bot ok",
+GET /?hub.mode=subscribe with the verify token echoes the challenge, wrong token -> 403,
+/admin/health without a key -> 403. The admin-key endpoints (/diag, /simtext, /admin/tasks)
+were NOT exercised on the live instance because the vault item "Savanot admin key" is not
+sandbox-allowed and the approval was not given.
