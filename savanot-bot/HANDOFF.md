@@ -280,3 +280,39 @@
   recorded with the reason, and the next reply opened with the "قبل ما نكمل" note and cleared it.
 - Dummy rows left in D1 (rem:97057abc for 3 days out, rem:d6f6bd87 retrying) — harmless, they
   only touch the dummy number.
+
+## 2026-12-28 12:05 — study layer (b201-study) + bot restored from the pause stub
+
+Why: Ahmed asked for the reply logic and the task/study features of a second bot
+(whatsapp_study_bot, Node/Baileys/SQLite) to live inside this worker — same personality,
+same replies, same features — without changing how the bot runs or where it stores anything.
+
+Added (same D1, same tick, no new service, no new secret):
+- `focus` table: pomodoro sessions as rows (started_at / ends_at), so a redeploy or a quiet
+  tick never loses one. One session per user; starting a new one closes the old as stopped.
+- Agent tools: `start_focus(subject, minutes)`, `stop_focus`, `stats`. `save_task` now also
+  takes `subject` and `priority` (columns added by ALTER on first use).
+- runFocus() inside runDue(): closes a finished session (completed=1, break_ends_at=+5m),
+  sends the "عاش يا بطل" bubble, then "الاستراحة خلصت". A refused send (24h window) keeps the
+  session, drops the break ping and queues the text in dfail for the next message.
+- runMorning() inside runDue(): one summary per Cairo day after 08:30, marker row
+  `morn:<date>:<phone>` in D1 so a burst of ticks cannot repeat it.
+- studyStatsText(): tasks done/pending, focus minutes today and over 7 days, top subjects.
+  "احصائياتي" is answered from the rows with no model call.
+- Persona: the agent prompt now carries the study bot's tone (صاحب مصري، رد قصير، إيموجي)
+  on top of the strict task rules. A context emoji reaction goes on every task-path reply
+  (task ⏰ / focus 🔥 / done 👏 / stats 📊 / list 📋 / question 🤔).
+
+Voice: the audio path already downloaded the Meta media and handed the audio to Gemini; it
+now feeds the same task tools, so a voice note becomes tasks/sessions exactly like text.
+Proved in the simulator: audio inbound -> media download -> transcript -> agent with inline
+audio -> task row with subject/priority.
+
+Verified offline (test/study-test.mjs, 36 checks): reminder, multi-task with subject/priority,
+focus start/finish/break/stop, stats without a model call, morning summary once per day, list,
+complete, duplicate wamid, refused send keeps the session, state survives a new isolate
+(restart), plain chat reply + reaction, voice -> task.
+
+Deploy lesson: the Pages API "create deployment" multipart (manifest + files) accepts the
+upload and reports success, but the deployment then serves 500 on every path.
+`wrangler pages deploy` with the same two files publishes correctly. Use wrangler.
