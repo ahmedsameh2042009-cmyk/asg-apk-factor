@@ -1191,7 +1191,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b200-kv6';
+const BUILD = 'b201-study';
 const KVSTAT = { list: 0, get: 0, put: 0, del: 0, since: Date.now() };
 function kvStat(k) { try { KVSTAT[k] = (KVSTAT[k] || 0) + 1; } catch (e) {} }
 function kvStatReset() { KVSTAT.list = 0; KVSTAT.get = 0; KVSTAT.put = 0; KVSTAT.del = 0; KVSTAT.since = Date.now(); }
@@ -1945,6 +1945,10 @@ async function tmReady(env) {
     await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS thist_phone ON thist(phone, at)").run();
     try { await env.BOT_DB.prepare("ALTER TABLE task ADD COLUMN raw TEXT").run(); } catch (e) {}
     await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS pend (phone TEXT PRIMARY KEY, raw TEXT, at TEXT)").run();
+    try { await env.BOT_DB.prepare("ALTER TABLE task ADD COLUMN subject TEXT").run(); } catch (e) {}
+    try { await env.BOT_DB.prepare("ALTER TABLE task ADD COLUMN priority TEXT").run(); } catch (e) {}
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS focus (id TEXT PRIMARY KEY, phone TEXT NOT NULL, subject TEXT, duration_min INTEGER NOT NULL, started_at INTEGER NOT NULL, ends_at INTEGER NOT NULL, break_min INTEGER DEFAULT 5, break_ends_at INTEGER, break_done INTEGER DEFAULT 0, status TEXT NOT NULL DEFAULT 'running', completed INTEGER DEFAULT 0, stopped_at INTEGER, updated_at TEXT)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS focus_phone ON focus(phone, status, ends_at)").run();
     TM_READY = true;
     return true;
   } catch (e) { return false; }
@@ -2124,7 +2128,9 @@ const TM_TOOLS = [
         recurrence: { type: 'STRING', description: 'none أو daily أو weekly أو monthly' },
         recur_time: { type: 'STRING', description: 'HH:MM لو متكررة' },
         recur_days: { type: 'STRING', description: 'أرقام الأيام 0=الأحد لـ6=السبت مفصولة بفاصلة لو weekly' },
-        recur_day: { type: 'STRING', description: 'يوم الشهر لو monthly' }
+        recur_day: { type: 'STRING', description: 'يوم الشهر لو monthly' },
+        subject: { type: 'STRING', description: 'المادة أو التصنيف لو المهمة دراسية: فيزياء، كيمياء، أحياء، رياضة، انجليزي، عربي. سيبها فاضية لو مش دراسية.' },
+        priority: { type: 'STRING', description: 'عالية أو متوسطة أو منخفضة (افتراضي متوسطة)' }
       },
       required: ['title']
     }
@@ -2161,6 +2167,28 @@ const TM_TOOLS = [
       },
       required: ['text', 'when']
     }
+  },
+  {
+    name: 'start_focus',
+    description: 'ابدأ جلسة مذاكرة (بومودورو) للمستخدم. استخدمها لما يقول "ذاكر" أو "ابدأ مذاكرة" أو "جلسة ٤٥ دقيقة فيزياء".',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        subject: { type: 'STRING', description: 'المادة اللي هيذاكرها، أو "عام" لو مش محددة' },
+        minutes: { type: 'NUMBER', description: 'دقايق الجلسة. افتراضي 25، من 5 لـ 180' }
+      },
+      required: ['subject']
+    }
+  },
+  {
+    name: 'stop_focus',
+    description: 'وقّف جلسة المذاكرة الشغالة دلوقتي.',
+    parameters: { type: 'OBJECT', properties: {} }
+  },
+  {
+    name: 'stats',
+    description: 'إحصائيات المستخدم: مهام خلّصها، مهام فاضلة، دقايق المذاكرة النهاردة وآخر 7 أيام، وأكتر المواد.',
+    parameters: { type: 'OBJECT', properties: {} }
   }
 ];
 
@@ -2168,16 +2196,23 @@ function tmAgentSys() {
   const now = new Date(Date.now() + TM_OFF);
   const iso = now.toISOString().slice(0, 19) + '+02:00';
   const wd = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][now.getUTCDay()];
-  return `إنت سند، المساعد الشخصي ومدير مهام أحمد عشماوي على واتساب.
+  return `إنت سند، صاحب أحمد عشماوي على واتساب، وماسك مهامه ومذاكرته.
 دلوقتي: ${iso} بتوقيت القاهرة، يوم ${wd}.
 
-شخصيتك: مصري بلدي، دافي، مختصر. سطر أو اتنين. من غير مقدمات ولا نبرة خدمة عملاء ولا "أقدر أساعدك في حاجة".
+شخصيتك: مصري بلدي، دافي، داعم، وخفيف الظل. بتتكلم كصاحب قريب مش روبوت ولا خدمة عملاء.
+- عامية مصرية طبيعية زي: "يا صاحبي"، "عاش"، "ولا يهمك"، "تم يا باشا".
+- رد قصير، سطر أو اتنين، مكتوب للواتساب مش مقال.
+- إيموجي طبيعية على قد المزاج، من غير مبالغة.
+- ممنوع المقدمات ونبرة "أقدر أساعدك في حاجة".
 
-شغلك: إنت ماسك مهامه وتذكيره. عندك أدوات، استخدمها بنفسك ومتسألش إذن:
-- save_task: لكل مهمة أو تذكير أو حاجة متكررة. لو الرسالة فيها 3 أو 4 مهام، نادي الأداة 3 أو 4 مرات في نفس الرد.
+شغلك: إنت ماسك مهامه وتذكيره ومذاكرته. عندك أدوات، استخدمها بنفسك ومتسألش إذن:
+- save_task: لكل مهمة أو تذكير أو حاجة متكررة. لو الرسالة فيها 3 أو 4 مهام، نادي الأداة 3 أو 4 مرات في نفس الرد. حط subject لو المهمة دراسية (فيزياء، كيمياء...) وpriority لو قال أولوية.
 - list_tasks: قبل ما تجاوب على أي سؤال عن مهامه أو مواعيده أو "كان علينا إيه" أو "فاضل إيه" أو "فكرني بإيه" أو "هتبعتلي امتى". جاوب من نتيجة الأداة بس، ومتقولش رقم أو ميعاد مش فيها.
 - complete_task: لما يقول خلصت أو عملت حاجة.
 - schedule_message: لما يقول "ابعت لي رسالة الساعة كذا" أو "بلغني" أو عايز نص معين يوصله في وقت. استخدمها هي، ومتستخدمش save_task في الحالة دي. واكتب في text نفس اللي طلبه هو من غير ما تألف من عندك.
+- start_focus: لما يقول "ذاكر" أو "ابدأ مذاكرة" أو "جلسة ٤٥ دقيقة فيزياء". المدة من 5 لـ 180، والافتراضي 25.
+- stop_focus: لما يقول وقّف المذاكرة أو الجلسة.
+- stats: لما يسأل عن إحصائياته أو "أنا ذاكرت قد إيه" أو "خلصت كام".
 
 قواعد صارمة:
 - أي وقت تحسبه من كلامه يتحول لوقت مطلق ISO فيه +02:00. "الساعة ٥" من غير صباح/ليل = 17:00. "بكرة" = يوم بعد النهاردة.
@@ -2187,7 +2222,7 @@ function tmAgentSys() {
 - لو الرسالة فيها مهمة وسؤال مع بعض، سجل المهمة ورد على السؤال.
 - في تأكيدك قول اللي سجلته بكلامك إنت مع الميعاد، ومتعيدش جملته حرفياً.
 - ممنوع تذكر أي حد أقصى للوقت أو نافذة ٢٤ ساعة. ممنوع تقول إنك بعت أو هتبعت حاجة من غير schedule_message.
-- مش شغلك: مواقع، بحث في النت، فيديوهات، إيميلات، حجوزات. لو طلبها قول إنك ماسك مهامه بس.`;
+- مش شغلك: مواقع، بحث في النت، فيديوهات، إيميلات، حجوزات. لو طلبها قول إنك ماسك مهامه ومذاكرته بس.`;
 }
 
 async function tmAgentGen(env, contents) {
@@ -2230,10 +2265,14 @@ async function tmRunTool(env, phone, name, a) {
     }
     let due = tmIsoOk(a.when);
     if (rule && !due) { try { due = rtaskNext(rule); } catch (e) {} }
-    const row = await tmAdd(env, phone, { title, kind: rule ? 'recurring' : (due ? 'reminder' : 'task'), due_at: due, rule, raw: String(a.raw || '') });
+    const subjRaw = String(a.subject || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const subject = subjRaw || 'عام';
+    const prioRaw = String(a.priority || '').trim();
+    const priority = /^(عاليه|عالية|high)$/.test(prioRaw) ? 'عالية' : (/^(منخفضه|منخفضة|low)$/.test(prioRaw) ? 'منخفضة' : 'متوسطة');
+    const row = await tmAdd(env, phone, { title, kind: rule ? 'recurring' : (due ? 'reminder' : 'task'), due_at: due, rule, subject, priority, raw: String(a.raw || '') });
     if (!row) return { ok: false, error: 'مش قادر أسجل' };
     await tmHist(env, phone, row.id, 'created', 'tool save_task');
-    return { ok: true, id: row.id, title: row.title, when: due ? tmFmtWhen(due) : 'من غير ميعاد', when_iso: due ? new Date(due).toISOString() : null, rule: rule ? ruleText(rule) : null };
+    return { ok: true, id: row.id, title: row.title, subject, priority, when: due ? tmFmtWhen(due) : 'من غير ميعاد', when_iso: due ? new Date(due).toISOString() : null, rule: rule ? ruleText(rule) : null };
   }
   if (name === 'list_tasks') {
     const scope = String(a.scope || 'open').toLowerCase();
@@ -2269,6 +2308,22 @@ async function tmRunTool(env, phone, name, a) {
     if (!row) return { ok: false, error: 'مش قادر أسجل' };
     await tmHist(env, phone, row.id, 'created', 'tool schedule_message');
     return { ok: true, id: row.id, when: tmFmtWhen(due), when_iso: new Date(due).toISOString() };
+  }
+  if (name === 'start_focus') {
+    const subj = String(a.subject || 'عام').replace(/\s+/g, ' ').trim().slice(0, 40) || 'عام';
+    const mins = Math.min(Math.max(parseInt(a.minutes || 25, 10) || 25, 5), 180);
+    const row = await focusStart(env, phone, subj, mins);
+    if (!row) return { ok: false, error: 'مش قادر أبدأ الجلسة' };
+    return { ok: true, subject: row.subject, minutes: row.duration_min, ends: tmFmtTime(row.ends_at) };
+  }
+  if (name === 'stop_focus') {
+    const r = await focusStop(env, phone);
+    if (!r) return { ok: false, error: 'مفيش جلسة شغالة دلوقتي' };
+    return { ok: true, subject: r.subject, minutes: r.duration_min, ran: Math.max(1, Math.round((Date.now() - r.started_at) / 60000)) };
+  }
+  if (name === 'stats') {
+    const s = await studyStats(env, phone, 7);
+    return { ok: true, text: studyStatsText(s), summary: s };
   }
   return { ok: false, error: 'tool مش معروف: ' + name };
 }
@@ -2328,7 +2383,160 @@ function tmToolSummary(called) {
   }
   for (const c of msgs) lines.push('تمام، هبعتلك رسالة ' + c.res.when + '.');
   for (const c of done) lines.push('تمام، سجلت إنك خلصت: ' + c.res.title + '.');
+  for (const c of called.filter(c => c.name === 'start_focus' && c.res && c.res.ok)) lines.push('يلا بينا! 🔥 ركّز ' + c.res.minutes + ' دقيقة في ' + c.res.subject + '، وهفكرك لما تخلّص.');
+  for (const c of called.filter(c => c.name === 'stop_focus' && c.res && c.res.ok)) lines.push('تمام، وقفت الجلسة 🛑');
+  for (const c of called.filter(c => c.name === 'stats' && c.res && c.res.ok)) lines.push(c.res.text);
   return lines.join('\n');
+}
+
+
+// ================= STUDY LAYER (b201-study) =================
+// Pomodoro sessions, stats and the morning summary, on the same D1 store and the
+// same tick the tasks already use. No timers: a session is a row with an end time,
+// so a redeploy or a quiet tick never loses it.
+const STUDY_BREAK_MIN = 5;
+const STUDY_OWNER = '201208875054';
+
+async function focusRunning(env, phone) {
+  const r = await tmRows(env, "SELECT * FROM focus WHERE phone=? AND status='running' ORDER BY started_at DESC LIMIT 1", [String(phone)]);
+  return r[0] || null;
+}
+
+async function focusStart(env, phone, subject, minutes) {
+  if (!(await tmReady(env))) return null;
+  const now = Date.now();
+  const mins = Math.min(Math.max(parseInt(minutes || 25, 10) || 25, 5), 180);
+  const subj = String(subject || 'عام').replace(/\s+/g, ' ').trim().slice(0, 40) || 'عام';
+  try {
+    // one session at a time: an old running one is closed as stopped
+    await env.BOT_DB.prepare("UPDATE focus SET status='stopped', completed=0, stopped_at=?, break_done=1, updated_at=? WHERE phone=? AND status='running'")
+      .bind(now, new Date().toISOString(), String(phone)).run();
+    const id = tmId('f');
+    const ends = now + mins * 60000;
+    await env.BOT_DB.prepare('INSERT INTO focus (id,phone,subject,duration_min,started_at,ends_at,break_min,break_done,status,completed,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(id, String(phone), subj, mins, now, ends, STUDY_BREAK_MIN, 0, 'running', 0, new Date().toISOString()).run();
+    return { id, subject: subj, duration_min: mins, started_at: now, ends_at: ends };
+  } catch (e) { return null; }
+}
+
+async function focusStop(env, phone) {
+  const r = await focusRunning(env, phone);
+  if (!r) return null;
+  try {
+    await env.BOT_DB.prepare("UPDATE focus SET status='stopped', completed=0, stopped_at=?, break_done=1, updated_at=? WHERE id=?")
+      .bind(Date.now(), new Date().toISOString(), r.id).run();
+  } catch (e) {}
+  return r;
+}
+
+async function focusDue(env) {
+  return tmRows(env, "SELECT * FROM focus WHERE status='running' AND ends_at<=? ORDER BY ends_at ASC LIMIT 5", [Date.now()]);
+}
+async function focusBreakDue(env) {
+  return tmRows(env, "SELECT * FROM focus WHERE status='done' AND break_done=0 AND break_ends_at IS NOT NULL AND break_ends_at<=? ORDER BY break_ends_at ASC LIMIT 5", [Date.now()]);
+}
+
+async function studyStats(env, phone, days) {
+  const d = days || 7;
+  const since = Date.now() - d * 86400000;
+  const dayStart = tmDayStart();
+  const one = async (sql, args) => { const r = await tmRows(env, sql, args); return (r[0] && r[0].n) || 0; };
+  const tasksDone = await one("SELECT count(*) AS n FROM task WHERE phone=? AND status='done' AND done_at>=?", [String(phone), since]);
+  const tasksOpen = await one("SELECT count(*) AS n FROM task WHERE phone=? AND status='open'", [String(phone)]);
+  const focusToday = await one("SELECT COALESCE(SUM(duration_min),0) AS n FROM focus WHERE phone=? AND completed=1 AND started_at>=?", [String(phone), dayStart]);
+  const focusWeek = await one("SELECT COALESCE(SUM(duration_min),0) AS n FROM focus WHERE phone=? AND completed=1 AND started_at>=?", [String(phone), since]);
+  const sessions = await one("SELECT count(*) AS n FROM focus WHERE phone=? AND completed=1 AND started_at>=?", [String(phone), since]);
+  const bySubject = await tmRows(env, "SELECT subject, SUM(duration_min) AS mins FROM focus WHERE phone=? AND completed=1 AND started_at>=? GROUP BY subject ORDER BY mins DESC LIMIT 5", [String(phone), since]);
+  return { days: d, tasksDone, tasksOpen, focusToday, focusWeek, sessions, bySubject };
+}
+
+function studyStatsText(s) {
+  const lines = [
+    '📊 *إحصائياتك آخر ' + s.days + ' أيام:*',
+    '• مهام خلّصتها: *' + s.tasksDone + '* ✅',
+    '• مهام لسه عليك: *' + s.tasksOpen + '*',
+    '• مذاكرة النهاردة: *' + s.focusToday + ' دقيقة*',
+    '• إجمالي الأسبوع: *' + s.focusWeek + ' دقيقة* (' + (s.focusWeek / 60).toFixed(1) + ' ساعة) 🔥'
+  ];
+  if (s.bySubject && s.bySubject.length) {
+    lines.push('', '*أكتر مواد ركّزت فيها:*');
+    for (const r of s.bySubject) lines.push('• ' + r.subject + ': ' + r.mins + ' دقيقة');
+  }
+  return lines.join('\n');
+}
+
+// one context-appropriate emoji, same idea as the study bot's reaction field
+function tmPickReaction(t) {
+  const x = String(t || '');
+  if (/(سلام|ازيك|إزيك|صباح|هاي|اهلا|أهلا|مساء)/.test(x)) return '👋';
+  if (/(شكرا|تسلم|ربنا يكرمك|حبيبي)/.test(x)) return '❤️';
+  if (/(مذاكرة|ذاكر|بومودورو|جلسة|فوكس)/.test(x)) return '🔥';
+  if (/(فكرني|تذكير|ذكرني|نبهني)/.test(x)) return '⏰';
+  if (/(خلصت|انجزت|عملت|تم)/.test(x)) return '👏';
+  if (/(احصائيات|إحصائيات|احصائي|كام|قد ايه)/.test(x)) return '📊';
+  if (/(مهام|فاضل|عندي ايه|وريني)/.test(x)) return '📋';
+  if (/(امتحان|قلقان|تعبان|زهقت|مش قادر|مضغوط)/.test(x)) return '💪';
+  if (/\?|؟/.test(x)) return '🤔';
+  return '✅';
+}
+
+async function runFocus(env) {
+  let sent = 0;
+  try {
+    for (const r of await focusDue(env)) {
+      const now = Date.now();
+      const brk = parseInt(r.break_min || STUDY_BREAK_MIN, 10) || STUDY_BREAK_MIN;
+      try {
+        await env.BOT_DB.prepare("UPDATE focus SET status='done', completed=1, stopped_at=?, break_ends_at=?, break_done=0, updated_at=? WHERE id=?")
+          .bind(now, now + brk * 60000, new Date().toISOString(), r.id).run();
+      } catch (e) { continue; }
+      const txt = 'عاش يا بطل 🔥👏\nخلّصت جلسة مذاكرة ' + r.duration_min + ' دقيقة في *' + (r.subject || 'عام') + '*.\nخدلك استراحة ' + brk + ' دقايق وارجع كمّل 💪☕';
+      const res = await sendText(env, r.phone, txt);
+      await logSend(env, { kind: 'focus_done', id: r.id, to: String(r.phone), ok: !(res && res.error) });
+      if (res && res.error) {
+        // WhatsApp refused it (24h window): the session stays recorded, the break ping is dropped
+        try { await env.BOT_DB.prepare('UPDATE focus SET break_done=1 WHERE id=?').bind(r.id).run(); } catch (e) {}
+        await noteDeliveryFail(env, r.phone, 'خلصت جلسة مذاكرة ' + r.duration_min + ' دقيقة', 'focus refused ' + String((res.error && (res.error.code || res.error.message)) || ''));
+      } else sent++;
+    }
+  } catch (e) {}
+  try {
+    for (const r of await focusBreakDue(env)) {
+      try { await env.BOT_DB.prepare('UPDATE focus SET break_done=1 WHERE id=?').bind(r.id).run(); } catch (e) {}
+      const res = await sendText(env, r.phone, 'الاستراحة خلصت يا صاحبي ⚡ لو جاهز نخش جولة تانية قولّي بس: ذاكر 25');
+      if (res && !res.error) sent++;
+    }
+  } catch (e) {}
+  return sent;
+}
+
+async function runMorning(env) {
+  try {
+    const c = tmCairo();
+    const hh = c.getUTCHours(), mm = c.getUTCMinutes();
+    if (hh < 8 || (hh === 8 && mm < 30)) return 0;
+    const day = c.toISOString().slice(0, 10);
+    const phone = env.OWNER_PHONE || STUDY_OWNER;
+    const mark = 'morn:' + day + ':' + phone;
+    if (await d1Get(env, mark)) return 0;
+    await d1Put(env, mark, String(Date.now()));
+    const tasks = await tmTodayRows(env, phone);
+    const open = await tmOpenRows(env, phone);
+    const s = await studyStats(env, phone, 7);
+    const lines = ['صباح الفل يا صاحبي ☀️'];
+    if (tasks.length) {
+      lines.push('النهاردة عندك ' + tasks.length + ' حاجة:');
+      tasks.slice(0, 7).forEach((t, i) => lines.push((i + 1) + '. ' + tmSecond(t.title) + ' — ' + tmFmtTime(t.due_at)));
+    } else if (open.length) {
+      lines.push('مفيش حاجة متسجلة النهاردة، وفاضل عندك ' + open.length + ' مهمة مفتوحة.');
+    } else {
+      lines.push('مفيش مهام عليك دلوقتي، يومك رايق 😎');
+    }
+    lines.push('📚 مذاكرة آخر 7 أيام: ' + s.focusWeek + ' دقيقة.');
+    const res = await sendText(env, phone, lines.join('\n'));
+    await logSend(env, { kind: 'morning', to: phone, ok: !(res && res.error), day });
+    return (res && !res.error) ? 1 : 0;
+  } catch (e) { return 0; }
 }
 
 async function tmAdd(env, phone, o) {
@@ -2340,8 +2548,8 @@ async function tmAdd(env, phone, o) {
   const kind = (o.kind === 'reminder' || o.kind === 'recurring' || o.kind === 'message') ? o.kind : 'task';
   try {
     try {
-      await env.BOT_DB.prepare('INSERT INTO task (id,phone,title,notes,kind,due_at,rule,status,late,created_at,updated_at,raw) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-        .bind(id, String(phone), title, String(o.notes || '').slice(0, 1000), kind, o.due_at || null, o.rule ? JSON.stringify(o.rule) : null, 'open', 0, now, now, String(o.raw || '').slice(0, 1500)).run();
+      await env.BOT_DB.prepare('INSERT INTO task (id,phone,title,notes,kind,due_at,rule,status,late,created_at,updated_at,raw,subject,priority) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(id, String(phone), title, String(o.notes || '').slice(0, 1000), kind, o.due_at || null, o.rule ? JSON.stringify(o.rule) : null, 'open', 0, now, now, String(o.raw || '').slice(0, 1500), String(o.subject || 'عام').slice(0, 40), String(o.priority || 'متوسطة').slice(0, 12)).run();
     } catch (e) {
       await env.BOT_DB.prepare('INSERT INTO task (id,phone,title,notes,kind,due_at,rule,status,late,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
         .bind(id, String(phone), title, String(o.notes || '').slice(0, 1000), kind, o.due_at || null, o.rule ? JSON.stringify(o.rule) : null, 'open', 0, now, now).run();
@@ -2484,6 +2692,10 @@ function tmList(title, rows, extra) {
 
 // ---- the router: every task-domain message is answered here, from the data ----
 async function tmFast(env, phone, t) {
+  if (/(احصائيات|إحصائيات|احصائي|stats)/.test(t) && t.length < 40) {
+    const st = await studyStats(env, phone, 7);
+    return studyStatsText(st);
+  }
   if (/(كان علينا|كان عندنا|كان ورانا)/.test(t)) {
     const today = await tmTodayRows(env, phone);
     const done = await tmDoneToday(env, phone);
@@ -2544,7 +2756,10 @@ async function taskManager(env, phone, profile, text, parts, m, history) {
   // the questions he asks every day answer straight from the rows, in well under a second
   try {
     const fast = await tmFast(env, phone, t);
-    if (fast) return { text: say(fast) };
+    if (fast) {
+      if (m && m.id) react(env, phone, m.id, tmPickReaction(raw)).catch(() => {});
+      return { text: say(fast) };
+    }
   } catch (e) {}
 
   // everything else: the model reads the message, calls the tools, answers in its own words
@@ -2552,7 +2767,10 @@ async function taskManager(env, phone, profile, text, parts, m, history) {
   try { out = await tmAgent(env, phone, profile, raw, parts, history); } catch (e) {
     await logSend(env, { kind: 'agent_fail', err: String((e && e.message) || e).slice(0, 140) });
   }
-  if (out && out.text) return { text: say(out.text) };
+  if (out && out.text) {
+    if (m && m.id) react(env, phone, m.id, tmPickReaction(raw)).catch(() => {});
+    return { text: say(out.text) };
+  }
   return lateOnly();
 }
 
@@ -4802,6 +5020,8 @@ async function runDue(env) {
   if (!env.BOT_KV) return 0;
   try { await runWatches(env); } catch (e) {}
   try { await runTasks(env); } catch (e) {}
+  try { await runFocus(env); } catch (e) {}
+  try { await runMorning(env); } catch (e) {}
   try {
     // housekeeping only, and D1 is the only place the index can live: no KV op on a quiet tick
     if (env.BOT_DB) {
