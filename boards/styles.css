@@ -110,4 +110,7 @@ main{flex:1; padding:18px; overflow:auto}
   .brand .logo{width:24px; height:24px}
   .search{order:3; flex:1 1 100%; max-width:none; height:34px}
   main{padding:12px}
+  .board-head{gap:8px; flex-wrap:nowrap}
+  .board-head button{white-space:nowrap}
+  .board-title{flex:1 1 auto; min-width:0; max-width:none; font-size:14px}
 }
