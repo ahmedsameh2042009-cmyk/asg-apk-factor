@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ASG Boards">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2aa7e8"/>
+      <stop offset="1" stop-color="#00548c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <rect x="14" y="16" width="9" height="32" rx="4.5" fill="#ffffff"/>
+  <rect x="27.5" y="16" width="9" height="23" rx="4.5" fill="#ffffff" opacity="0.82"/>
+  <rect x="41" y="16" width="9" height="15" rx="4.5" fill="#ffffff" opacity="0.62"/>
+</svg>
