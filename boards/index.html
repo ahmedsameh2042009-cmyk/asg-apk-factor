@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASG Boards</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brandHome">
+    <svg class="logo" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2aa7e8"/><stop offset="1" stop-color="#00548c"/></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="url(#lg)"/>
+      <rect x="14" y="16" width="9" height="32" rx="4.5" fill="#fff"/>
+      <rect x="27.5" y="16" width="9" height="23" rx="4.5" fill="#fff" opacity=".82"/>
+      <rect x="41" y="16" width="9" height="15" rx="4.5" fill="#fff" opacity=".62"/>
+    </svg>
+    <span>ASG Boards</span>
+  </div>
+  <input id="globalSearch" class="search" type="search" placeholder="بحث" autocomplete="off">
+  <div class="topbar-actions">
+    <button id="btnExport" class="ghost" title="تصدير">تصدير</button>
+    <button id="btnImport" class="ghost" title="استيراد">استيراد</button>
+    <input id="fileImport" type="file" accept="application/json" hidden>
+    <button id="btnLang" class="ghost">EN</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<div id="panel" class="panel" hidden>
+  <div class="panel-inner">
+    <div class="panel-head">
+      <h2 id="panelTitle" contenteditable="true" spellcheck="false"></h2>
+      <button id="panelClose" class="icon" aria-label="إغلاق">&times;</button>
+    </div>
+    <div class="panel-body">
+      <label class="field-label">الوصف</label>
+      <textarea id="panelDesc" rows="4"></textarea>
+      <label class="field-label">الملصقات</label>
+      <div id="panelLabels" class="labels"></div>
+      <div class="label-add">
+        <input id="labelName" type="text" placeholder="اسم الملصق">
+        <input id="labelColor" type="color" value="#3b82f6">
+        <button id="labelAddBtn" class="primary">إضافة</button>
+      </div>
+      <label class="field-label">تاريخ الاستحقاق</label>
+      <input id="panelDue" type="date">
+      <label class="field-label">قائمة المهام</label>
+      <div id="checklist" class="checklist"></div>
+      <div class="check-add">
+        <input id="checkText" type="text" placeholder="مهمة جديدة">
+        <button id="checkAddBtn" class="primary">إضافة</button>
+      </div>
+      <div class="panel-foot">
+        <button id="panelDuplicate" class="ghost">نسخ</button>
+        <button id="panelDelete" class="danger">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastText"></span>
+  <button id="toastUndo">تراجع</button>
+</div>
+
+<input id="hiddenFile" type="file" hidden>
+<script src="app.js"></script>
+</body>
+</html>
