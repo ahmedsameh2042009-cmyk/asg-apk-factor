@@ -16,7 +16,7 @@
       noBoardsSub: 'ابدأ ببورد جديد ونظّم شغلك', noLists: 'مفيش قوائم في البورد ده',
       noListsSub: 'ضيف قائمة عشان تبدأ', noCards: 'مفيش كروت', emptySearch: 'مفيش نتائج',
       confirmDelBoard: 'تحذف البورد ده؟', confirmDelList: 'تحذف القائمة دي؟', confirmDelCard: 'تحذف الكارت ده؟',
-      created: 'تم الإنشاء', saved: 'تم الحفظ', imported: 'تم الاستيراد', badFile: 'الملف مش صالح'
+      created: 'تم الإنشاء', saved: 'تم الحفظ', cardNew: 'كارت جديد', imported: 'تم الاستيراد', badFile: 'الملف مش صالح'
     },
     en: {
       boards: 'Boards', newBoard: 'New board', newList: 'New list', addCard: 'Add a card',
@@ -28,7 +28,7 @@
       noBoardsSub: 'Create a board to get organised', noLists: 'This board has no lists',
       noListsSub: 'Add a list to start', noCards: 'No cards', emptySearch: 'No results',
       confirmDelBoard: 'Delete this board?', confirmDelList: 'Delete this list?', confirmDelCard: 'Delete this card?',
-      created: 'Created', saved: 'Saved', imported: 'Imported', badFile: 'Invalid file'
+      created: 'Created', saved: 'Saved', cardNew: 'New card', imported: 'Imported', badFile: 'Invalid file'
     }
   };
 
@@ -148,7 +148,6 @@
       var x = el('button', 'x', '\u00d7');
       x.onclick = function (e) {
         e.stopPropagation();
-        if (!confirm(t('confirmDelBoard'))) return;
         snap();
         state.boards = state.boards.filter(function (o) { return o.id !== b.id; });
         save(); render(); toast(t('deleted'), true);
@@ -159,11 +158,11 @@
     });
     var nb = el('button', 'new-board', '+ ' + t('newBoard'));
     nb.onclick = function () {
-      var name = prompt(t('boardName'), t('newBoard'));
-      if (!name) return;
       snap();
-      var b = { id: uid(), title: name, color: COLORS[state.boards.length % COLORS.length], lists: [] };
-      state.boards.push(b); save(); currentBoardId = b.id; render();
+      var b = { id: uid(), title: t('newBoard'), color: COLORS[state.boards.length % COLORS.length], lists: [] };
+      state.boards.push(b); save(); currentBoardId = b.id; location.hash = '#b/' + b.id; render();
+      var inp = document.querySelector('.board-title');
+      if (inp) { inp.focus(); inp.select(); }
     };
     grid.appendChild(nb);
     if (!state.boards.length) {
@@ -199,11 +198,12 @@
     var btn = el('button', 'ghost', '+ ' + t('addList'));
     btn.style.width = '100%';
     btn.onclick = function () {
-      var name = prompt(t('listName'), t('newList'));
-      if (!name) return;
       snap();
-      board.lists.push({ id: uid(), title: name, cards: [] });
+      var list = { id: uid(), title: t('newList'), cards: [] };
+      board.lists.push(list);
       save(); render();
+      var inp = document.querySelector('[data-list="' + list.id + '"] .list-title');
+      if (inp) { inp.focus(); inp.select(); }
     };
     addList.appendChild(btn);
     row.appendChild(addList);
@@ -226,7 +226,6 @@
     var del = el('button', 'icon', '\u00d7');
     del.title = t('del');
     del.onclick = function () {
-      if (!confirm(t('confirmDelList'))) return;
       snap();
       board.lists = board.lists.filter(function (l) { return l.id !== list.id; });
       save(); render(); toast(t('deleted'), true);
@@ -253,11 +252,12 @@
 
     var add = el('button', 'add-card', '+ ' + t('addCard'));
     add.onclick = function () {
-      var name = prompt(t('cardTitle'), '');
-      if (!name) return;
       snap();
-      list.cards.push({ id: uid(), title: name, desc: '', labels: [], due: '', checklist: [] });
+      var card = { id: uid(), title: t('cardNew'), desc: '', labels: [], due: '', checklist: [] };
+      list.cards.push(card);
       save(); render();
+      openPanel(board, list, card);
+      focusPanelTitle();
     };
     box.appendChild(add);
     return box;
@@ -399,6 +399,15 @@
 
   function closePanel() { $('#panel').hidden = true; openCard = null; openCtx = null; }
 
+  function focusPanelTitle() {
+    var pt = $('#panelTitle');
+    pt.focus();
+    var r = document.createRange();
+    r.selectNodeContents(pt);
+    var sel = window.getSelection();
+    sel.removeAllRanges(); sel.addRange(r);
+  }
+
   function renderLabels() {
     var box = $('#panelLabels');
     box.innerHTML = '';
@@ -527,7 +536,6 @@
     };
     $('#panelDelete').onclick = function () {
       if (!openCard || !openCtx) return;
-      if (!confirm(t('confirmDelCard'))) return;
       snap();
       var idx = openCtx.list.cards.indexOf(openCard);
       openCtx.list.cards.splice(idx, 1);
@@ -544,11 +552,12 @@
         var b = findBoard(currentBoardId);
         if (!b || !b.lists.length) return;
         e.preventDefault();
-        var name = prompt(t('cardTitle'), '');
-        if (!name) return;
         snap();
-        b.lists[0].cards.push({ id: uid(), title: name, desc: '', labels: [], due: '', checklist: [] });
+        var card = { id: uid(), title: t('cardNew'), desc: '', labels: [], due: '', checklist: [] };
+        b.lists[0].cards.push(card);
         save(); render();
+        openPanel(b, b.lists[0], card);
+        focusPanelTitle();
       }
     });
   }
