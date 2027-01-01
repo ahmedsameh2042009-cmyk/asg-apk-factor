@@ -338,3 +338,41 @@ GET /?hub.mode=subscribe with the verify token echoes the challenge, wrong token
 /admin/health without a key -> 403. The admin-key endpoints (/diag, /simtext, /admin/tasks)
 were NOT exercised on the live instance because the vault item "Savanot admin key" is not
 sandbox-allowed and the approval was not given.
+
+## 2027-01-01 — b202-pa1: Ahmed's own agent file ported in (owner-only)
+
+Ahmed sent a complete Node bot (`ahmed-agent-raw.js`: Baileys + better-sqlite3 + luxon) and asked for its
+logic inside this bot, with the deployment and the WhatsApp connection untouched. Telegram had stripped
+every backtick from the file, so it was read as the specification, not as runnable code.
+
+Ported onto this Pages Function, same Meta Cloud API path, same KV/D1 bindings, same project:
+- **Storage in D1** (`savanot-db`), his schema carried over: `memories`, `reminders`, `followups`,
+  `outbound_log` (with two added columns, `last_try` and `attempts`, for retry backoff).
+- **Nine tools, his schemas**: create_reminder, list_reminders, cancel_reminder, create_followup,
+  list_followups, stop_followup, save_memory, search_memory, update_followup_context.
+- **Cairo time via Intl**, so DST is right; repeats are calendar steps (`daily/weekly/monthly/yearly`),
+  not fixed milliseconds — 31 Jan + 1 month lands on 28/29 Feb at the same wall time.
+- **Outbound log**: one row per (task, scheduled time); a `sent` row means it never goes again, a refused
+  send stays `failed` with the Meta error and is retried after a 10-minute backoff instead of being lost.
+- **Model**: OpenAI-compatible call (`PA_BASE_URL`, `PA_API_KEY`, `PA_MODEL`) against Gemini's
+  `/v1beta/openai` endpoint with the bot's free key; default `gemini-3.1-flash-lite`, falling back to
+  `gemini-3-flash-preview` and the second key on 429/5xx.
+- **Images**: inbound media is downloaded and handed to the model as a `data:` URL, as his code expects.
+- **Reactions**: his mapping (❤️ thanks, 😂 laughing, 🎉 done, 👍 ok, 🤔 question).
+- **Owner-only**: the layer answers only `OWNER_NUMBER` (default 201208875054); every other number keeps
+  the previous pipeline unchanged.
+- **Scheduler**: `paSchedulerTick()` runs inside `runDue()` (every tick and every inbound) and is exposed
+  as `GET /pa/tick?k=` with a key kept in D1 (`cfg:pa_cron`), called every minute by the Worker
+  `savanot-pa-cron` (`* * * * *`, D1 bound, no secrets of its own).
+- `/pa/diag` (admin key) reports counts and the last rows.
+
+Deliberate consequences, stated so nobody is surprised later:
+- The old daily morning summary is off (`runMorning` commented out in `runDue`): his spec has no such
+  message and it was arriving right after the new agent's reply.
+- The old pomodoro/study tools are still in the file but unreachable from chat, because the new tool set
+  replaces the task domain for the owner.
+- Old rows in `task`/`rtask` still fire through `runTasks()`, so nothing he had scheduled is lost.
+
+Tests: `test/pa-test.mjs` (35 checks, offline: scripted model, real SQLite, fake Graph) and
+`test/pa-live.mjs` (12 checks with the real Gemini key: relative Arabic times, memory recall, a photo,
+reactions, monthly/weekly repeats, follow-ups, listing). Both green on 2027-01-01.
