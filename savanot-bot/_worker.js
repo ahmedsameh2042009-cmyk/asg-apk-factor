@@ -140,6 +140,17 @@ export default {
           // the cron runs again in a few minutes; a tick must never call itself
           return new Response(JSON.stringify({ ticked: n, queued: q, kv_ops: kvOps }), { status: 200, headers: { 'content-type': 'application/json' } });
         }
+        if (url.pathname === '/pa/tick') {
+          const k = url.searchParams.get('k') || '';
+          const want = await paCronKey(env);
+          if (!k || k !== want) return new Response('no', { status: 403 });
+          const n = await paSchedulerTick(env);
+          return new Response(JSON.stringify({ pa_ticked: n, build: BUILD }), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        if (url.pathname === '/pa/diag') {
+          if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
+          return new Response(JSON.stringify(await paDiag(env)), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
         if (url.pathname === '/subscribe') {
           if (!(await adminOk(request, env))) return new Response('no', { status: 403 });
           const waba = url.searchParams.get('waba') || '1087566087701458';
@@ -1191,7 +1202,7 @@ async function libRestore(env, dump) {
   return { ok: true, kv, lib, rtask, at: new Date().toISOString() };
 }
 
-const BUILD = 'b201-study';
+const BUILD = 'b202-pa1';
 const KVSTAT = { list: 0, get: 0, put: 0, del: 0, since: Date.now() };
 function kvStat(k) { try { KVSTAT[k] = (KVSTAT[k] || 0) + 1; } catch (e) {} }
 function kvStatReset() { KVSTAT.list = 0; KVSTAT.get = 0; KVSTAT.put = 0; KVSTAT.del = 0; KVSTAT.since = Date.now(); }
@@ -1435,7 +1446,7 @@ async function handleUpdate(body, env) {
             }
           }
           await handleMessage(env, String(m.from || ''), m, v.contacts);
-        } catch (e) {}
+        } catch (e) { await logSend(env, { kind: 'update_err', err: String((e && e.message) || e).slice(0, 200), stack: String((e && e.stack) || '').slice(0, 300) }); }
       }
     }
   }
@@ -1456,6 +1467,7 @@ async function handleMessageInner(env, from, m, contacts) {
   try { if (env.BOT_KV) await env.BOT_KV.delete('nudge:' + from); } catch (e) {}
   const type = m.type;
   let userText = '';
+  let paImage = null;
   const parts = [];
 
   if (type === 'text') userText = (m.text && m.text.body) || '';
@@ -1463,6 +1475,7 @@ async function handleMessageInner(env, from, m, contacts) {
     userText = (m.image && m.image.caption) || 'بص على الصورة دي وقولي إيه اللي فيها، ولو فيها كلام أو تفاصيل مهمة اقراها واشرحها.';
     const dl = await downloadMedia(env, m.image && m.image.id);
     if (dl) {
+      if (dl.bytes && dl.bytes.byteLength <= PA_MAX_IMAGE_BYTES) paImage = 'data:' + dl.mime + ';base64,' + dl.b64;
       if (env.GEMINI_KEY) parts.push({ inline_data: { mime_type: dl.mime, data: dl.b64 } });
       else userText += '\n[وصلت صورة]';
     }
@@ -1501,6 +1514,20 @@ async function handleMessageInner(env, from, m, contacts) {
 
   const profile = await getProfile(env, from, contacts);
   const history = await getHistory(env, from);
+
+  // ---- personal agent (owner only): the logic from ahmed-agent-raw.js ----
+  if (String(from) === paOwner(env)) {
+    try {
+      const pa = await paHandle(env, from, m, userText, paImage);
+      if (pa && pa.handled) {
+        await remember(env, from, userText || '[وسائط]', pa.reply || '');
+        await logSend(env, { kind: 'pa_reply', to: String(from), len: String(pa.reply || '').length, image: !!paImage });
+        return;
+      }
+    } catch (e) {
+      await logSend(env, { kind: 'pa_fail', err: String((e && e.message) || e).slice(0, 160) });
+    }
+  }
 
   // ---- task manager first: task-domain messages are answered from the stored rows ----
   let tmLate = '';
@@ -1935,6 +1962,406 @@ function tmFmtWhen(ms) {
 }
 
 let TM_READY = false;
+// ============================================================
+// PERSONAL AGENT (pa) — ported from Ahmed's ahmed-agent-raw.js
+// (Node + Baileys + better-sqlite3) onto this Pages Function:
+// same nine tools, same schemas, same prompt and behaviours, with
+// D1 as the store and the Meta Cloud API as the sender.
+// Owner-only: only the owner's number reaches this layer.
+// ============================================================
+
+const PA_TZ = 'Africa/Cairo';
+const PA_DEFAULT_OWNER = '201208875054';
+const PA_MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const PA_TOOL_ROUNDS = 5;
+const PA_SEND_RETRY_MS = 10 * 60000;
+const PA_DAYS = { Sun: 'الأحد', Mon: 'الاتنين', Tue: 'التلات', Wed: 'الأربع', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت' };
+
+function paOwner(env) { return String((env && env.OWNER_NUMBER) || PA_DEFAULT_OWNER).replace(/\D/g, ''); }
+function pa2(n) { return String(n).padStart(2, '0'); }
+
+// Cairo wall clock via Intl, so DST (Egypt switches twice a year) is handled
+function paWall(ms) {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: PA_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, weekday: 'short' });
+  const parts = f.formatToParts(new Date(ms));
+  const g = (t) => { const p = parts.find(x => x.type === t); return p ? p.value : ''; };
+  return { y: Number(g('year')), m: Number(g('month')), d: Number(g('day')), H: Number(g('hour')) % 24, M: Number(g('minute')), S: Number(g('second')), wd: g('weekday') };
+}
+function paOffset(ms) {
+  const w = paWall(ms);
+  return Date.UTC(w.y, w.m - 1, w.d, w.H, w.M, w.S) - (ms - (ms % 1000));
+}
+function paFromWall(y, mo, d, H, M, S) {
+  let ms = Date.UTC(y, mo - 1, d, H || 0, M || 0, S || 0);
+  for (let i = 0; i < 2; i++) ms = Date.UTC(y, mo - 1, d, H || 0, M || 0, S || 0) - paOffset(ms);
+  return ms;
+}
+function paIso(ms) {
+  const w = paWall(ms), o = paOffset(ms), sign = o < 0 ? '-' : '+', a = Math.abs(o);
+  return `${w.y}-${pa2(w.m)}-${pa2(w.d)}T${pa2(w.H)}:${pa2(w.M)}:${pa2(w.S)}${sign}${pa2(Math.floor(a / 3600000))}:${pa2(Math.floor((a % 3600000) / 60000))}`;
+}
+function paEgyptNow() { const ms = Date.now(); const w = paWall(ms); return `${paIso(ms)} (${PA_DAYS[w.wd] || ''})`; }
+function paLocalText(ms) { const w = paWall(ms); return `${w.y}-${pa2(w.m)}-${pa2(w.d)} ${pa2(w.H)}:${pa2(w.M)}`; }
+function paParseDate(iso) {
+  const t = String(iso == null ? '' : iso).trim();
+  if (!t) throw new Error('التاريخ أو الوقت غير صالح.');
+  let ms = NaN;
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(t)) ms = Date.parse(t);
+  else {
+    const m = t.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) ms = paFromWall(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0));
+  }
+  if (!Number.isFinite(ms)) throw new Error('التاريخ أو الوقت غير صالح.');
+  return ms;
+}
+// calendar arithmetic, not fixed milliseconds: 31 Jan + 1 month = 28/29 Feb, same wall time
+function paNextOccurrence(ms, rule) {
+  const w = paWall(ms);
+  if (rule === 'daily') return paFromWall(w.y, w.m, w.d + 1, w.H, w.M, w.S);
+  if (rule === 'weekly') return paFromWall(w.y, w.m, w.d + 7, w.H, w.M, w.S);
+  if (rule === 'monthly') {
+    let y = w.y, mo = w.m + 1;
+    if (mo > 12) { mo = 1; y++; }
+    const dim = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    return paFromWall(y, mo, Math.min(w.d, dim), w.H, w.M, w.S);
+  }
+  if (rule === 'yearly') {
+    const y = w.y + 1;
+    const dim = new Date(Date.UTC(y, w.m, 0)).getUTCDate();
+    return paFromWall(y, w.m, Math.min(w.d, dim), w.H, w.M, w.S);
+  }
+  return null;
+}
+
+// ---------- storage (D1 = SQLite, his schema carried over) ----------
+let PA_READY = false;
+async function paReady(env) {
+  if (!env || !env.BOT_DB) return false;
+  if (PA_READY) return true;
+  try {
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS memories (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, category TEXT DEFAULT 'general', created_at INTEGER NOT NULL)").run();
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, due_at INTEGER NOT NULL, repeat_rule TEXT NOT NULL DEFAULT 'none', status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, last_sent_at INTEGER, attempts INTEGER NOT NULL DEFAULT 0)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(status,due_at)").run();
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS followups (id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT NOT NULL, interval_minutes INTEGER NOT NULL, next_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'active', last_context TEXT DEFAULT '', created_at INTEGER NOT NULL)").run();
+    await env.BOT_DB.prepare("CREATE INDEX IF NOT EXISTS idx_followups_due ON followups(status,next_at)").run();
+    await env.BOT_DB.prepare("CREATE TABLE IF NOT EXISTS outbound_log (id INTEGER PRIMARY KEY AUTOINCREMENT, task_type TEXT NOT NULL, task_id INTEGER NOT NULL, scheduled_at INTEGER NOT NULL, sent_at INTEGER, state TEXT NOT NULL DEFAULT 'pending', error TEXT, last_try INTEGER, attempts INTEGER NOT NULL DEFAULT 0, UNIQUE(task_type,task_id,scheduled_at))").run();
+    try { await env.BOT_DB.prepare("ALTER TABLE outbound_log ADD COLUMN last_try INTEGER").run(); } catch (e) {}
+    try { await env.BOT_DB.prepare("ALTER TABLE outbound_log ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+    PA_READY = true;
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------- personal memory ----------
+async function paMemoryList(env, limit) {
+  const n = Math.max(1, Math.min(200, parseInt(limit || '35', 10) || 35));
+  const r = await env.BOT_DB.prepare('SELECT content,category FROM memories ORDER BY id DESC LIMIT ?').bind(n).all();
+  return (r && r.results) || [];
+}
+async function paSaveMemory(env, content, category) {
+  const clean = String(content || '').trim().slice(0, 3000);
+  if (!clean) return { ok: false, message: 'لا توجد معلومة للحفظ.' };
+  if (paLooksSecret(clean)) return { ok: false, message: 'مش بحفظ كلمات مرور ولا أسرار. قولّي معلومة تانية.' };
+  const r = await env.BOT_DB.prepare('INSERT INTO memories(content,category,created_at) VALUES(?,?,?)').bind(clean, String(category || 'general').slice(0, 80), Date.now()).run();
+  return { ok: true, id: Number((r && r.meta && r.meta.last_row_id) || 0) };
+}
+function paLooksSecret(s) {
+  return /(باسورد|باسوورد|كلمه\s*السر|كلمة\s*السر|رمز\s*الدخول|رمز\s*التحقق|\botp\b|\bpin\b|password|passwd|\bcvv\b|api[ _-]?key|private key|توكن|token\s*[:=])/i.test(String(s || ''));
+}
+async function paSearchMemory(env, query) {
+  const term = '%' + String(query || '').trim().slice(0, 100) + '%';
+  const r = await env.BOT_DB.prepare('SELECT id,content,category,created_at FROM memories WHERE content LIKE ? ORDER BY id DESC LIMIT 12').bind(term).all();
+  return (r && r.results) || [];
+}
+
+// ---------- reminders ----------
+async function paCreateReminder(env, text, datetimeIso, repeat) {
+  const due = paParseDate(datetimeIso);
+  if (due <= Date.now()) throw new Error('موعد التذكير يجب أن يكون في المستقبل.');
+  const allowed = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
+  const rule = allowed.includes(String(repeat || 'none')) ? String(repeat || 'none') : null;
+  if (!rule) throw new Error('نوع التكرار غير مدعوم.');
+  const r = await env.BOT_DB.prepare('INSERT INTO reminders(text,due_at,repeat_rule,created_at) VALUES(?,?,?,?)').bind(String(text || '').slice(0, 1500), due, rule, Date.now()).run();
+  return { ok: true, id: Number((r && r.meta && r.meta.last_row_id) || 0), due_at: paIso(due) };
+}
+async function paListReminders(env) {
+  const r = await env.BOT_DB.prepare("SELECT id,text,due_at,repeat_rule,status FROM reminders WHERE status='active' ORDER BY due_at LIMIT 50").all();
+  return ((r && r.results) || []).map(x => Object.assign({}, x, { due_local: paLocalText(x.due_at) }));
+}
+async function paCancelReminder(env, id) {
+  const r = await env.BOT_DB.prepare("UPDATE reminders SET status='cancelled' WHERE id=? AND status='active'").bind(Number(id)).run();
+  return { ok: Number((r && r.meta && r.meta.changes) || 0) > 0 };
+}
+
+// ---------- follow-ups ----------
+async function paCreateFollowup(env, topic, intervalMinutes, firstAtIso) {
+  const mins = Number(intervalMinutes);
+  if (!Number.isInteger(mins) || mins < 5) throw new Error('الفترة يجب أن تكون 5 دقائق على الأقل.');
+  const next = firstAtIso ? paParseDate(firstAtIso) : Date.now() + mins * 60000;
+  if (next <= Date.now()) throw new Error('موعد المتابعة يجب أن يكون في المستقبل.');
+  const r = await env.BOT_DB.prepare('INSERT INTO followups(topic,interval_minutes,next_at,created_at) VALUES(?,?,?,?)').bind(String(topic || '').slice(0, 1000), mins, next, Date.now()).run();
+  return { ok: true, id: Number((r && r.meta && r.meta.last_row_id) || 0), next_at: paIso(next) };
+}
+async function paListFollowups(env) {
+  const r = await env.BOT_DB.prepare("SELECT * FROM followups WHERE status='active' ORDER BY next_at").all();
+  return ((r && r.results) || []).map(f => Object.assign({}, f, { next_local: paLocalText(f.next_at) }));
+}
+async function paStopFollowup(env, id) {
+  const r = await env.BOT_DB.prepare("UPDATE followups SET status='stopped' WHERE id=? AND status='active'").bind(Number(id)).run();
+  return { ok: Number((r && r.meta && r.meta.changes) || 0) > 0 };
+}
+async function paUpdateFollowup(env, id, context) {
+  const r = await env.BOT_DB.prepare("UPDATE followups SET last_context=? WHERE id=? AND status='active'").bind(String(context || '').slice(0, 1500), Number(id)).run();
+  return { ok: Number((r && r.meta && r.meta.changes) || 0) > 0 };
+}
+
+// ---------- delivery log: never send the same scheduled time twice, retry instead of losing ----------
+async function paDeliverScheduled(env, type, row, message) {
+  const scheduledAt = row.due_at != null ? row.due_at : row.next_at;
+  const existing = await env.BOT_DB.prepare('SELECT id,state FROM outbound_log WHERE task_type=? AND task_id=? AND scheduled_at=?').bind(type, row.id, scheduledAt).first();
+  if (existing && existing.state === 'sent') return true;
+  let logId = 0;
+  if (existing) {
+    logId = existing.id;
+    await env.BOT_DB.prepare("UPDATE outbound_log SET state='pending',error=NULL WHERE id=?").bind(logId).run();
+  } else {
+    const r = await env.BOT_DB.prepare("INSERT INTO outbound_log(task_type,task_id,scheduled_at,state) VALUES(?,?,?,'pending')").bind(type, row.id, scheduledAt).run();
+    logId = Number((r && r.meta && r.meta.last_row_id) || 0);
+  }
+  const res = await sendText(env, paOwner(env), message);
+  if (res && res.error) {
+    const err = String((res.error && (res.error.message || res.error.code)) || 'send failed').slice(0, 500);
+    await env.BOT_DB.prepare("UPDATE outbound_log SET state='failed',error=?,last_try=?,attempts=attempts+1 WHERE id=?").bind(err, Date.now(), logId).run();
+    return false;
+  }
+  await env.BOT_DB.prepare("UPDATE outbound_log SET state='sent',sent_at=?,error=NULL,last_try=?,attempts=attempts+1 WHERE id=?").bind(Date.now(), Date.now(), logId).run();
+  return true;
+}
+
+// ---------- scheduler (the 5s loop in his file; runs on every tick and every inbound) ----------
+async function paSchedulerTick(env) {
+  if (!(await paReady(env))) return 0;
+  let sent = 0;
+  const now = Date.now();
+  try {
+    const due = await env.BOT_DB.prepare("SELECT * FROM reminders WHERE status='active' AND due_at<=? ORDER BY due_at LIMIT 20").bind(now).all();
+    for (const reminder of ((due && due.results) || [])) {
+      const log = await env.BOT_DB.prepare("SELECT last_try FROM outbound_log WHERE task_type='reminder' AND task_id=? AND scheduled_at=?").bind(reminder.id, reminder.due_at).first();
+      if (log && log.last_try && now - log.last_try < PA_SEND_RETRY_MS) continue;
+      const ok = await paDeliverScheduled(env, 'reminder', reminder, '⏰ تذكير يا أحمد\n\n' + reminder.text);
+      if (ok) {
+        sent++;
+        let next = paNextOccurrence(reminder.due_at, reminder.repeat_rule);
+        let guard = 0;
+        while (next && next <= now && guard++ < 500) next = paNextOccurrence(next, reminder.repeat_rule);
+        if (next) await env.BOT_DB.prepare('UPDATE reminders SET due_at=?,last_sent_at=?,attempts=attempts+1 WHERE id=?').bind(next, now, reminder.id).run();
+        else await env.BOT_DB.prepare("UPDATE reminders SET status='completed',last_sent_at=?,attempts=attempts+1 WHERE id=?").bind(now, reminder.id).run();
+      } else {
+        await env.BOT_DB.prepare('UPDATE reminders SET attempts=attempts+1 WHERE id=?').bind(reminder.id).run();
+      }
+    }
+  } catch (e) { await logSend(env, { kind: 'pa_sched_rem', err: String(e && e.message || e).slice(0, 160) }); }
+  try {
+    const due = await env.BOT_DB.prepare("SELECT * FROM followups WHERE status='active' AND next_at<=? ORDER BY next_at LIMIT 20").bind(now).all();
+    for (const f of ((due && due.results) || [])) {
+      const log = await env.BOT_DB.prepare("SELECT last_try FROM outbound_log WHERE task_type='followup' AND task_id=? AND scheduled_at=?").bind(f.id, f.next_at).first();
+      if (log && log.last_try && now - log.last_try < PA_SEND_RETRY_MS) continue;
+      const msg = '📌 متابعة يا أحمد\n\nالموضوع: ' + f.topic + '\n' + (f.last_context ? 'آخر تحديث: ' + f.last_context + '\n' : '') + '\nوصلت لفين في الموضوع؟';
+      const ok = await paDeliverScheduled(env, 'followup', f, msg);
+      if (ok) {
+        sent++;
+        let next = f.next_at + f.interval_minutes * 60000;
+        let guard = 0;
+        while (next <= now && guard++ < 500) next = next + f.interval_minutes * 60000;
+        await env.BOT_DB.prepare('UPDATE followups SET next_at=? WHERE id=?').bind(next, f.id).run();
+      }
+    }
+  } catch (e) { await logSend(env, { kind: 'pa_sched_fu', err: String(e && e.message || e).slice(0, 160) }); }
+  return sent;
+}
+
+// ---------- the nine tools, exactly as in his file ----------
+const PA_TOOLS = [
+  { type: 'function', function: { name: 'create_reminder', description: 'Create a permanent reminder. Use ISO date with Egypt offset.', parameters: { type: 'object', properties: { text: { type: 'string' }, datetime_iso: { type: 'string' }, repeat: { type: 'string', enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'] } }, required: ['text', 'datetime_iso', 'repeat'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'list_reminders', description: 'Show all active reminders.', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
+  { type: 'function', function: { name: 'cancel_reminder', description: 'Cancel a reminder using its ID.', parameters: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'create_followup', description: 'Create a recurring proactive follow-up.', parameters: { type: 'object', properties: { topic: { type: 'string' }, interval_minutes: { type: 'integer' }, first_datetime_iso: { type: 'string' } }, required: ['topic', 'interval_minutes'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'list_followups', description: 'List active follow-up tasks.', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
+  { type: 'function', function: { name: 'stop_followup', description: 'Stop a follow-up by ID.', parameters: { type: 'object', properties: { id: { type: 'integer' } }, required: ['id'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'save_memory', description: 'Save useful user information permanently.', parameters: { type: 'object', properties: { content: { type: 'string' }, category: { type: 'string' } }, required: ['content', 'category'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'search_memory', description: 'Search saved personal memory.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } },
+  { type: 'function', function: { name: 'update_followup_context', description: 'Save latest progress on a follow-up.', parameters: { type: 'object', properties: { id: { type: 'integer' }, context: { type: 'string' } }, required: ['id', 'context'], additionalProperties: false } } }
+];
+
+async function paRunTool(env, name, args) {
+  const a = args || {};
+  switch (name) {
+    case 'create_reminder': return await paCreateReminder(env, a.text, a.datetime_iso, a.repeat || 'none');
+    case 'list_reminders': return await paListReminders(env);
+    case 'cancel_reminder': return await paCancelReminder(env, a.id);
+    case 'create_followup': return await paCreateFollowup(env, a.topic, a.interval_minutes, a.first_datetime_iso || null);
+    case 'list_followups': return await paListFollowups(env);
+    case 'stop_followup': return await paStopFollowup(env, a.id);
+    case 'save_memory': return await paSaveMemory(env, a.content, a.category);
+    case 'search_memory': return await paSearchMemory(env, a.query);
+    case 'update_followup_context': return await paUpdateFollowup(env, a.id, a.context);
+    default: throw new Error('Unknown AI tool: ' + name);
+  }
+}
+
+// ---------- model call: OpenAI-compatible (base URL, key, model) ----------
+function paBase(env) { return String((env && env.PA_BASE_URL) || 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, ''); }
+function paModelName(env) { return String((env && env.PA_MODEL) || 'gemini-3.1-flash-lite'); }
+function paApiKey(env) { return (env && (env.PA_API_KEY || env.GEMINI_KEY || env.GEMINI_KEY_2)) || ''; }
+
+function paModels(env) {
+  const list = String((env && env.PA_MODEL) || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!list.length) list.push('gemini-3.1-flash-lite');
+  for (const m of ['gemini-3-flash-preview', 'gemini-3.1-flash-lite']) if (list.indexOf(m) < 0) list.push(m);
+  return list;
+}
+function paKeys(env) {
+  const out = [];
+  for (const k of [env && env.PA_API_KEY, env && env.GEMINI_KEY, env && env.GEMINI_KEY_2]) if (k && out.indexOf(k) < 0) out.push(k);
+  return out;
+}
+
+// free keys answer 429 when they are busy: try the next model, then the backup key,
+// with one short pause, before giving up on the message
+async function paChat(env, messages, useTools) {
+  const keys = paKeys(env);
+  if (!keys.length) throw new Error('مفيش مفتاح موديل متاح.');
+  const body = { messages };
+  if (useTools) { body.tools = PA_TOOLS; body.tool_choice = 'auto'; }
+  let lastErr = '';
+  const models = paModels(env).slice(0, 2);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const model = models[Math.min(attempt, models.length - 1)];
+    const key = keys[Math.min(attempt, keys.length - 1)];
+    try {
+      const res = await fetch(paBase(env) + '/chat/completions', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+        body: JSON.stringify(Object.assign({ model }, body))
+      });
+      if (res.ok) return await res.json();
+      const txt = (await res.text()).slice(0, 300);
+      lastErr = 'AI API ' + res.status + ': ' + txt;
+      if (res.status !== 429 && res.status < 500) throw new Error(lastErr);
+    } catch (e) {
+      lastErr = String((e && e.message) || e);
+      if (!/AI API 429|AI API 5|fetch|network|timeout/i.test(lastErr)) throw e;
+    }
+    await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+  }
+  throw new Error(lastErr || 'AI API failed');
+}
+
+function paSystem(env, memories) {
+  const mem = (memories || []).map(m => '[' + (m.category || 'general') + '] ' + m.content).join('\n');
+  return 'أنت المساعد الشخصي الذكي لأحمد على واتساب.\n\n' +
+    'اسم المستخدم أحمد.\n\n' +
+    'التوقيت الحالي في مصر:\n' + paEgyptNow() + '\n\n' +
+    'المنطقة الزمنية:\nAfrica/Cairo\n\n' +
+    'ذاكرة أحمد:\n' + (mem || 'لا توجد ذكريات محفوظة بعد.') + '\n\n' +
+    'شخصيتك:\n' +
+    '- تحدث بالعربية المصرية بصورة طبيعية.\n' +
+    '- كن سريعًا وواضحًا ومفيدًا.\n' +
+    '- افهم سياق المحادثات السابقة.\n' +
+    '- لا تدّع أنك نفذت مهمة لم تنفذها.\n\n' +
+    'وظائفك:\n\n' +
+    '1. التذكيرات:\nاستخدم create_reminder لإنشاء التذكيرات.\nادعم الأسابيع والشهور والسنوات والمواعيد البعيدة.\nاحسب التوقيت انطلاقًا من الوقت الحالي.\nلا تخمن موعدًا ملتبسًا.\n\n' +
+    '2. المتابعة:\nاستخدم create_followup لمتابعة المشاريع.\nاستخدم update_followup_context لحفظ تقدم أحمد.\nاستخدم stop_followup لإيقاف المهمة.\n\n' +
+    '3. الذاكرة:\nاحفظ المعلومات المهمة باستخدام save_memory.\nاسترجعها باستخدام search_memory.\nلا تحفظ كلمات المرور أو الأسرار.\n\n' +
+    '4. الدراسة:\nساعد في الرياضيات والفيزياء والكيمياء والأحياء\nواللغة العربية واللغات والعلوم الشرعية\nوباقي المواد الدراسية.\n\n' +
+    '5. الصور:\nحلل الصور المرفقة.\nاقرأ المسائل والرسومات.\nإذا كانت الصورة غير واضحة أخبر أحمد بذلك.\n\n' +
+    '6. التواصل:\nلا تكثر من التفاعلات.\nلا ترسل وعودًا كاذبة.\nاستخدم الأدوات الفعلية عند تنفيذ المهام.\n\n' +
+    '7. الوقت:\nاستخدم توقيت مصر.\nعند تحديد موعد نسبي مثل بعد أسبوع،\nاحسب الموعد بدقة وأرسله بصيغة ISO 8601\nمع إزاحة التوقيت المناسبة.\n\n' +
+    '8. التنسيق:\nده واتساب: للتعريف استخدم *نجمة واحدة* حوالين الكلمة،\nمش **نجمتين** ومش علامات مارك داون تانية.';
+}
+
+async function paAgent(env, text, imageDataUrl) {
+  const memories = await paMemoryList(env, 35);
+  const messages = [{ role: 'system', content: paSystem(env, memories) }];
+  const content = [{ type: 'text', text: String(text || 'حلل الصورة المرفقة.') }];
+  if (imageDataUrl) content.push({ type: 'image_url', image_url: { url: imageDataUrl } });
+  messages.push({ role: 'user', content });
+  let data = await paChat(env, messages, true);
+  let msg = (((data || {}).choices || [])[0] || {}).message || {};
+  for (let i = 0; i < PA_TOOL_ROUNDS && msg && msg.tool_calls && msg.tool_calls.length; i++) {
+    messages.push(msg);
+    for (const tc of msg.tool_calls) {
+      let result;
+      try {
+        const args = JSON.parse((tc.function && tc.function.arguments) || '{}');
+        result = await paRunTool(env, tc.function && tc.function.name, args);
+      } catch (e) {
+        result = { error: String((e && e.message) || e) };
+      }
+      messages.push({ role: 'tool', tool_call_id: tc.id, content: JSON.stringify(result) });
+    }
+    data = await paChat(env, messages, true);
+    msg = (((data || {}).choices || [])[0] || {}).message || {};
+  }
+  const out = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
+  return out || 'لم أتمكن من تجهيز الرد الآن.';
+}
+
+// ---------- smart reactions (his mapping, plus a few obvious ones) ----------
+function paChooseReaction(text) {
+  const s = String(text || '');
+  if (/شكرا|متشكر|تسلم/.test(s)) return '❤️';
+  if (/هههه|😂|🤣/.test(s)) return '😂';
+  if (/مبروك|نجحت|أنجزت|خلصت/.test(s)) return '🎉';
+  if (/تمام|حاضر|موافق/.test(s)) return '👍';
+  if (/[?؟]/.test(s)) return '🤔';
+  return null;
+}
+
+// ---------- inbound: owner only ----------
+async function paHandle(env, from, m, text, imageDataUrl) {
+  if (!(await paReady(env))) return { handled: false };
+  const reaction = paChooseReaction(text);
+  if (reaction && m && m.id) { try { await react(env, from, m.id, reaction); } catch (e) {} }
+  let reply;
+  try {
+    reply = await paAgent(env, text, imageDataUrl);
+  } catch (e) {
+    console.log('pa_err', String((e && e.message) || e));
+    await logSend(env, { kind: 'pa_err', err: String((e && e.message) || e).slice(0, 240) });
+    reply = 'حصل خطأ مؤقت أثناء معالجة رسالتك. حاول مرة أخرى.';
+  }
+  await sendLongText(env, from, reply);
+  return { handled: true, reply };
+}
+
+// ---------- cron key for the 1-minute trigger (lives in D1, shared with the cron worker) ----------
+async function paCronKey(env) {
+  try {
+    const raw = await d1Get(env, 'cfg:pa_cron');
+    if (raw) return String(JSON.parse(raw));
+  } catch (e) {}
+  const k = 'pa_' + crypto.randomUUID().replace(/-/g, '').slice(0, 24);
+  try { await d1Put(env, 'cfg:pa_cron', JSON.stringify(k)); } catch (e) {}
+  return k;
+}
+
+async function paDiag(env) {
+  const out = { build: BUILD, owner: paOwner(env), model: paModelName(env), base: paBase(env), has_key: !!paApiKey(env) };
+  if (!(await paReady(env))) { out.db = false; return out; }
+  out.db = true;
+  try {
+    const q = async (sql, args) => { const r = await env.BOT_DB.prepare(sql).bind.apply(null, args || []).all(); return (r && r.results) || []; };
+    out.memories = await q('SELECT id,category,substr(content,1,90) AS content FROM memories ORDER BY id DESC LIMIT 8');
+    out.reminders = await q('SELECT id,text,due_at,repeat_rule,status,attempts FROM reminders ORDER BY id DESC LIMIT 8');
+    out.followups = await q('SELECT id,topic,interval_minutes,next_at,status FROM followups ORDER BY id DESC LIMIT 8');
+    out.outbound = await q('SELECT task_type,task_id,scheduled_at,state,error,attempts FROM outbound_log ORDER BY id DESC LIMIT 8');
+    out.counts = (await q('SELECT (SELECT count(*) FROM memories) AS memories,(SELECT count(*) FROM reminders) AS reminders,(SELECT count(*) FROM followups) AS followups,(SELECT count(*) FROM outbound_log) AS outbound'))[0];
+    out.cron_key_set = !!(await d1Get(env, 'cfg:pa_cron'));
+  } catch (e) { out.err = String((e && e.message) || e).slice(0, 200); }
+  return out;
+}
+
 async function tmReady(env) {
   if (!env || !env.BOT_DB) return false;
   if (TM_READY) return true;
@@ -5019,7 +5446,9 @@ async function runDue(env) {
   try { await runWatches(env); } catch (e) {}
   try { await runTasks(env); } catch (e) {}
   try { await runFocus(env); } catch (e) {}
-  try { await runMorning(env); } catch (e) {}
+  // the old daily summary is off: the new personal-agent spec has no morning summary
+  // try { await runMorning(env); } catch (e) {}
+  try { await paSchedulerTick(env); } catch (e) {}
   try {
     // housekeeping only, and D1 is the only place the index can live: no KV op on a quiet tick
     if (env.BOT_DB) {
