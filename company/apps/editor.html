@@ -51,6 +51,8 @@ body{margin:0;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-se
 .pitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;background:var(--white);font-size:12.5px;flex:none;color:var(--navy);transition:.14s ease}
 .pitem:hover{border-color:var(--blue-200);background:var(--blue-50);transform:translateX(-2px)}
 .pitem .dot{width:9px;height:9px;border-radius:3px;flex:none}
+.pitem .needbadge{margin-inline-start:auto;font-size:9px;color:#B45309;background:#FFF7E6;border:1px solid #EFD9A6;border-radius:5px;padding:1px 5px;flex:none}
+
 #canvas{position:relative;flex:1;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(#D3DEF0 1px,transparent 1px);background-size:22px 22px;cursor:grab}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
@@ -1915,6 +1917,16 @@ const GROUPS=[['البداية والتحكم',['trigger','condition','switch','
   const rest=Object.keys(byType).filter(t=>!used.has(t));
   if(rest.length){ pal.insertBefore(mk('كمان'),hint); rest.forEach(t=>pal.insertBefore(byType[t],hint)); }
 })();
+
+// ---- جرد سريع: شارة «مفتاح» على النودز اللي محتاجة بيانات اعتماد ----
+const NEED_INFO={telegram:'توكن بوت تليجرام',whatsapp:'Meta WhatsApp token (لسه مش متوفر)',sheets:'مفتاح Google API (لسه مش متوفر)',email:'مفتاح Resend أو Brevo',email_read:'App Password لبريدك',email_send:'App Password لبريدك',ai:'مفتاح Gemini',ai_vision:'مفتاح Gemini',image:'مفتاح Cloudflare',ocr:'مفتاح OCR.space',tts:'مفتاح Cloudflare',translate:'مفتاح Gemini'};
+document.querySelectorAll('.pitem').forEach(it=>{
+  const inf=NEED_INFO[it.dataset.type]; if(!inf) return;
+  if(it.querySelector('.needbadge')) return;
+  const s=document.createElement('span'); s.className='needbadge'; s.textContent='مفتاح';
+  it.appendChild(s);
+  it.title=(NODES[it.dataset.type]?NODES[it.dataset.type].label+' — ':'')+'محتاج '+inf;
+});
 const _palq=$('#palq');
 if(_palq)_palq.oninput=()=>{
   const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'');
