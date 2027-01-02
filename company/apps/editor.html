@@ -218,6 +218,9 @@ body{margin:0;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-se
     <div class="pitem" data-type="email_read"><span class="dot" style="background:#d6bcfa"></span>قراءة إيميل (IMAP)</div>
     <div class="pitem" data-type="email_send"><span class="dot" style="background:#b794f4"></span>إرسال إيميل (SMTP)</div>
     <div class="pitem" data-type="whatsapp"><span class="dot" style="background:#1D4ED8"></span>WhatsApp</div>
+    <div class="pitem" data-type="ai_vision"><span class="dot" style="background:#D92332"></span>قراءة صورة بالذكاء</div>
+    <div class="pitem" data-type="http_retry"><span class="dot" style="background:#15327A"></span>طلب HTTP مع إعادة محاولة</div>
+    <div class="pitem" data-type="assert"><span class="dot" style="background:#1D4ED8"></span>تحقق من شرط</div>
     <div class="hint">اسحب النود من عنوانها<br>وصّل من نقطة الخروج للمدخل<br>دبل كليك على الكانفس = Trigger<br>Delete يحذف المختار</div>
   </div>
   <div id="canvas">
@@ -316,7 +319,10 @@ const NODES={trigger:{kind:'Trigger',label:'بداية',color:'#0B1E44',cfg:{pay
  email:{kind:'Email',label:'إيميل (API)',color:'#D92332',cfg:{provider:'resend',api_key:'',from:'',to:'',subject:'',body:''}},
  email_read:{kind:'Email Read',label:'قراءة إيميل (IMAP)',color:'#D92332',cfg:{cred:'',user:'',host:'imap.gmail.com',port:'993',folder:'INBOX',from:'',subject:'',days:'0',limit:'3',unread:false}},
  email_send:{kind:'Email Send',label:'إرسال إيميل (SMTP)',color:'#D92332',cfg:{cred:'',user:'',host:'smtp.gmail.com',port:'465',to:'',subject:'',body:'',reply_to:'',dry:false}},
- whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#B91C2B',cfg:{token:'',phone_id:'',to:'',text:''}}};
+ whatsapp:{kind:'WhatsApp',label:'واتساب',color:'#B91C2B',cfg:{token:'',phone_id:'',to:'',text:''}},
+ ai_vision:{kind:'AI Vision',label:'قراءة صورة بالذكاء',color:'#D92332',cfg:{url:'',prompt:'وصّف الصورة دي بدقة: الحاجات اللي فيها، الألوان، وأي كتابة باينة فيها.',system:'',model:'gemini-3.5-flash',max_tokens:'600'}},
+ http_retry:{kind:'HTTP Retry',label:'طلب HTTP مع إعادة محاولة',color:'#15327A',cfg:{method:'GET',url:'',headers:'',body:'',tries:'3',wait_ms:'800',ok_codes:''}},
+ assert:{kind:'Assert',label:'تحقق من شرط',color:'#1D4ED8',cfg:{label:'البيانات موجودة',field:'',op:'not_empty',value:'',message:''}}};
 const S={nodes:[],edges:[],sel:null,selIds:[],selEdge:null,pan:{x:60,y:60},zoom:1,drag:null,connecting:null,seq:1,lastRun:{},lastRunError:null,wfToken:null,wfId:null,lastRunAt:null,cron:null,cronOn:false,tz:'Africa/Cairo',nextRunAt:null,retryN:0};
 const $=q=>document.querySelector(q), nodesEl=$('#nodes'), svg=$('#edges'), canvas=$('#canvas'), world=$('#world');
 let UNDO=[]; let REDO=[]; let CLIP=null;
@@ -826,6 +832,32 @@ function familyFields(n){
       +'<div class="hint">بيقرا الفيد ويرجّع عنوان الفيد وعدد العناصر ومصفوفة items (title, link, date, author, summary)، وأول عنصر بيتحط كمان في title/link/date/text عشان النود اللي بعدها تستخدمه على طول. لو الرابط مش فيد، النود بتقف وتقول كده.</div>'
       +dryBox(c);
   }
+  if(n.type==='ai_vision'){
+    return `<label>رابط الصورة (أو {{حقل}} من النود اللي قبلها)</label><input data-k="url" value="${esc(c.url||'')}" placeholder="https://..." dir="ltr">
+      <label>المطلوب من الموديل</label><textarea data-k="prompt" rows="4">${esc(c.prompt||'')}</textarea>
+      <label>تعليمات ثابتة (اختياري)</label><textarea data-k="system" rows="2">${esc(c.system||'')}</textarea>
+      <label>الموديل</label><select data-k="model">${opts(['gemini-3.5-flash','gemini-2.5-flash','gemini-2.5-pro'],c.model||'gemini-3.5-flash')}</select>
+      <label>أقصى طول للرد</label><input data-k="max_tokens" value="${esc(c.max_tokens||'600')}">
+      <div class="hint">بيقرا الصورة من رابطها ويرجّع وصف/تحليل نصي. مفيد لفواتير، سكرين شوت، صور منتجات. الصورة لازم تكون مفتوحة للعامة وأقل من ٩ ميجا.</div>`;
+  }
+  if(n.type==='http_retry'){
+    return `<label>method</label><select data-k="method">${opts(['GET','POST','PUT','PATCH','DELETE'],c.method||'GET')}</select>
+      <label>url</label><input data-k="url" value="${esc(c.url||'')}" placeholder="https://api.example.com/..." dir="ltr">
+      <label>headers (JSON)</label><textarea data-k="headers" rows="3" dir="ltr">${esc(c.headers||'')}</textarea>
+      <label>body (JSON)</label><textarea data-k="body" rows="3" dir="ltr">${esc(c.body||'')}</textarea>
+      <label>عدد المحاولات (1-6)</label><input data-k="tries" value="${esc(c.tries||'3')}">
+      <label>انتظار بين المحاولات (مللي ثانية)</label><input data-k="wait_ms" value="${esc(c.wait_ms||'800')}">
+      <label>أكواد تعتبرها نجاح (فاضي = 2xx)</label><input data-k="ok_codes" value="${esc(c.ok_codes||'')}" placeholder="200,201,400-499" dir="ltr">
+      <div class="hint">زي طلب HTTP بس بيعيد المحاولة لو الشبكة وقعت أو الخدمة رجّعت خطأ مؤقت. بيرجّع كمان status و tries و attempts.</div>`;
+  }
+  if(n.type==='assert'){
+    return `<label>اسم التحقق</label><input data-k="label" value="${esc(c.label||'')}">
+      <label>الحقل (فاضي = كل البيانات)</label><input data-k="field" value="${esc(c.field||'')}" placeholder="items" dir="ltr">
+      <label>المقارنة</label><select data-k="op">${opts(['not_empty','empty','==','!=','>','<','>=','<=','contains'],c.op||'not_empty')}</select>
+      <label>القيمة</label><input data-k="value" value="${esc(c.value||'')}">
+      <label>رسالة الخطأ (اختياري)</label><input data-k="message" value="${esc(c.message||'')}">
+      <div class="hint">بيمنع المسار يكمل ببيانات ناقصة: لو الشرط مش متحقق بيوقف هنا برسالة واضحة بدل ما يبعت حاجة غلط.</div>`;
+  }
   if(n.type==='code'){
     return area('code','كود JavaScript — المتغير input فيه بيانات اللي قبله، وreturn بيرجّع النتيجة',c.code)
       +'<div class="hint">بيشتغل جوّه السيرفر بنفس صلاحياته، فمتلزقش فيه كود من مصدر مش واثق فيه. اللي بيرجّعه بيتضاف على البيانات اللي جاية. لو الكود فيه لفة مالهاش نهاية، التشغيل هيقف لحد ما السيرفر يقطع الدالة (~100 ثانية) وهتشوف رسالة مهلة، مش نتيجة.</div>';
@@ -971,6 +1003,9 @@ extract:'المسار بالنقط: user.name أو items.0.id. بيرجّع قي
 template:'{{اسم_الحقل}} بيتبدّل بقيمته. أي حقل مش موجود بيتساب زي ما هو.',
 math:'القيمة بتتحوّل لرقم، والناتج بيتخزن في الحقل اللي تكتبه في «يتخزن في».',
 code:'input فيه البيانات الداخلة. return بيرجّع الكائن اللي هيكمّل للنود اللي بعدها.',
+assert:'بيتحقق من شرط قبل ما المسار يكمل. لو مش متحقق بيوقف برسالة واضحة — مش بيكمل ببيانات ناقصة.',
+http_retry:'طلب HTTP بيعيد المحاولة لوحده لو الشبكة وقعت أو الخدمة رجّعت خطأ مؤقت.',
+ai_vision:'بيقرا صورة من رابطها ويرجّع تحليل نصي (وصف، قراءة كتابة، بيانات من فاتورة).',
 ai:'system = تعليمات ثابتة، prompt = الطلب. لازم مفتاح في بيانات الاعتماد.',
 image:'الوصف العربي بيتحوّل إنجليزي قبل التوليد لأن الموديل مايفهمش عربي.',
 email_read:'كلمة مرور التطبيقات مش كلمة سر الحساب. اقرأ آخر رسالة، أو آخر عدد رسايل.',
@@ -1856,12 +1891,12 @@ document.querySelectorAll('.pitem').forEach(it=>{
   it.innerHTML='<span class="dot" style="background:'+(n.color||'#1D4ED8')+'"></span><span>'+n.label+'</span>';
   it.title=n.label+' · '+n.kind;
 });
-const GROUPS=[['البداية والتحكم',['trigger','condition','switch','filter','delay','stop']],
+const GROUPS=[['البداية والتحكم',['trigger','condition','switch','filter','delay','stop','assert']],
 ['شغل على البيانات',['transform','extract','template','math','sort','dedupe','limit','merge','loop','waitfor','code','subworkflow','respond']],
 ['نص وتاريخ',['text','textops','date','dateops','convert','data','table','csvjson','hash','random']],
-['ويب وروابط',['http','webhook_out','htmlread','unfurl','rss','dns','qrcode','iplookup']],
+['ويب وروابط',['http','http_retry','webhook_out','htmlread','unfurl','rss','dns','qrcode','iplookup']],
 ['عربي ومعلومات',['prayer','places','holidays','wiki','crypto','fx','units','weather','air']],
-['صور وصوت ونماذج',['image','imgresize','gif','tts','ai','translate']],
+['صور وصوت ونماذج',['ai','ai_vision','image','imgresize','gif','tts','translate']],
 ['ملفات',['fileread','filewrite']],
 ['تخزين',['store']],
 ['منصات ومفاتيح',['telegram','whatsapp','sheets','email','email_read','email_send']]];
