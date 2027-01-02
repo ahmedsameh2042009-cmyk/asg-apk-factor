@@ -57,7 +57,8 @@ nav .lnk:hover{color:var(--navy)}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .hero .note{font-size:12.5px;color:var(--muted)}
 .shot{margin-top:36px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--white);box-shadow:var(--shadow)}
-.shot img{display:block;width:100%;height:auto;transition:transform .5s ease}
+.shot img{display:block;width:100%;height:auto;transition:transform .5s ease;object-fit:cover;object-position:top}
+.shot.tall img{max-height:430px}
 .shot:hover img{transform:scale(1.012)}
 .shot figcaption{font-size:12px;color:var(--muted);padding:10px 15px;border-top:1px solid var(--line);background:var(--paper)}
 figure{margin:0}
@@ -216,7 +217,7 @@ footer .copy{margin-top:22px;color:#8FA1C4}
 </div></section>
 
 <section><div class="wrap two">
-  <figure class="shot" style="margin:0">
+  <figure class="shot tall" style="margin:0">
     <img src="shots/add-node.png" alt="قائمة إضافة نود على الكانفس مع بحث">
     <figcaption>اسحب سلك على الكانفس الفاضي، واختار النود من بحث.</figcaption>
   </figure>
