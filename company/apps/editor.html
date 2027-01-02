@@ -354,7 +354,7 @@ async function runFrom(id){
 async function showHistory(){
   const old=document.querySelector('#histmodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='histmodal';
-  box.style.cssText='position:fixed;top:8%;left:20%;right:20%;bottom:8%;background:#FFFFFF;border:1px solid #EDF1F8;border-radius:14px;padding:16px;z-index:9999;overflow:auto;direction:rtl;box-shadow:0 20px 60px rgba(0,0,0,.6)';
+  box.style.cssText='position:fixed;top:9%;left:20%;right:20%;max-height:78vh;background:#FFFFFF;border:1px solid #EDF1F8;border-radius:14px;padding:16px;z-index:9999;overflow:auto;direction:rtl;box-shadow:0 24px 60px rgba(11,30,68,.28)';
   box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>سجل التشغيل</b><button class="btn" id="histclose">إغلاق</button></div><div id="histlist" style="font-size:12px">بجيب السجل…</div>';
   document.body.appendChild(box);
   document.querySelector('#histclose').onclick=()=>box.remove();
@@ -1365,7 +1365,7 @@ function isSendNode(t){ return ['email_send','telegram','whatsapp'].includes(t);
 async function showStore(){
   const old=document.querySelector('#storemodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='storemodal';
-  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.style.cssText='position:fixed;inset:0;background:rgba(11,30,68,.42);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
   box.innerHTML='<div style="background:#FFFFFF;border:1px solid #EDF1F8;border-radius:14px;padding:16px;width:920px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column">'
     +'<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:14px">البيانات المخزنة</b><span id="stcount" style="font-size:12px;color:#5D6B82"></span><span style="flex:1"></span><button class="btn" id="st_close" style="padding:4px 10px;font-size:12px">✕</button></div>'
     +'<div id="stcols" style="margin-bottom:8px;font-size:12px;color:#2B3648;min-height:22px">بجيب القائمة…</div>'
@@ -1432,7 +1432,7 @@ async function showStore(){
 async function showLeads(){
   const old=document.querySelector('#leadsmodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='leadsmodal';
-  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.style.cssText='position:fixed;inset:0;background:rgba(11,30,68,.42);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
   box.innerHTML='<div style="background:#FFFFFF;border:1px solid #EDF1F8;border-radius:14px;padding:16px;width:900px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column">'
     +'<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:14px">العملاء اللي وصلوك</b><span id="lcount" style="font-size:12px;color:#5D6B82"></span><span style="flex:1"></span><button class="btn" id="lm_close" style="padding:4px 10px;font-size:12px">✕</button></div>'
     +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div id="lareas" style="flex:1;font-size:12px;color:#2B3648"></div><button class="btn" id="lcsv" style="padding:4px 10px;font-size:12px">تصدير CSV</button></div>'
@@ -1485,7 +1485,7 @@ async function showLeads(){
 function openBuilder(){
   const old=document.querySelector('#buildmodal'); if(old)old.remove();
   const box=document.createElement('div'); box.id='buildmodal';
-  box.style.cssText='position:fixed;inset:0;background:rgba(8,12,18,.75);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
+  box.style.cssText='position:fixed;inset:0;background:rgba(11,30,68,.42);display:flex;align-items:center;justify-content:center;z-index:9996;direction:rtl';
   box.innerHTML='<div style="background:#FFFFFF;border:1px solid #EDF1F8;border-radius:14px;padding:18px;width:560px;max-width:94vw">'
     +'<b style="font-size:14px">ابنِ بالوصف</b>'
     +'<div class="hint" style="margin:6px 0 10px">اكتب اللي عايزه بالعربي العادي. مثال: «ابعتلي مواقيت الصلاة كل يوم 7 الصبح على إيميلي». مش محتاج تكتب جدول ولا إيميل ولا JSON.</div>'
